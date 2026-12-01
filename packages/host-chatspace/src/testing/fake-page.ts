@@ -397,7 +397,7 @@ export function seedCache(cache: FakeCache, acc = '1001'): void {
     pageParams: [null],
   });
   cache.set(['chatList', acc, 'all'], { pages: [{ items: [{ id: '2002', unreadMessagesCount: 0 }, { id: '2003', unreadMessagesCount: 2 }] }] });
-  cache.set(['userPermissions'], ['om_message_translator']);
+  cache.set(['userPermissions'], { codes: ['om_message_translator'], isOwner: false });
   cache.set(['mimicSettings'], { isActive: false });
   cache.set(['mimicChats'], []);
 }

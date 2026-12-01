@@ -93,6 +93,12 @@ export const PERMISSION_NO_SEND = 'of_block_message_sending';
  * of ours (main/attach.ts).
  */
 export const PERMISSIONS_UPLOAD: readonly string[] = ['om_view_media_uploader', 'om_upload_media_hub'];
+/**
+ * The page's read of the role behind `["userPermissions"]`, newest first: since 0.397.1 `api/v0/users/me/permissions`
+ * (the cache then holds `{ codes, isOwner }`), up to 0.395.0 `api/user/permissions` (a bare list of codes). MAIN reads
+ * the cache, never the request (main/permissions.ts); tools/host-contract-check looks for either, so a third one shows.
+ */
+export const PERMISSIONS_API_PATHS: readonly string[] = ['api/v0/users/me/permissions', 'api/user/permissions'];
 /** Server code of a Message Guard refusal (§6.7.4 п. 16). */
 export const GUARD_CODE = 'MESSAGE_GUARD_VIOLATION';
 

@@ -32,6 +32,7 @@ import {
   STORE_TABS,
   STORE_TRANSLATOR,
 } from './protocol';
+import { rolePermissions } from './permissions';
 import { type Entry, type PageStore, type Route } from './live';
 import { queueShape } from './send-port';
 
@@ -376,6 +377,8 @@ export function createReader(doc: Document, pinia: PagePinia | null) {
      * Store and cache anchors of §6.2 that MAIN sees (the DOM ones are the
      * isolated side's): `missing` — not there (yet), `shape` — not as
      * expected. Per-chat anchors only for the open account and chat.
+     * `userPermissions` — either shape ChatSpace keeps the role in: the bare
+     * list of codes (≤ 0.395.0) or `{ codes, isOwner }` (0.397.1+), permissions.ts.
      * `composerTranslator` — ChatSpace creates that store in a chat composer's
      * setup and keeps it until the page reloads: before the document's first
      * composer it is `notYet` (`composerSeen` — one has been there), after it a
@@ -399,7 +402,7 @@ export function createReader(doc: Document, pinia: PagePinia | null) {
         pendingMessages: queue === undefined ? 'missing' : queueShape(queue),
         composerTranslator: store(STORE_TRANSLATOR) !== undefined ? 'ok' : composerSeen() ? 'missing' : 'notYet',
         mimic: state(data(KEY_MIMIC_SETTINGS) === undefined ? undefined : data(KEY_MIMIC_CHATS), true),
-        userPermissions: state(permissions, Array.isArray(permissions)),
+        userPermissions: state(permissions, rolePermissions(permissions) !== null),
       };
       if (acc !== null) {
         const fans = data(KEY_FANS, acc);

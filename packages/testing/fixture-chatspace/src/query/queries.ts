@@ -4,6 +4,7 @@
 // stores the data under another name.
 
 import { keyName } from '../env';
+import { isOwner } from '../net/auth';
 import { api } from '../net/http';
 import type { QueryCache, QueryKey, QueryOptions } from './cache';
 import { mapAccount, mapChat, mapFan, mapRestMessage, type Account, type ChatList, type FansMap, type History, type MimicChat } from './model';
@@ -84,13 +85,21 @@ export function accountsQuery(): QueryOptions<Account[]> {
   };
 }
 
-export function permissionsQuery(): QueryOptions<string[]> {
+/** `["userPermissions"]` as ChatSpace 0.397.1+ keeps it: the role's codes and whether the person owns the organisation. */
+export interface UserPermissions {
+  readonly codes: string[];
+  readonly isOwner: boolean;
+}
+
+export function permissionsQuery(): QueryOptions<UserPermissions> {
   return {
     key: keys.userPermissions(),
     staleTime: 300_000,
     query: async ({ signal }) => {
-      const body = await api.get('api/user/permissions', { signal }).json<{ data?: unknown }>();
-      return Array.isArray(body.data) ? body.data.filter((item): item is string => typeof item === 'string') : [];
+      const body = await api.get('api/v0/users/me/permissions', { signal }).json<{ items?: unknown }>();
+      const codes = Array.isArray(body.items) ? body.items.filter((item): item is string => typeof item === 'string') : [];
+      // Read after the request: the session that says who owns the organisation is issued with its first token (net/auth.ts).
+      return { codes, isOwner: isOwner.value };
     },
   };
 }

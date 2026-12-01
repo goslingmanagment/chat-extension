@@ -153,6 +153,22 @@ describe('MAIN runtime — reads (§6.1)', () => {
     expect(new Set(seen)).toEqual(new Set(['getQueryData', 'getEntries']));
   });
 
+  it('the role anchor takes either shape ChatSpace keeps it in: the bare list (≤ 0.395.0) and `{ codes, isOwner }` (0.397.1+)', () => {
+    const h = harness as Harness;
+    const anchor = (value: unknown): string => {
+      if (value === undefined) h.page.cache.delete(['userPermissions']);
+      else h.page.cache.set(['userPermissions'], value);
+      const { contract } = h.runtime.handle('snapshot', {}) as { contract: { missing: string[]; shape: string[] } };
+      return contract.missing.includes('userPermissions') ? 'missing' : contract.shape.includes('userPermissions') ? 'shape' : 'ok';
+    };
+    expect(anchor(['om_message_translator'])).toBe('ok');
+    expect(anchor({ codes: ['om_message_translator'], isOwner: false })).toBe('ok');
+    expect(anchor({ codes: [], isOwner: true })).toBe('ok');
+    expect(anchor({ codes: 1 })).toBe('shape');
+    expect(anchor([17])).toBe('shape');
+    expect(anchor(undefined)).toBe('missing');
+  });
+
   it('[RB-015] route epochs grow on every navigation; [BG-002] the route event carries the account and chat', () => {
     const h = harness as Harness;
     h.page.go(ACC, OTHER);
@@ -791,7 +807,7 @@ describe('MAIN runtime — a file of ours into the composer (1.47.0)', () => {
     Object.defineProperty(window, 'DragEvent', { configurable: true, writable: true, value: DropEvent });
     await start((page) => {
       composer = page.addComposer(ACC, FAN);
-      page.cache.set(['userPermissions'], ['om_message_translator', 'om_view_media_uploader']);
+      page.cache.set(['userPermissions'], { codes: ['om_message_translator', 'om_view_media_uploader'], isOwner: false });
     });
   });
   afterEach(() => {
@@ -841,11 +857,20 @@ describe('MAIN runtime — a file of ours into the composer (1.47.0)', () => {
     const zone = dropZone(composer);
     expect(await h.call('attachFile', wire(h, { expected: identity(h, { composerInstanceId: 'c99' }) }))).toEqual({ state: 'refused', reason: 'identity' });
     expect(await h.call('attachFile', wire(h, { expected: identity(h, { chat: chatOf(OTHER) }) }))).toEqual({ state: 'refused', reason: 'identity' });
+    h.page.cache.set(['userPermissions'], { codes: ['om_message_translator'], isOwner: false });
+    expect(await h.call('attachFile', wire(h))).toEqual({ state: 'refused', reason: 'permission' });
+    // The owner keeps Send, not the upload: ChatSpace's own send of media asks for an upload code too.
+    h.page.cache.set(['userPermissions'], { codes: ['om_message_translator'], isOwner: true });
+    expect(await h.call('attachFile', wire(h))).toEqual({ state: 'refused', reason: 'permission' });
+    // The bare list of ChatSpace ≤ 0.395.0 is read the same way.
     h.page.cache.set(['userPermissions'], ['om_message_translator']);
     expect(await h.call('attachFile', wire(h))).toEqual({ state: 'refused', reason: 'permission' });
+    // A role in neither shape is a page we do not know.
+    h.page.cache.set(['userPermissions'], { codes: [{ code: 'om_upload_media_hub' }], isOwner: false });
+    expect(await h.call('attachFile', wire(h))).toEqual({ state: 'refused', reason: 'anchor-missing' });
     expect(zone.drops).toHaveLength(0);
 
-    h.page.cache.set(['userPermissions'], ['om_upload_media_hub']);
+    h.page.cache.set(['userPermissions'], { codes: ['om_upload_media_hub'], isOwner: false });
     const first = wire(h);
     const open = h.call('attachFile', first);
     expect(await h.call('attachFile', wire(h))).toEqual({ state: 'refused', reason: 'busy' });
@@ -861,7 +886,7 @@ describe('MAIN runtime — a file of ours into the composer (1.47.0)', () => {
     (harness as Harness).dispose();
     const framed = await start((page) => {
       composer = page.addComposer(ACC, FAN, { frame: false });
-      page.cache.set(['userPermissions'], ['om_view_media_uploader']);
+      page.cache.set(['userPermissions'], { codes: ['om_view_media_uploader'], isOwner: false });
     });
     const zone = dropZone(composer);
     expect(await framed.call('attachFile', wire(framed))).toEqual({ state: 'refused', reason: 'anchor-missing' });

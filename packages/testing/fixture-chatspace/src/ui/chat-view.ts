@@ -38,6 +38,7 @@ import {
   loadOlderHistory,
   pinnedMessagesQuery,
   type ChatListView,
+  type UserPermissions,
 } from '../query/queries';
 import { useQuery } from '../query/use-query';
 import { useChatTabEntries, useTabEntries } from '../stores/accounts';
@@ -102,7 +103,7 @@ const ChatsPanel = defineComponent({
       (items) => {
         const ids = items.map((chat) => chat.id);
         chats.upsertChats(items);
-        const canViewBuyingPower = (cache.getQueryData<string[]>(keys.userPermissions()) ?? []).includes('om_buying_power');
+        const canViewBuyingPower = (cache.getQueryData<UserPermissions>(keys.userPermissions())?.codes ?? []).includes('om_buying_power');
         void ensureFans(cache, props.accountId, ids).catch(() => undefined);
         void ensureFanStats(cache, props.accountId, ids, canViewBuyingPower).catch(() => undefined);
       },

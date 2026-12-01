@@ -23,7 +23,8 @@ import { type Guard } from '@cg/host-kit/main/guard';
 import { type Plain } from '@cg/host-kit/main/check';
 import { type Composer } from './composer';
 import { type AttachWire, type Identity } from './requests';
-import { ATTACH_WATCH_MAX_MS, ATTACH_WATCH_MS, FRAME_SELECTOR, PERMISSIONS_UPLOAD } from './protocol';
+import { roleCanUpload, rolePermissions } from './permissions';
+import { ATTACH_WATCH_MAX_MS, ATTACH_WATCH_MS, FRAME_SELECTOR } from './protocol';
 
 /** What an attach takes of the boot and the runtime. */
 export interface AttachHost {
@@ -36,7 +37,7 @@ export interface AttachHost {
   readonly composerOf: (expected: Identity) => Composer | null;
   /** The composer's `.ProseMirror`: the person's typing there is no answer of the page to the drop. */
   readonly editorOf: (composer: Composer) => Element | null;
-  /** ChatSpace's `["userPermissions"]` as it holds it: the role's permissions. */
+  /** ChatSpace's `["userPermissions"]` as it holds it: the role's permissions, in either shape (permissions.ts). */
   readonly permissions: () => unknown;
 }
 
@@ -60,9 +61,9 @@ export function createAttach(host: AttachHost) {
       if (!composer) return refused('identity');
       const frame = composer.slot.closest(FRAME_SELECTOR);
       const root = frame?.parentElement;
-      const permissions = host.permissions();
-      if (!frame || !root || !Array.isArray(permissions)) return refused('anchor-missing');
-      if (!PERMISSIONS_UPLOAD.some((name) => permissions.includes(name))) return refused('permission');
+      const role = rolePermissions(host.permissions());
+      if (!frame || !root || role === null) return refused('anchor-missing');
+      if (!roleCanUpload(role)) return refused('permission');
       let drop: Event;
       try {
         const data = new page.DataTransfer();

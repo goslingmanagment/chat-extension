@@ -145,6 +145,8 @@ export function contractAnchors(): Anchor[] {
     { id: 'native send request path', group: 'receipt', pattern: /api\/v0\/accounts\/\$\{[^}]+\}\/chats\/\$\{[^}]+\}\/messages/ },
     { id: `permission ${contract.PERMISSION_NO_SEND}`, group: 'userPermissions', pattern: literal(contract.PERMISSION_NO_SEND) },
     ...contract.PERMISSIONS_UPLOAD.map((permission) => ({ id: `permission ${permission}`, group: 'userPermissions', pattern: literal(permission) })),
+    // 2026-12-02: ChatSpace 0.397.1 moved the role's read and its shape (`{ codes, isOwner }`); either known path counts.
+    { id: 'permissions request path', group: 'userPermissions', pattern: new RegExp(contract.PERMISSIONS_API_PATHS.map((path) => literal(path).source).join('|')) },
     { id: `guard code ${contract.GUARD_CODE}`, group: 'receipt', pattern: literal(contract.GUARD_CODE) },
     { id: `theme class ${contract.THEME_DARK_CLASS}`, group: 'theme', pattern: literal(contract.THEME_DARK_CLASS) },
     { id: `theme tokens ${contract.THEME_TOKEN_PREFIX}`, group: 'theme', pattern: text(contract.THEME_TOKEN_PREFIX) },

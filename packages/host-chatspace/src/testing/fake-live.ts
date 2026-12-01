@@ -374,7 +374,7 @@ export function fakeLive(documentEpoch = 'doc1'): FakeLive {
 /** The page memory a clean preview send needs: account 1001 bound to creator 3003, permissions, Mimic off, translator off. */
 export function seedLive(live: FakeLive, acc = '1001'): void {
   live.set(['accounts'], [{ id: Number(acc), platformAccountId: '3003', platform: 'onlyfans' }]);
-  live.set(['userPermissions'], ['om_message_translator']);
+  live.set(['userPermissions'], { codes: ['om_message_translator'], isOwner: false });
   live.set(['mimicSettings'], { isActive: false });
   live.set(['mimicChats'], {});
   live.set(['fansMap', acc], { '2003': { id: '2003', isBlocked: false, canReceiveMessages: true, isRestricted: false } });
