@@ -60,10 +60,10 @@ import {
   KEY_MIMIC_SETTINGS,
   KEY_PERMISSIONS,
   MIMIC_ENABLED,
-  PERMISSION_NO_SEND,
   PLATFORM,
   STORE_TRANSLATOR,
 } from './protocol';
+import { roleBlocksSend, rolePermissions } from './permissions';
 import { type SendMedia, type SendRequest } from './requests';
 
 /** The queue's action that sends; the bridge listens for it by this name and never calls it. */
@@ -180,10 +180,12 @@ export function createSendPort(host: LiveHost, tap: Tap, observer: SendObserver,
     if (req.plainText.trim() === '') return CG_SEND_PART;
     const queue = host.queue();
     if (!queue || lost) return CG_SEND_HOST;
-    // 5, 8: the account as loaded, bound to the same page; the role's permissions there and not blocking. «Loaded» is as
-    // far as page memory tells: ChatSpace keeps `[]` after a failed or cleared load too, and its own Send goes by the same list.
-    const permissions = host.data(KEY_PERMISSIONS);
-    if (host.account(acc)?.platformAccountId !== req.platformAccountId || !Array.isArray(permissions) || permissions.includes(PERMISSION_NO_SEND)) return CG_SEND_PERMISSION;
+    // 5, 8: the account as loaded, bound to the same page; the role's permissions there, in either shape the page keeps
+    // them (permissions.ts), and not blocking: the blocking code takes Send away unless the person is the owner, as
+    // ChatSpace's own chat view does. «Loaded» is as far as page memory tells: ChatSpace keeps an empty role after a
+    // failed or cleared load too, and its own Send goes by the same role.
+    const role = rolePermissions(host.data(KEY_PERMISSIONS));
+    if (host.account(acc)?.platformAccountId !== req.platformAccountId || role === null || roleBlocksSend(role)) return CG_SEND_PERMISSION;
     // 6: the open chat has its composer and the dock.
     const route = host.route();
     if (route.acc === acc && route.fan === fan) return CG_SEND_ACTIVE_CHAT;

@@ -122,7 +122,11 @@ describe('[X8-03] every condition is checked in MAIN, with no side effect, and a
     ['the queue store is missing', 'CG-SEND-HOST', (live) => void live.live.stores.delete('pendingMessages')],
     ['the page has no fetch', 'CG-SEND-RECEIPT', (live) => void ((live.win as { fetch?: unknown }).fetch = undefined)],
     ['the account is bound to another creator', 'CG-SEND-PERMISSION', (live) => live.live.set(['accounts'], [{ id: 1001, platformAccountId: '3999' }])],
-    ['the role cannot send messages', 'CG-SEND-PERMISSION', (live) => live.live.set(['userPermissions'], ['of_block_message_sending'])],
+    ['the role cannot send messages', 'CG-SEND-PERMISSION', (live) => live.live.set(['userPermissions'], { codes: ['of_block_message_sending'], isOwner: false })],
+    ['the role cannot send messages (the bare list of ChatSpace ≤ 0.395.0)', 'CG-SEND-PERMISSION', (live) => live.live.set(['userPermissions'], ['of_block_message_sending'])],
+    ['the role is not a list of codes', 'CG-SEND-PERMISSION', (live) => live.live.set(['userPermissions'], { codes: null, isOwner: true })],
+    ['the role holds a code that is not a string', 'CG-SEND-PERMISSION', (live) => live.live.set(['userPermissions'], [17])],
+    ['the role says the owner in a way ChatSpace does not', 'CG-SEND-PERMISSION', (live) => live.live.set(['userPermissions'], { codes: [], isOwner: 'yes' })],
     ['the target is the open chat', 'CG-SEND-ACTIVE-CHAT', (live) => void (live.live.route = { name: 'chat', acc: ACC, fan: FAN })],
     ['the fan is blocked', 'CG-SEND-FAN', (live) => live.live.set(['fansMap', ACC], { [FAN]: { isBlocked: true, canReceiveMessages: true, isRestricted: false } })],
     [
@@ -175,6 +179,15 @@ describe('[X8-03] every condition is checked in MAIN, with no side effect, and a
     const anyway = { ...live.request(5), checkpoint: req.checkpoint, acceptFreshness: true as const };
     expect(live.preflight(anyway)).toEqual({ ok: true });
     expect(live.commit(anyway)).toMatchObject({ state: 'nativeEnqueued' });
+    expect(live.queue.sends).toHaveLength(1);
+  });
+
+  it('the owner keeps Send whatever the role says, as ChatSpace’s own chat view does (§6.7.4 п. 8)', () => {
+    const live = start();
+    live.live.set(['userPermissions'], { codes: ['of_block_message_sending'], isOwner: true });
+    const req = live.request(14);
+    expect(live.preflight(req)).toEqual({ ok: true });
+    expect(live.commit(req).state).toBe('nativeEnqueued');
     expect(live.queue.sends).toHaveLength(1);
   });
 
@@ -256,6 +269,17 @@ describe('[X8-03] one attempt, one queue call (§6.7.7)', () => {
     live.calls[0]?.respond(200, { id: '8001' });
     expect(await waiting).toMatchObject({ state: 'nativeEnqueued' });
     expect(live.queue.sends.map((send) => send['chatId'])).toEqual(['2200', '2201']);
+  });
+
+  it('the role loses Send while the click waits for the queue: held, nothing more reaches it', async () => {
+    const live = start();
+    expect(live.commit(live.request(42, { fan: '2200' })).state).toBe('nativeEnqueued');
+    const waiting = live.commitLater(live.request(43, { fan: '2201' }));
+    live.live.set(['userPermissions'], { codes: ['of_block_message_sending'], isOwner: false });
+    await live.settle();
+    live.calls[0]?.respond(200, { id: '8001' });
+    expect(await waiting).toEqual({ state: 'held', code: 'CG-SEND-PERMISSION' });
+    expect(live.queue.sends.map((send) => send['chatId'])).toEqual(['2200']);
   });
 
   it('an attempt that may have reached the queue is never forgotten: its command after 300 others gets the first answer, not a second queue call', async () => {

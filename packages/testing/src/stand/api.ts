@@ -95,8 +95,9 @@ export async function handleApi(context: ApiContext, request: IncomingMessage, r
     sendJson(response, 200, { items: state.dataset.accounts.filter((account) => !state.hiddenAccounts.has(account.id)).map(rawAccount) });
     return log(200);
   }
-  if (method === 'GET' && route === 'user/permissions') {
-    sendJson(response, 200, { status: 'ok', data: state.permissions });
+  // ChatSpace 0.397.1+ reads the role's codes here (≤ 0.395.0: `GET api/user/permissions`); `isOwner` comes from the session.
+  if (method === 'GET' && route === 'v0/users/me/permissions') {
+    sendJson(response, 200, { items: state.permissions });
     return log(200);
   }
   if (method === 'GET' && route.startsWith('v0/copilot/')) await state.mimicReleased();

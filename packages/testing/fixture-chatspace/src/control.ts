@@ -10,7 +10,7 @@ import { isOwner, isSignedIn } from './net/auth';
 import { socket, socketState } from './net/socket';
 import { useQueryCache } from './query/cache';
 import type { FansMap } from './query/model';
-import { keys, optionsForKey } from './query/queries';
+import { keys, optionsForKey, type UserPermissions } from './query/queries';
 import { holdObserver, releaseObserver } from './query/use-query';
 import { useChatsStore } from './stores/chats';
 import { useComposerTranslator } from './stores/composer';
@@ -153,7 +153,7 @@ export function installControl(nav: Navigation): { readonly markReady: () => voi
     setPermissions: async (permissions, owner) => {
       await control('/__stand/state', { permissions, ...(owner !== undefined ? { owner } : {}) });
       if (owner !== undefined) isOwner.value = owner;
-      cache.setQueryData(keys.userPermissions(), [...permissions]);
+      cache.setQueryData<UserPermissions>(keys.userPermissions(), { codes: [...permissions], isOwner: isOwner.value });
     },
     setUpload: (patch) => {
       env.upload = { ...env.upload, ...patch };

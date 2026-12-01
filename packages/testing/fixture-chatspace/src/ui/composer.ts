@@ -55,7 +55,7 @@ import { isOwner } from '../net/auth';
 import { api } from '../net/http';
 import { useQueryCache } from '../query/cache';
 import type { FansMap } from '../query/model';
-import { keys } from '../query/queries';
+import { keys, type UserPermissions } from '../query/queries';
 import { useComposerTranslator, useOfComposerInsert } from '../stores/composer';
 import { isMimicTakeover, usePendingMessages, type QueueInput } from '../stores/pending-messages';
 import { draftKey, loadDraft, persistDraft, textToParagraph, vComposerBridge, type DraftBody, type DraftMedium } from './bridge';
@@ -140,7 +140,7 @@ const OfComposer = defineComponent({
     const translator = useComposerTranslator();
     const inserts = useOfComposerInsert();
     const settings = translator.getAccountSettings(props.accountId);
-    const nativeTranslatorOwner = computed(() => (cache.getQueryData<string[]>(keys.userPermissions()) ?? []).includes('om_message_translator'));
+    const nativeTranslatorOwner = computed(() => (cache.getQueryData<UserPermissions>(keys.userPermissions())?.codes ?? []).includes('om_message_translator'));
 
     const root = ref<HTMLElement | null>(null);
     const slot = ref<HTMLElement | null>(null);
@@ -165,7 +165,7 @@ const OfComposer = defineComponent({
     };
 
     // ── files: the drop zone, the uploads, the draft's media (1.47.0) ──
-    const canUpload = computed(() => (cache.getQueryData<string[]>(keys.userPermissions()) ?? []).some((permission) => UPLOAD_PERMISSIONS.includes(permission)));
+    const canUpload = computed(() => (cache.getQueryData<UserPermissions>(keys.userPermissions())?.codes ?? []).some((permission) => UPLOAD_PERMISSIONS.includes(permission)));
     const uploading = ref<UploadingFile[]>([]);
     /** Drags with a file over the root (in minus out): ChatSpace's drop overlay shows while there is one. */
     const dragging = ref(0);
@@ -514,7 +514,10 @@ const ConversationComposer = defineComponent({
   },
   setup(props) {
     const cache = useQueryCache();
-    const roleBlocked = computed(() => (cache.getQueryData<string[]>(keys.userPermissions()) ?? []).includes(ROLE_CANNOT_SEND) && !isOwner.value);
+    const roleBlocked = computed(() => {
+      const role = cache.getQueryData<UserPermissions>(keys.userPermissions());
+      return (role?.codes ?? []).includes(ROLE_CANNOT_SEND) && !(role?.isOwner ?? isOwner.value);
+    });
     const fan = computed(() => cache.getQueryData<FansMap>(keys.fansMap(props.accountId))?.[props.chatId]);
     const canReceive = computed(() => fan.value?.canReceiveMessages !== false);
     const loaded = (key: readonly string[]): boolean => {
