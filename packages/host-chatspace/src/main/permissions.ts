@@ -13,7 +13,13 @@ export interface RolePermissions {
   readonly isOwner: boolean;
 }
 
-const isStringArray = (list: unknown): list is string[] => Array.isArray(list) && list.every((item) => typeof item === 'string');
+const isStringArray = (list: unknown): list is string[] => {
+  if (!Array.isArray(list)) return false;
+  for (let i = 0; i < list.length; i += 1) {
+    if (typeof list[i] !== 'string') return false;
+  }
+  return true;
+};
 
 /** The role read from `["userPermissions"]`; null — not there, or not either shape ChatSpace keeps. */
 export function rolePermissions(value: unknown): RolePermissions | null {
