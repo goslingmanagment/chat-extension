@@ -145,11 +145,14 @@ export function compareWords(sale: ReportSale, look: SaleLook | null): { readonl
   return { page: sale.pageLabel, rest: [saleWords(sale, look), saleMark(sale, look)].filter((part) => part !== '').join(', ') };
 }
 
+/** The not-found line alone: a find of a sale this build cannot read is answered with it, never left unanswered. */
+export const NOT_FOUND_WORDS = 'Строка на сайте не найдена';
+
 /** The bar when the row is not on the site: «Строка на сайте не найдена: 22:30, $48, Viggo». Never a similar row. Pure. */
 export function notFoundWords(sale: ReportSale): string {
   const fan = sale.fanName ?? sale.fanHandle ?? '';
   const parts = [timeOf(sale.occurredAt), formatMills(sale.netMills), fan].filter((part) => part !== '');
-  return `Строка на сайте не найдена: ${parts.join(', ')}`;
+  return `${NOT_FOUND_WORDS}: ${parts.join(', ')}`;
 }
 
 /** The bar when the sale's page has no tab here: «Откройте вкладку Mia-2, строка найдётся сама». Pure. */

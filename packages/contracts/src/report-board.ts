@@ -123,7 +123,8 @@ export type ReportPulse = z.infer<typeof ReportPulseSchema>;
 
 /** A sale «show on the site» asks for (`find`), as the board holds it. */
 export const ReportSaleSchema = z.object({
-  transactionId: HubIntIdSchema,
+  /** Hub's id of the sale; null — a row «Нет в Hub» (the site showed it, Hub holds none): found by its platform id. */
+  transactionId: z.nullable(HubIntIdSchema),
   pageLabel: PageLabelSchema,
   /** `fansly` or `onlyfans`. */
   platform: z.string().check(z.maxLength(16)),

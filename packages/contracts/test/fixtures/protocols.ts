@@ -267,7 +267,8 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
     res: { valid: [{ status: 200, body: '{}' }, { error: 'refused' }, { error: 'signed_out' }], invalid: [{ status: 200 }, { error: 'other' }] },
   },
   'report.find': {
-    req: { valid: [{ sale: SALE }], invalid: [{ sale: { ...SALE, transactionId: 'x' } }, {}] },
+    // A row «Нет в Hub» has no Hub id: it is found on the site by its platform id.
+    req: { valid: [{ sale: SALE }, { sale: { ...SALE, transactionId: null, kind: 'message_purchase' } }], invalid: [{ sale: { ...SALE, transactionId: 'x' } }, { sale: { ...SALE, transactionId: 0 } }, {}] },
     res: { valid: [{ where: 'here' }, { where: 'tab' }, { where: 'none' }], invalid: [{ where: 'elsewhere' }] },
   },
   'report.statement': {
@@ -1029,7 +1030,7 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
     invalid: [{ command: { kind: 'surface', surface: 'coach' } }, { command: { kind: 'chat', fan: IDS.fan } }, { command: { kind: 'surface', surface: 'spenders' }, actionToken: 'x'.repeat(32) }, {}],
   },
   'report.changed': { valid: [{ report: null }, { report: { shiftId: 41, phase: 'draft', needsMe: false } }], invalid: [{}, { report: { needsMe: 'yes' } }] },
-  'report.find': { valid: [{ sale: SALE }], invalid: [{ sale: null }] },
+  'report.find': { valid: [{ sale: SALE }, { sale: { ...SALE, transactionId: null } }], invalid: [{ sale: null }] },
   'report.statement': { valid: [{ pages: ['lora-of'] }], invalid: [{ pages: 'lora-of' }] },
   'greet.start': { valid: [{ pageId: 11, fanRef: IDS.fan }], invalid: [{ pageId: 11 }, { pageId: 11, fanRef: IDS.fan, actionToken: 'x'.repeat(32) }] },
 };

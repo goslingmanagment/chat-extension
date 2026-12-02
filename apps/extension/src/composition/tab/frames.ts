@@ -21,7 +21,10 @@
 //   prototype's highlight) and the bar says «Сверка: …»; another tab of that page — the background brings it forward
 //   and it does the same there; none — the board stays and gets «Откройте вкладку <страница>, строка найдётся сама»
 //   (`found`), and the find waits for that tab. Not found — «Строка на сайте не найдена: 22:30, $48, Viggo» in the
-//   bar: never a similar row.
+//   bar: never a similar row. A row «Нет в Hub» has no Hub id (`transactionId: null`): it is found by its platform id
+//   all the same. The board hides itself when it asks (its own guess): where it stays, `show` comes before `found`, so
+//   the words reach it at once; a sale this build cannot read is answered «Строка на сайте не найдена», never silence.
+//   An answer that comes after a reset (another sign-in) is the old person's: it shows nothing.
 // - `copy` — the text to the clipboard (the click in the frame activates this page too); `copy:result`.
 // - `statement` — the OnlyFans statements of these pages read again (ChatSpace's tabs of them ask their poll now).
 // - `done` (a form) — it recorded the custom or asked the question: the window goes, the fan panel reads the card again.
@@ -41,7 +44,7 @@ import {
   type WorkboardLauncherScreen,
 } from '@cg/contracts/report-board';
 import type { ColorScheme, ValueSignal } from '@cg/contracts/vm';
-import { compareWords, notFoundWords, openTabWords, salesWords, type SaleLook } from '@cg/core/domain/report-board';
+import { NOT_FOUND_WORDS, compareWords, notFoundWords, openTabWords, salesWords, type SaleLook } from '@cg/core/domain/report-board';
 import { createFrameHost, createRowHighlight, type FrameBarView, type FrameHost } from '@cg/host-kit/isolated/frame-host';
 import type { ShadowRootRegistry } from '@cg/host-kit/isolated/shadow-registry';
 import type { TabRpcClient } from '@cg/platform';
@@ -112,6 +115,11 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
   const highlight = createRowHighlight(doc, env.tokens, () => env.scheme.value, env.pageLayer);
   /** The launcher's screens made in this tab (a form is `formNow`, never kept). */
   const hosts = new Map<WorkboardFrameScreen, FrameHost>();
+  /**
+   * The sign-in the screens are made for: `reset` (another person, or nobody) and `dispose` move it on. An answer asked
+   * for an older one (the origin, a find, a row looked for) changes nothing: it is the old person's.
+   */
+  let generation = 0;
   let origin: string | null = null;
   let state: ReportState | null = null;
   /** The compare line: a sale framed (or looked for) on the site, or a plain line; null — none. */
@@ -176,7 +184,10 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
 
   const originOf = async (): Promise<string | null> => {
     if (origin !== null) return origin;
+    const asked = generation;
     const answer = await request('report.state', {}).catch(() => null);
+    // Asked for the sign-in before this one: its origin is not kept for this one.
+    if (asked !== generation) return null;
     const found = (answer?.payload as { readonly origin?: unknown } | undefined)?.origin;
     origin = typeof found === 'string' && /^https?:\/\/[^/]+$/.test(found) ? found : null;
     return origin;
@@ -191,6 +202,7 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
   };
 
   const findHere = async (sale: ReportSale): Promise<void> => {
+    const asked = generation;
     watch();
     // The row is looked for on the site: «Кастомы» over it folds (it stays loaded; its row brings it back).
     hosts.get('customs')?.hide();
@@ -199,7 +211,8 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
     compare = { page: words.page, rest: words.rest };
     drawBar();
     const row = env.findRow === undefined ? null : await env.findRow(sale).catch(() => null);
-    if (compared !== sale) return;
+    // Another find took its place, or another person signed in meanwhile: this row is not theirs to see.
+    if (compared !== sale || asked !== generation) return;
     const notFound = notFoundWords(sale);
     if (row === null) {
       highlight.clear();
@@ -269,10 +282,20 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
         return;
       case 'find': {
         const parsed = ReportSaleSchema.safeParse(message['sale']);
-        if (!parsed.success) return;
+        if (!parsed.success) {
+          // A sale this build cannot read: the board, which hid itself when it asked, hears so at once.
+          const id = (message['sale'] as { readonly transactionId?: unknown } | null | undefined)?.transactionId;
+          frame.post({ t: 'show' });
+          frame.post({ t: 'found', transactionId: typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : null, ok: false, words: NOT_FOUND_WORDS });
+          return;
+        }
         const sale = parsed.data;
+        // The answer is this frame's for this sign-in: after a reset the frame is gone and the sale is the old person's.
+        const asked = generation;
+        const current = (): boolean => asked === generation && hosts.get(screen) === frame;
         void request('report.find', { sale }).then(
           (answer) => {
+            if (!current()) return;
             const where = (answer.payload as { readonly where?: unknown } | undefined)?.where;
             if (where === 'here' || !answer.ok) {
               collapse(screen);
@@ -283,11 +306,14 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
               highlight.clear();
               collapse(screen);
             } else {
-              // No tab of that page here: the board stays and says so (the bar stands only on a list of sales).
+              // No tab of that page here: the board stays and says so (the bar stands only on a list of sales). It hid
+              // itself when it asked: `show` first, so the words reach it now, not at its next open.
+              frame.post({ t: 'show' });
               frame.post({ t: 'found', transactionId: sale.transactionId, ok: false, words: openTabWords(sale.pageLabel) });
             }
           },
           () => {
+            if (!current()) return;
             collapse(screen);
             void findHere(sale);
           },
@@ -335,8 +361,10 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
   const host = async (screen: WorkboardLauncherScreen): Promise<FrameHost | null> => {
     const made = hosts.get(screen);
     if (made !== undefined) return made;
+    const asked = generation;
     const frameOrigin = await originOf();
-    if (frameOrigin === null) return null;
+    // No origin, or another sign-in came while it was asked: nothing is made for the old one.
+    if (frameOrigin === null || asked !== generation) return null;
     const again = hosts.get(screen);
     if (again !== undefined) return again;
     const frame = createFrameHost({
@@ -454,6 +482,7 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
       void findHere(sale);
     },
     reset() {
+      generation += 1;
       openAsked += 1;
       formAsked += 1;
       endForm(false);
@@ -477,6 +506,7 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
       for (const frame of hosts.values()) frame.inset(left);
     },
     dispose() {
+      generation += 1;
       clearInterval(watching);
       offScheme();
       highlight.clear();
