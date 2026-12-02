@@ -235,8 +235,8 @@ export function deletedMessagesSurface(client: DeletedMessagesClient, texts: Rea
     .cg-dm__mark:hover, .cg-dm__mark[aria-expanded='true'] { color: var(--cg-accent); }
     .cg-dm__mark:focus-visible { outline: 2px solid var(--cg-focus); outline-offset: 1px; }
     .cg-dm__mark svg { flex: none; }
-    /* A cramped header (header-slot.ts): the bin and the count stay, the word is the button's label. */
-    :host([data-fit='compact']) .cg-dm__word { display: none; }
+    /* A cramped header (header-slot.ts): the bin and the count stay, the word only for a reader (and in the card). */
+    :host([data-fit='compact']) .cg-dm__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .cg-dm__count {
       min-width: 14px; height: 14px; padding: 0 4px; box-sizing: border-box; border-radius: var(--cg-r-pill);
       background: var(--cg-chip); box-shadow: inset 0 0 0 1px var(--cg-rule-2); color: var(--cg-ink-2);

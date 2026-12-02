@@ -67,8 +67,8 @@ export function registrationSurface(client: RegistrationClient, texts: Readonly<
     .cg-reg__button[aria-disabled='true'] { cursor: progress; }
     .cg-reg__button:not([aria-disabled='true']):hover { color: var(--cg-accent); }
     .cg-reg__button:focus-visible { outline: 2px solid var(--cg-focus); outline-offset: 1px; }
-    /* A cramped header (Fansly's header-slot.ts): the icon and the date stay, the word and the age go to the tooltip. */
-    :host([data-fit='compact']) .cg-reg__word, :host([data-fit='compact']) .cg-reg__age { display: none; }
+    /* A cramped header (Fansly's header-slot.ts): the icon and the date stay; the word and the age only for a reader. */
+    :host([data-fit='compact']) .cg-reg__word, :host([data-fit='compact']) .cg-reg__age { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .cg-reg svg { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
   `,
       },
