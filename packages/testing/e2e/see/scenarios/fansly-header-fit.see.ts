@@ -9,7 +9,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { browser } from '@wdio/globals';
+import { $, browser } from '@wdio/globals';
 
 import { callFansly } from '../../support/fansly-stand';
 import { around, scenario, type See } from '../kit';
@@ -123,6 +123,16 @@ scenario(
       await step(s, fits, 'hour-620-light');
       await column(900);
       await step(s, fits, 'hour-900-light');
+      // A click on «📅» in a cramped header: the date it reveals is wider, and the item under the pointer keeps its
+      // place while others give way (it never hides under the cursor).
+      await callFansly('setTheme', 'dark');
+      await column(620);
+      await s.wait(300);
+      const registration = $('[data-host="header-slot"][data-header-order="20"]');
+      await registration.shadow$('.cg-reg__button').click();
+      await browser.waitUntil(async () => registration.shadow$('.cg-reg__value').isExisting(), { timeout: 15_000, timeoutMsg: 'no date revealed' });
+      await s.wait(400);
+      await step(s, fits, 'registration-620');
     } finally {
       writeFileSync(join(s.out, 'fit.json'), `${JSON.stringify(fits, null, 2)}\n`);
     }

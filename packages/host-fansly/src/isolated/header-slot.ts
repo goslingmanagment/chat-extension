@@ -31,7 +31,7 @@ interface Slot {
 
 const outerWidth = (element: Element): number => {
   const style = getComputedStyle(element);
-  if (style.position === 'absolute' || style.position === 'fixed') return 0;
+  if (style.display === 'none' || style.position === 'absolute' || style.position === 'fixed') return 0;
   return element.getBoundingClientRect().width + (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
 };
 
@@ -85,7 +85,8 @@ export function createHeaderSlots(doc: Document, registry: ShadowRootRegistry) {
 
   /**
    * What each item shows in the room there is now. Each pass measures every item with its words and in its short form
-   * (one synchronous pass, nothing painted in between), so the decision never depends on the form it had before.
+   * (one synchronous pass, nothing painted in between), so the decision never depends on the form it had before, but
+   * for the item the person points at or works in: it keeps its form (a date revealed by a click stays in view).
    */
   const fit = (): void => {
     if (row === null || !row.isConnected || strip.parentElement !== row) return;
@@ -95,19 +96,30 @@ export function createHeaderSlots(doc: Document, registry: ShadowRootRegistry) {
     if (room === null) {
       strip.style.removeProperty('max-width');
       for (const slot of list) if (slot.mode !== 'full') setMode(slot, (slot.mode = 'full'));
+      contents?.disconnect();
       return;
     }
     // One synchronous pass, nothing painted in between: every item whole, then the short ones short.
     for (const slot of list) setMode(slot, 'full');
     const full = list.map((slot) => outerWidth(slot.host));
     for (const slot of list) if (slot.fit.compact !== undefined) setMode(slot, 'compact');
-    const items: FitItem[] = list.map((slot, index) => ({ key: index, full: full[index] ?? 0, compact: slot.fit.compact === undefined ? null : outerWidth(slot.host), fit: slot.fit }));
+    const items: FitItem[] = list.map((slot, index) => {
+      const compact = slot.fit.compact === undefined ? null : outerWidth(slot.host);
+      const whole = full[index] ?? 0;
+      if (slot.mode === 'hidden' || !slot.host.matches(':hover, :focus-within')) return { key: index, full: whole, compact, fit: slot.fit };
+      // Kept as it is: what it takes now is its width in the form it has.
+      return { key: index, full: slot.mode === 'compact' && compact !== null ? compact : whole, compact, fit: slot.fit, keep: true };
+    });
     const modes = chooseFit(room, items);
     list.forEach((slot, index) => {
-      slot.mode = modes.get(index) ?? 'full';
+      if (items[index]?.keep !== true) slot.mode = modes.get(index) ?? 'full';
       setMode(slot, slot.mode);
     });
     strip.style.maxWidth = `${String(room)}px`;
+    // A hidden item draws nothing, so no size of it moves when its content does (a mark gone, notes cleared): its
+    // own tree is watched instead, until it shows again.
+    contents?.disconnect();
+    for (const slot of list) if (slot.mode === 'hidden') contents?.observe(slot.root, { childList: true, subtree: true, characterData: true });
   };
   const schedule = (): void => {
     if (frame !== 0 || view === null || typeof view.requestAnimationFrame !== 'function') return;
@@ -146,6 +158,7 @@ export function createHeaderSlots(doc: Document, registry: ShadowRootRegistry) {
         schedule();
       })
     : null;
+  const contents = typeof View?.MutationObserver === 'function' ? new View.MutationObserver(schedule) : null;
 
   /** The strip at the end of the row and our items in it, in order; a pass of `fit` in the next frame if any moved. */
   const place = (): void => {
@@ -211,6 +224,7 @@ export function createHeaderSlots(doc: Document, registry: ShadowRootRegistry) {
       row = null;
       resizes?.disconnect();
       children?.disconnect();
+      contents?.disconnect();
       if (frame !== 0) view?.cancelAnimationFrame(frame);
       frame = 0;
       for (const slot of slots.values()) { slot.unregister(); slot.host.remove(); }

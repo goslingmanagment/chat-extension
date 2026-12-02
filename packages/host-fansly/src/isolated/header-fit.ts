@@ -20,19 +20,24 @@ export interface FitItem {
   /** Its width in the short form, px; null — no short form. */
   readonly compact: number | null;
   readonly fit: HeaderFit;
+  /** Under the pointer or holding the focus: it keeps its form (a date just revealed never hides under the cursor). */
+  readonly keep?: boolean;
 }
 
-/** What each item shows in `room` px: everything whole while it fits, then the short forms, then items hidden. */
+/**
+ * What each item shows in `room` px: everything whole while it fits, then the short forms, then items hidden. An item
+ * kept (under the pointer, focused) and an empty one (nothing drawn yet, it takes no room) never change.
+ */
 export function chooseFit(room: number, items: readonly FitItem[]): ReadonlyMap<number, FitMode> {
   const modes = new Map<number, FitMode>(items.map((item) => [item.key, 'full']));
   let total = items.reduce((sum, item) => sum + item.full, 0);
-  const shortened = items.filter((item) => item.compact !== null && item.fit.compact !== undefined).sort((a, b) => (a.fit.compact ?? 0) - (b.fit.compact ?? 0));
+  const shortened = items.filter((item) => item.compact !== null && item.fit.compact !== undefined && item.keep !== true).sort((a, b) => (a.fit.compact ?? 0) - (b.fit.compact ?? 0));
   for (const item of shortened) {
     if (total <= room) return modes;
     modes.set(item.key, 'compact');
     total -= item.full - (item.compact ?? item.full);
   }
-  for (const item of [...items].sort((a, b) => a.fit.hide - b.fit.hide)) {
+  for (const item of [...items].filter((each) => each.keep !== true && each.full > 0).sort((a, b) => a.fit.hide - b.fit.hide)) {
     if (total <= room) return modes;
     total -= modes.get(item.key) === 'compact' ? (item.compact ?? item.full) : item.full;
     modes.set(item.key, 'hidden');

@@ -32,4 +32,10 @@ describe('chooseFit', () => {
     expect(shown(91)).toEqual({ 5: 'hidden', 10: 'hidden', 20: 'hidden', 25: 'hidden', 30: 'full', 40: 'hidden' });
     expect(Object.values(shown(0)).every((mode) => mode === 'hidden')).toBe(true);
   });
+
+  it('never hides or shortens the item under the pointer, nor an empty one', () => {
+    const items = all.map((item) => (item.key === 20 ? { ...item, keep: true } : item.key === 25 ? { ...item, full: 0 } : item));
+    const modes = Object.fromEntries(chooseFit(0, items));
+    expect(modes).toMatchObject({ 20: 'full', 25: 'full', 5: 'hidden', 30: 'hidden' });
+  });
 });
