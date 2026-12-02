@@ -63,7 +63,7 @@ export function NotesButton({ client, texts, look = 'row' }: { readonly client: 
         }}
       >
         <NoteIcon />
-        <span>{copy.button}</span>
+        <span class="cg-nb__word">{copy.button}</span>
         {view.count !== null && view.count > 0 ? <span class="cg-nb__count">{view.count}</span> : null}
       </button>
     </span>

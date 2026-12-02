@@ -173,14 +173,24 @@ app-account-avatar { position: relative; display: inline-block; width: 40px; hei
 app-messages-default-conversation-route { flex: 1; display: flex; align-items: center; justify-content: center; }
 
 app-messages-conversation-route { flex: 1; position: relative; display: flex; flex-direction: column; overflow: hidden; }
-.message-content-header { flex: 0 0 auto; display: flex; align-items: center; height: 56px; box-sizing: border-box; padding: 0 1em; border-bottom: 1px solid var(--border-color); position: relative; z-index: 2; }
+/*
+ * Fansly's own header rules (app-messages-conversation-route, main:75198; live 2026-12-03): one line that never wraps
+ * (`nowrap`), the contact block may shrink but the `.flex-col` around it may not (no `min-width: 0`), so whatever the
+ * sub-row holds widens the left part and «•••» goes past the route's `overflow: hidden` edge.
+ */
+.message-content-header { flex: 0 0 auto; display: flex; align-items: center; height: 56px; box-sizing: border-box; padding: 0 1em; border-bottom: 1px solid var(--border-color); position: relative; z-index: 2; white-space: nowrap; font-size: 14px; }
 .message-content-header .back-button { display: none; }
 .back-button-always { cursor: pointer; margin-right: 0.5em; }
-.message-content-header-avatar { margin-right: 0.5em; }
-.content-header-sub-row { gap: 0.25em; }
+.message-content-header-avatar { flex: 0 0 auto; margin-right: 0.5em; }
+.message-content-header-contact { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; font-weight: bold; }
+.content-header-sub-row { margin-top: 2px; font-weight: normal; }
+.content-header-sub-row .divider { margin: 0 0.5em; }
 .username-wrapper { color: inherit; text-decoration: none; }
 .user-name { margin-left: 0.25em; color: var(--dark-blue-1); font-size: 0.875em; }
-.more-dropdown { cursor: pointer; }
+.more-dropdown { cursor: pointer; flex: 0 0 auto; margin-left: 0.5em; }
+/* «•••» drawn without Fansly's icon font: three dots in a 32 px hit area, as Fansly's `navigation-icon`. */
+.more-dropdown .navigation-icon { display: flex; align-items: center; justify-content: center; gap: 3px; width: 32px; height: 32px; color: var(--dark-blue-1); }
+.more-dropdown .fa-circle { display: block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 .dropdown-list { display: none; }
 
 app-group-message-container.message-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; z-index: 1; min-height: 0; }

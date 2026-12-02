@@ -21,12 +21,9 @@ import { deletedMessagesSurface } from '@cg/ui/hosts/fansly/deleted';
 import { mountKitSurface, type KitMount } from '@cg/ui/kit';
 
 import type { SiteAppEnv } from '../../adapter';
+import { HEADER_ITEMS } from './header-items';
 import { fanslyRequest } from './requests';
 
-/** The header's order of the mark: after «Заметки» (10), «Регистрация» (20) and the fan's marks (30). */
-const DELETED_ORDER = 40;
-/** The chat's length: right after «Регистрация» (20), the fan's two dates side by side; before the warnings. */
-const CHAT_LENGTH_ORDER = 25;
 /** Above the background's own wait for the hub. */
 const DELETED_TIMEOUT_MS = 30_000;
 
@@ -76,7 +73,7 @@ export function startFanslyDeleted(env: SiteAppEnv<FanslyPort>): () => void {
     report();
     const on = allowed() && client.view().total > 0;
     if (on && slot === null) {
-      slot = host.header.mount(DELETED_ORDER);
+      slot = host.header.mount(HEADER_ITEMS.deleted.order, HEADER_ITEMS.deleted.fit);
       mount = mountKitSurface('header-slot' as MountSurfaceKind, slot.root, env.deps, deletedMessagesSurface(client, DELETED_TEXTS), { report: env.report });
     } else if (!on && slot !== null) {
       mount?.unmount();
@@ -86,7 +83,7 @@ export function startFanslyDeleted(env: SiteAppEnv<FanslyPort>): () => void {
     }
     const chatOn = allowed() && client.chat.view() !== null;
     if (chatOn && chatSlot === null) {
-      chatSlot = host.header.mount(CHAT_LENGTH_ORDER);
+      chatSlot = host.header.mount(HEADER_ITEMS.chatLength.order, HEADER_ITEMS.chatLength.fit);
       chatMount = mountKitSurface('header-slot' as MountSurfaceKind, chatSlot.root, env.deps, chatLengthSurface(client.chat, CHAT_LENGTH_TEXTS), { report: env.report });
     } else if (!chatOn && chatSlot !== null) {
       chatMount?.unmount();

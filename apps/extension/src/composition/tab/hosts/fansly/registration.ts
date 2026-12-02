@@ -7,6 +7,7 @@ import type { FanslyPort } from '@cg/host-fansly/isolated';
 import { mountKitSurface, type KitMount } from '@cg/ui/kit';
 import { registrationSurface } from '@cg/ui/hosts/fansly/registration';
 import type { SiteAppEnv } from '../../adapter';
+import { HEADER_ITEMS } from './header-items';
 import { fanslyRequest } from './requests';
 
 export function startFanslyRegistration(env: SiteAppEnv<FanslyPort>): () => void {
@@ -38,7 +39,7 @@ export function startFanslyRegistration(env: SiteAppEnv<FanslyPort>): () => void
   const sync = (): void => {
     if (env.life.aborted) return;
     if (allowed() && slot === null) {
-      slot = host.header.mount(20); // after «Заметки» (10)
+      slot = host.header.mount(HEADER_ITEMS.registration.order, HEADER_ITEMS.registration.fit);
       mount = mountKitSurface('header-slot' as MountSurfaceKind, slot.root, env.deps, registrationSurface(client, REGISTRATION_TEXTS, REGISTRATION_I18N), { report: env.report });
     } else if (!allowed() && slot !== null) {
       mount?.unmount(); mount = null; slot.remove(); slot = null;

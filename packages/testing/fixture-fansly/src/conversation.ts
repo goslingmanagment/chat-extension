@@ -31,7 +31,18 @@ const headerName = (account: Account | undefined): string => {
   return name.length > HEADER_NAME_MAX ? `${name.substring(0, HEADER_NAME_MAX)}...` : name;
 };
 
-const STATUS_TEXT: Readonly<Record<1 | 2 | 3, string>> = { 1: 'Active now', 2: 'Away', 3: 'Offline' };
+/**
+ * The sub-row's status line in Fansly's words (main:74664-74705): online (1) by the minutes since the fan was last seen,
+ * away (2) «Last seen today», offline (3) an empty line with no divider. «Last seen less than an hour ago» is the
+ * longest, the one that pushed «•••» out of the header (2026-12-03).
+ */
+const statusText = (status: 1 | 2 | 3, minutes: number): string => {
+  if (status === 3) return '';
+  if (status === 2) return 'Last seen today';
+  if (minutes < 2) return 'Active Now';
+  if (minutes <= 15) return `Last seen ${String(minutes)} minutes ago`;
+  return minutes < 60 ? 'Last seen less than an hour ago' : 'Last seen over an hour ago';
+};
 
 interface HeaderView extends View {
   refresh(): void;
@@ -214,7 +225,7 @@ export class ConversationRoute {
     setAttr(contact.link, 'href', `/${partner?.username ?? ''}`);
     const status = this.group?.status ?? 4;
     const line = contact.statusIf.update(status !== 4);
-    if (line !== null && status !== 4) setText(line.text, STATUS_TEXT[status]);
+    if (line !== null && status !== 4) setText(line.text, statusText(status, this.group?.lastSeenMinutes ?? 0));
     contact.dividerIf.update(status === 1 || status === 2);
   }
 

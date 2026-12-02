@@ -17,10 +17,9 @@ import { fanMarksSurface } from '@cg/ui/hosts/fansly/fan-marks';
 import { mountKitSurface, type KitMount } from '@cg/ui/kit';
 
 import type { SiteAppEnv } from '../../adapter';
+import { HEADER_ITEMS } from './header-items';
 import { fanslyRequest } from './requests';
 
-/** The header's order of the marks: after «Заметки» (10) and «Регистрация» (20). */
-const FAN_MARKS_ORDER = 30;
 /** Above the background's own wait for the hub. */
 const FAN_MARKS_TIMEOUT_MS = 30_000;
 
@@ -59,7 +58,7 @@ export function startFanslyFanMarks(env: SiteAppEnv<FanslyPort>): () => void {
     const view = client.view();
     const on = allowed() && (view.lists !== null || view.posts.length > 0 || view.otherPages.length > 0 || view.gone !== null);
     if (on && slot === null) {
-      slot = host.header.mount(FAN_MARKS_ORDER);
+      slot = host.header.mount(HEADER_ITEMS.marks.order, HEADER_ITEMS.marks.fit);
       mount = mountKitSurface('header-slot' as MountSurfaceKind, slot.root, env.deps, fanMarksSurface(client, FAN_MARKS_TEXTS), { report: env.report });
     } else if (!on && slot !== null) {
       mount?.unmount();

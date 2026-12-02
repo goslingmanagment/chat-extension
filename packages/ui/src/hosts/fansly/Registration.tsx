@@ -39,13 +39,13 @@ export function registrationSurface(client: RegistrationClient, texts: Readonly<
         {at === null ? (
           <button type="button" class="cg-reg__button" aria-disabled={loading ? 'true' : undefined} title={copy.hint} onClick={() => void client.reveal()}>
             <CalendarIcon />
-            <span>{loading ? copy.loading : view.state === 'failed' ? copy.failed : copy.label}</span>
+            <span class="cg-reg__word">{loading ? copy.loading : view.state === 'failed' ? copy.failed : copy.label}</span>
           </button>
         ) : (
           <span class="cg-reg__value" title={format.time(at, i18n.language)}>
             <CalendarIcon />
             <span>{format.date(at, i18n.language)}</span>
-            <span>· {format.age(at, now(), i18n.language)}</span>
+            <span class="cg-reg__age">· {format.age(at, now(), i18n.language)}</span>
           </span>
         )}
         {view.error === null ? null : <span class="cg-reg__error">· {i18n.t(cgTitleKey(view.error.code) as I18nKey)}</span>}
@@ -67,6 +67,8 @@ export function registrationSurface(client: RegistrationClient, texts: Readonly<
     .cg-reg__button[aria-disabled='true'] { cursor: progress; }
     .cg-reg__button:not([aria-disabled='true']):hover { color: var(--cg-accent); }
     .cg-reg__button:focus-visible { outline: 2px solid var(--cg-focus); outline-offset: 1px; }
+    /* A cramped header (Fansly's header-slot.ts): the icon and the date stay; the word and the age only for a reader. */
+    :host([data-fit='compact']) .cg-reg__word, :host([data-fit='compact']) .cg-reg__age { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .cg-reg svg { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
   `,
       },

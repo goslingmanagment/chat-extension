@@ -36,12 +36,11 @@ import { mountKitSurface, type KitMount } from '@cg/ui/kit';
 
 import type { SiteAppEnv } from '../../adapter';
 import { overlayRoot } from '../../surfaces';
+import { HEADER_ITEMS } from './header-items';
 import { fanslyRequest } from './requests';
 
 /** Above the background's own wait for Fansly (30 s, fansly-api) and for its module. */
 export const NOTES_REQUEST_TIMEOUT_MS = 45_000;
-/** The header's order of «Заметки»: before «Регистрация» (20), the owner's order of 2026-10-27. */
-const NOTES_ORDER = 10;
 /** The panel's typing: never a line of the chatter's log. */
 const TYPING: ReadonlySet<NotesAction['type']> = new Set(['input', 'field-input', 'quick-input', 'name-input']);
 
@@ -222,7 +221,7 @@ export function startFanslyNotes(env: SiteAppEnv<FanslyPort>): () => void {
     if (env.life.aborted) return;
     const on = allowed();
     if (on && slot === null) {
-      slot = host.header.mount(NOTES_ORDER);
+      slot = host.header.mount(HEADER_ITEMS.notes.order, HEADER_ITEMS.notes.fit);
       button = mountKitSurface('header-slot' as MountSurfaceKind, slot.root, env.deps, notesButtonSurface(client, NOTES_TEXTS), { report: env.report });
     } else if (!on && slot !== null) {
       button?.unmount();
