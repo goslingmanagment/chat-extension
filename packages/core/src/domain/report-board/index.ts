@@ -32,9 +32,11 @@ export const FRAME_ALLOW_LISTS: Readonly<Record<WorkboardFrameScreen, readonly F
     { methods: ALL, path: '/api/v1/sale-claims/:claimId/answer' },
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
-  // «Записать кастом» (package R5): the board's own form records one order (`customOrderCreate`), nothing else.
+  // «Записать кастом» (package R5): the board's own form records one order (`customOrderCreate`), with «Принял» read
+  // among the page's chatters (`customOrderTakers`), nothing else.
   custom: [
     { methods: ['POST'], path: '/api/v1/custom-orders' },
+    { methods: ['GET'], path: '/api/v1/custom-orders/takers' },
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
   // «Спросить» (package R5): Workboard's question window asks one question about the fan (`teamQuestionAsk`).
@@ -43,21 +45,26 @@ export const FRAME_ALLOW_LISTS: Readonly<Record<WorkboardFrameScreen, readonly F
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
   // The launcher's «Кастомы»: Workboard's customs facts screen reads the board (`customOrdersBoard`), the given and the
-  // closed (`customOrdersDone`), the findings (`customFindingsList`), what changed by itself (`customOrderChanges`) and an
-  // order (`customOrder`), and takes a step of one (`customOrderAct`, a narrow session's steps: Hub decides). Exactly
-  // these paths: a finding's resolution needs the password, the page list stays off, a new order is the fan panel's.
+  // closed (`customOrdersDone`), the findings (`customFindingsList`), what changed by itself (`customOrderChanges`), an
+  // order (`customOrder`) and «Принял» of one (`customOrderTakers`), and takes a step of one (`customOrderAct`, a narrow
+  // session's steps: Hub decides). Exactly these paths: a finding's resolution needs the password, the page list stays
+  // off, a new order is the fan panel's.
   customs: [
     { methods: ['GET'], path: '/api/v1/custom-orders' },
     { methods: ['GET'], path: '/api/v1/custom-orders/done' },
     { methods: ['GET'], path: '/api/v1/custom-orders/findings' },
     { methods: ['GET'], path: '/api/v1/custom-orders/changes' },
+    { methods: ['GET'], path: '/api/v1/custom-orders/takers' },
     { methods: ['GET', 'POST'], path: '/api/v1/custom-orders/:code' },
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
 };
 
-/** A query string of plain characters only (no `#`, no second `?`, no spaces or quotes). */
-const QUERY = /^[A-Za-z0-9_.,~=&%:-]{0,400}$/;
+/**
+ * A query string of plain characters only (no `#`, no second `?`, no spaces or quotes): what the SDK's `URLSearchParams`
+ * writes passes whatever the value: a space is `+` there («Mia Free» is `Mia+Free`), `*` stays as it is.
+ */
+const QUERY = /^[A-Za-z0-9_.,~=&%:*+-]{0,400}$/;
 /** A path segment of plain characters: no dot segments, nothing encoded (an encoded slash or dot would hide one). */
 const SEGMENT = /^[A-Za-z0-9_-]{1,80}$/;
 const DIGITS = /^[1-9][0-9]{0,18}$/;
