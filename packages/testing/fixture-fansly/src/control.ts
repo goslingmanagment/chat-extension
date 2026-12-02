@@ -99,10 +99,10 @@ export function installControl(app: StandApp): { markReady(): void } {
       app.store.patch(groupId, { dmRulesUnmet: unmet });
       record('control', { op: 'setDmRulesUnmet', groupId, unmet });
     },
-    setStatus: (groupId, status) => {
+    setStatus: (groupId, status, minutes = 0) => {
       serverGroup(groupId).status = status;
       ask({ op: 'group', groupId, status });
-      app.store.patch(groupId, { status });
+      app.store.patch(groupId, { status, lastSeenMinutes: minutes });
     },
     setGallery: (open) => {
       const conversation = app.messages()?.conversation ?? null;

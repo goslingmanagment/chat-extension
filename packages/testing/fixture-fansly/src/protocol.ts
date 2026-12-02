@@ -210,8 +210,11 @@ export interface FanslyStandControl {
    */
   setPartners(groupId: string, count: number): void;
   setDmRulesUnmet(groupId: string, unmet: boolean): void;
-  /** The partner's online status (1 online, 2 away, 3 offline, 4 hidden): the sub-row's status line. */
-  setStatus(groupId: string, status: 1 | 2 | 3 | 4): void;
+  /**
+   * The partner's online status (1 online, 2 away, 3 offline, 4 hidden): the sub-row's status line. `minutes` — since
+   * the fan was last seen, for an online one (0 «Active Now», 20 «Last seen less than an hour ago»).
+   */
+  setStatus(groupId: string, status: 1 | 2 | 3 | 4, minutes?: number): void;
   /** Opens or closes the gallery of the open chat (as its «Gallery» icon and its back button do). */
   setGallery(open: boolean): void;
   /** The fan starts typing (socket 5/22): the typing line until 3.1 s pass without another, or the fan's message. */

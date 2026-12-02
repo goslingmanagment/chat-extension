@@ -23,11 +23,11 @@ import { pinHeaderSurface, pinStripSurface } from '@cg/ui/hosts/fansly/pins';
 import { mountKitSurface, type KitMount } from '@cg/ui/kit';
 
 import type { SiteAppEnv } from '../../adapter';
+import { HEADER_ITEMS } from './header-items';
 import { fanslyEvent, fanslyRequest } from './requests';
 
 /** The strip's place among the list's slots; the header's button is the first of our marks there. */
 const STRIP_ORDER = 10;
-const HEADER_ORDER = 5;
 /** Above the background's wait for its site's module (10 s, platform rpc-background `DEFAULT_SITE_WAIT_MS`). */
 const PINS_TIMEOUT_MS = 15_000;
 
@@ -107,7 +107,7 @@ export function startFanslyPins(env: SiteAppEnv<FanslyPort>): () => void {
     const { route } = host.current();
     const wantHeader = pins.active() && host.header.available() && route.name === 'chat' && route.conversationKind !== 'group';
     if (wantHeader && header === null) {
-      const slot = host.header.mount(HEADER_ORDER);
+      const slot = host.header.mount(HEADER_ITEMS.pin.order, HEADER_ITEMS.pin.fit);
       header = { slot, mount: mountKitSurface('header-slot' as MountSurfaceKind, slot.root, env.deps, pinHeaderSurface(pins, PINS_TEXTS), { report: env.report }) };
     } else if (!wantHeader && header !== null) unmountHeader();
   };

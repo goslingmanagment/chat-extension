@@ -17,6 +17,8 @@ export interface Group {
   partners: readonly Account[];
   dmRulesUnmet: boolean;
   status: 1 | 2 | 3 | 4;
+  /** Minutes since the fan was last seen (the page's own clock): the online status line's words. */
+  lastSeenMinutes?: number;
   unread: number;
   lastMessage: Message | null;
   /** Loaded messages, oldest first. */
@@ -130,7 +132,7 @@ export class GroupService {
   }
 
   /** The group changed under the page (participants, DM rules, status): its components re-render. */
-  patch(groupId: string, change: Partial<Pick<Group, 'partners' | 'dmRulesUnmet' | 'status'>>): void {
+  patch(groupId: string, change: Partial<Pick<Group, 'partners' | 'dmRulesUnmet' | 'status' | 'lastSeenMinutes'>>): void {
     const group = this.cache.get(groupId);
     if (group === undefined) return;
     Object.assign(group, change);

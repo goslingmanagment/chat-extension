@@ -32,6 +32,8 @@ export const NOTES_BUTTON_CSS = `
 .cg-nb__button { all: unset; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; border-radius: 6px; }
 .cg-nb__button:hover, .cg-nb__button[aria-pressed='true'] { color: var(--cg-accent); }
 .cg-nb__button:focus-visible { outline: 2px solid var(--cg-focus); outline-offset: 1px; }
+/* Fansly's cramped header (header-slot.ts): the icon and the count stay, the word is in the tooltip. ChatSpace never sets it. */
+:host([data-fit='compact']) .cg-nb__word { display: none; }
 .cg-nb svg { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .cg-nb__count { min-width: 14px; height: 14px; padding: 0 4px; box-sizing: border-box; border-radius: var(--cg-r-pill); background: var(--cg-chip); box-shadow: inset 0 0 0 1px var(--cg-rule-2); color: var(--cg-ink-2); font-size: 10px; line-height: 14px; text-align: center; font-variant-numeric: tabular-nums; }
 .cg-nb.is-pill { font-size: 13px; line-height: 16px; }

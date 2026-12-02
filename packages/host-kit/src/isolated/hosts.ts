@@ -75,6 +75,8 @@ export function removeStaleHosts(doc: Document): number {
     (node) => node.childNodes.length === 0 && (node.hasAttribute('data-cg') || ['dock', 'overlay', 'header-slot', 'inbox-slot', 'search-slot', 'rail'].includes(node.getAttribute(HOST_ATTRIBUTE) ?? '')),
   );
   stale.forEach((node) => node.remove());
+  // Fansly's header strip (2026-12-03) held the old instance's header slots, just removed: empty now, it goes too.
+  for (const strip of doc.querySelectorAll(`div[${HOST_ATTRIBUTE}="header-strip"]`)) if (strip.childNodes.length === 0) strip.remove();
   // A node of the page the old instance hid (2026-11-13: Fansly's filter chips under our strip): shown again, so the page
   // never stands without either until its reload.
   for (const node of doc.querySelectorAll<HTMLElement>(`[${STALE_HIDDEN_ATTRIBUTE}]`)) {
