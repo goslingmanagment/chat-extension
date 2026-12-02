@@ -13,8 +13,25 @@
 import { fanIn, localMinute, millsOf, onlyOne, waitFor, type SaleToFind } from '@cg/host-kit/isolated/row-finder';
 
 export const WALLET_HISTORY_PATH = '/creator/wallet/history';
-/** How Wallet history shows a sale: Fansly's own words of each kind, and the transaction's number printed. */
-export const FANSLY_SALE_LOOK = { words: { media: 'Media Sale to', message: 'Media Sale to', subscription: 'Subscription Sale to', tip: 'Tip from' }, number: true } as const;
+/**
+ * How Wallet history shows a sale: Fansly's own words of each kind, and the transaction's number printed. By Hub's kinds
+ * (`message_purchase`, `post_purchase`, `stream_tip`, the rule's `ppv` and `post`: hub contracts `SALE_SITE_WORDS`) and
+ * the board's first ones (`media`, `message`).
+ */
+export const FANSLY_SALE_LOOK = {
+  words: {
+    media: 'Media Sale to',
+    message: 'Media Sale to',
+    ppv: 'Media Sale to',
+    message_purchase: 'Media Sale to',
+    post: 'Media Sale to',
+    post_purchase: 'Media Sale to',
+    subscription: 'Subscription Sale to',
+    tip: 'Tip from',
+    stream_tip: 'Tip from',
+  },
+  number: true,
+} as const;
 const LIST = 'app-creator-wallet-transaction-history';
 const ROW = `${LIST} .tx-row`;
 /** How far back the finder pages at most (10 rows a page). */

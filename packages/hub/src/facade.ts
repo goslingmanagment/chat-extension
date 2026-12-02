@@ -587,7 +587,9 @@ export class ChatExtensionHub implements HubFacade {
       const reason = typeof body === 'object' && body !== null && typeof (body as { reason?: unknown }).reason === 'string' ? (body as { reason: string }).reason : null;
       this.ctx.failure('clientMatters', { kind: 'http', status: 401, error: null, reason, retryAfterMs: null }, connection);
     }
-    return { status: result.status, body: result.text.length > REPORT_FETCH_ANSWER_MAX ? '' : result.text };
+    // An answer too long to hand on is no answer: the frame reads it as Hub not reached, never as an empty one.
+    if (result.text.length > REPORT_FETCH_ANSWER_MAX) return { error: 'network' };
+    return { status: result.status, body: result.text };
   }
 
   async saleSightings(request: { readonly pageLabel: string; readonly rows: readonly SaleSightingRow[] }): Promise<boolean> {

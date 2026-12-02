@@ -119,7 +119,7 @@ const BAR_CSS = `
 .mini {
   position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; gap: 14px; height: 44px;
   padding: 0 10px 0 16px; background: var(--cg-raised); box-shadow: 0 -1px 0 var(--cg-rule-2), 0 -12px 30px -16px rgb(0 0 0 / .45);
-  font: 13px/18px var(--cg-font); color: var(--cg-ink); white-space: nowrap; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  font: 14px/20px var(--cg-font); color: var(--cg-ink); white-space: nowrap; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
 :host([data-scheme="dark"]) .mini { box-shadow: 0 -1px 0 var(--cg-rule-2), 0 -12px 30px -16px rgb(0 0 0 / .9); }
 .mini-t { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--cg-ink-strong); }
@@ -132,11 +132,11 @@ const BAR_CSS = `
 .mini-c { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cg-ink-2); }
 .mini-c b { font-weight: 600; color: var(--cg-ink-strong); }
 .grow { flex: 1; }
-.mini-s { color: var(--cg-ink-muted); }
+.mini-s { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cg-ink-muted); }
 .mini-s b { font-weight: 600; color: var(--cg-ink-strong); font-variant-numeric: tabular-nums; }
 button {
-  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 6px; cursor: pointer;
-  font: 600 12px/1 var(--cg-font); background: var(--cg-chip); box-shadow: inset 0 0 0 1px var(--cg-rule-2); color: var(--cg-ink-strong);
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 6px; cursor: pointer;
+  font: 600 13px/1 var(--cg-font); background: var(--cg-chip); box-shadow: inset 0 0 0 1px var(--cg-rule-2); color: var(--cg-ink-strong);
 }
 button:hover { background: var(--cg-clay-bg); box-shadow: inset 0 0 0 1px var(--cg-clay-line); color: var(--cg-clay-ink); }
 button:focus-visible { outline: 2px solid var(--cg-focus); outline-offset: 1px; }
@@ -371,6 +371,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       const total = doc.createElement('b');
       total.textContent = view.sales.total;
       sales.append(doc.createTextNode(`${view.sales.label} `), total);
+      sales.title = sales.textContent ?? '';
       section.append(sales);
     }
     const button = doc.createElement('button');

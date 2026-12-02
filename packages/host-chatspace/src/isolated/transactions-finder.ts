@@ -14,8 +14,25 @@
 
 import { fanIn, localMinute, millsOf, onlyOne, waitFor, type SaleToFind } from '@cg/host-kit/isolated/row-finder';
 
-/** How OnlyFans' statement shows a sale: its own words of each kind; no number, the time instead. */
-export const ONLYFANS_SALE_LOOK = { words: { media: 'Payment for message from', message: 'Payment for message from', subscription: 'Subscription from', tip: 'Tip from' }, number: false } as const;
+/**
+ * How OnlyFans' statement shows a sale: its own words of each kind; no number, the time instead. By Hub's kinds
+ * (`message_purchase`, `post_purchase`, `stream_tip`, the rule's `ppv` and `post`: hub contracts `SALE_SITE_WORDS`) and
+ * the board's first ones (`media`, `message`).
+ */
+export const ONLYFANS_SALE_LOOK = {
+  words: {
+    media: 'Payment for message from',
+    message: 'Payment for message from',
+    ppv: 'Payment for message from',
+    message_purchase: 'Payment for message from',
+    post: 'Payment for post from',
+    post_purchase: 'Payment for post from',
+    subscription: 'Subscription from',
+    tip: 'Tip from',
+    stream_tip: 'Tip from',
+  },
+  number: false,
+} as const;
 
 /** Pages of the window looked at, at most. */
 export const TRANSACTIONS_PAGES_MAX = 10;
