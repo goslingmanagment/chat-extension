@@ -47,7 +47,10 @@ describe('frameRequestAllowed: what a Workboard frame may ask of Hub with the de
     expect(frameRequestAllowed('report', 'GET', '/api/v1/shift-reports/current?model=Mia Free')).toBe(false);
     expect(frameRequestAllowed('report', 'GET', '/api/v1/shift-reports/current?model="Mia"')).toBe(false);
     expect(frameRequestAllowed('report', 'GET', '/api/v1/shift-reports/current?model=Mia\'s')).toBe(false);
-    expect(frameRequestAllowed('report', 'GET', `/api/v1/shift-reports/current?model=${'a'.repeat(401)}`)).toBe(false);
+    // A page label of 120 Cyrillic letters (Hub's longest) is 720 characters encoded: it passes; past 2048 nothing does.
+    expect(frameRequestAllowed('customs', 'GET', `/api/v1/custom-orders/takers?pageLabel=${'%D0%9C'.repeat(120)}&transactionRef=981337562090745305`)).toBe(true);
+    expect(frameRequestAllowed('report', 'GET', `/api/v1/shift-reports/current?model=${'a'.repeat(2042)}`)).toBe(true);
+    expect(frameRequestAllowed('report', 'GET', `/api/v1/shift-reports/current?model=${'a'.repeat(2043)}`)).toBe(false);
   });
 
   it('lets the fan panel\'s windows record one order or ask one question, and nothing of the board', () => {

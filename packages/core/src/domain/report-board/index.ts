@@ -3,7 +3,7 @@
 // Pure: no DOM, no browser API.
 
 import { formatMills, formatTimeOfDay } from '@hub/look';
-import { CUSTOM_ORDER_CODE, ReportPulseSchema, type ReportPulse, type ReportSale, type ReportFetchMethod, type WorkboardFrameScreen } from '@cg/contracts/report-board';
+import { CUSTOM_ORDER_CODE, REPORT_FETCH_QUERY_MAX, ReportPulseSchema, type ReportPulse, type ReportSale, type ReportFetchMethod, type WorkboardFrameScreen } from '@cg/contracts/report-board';
 
 /**
  * One allowed family of operations: a path prefix (`/api/v1/shift-reports` — itself and everything under it), or an
@@ -62,9 +62,10 @@ export const FRAME_ALLOW_LISTS: Readonly<Record<WorkboardFrameScreen, readonly F
 
 /**
  * A query string of plain characters only (no `#`, no second `?`, no spaces or quotes): what the SDK's `URLSearchParams`
- * writes passes whatever the value: a space is `+` there («Mia Free» is `Mia+Free`), `*` stays as it is.
+ * writes passes whatever the value: a space is `+` there («Mia Free» is `Mia+Free`), `*` stays as it is. As long as a
+ * page label of 120 Cyrillic letters needs, encoded, with the other values (REPORT_FETCH_QUERY_MAX).
  */
-const QUERY = /^[A-Za-z0-9_.,~=&%:*+-]{0,400}$/;
+const QUERY = new RegExp(`^[A-Za-z0-9_.,~=&%:*+-]{0,${String(REPORT_FETCH_QUERY_MAX)}}$`);
 /** A path segment of plain characters: no dot segments, nothing encoded (an encoded slash or dot would hide one). */
 const SEGMENT = /^[A-Za-z0-9_-]{1,80}$/;
 const DIGITS = /^[1-9][0-9]{0,18}$/;

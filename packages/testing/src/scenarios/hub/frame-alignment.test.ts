@@ -15,7 +15,7 @@
 // hand; the SDK gives each one's method and path. An operation the vendored SDK does not have yet is written out in
 // LATER, as Hub's SDK has it, until a re-vendor brings it: then this fails and it moves over.
 
-import { WORKBOARD_FRAME_SCREENS, type WorkboardFrameScreen } from '@cg/contracts/report-board';
+import { ReportFetchRequestSchema, WORKBOARD_FRAME_SCREENS, type WorkboardFrameScreen } from '@cg/contracts/report-board';
 import { FRAME_ALLOW_LISTS, frameRequestAllowed } from '@cg/core/domain/report-board';
 import { createKernelClient, kernelOperations, type KernelOperationDef, type KernelOperationKey } from '@kernel/sdk';
 import { describe, expect, it } from 'vitest';
@@ -98,6 +98,8 @@ const NEVER: Readonly<Record<WorkboardFrameScreen, readonly Call[]>> = {
   customs: [{ op: 'customFindingAct', params: { findingId: 6 } }, { op: 'customSaleDismiss', params: { transactionRef: '981337562090745305' } }, { op: 'customOrderCreate' }, { op: 'pages' }],
 };
 
+/** Hub's longest page label (120 characters), all Cyrillic: 720 characters once the SDK encodes it. */
+const LONGEST_PAGE = 'М'.repeat(120);
 /** Every printable ASCII character, a Cyrillic word and an emoji: a value the SDK must write in plain characters. */
 const ANY_VALUE = `${Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index)).join('')} Миа 😀`;
 
@@ -139,10 +141,12 @@ describe('Workboard frame screens against the allow-lists', () => {
     }
   });
 
-  it.each(WORKBOARD_FRAME_SCREENS)('a query of «%s» passes whatever its values (URLSearchParams)', async (screen) => {
+  it.each(WORKBOARD_FRAME_SCREENS)('a query of «%s» passes whatever its values (URLSearchParams), the longest page label too', async (screen) => {
     for (const call of callsOf(screen)) {
-      const { method, path } = await asked({ ...call, query: { ...call.query, q: ANY_VALUE } });
+      const { method, path } = await asked({ ...call, query: { ...call.query, pageLabel: LONGEST_PAGE, q: ANY_VALUE } });
       expect(path).toContain('q=');
+      // The tab's message to the background holds it, and the screen's list lets it through.
+      expect(ReportFetchRequestSchema.safeParse({ screen, method, path, body: null }).success, `${screen}: ${call.op} message`).toBe(true);
       expect(frameRequestAllowed(screen, method, path), `${screen}: ${call.op} ${method} ${path}`).toBe(true);
     }
   });

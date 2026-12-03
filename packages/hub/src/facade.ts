@@ -587,8 +587,9 @@ export class ChatExtensionHub implements HubFacade {
       const reason = typeof body === 'object' && body !== null && typeof (body as { reason?: unknown }).reason === 'string' ? (body as { reason: string }).reason : null;
       this.ctx.failure('clientMatters', { kind: 'http', status: 401, error: null, reason, retryAfterMs: null }, connection);
     }
-    // An answer too long to hand on is no answer: the frame reads it as Hub not reached, never as an empty one.
-    if (result.text.length > REPORT_FETCH_ANSWER_MAX) return { error: 'network' };
+    // An answer too long to hand on is no answer: the frame reads it as Hub not reached, never as an empty one. The limit
+    // is in bytes; each UTF-16 unit is a byte or more, so a text already longer in units is over it without encoding.
+    if (result.text.length > REPORT_FETCH_ANSWER_MAX || new TextEncoder().encode(result.text).byteLength > REPORT_FETCH_ANSWER_MAX) return { error: 'network' };
     return { status: result.status, body: result.text };
   }
 

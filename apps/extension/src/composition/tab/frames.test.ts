@@ -175,6 +175,19 @@ describe('the board asks to show a sale on the site (find)', () => {
     expect(asked).toEqual(['report.state']);
   });
 
+  it('an OnlyFans sale (its ref is ChatSpace\'s feed\'s, `chatspace:…`) is asked for and looked for on the site', async () => {
+    const registry = createShadowRootRegistry();
+    const findRow = vi.fn(async () => null);
+    const { rpc, asked } = background({ 'report.state': async () => ORIGIN, 'report.find': async () => ({ ok: true, payload: { where: 'here' } }) });
+    frames(rpc, { registry, findRow, saleScreen: () => true }).open('report');
+    const board = await workboard(registry);
+    const sale = { ...SALE, transactionId: 78, platform: 'onlyfans', platformRef: 'chatspace:ppv:message:5512308' };
+    board.say({ t: 'find', sale });
+    await vi.waitFor(() => expect(findRow).toHaveBeenCalledTimes(1));
+    expect(findRow).toHaveBeenCalledWith(sale);
+    expect(asked).toEqual(['report.state', 'report.find']);
+  });
+
   it('the answer comes after another sign-in: the old sale is looked for nowhere, no board is made for it', async () => {
     const registry = createShadowRootRegistry();
     const answer = later();
