@@ -6,10 +6,10 @@
 //   `<frame origin>/workboard/frame/<screen>`: `allow="clipboard-write"`, no `sandbox`, `referrerpolicy="no-referrer"`.
 //   The board is created once per tab, hidden (never unloaded) when collapsed, so opening again is instant; a form of
 //   the fan panel is made for its fan and disposed when it closes (tab/frames.ts).
-// - The handshake (version 2): a random key in the frame's address fragment; on the frame's `load` the port is posted
-//   with the key to the frame origin, again with a fresh channel every 500 ms until the frame says `ready` on it.
-//   Nothing secret crosses: the frame asks for what it needs over the port, and the extension's background answers
-//   (the device token never leaves it).
+// - The handshake (version 2): a random key in the frame's address fragment, with what this build can do beyond the
+//   protocol (`caps`, FRAME_CAPS); on the frame's `load` the port is posted with the key to the frame origin, again
+//   with a fresh channel every 500 ms until the frame says `ready` on it. Nothing secret crosses: the frame asks for
+//   what it needs over the port, and the extension's background answers (the device token never leaves it).
 // - Keys: while the layer shows, the frame has the focus; a key that still lands on the site's page (the layer just
 //   opened) stops in the capture phase of the window and never reaches the site's hotkeys; Esc collapses.
 // - The bar (`.mini` of the prototype, 8-docs 2026-11-13-products report-panel-mockups/columns.html): 44 px at the
@@ -28,6 +28,12 @@ export const FRAME_Z = 2_147_483_000;
 /** The handshake's words (contracts report-board.ts; repeated here: the host kit carries no schemas). */
 export const FRAME_PORT = 'report-board/port';
 export const FRAME_PROTOCOL = 2;
+/**
+ * What this build can do beyond the protocol, said in the frame's address as `caps` (a comma list): the protocol stays
+ * 2 and an older board ignores it. `find-null`: «Показать на сайте» of a row «Нет в Hub» (no Hub id) is answered, so
+ * the board offers it there (an older extension dropped that find without a word).
+ */
+export const FRAME_CAPS: readonly string[] = ['find-null'];
 /** The port is offered this often after the frame's `load`, at most this many times (R-protocol, handshake v2). */
 export const FRAME_PORT_EVERY_MS = 500;
 export const FRAME_PORT_TRIES = 20;
@@ -307,7 +313,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
     made.setAttribute('referrerpolicy', 'no-referrer');
     made.setAttribute('title', 'Workboard');
     made.addEventListener('load', onLoad);
-    made.src = `${env.url}#k=${key}&v=${String(FRAME_PROTOCOL)}`;
+    made.src = `${env.url}#k=${key}&v=${String(FRAME_PROTOCOL)}&caps=${FRAME_CAPS.join(',')}`;
     iframe = made;
     // A frame that never loads (no answer, a refused address) says no `load` at all: the same end, by the clock.
     clearTimeout(deadline);
