@@ -16,9 +16,10 @@ import { PageLabelSchema } from './hub/wire';
 /**
  * The protocol's version (R-protocol «Handshake (version 2)», after the arena's round 3: a page script of the site could
  * answer a broadcast of the frame first). The extension makes a random key, puts it into the frame's address fragment
- * (`#k=<key>&v=2`, unreadable to the site: a closed root, another origin) and posts the port with the key on the
- * frame's `load`, again with a fresh channel every 500 ms until the frame says `ready` on the port. The frame sends
- * nothing to its parent; a window message that claims to be a frame's hello is ignored.
+ * (`#k=<key>&v=2&caps=find-null`, unreadable to the site: a closed root, another origin; `caps` says what this build can
+ * do beyond the protocol, host-kit frame-host.ts FRAME_CAPS) and posts the port with the key on the frame's `load`,
+ * again with a fresh channel every 500 ms until the frame says `ready` on the port. The frame sends nothing to its
+ * parent; a window message that claims to be a frame's hello is ignored.
  */
 export const REPORT_BOARD_PROTOCOL = 2;
 /** The extension's port, transferred with the key, to the frame's origin only. */
@@ -123,12 +124,16 @@ export type ReportPulse = z.infer<typeof ReportPulseSchema>;
 
 /** A sale «show on the site» asks for (`find`), as the board holds it. */
 export const ReportSaleSchema = z.object({
-  transactionId: HubIntIdSchema,
+  /** Hub's id of the sale; null — a row «Нет в Hub» (the site showed it, Hub holds none): found by its platform id. */
+  transactionId: z.nullable(HubIntIdSchema),
   pageLabel: PageLabelSchema,
   /** `fansly` or `onlyfans`. */
   platform: z.string().check(z.maxLength(16)),
-  /** The platform's own transaction id (Fansly's `transactionId`, OnlyFans' statement id); null — Hub holds none. */
-  platformRef: z.nullable(NativeIdSchema),
+  /**
+   * Hub's ref of the sale on its platform: Fansly's transaction id (digits, the wallet row prints it), an OnlyFans sale's
+   * `chatspace:<kind>:…` of ChatSpace's feed (ChatSpace's finder does not read it); null — Hub holds none.
+   */
+  platformRef: z.nullable(boundedText(128)),
   /** The board's kind of the sale (`media`, `subscription`, `tip`, `message`…): an open token. */
   kind: z.string().check(z.maxLength(32)),
   occurredAt: z.string().check(z.maxLength(40)),
@@ -144,14 +149,20 @@ export const REPORT_FETCH_METHODS = ['GET', 'PUT', 'POST', 'DELETE'] as const;
 export type ReportFetchMethod = (typeof REPORT_FETCH_METHODS)[number];
 /** The longest body of a board request the background relays (a comment of a sale is ≤ 1000 characters). */
 export const REPORT_FETCH_BODY_MAX = 32_768;
-/** The longest answer the background hands back to the frame. */
+/** The longest answer the background hands back to the frame, in bytes (UTF-8). */
 export const REPORT_FETCH_ANSWER_MAX = 2_000_000;
+/**
+ * The longest query of a board request: a page label may be 120 characters, 120 Cyrillic letters are 720 encoded,
+ * with the other values and room to spare (core report-board `QUERY` reads it).
+ */
+export const REPORT_FETCH_QUERY_MAX = 2048;
 
 export const ReportFetchRequestSchema = z.strictObject({
   /** The frame's screen: its own allow-list decides. */
   screen: z.enum(WORKBOARD_FRAME_SCREENS),
   method: z.enum(REPORT_FETCH_METHODS),
-  path: boundedText(512),
+  /** The path and its query (`?` and at most REPORT_FETCH_QUERY_MAX more). */
+  path: boundedText(512 + 1 + REPORT_FETCH_QUERY_MAX),
   body: z.nullable(z.string().check(z.maxLength(REPORT_FETCH_BODY_MAX))),
 });
 export const ReportFetchAnswerSchema = z.union([

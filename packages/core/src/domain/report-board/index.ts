@@ -3,7 +3,7 @@
 // Pure: no DOM, no browser API.
 
 import { formatMills, formatTimeOfDay } from '@hub/look';
-import { CUSTOM_ORDER_CODE, ReportPulseSchema, type ReportPulse, type ReportSale, type ReportFetchMethod, type WorkboardFrameScreen } from '@cg/contracts/report-board';
+import { CUSTOM_ORDER_CODE, REPORT_FETCH_QUERY_MAX, ReportPulseSchema, type ReportPulse, type ReportSale, type ReportFetchMethod, type WorkboardFrameScreen } from '@cg/contracts/report-board';
 
 /**
  * One allowed family of operations: a path prefix (`/api/v1/shift-reports` — itself and everything under it), or an
@@ -32,9 +32,11 @@ export const FRAME_ALLOW_LISTS: Readonly<Record<WorkboardFrameScreen, readonly F
     { methods: ALL, path: '/api/v1/sale-claims/:claimId/answer' },
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
-  // «Записать кастом» (package R5): the board's own form records one order (`customOrderCreate`), nothing else.
+  // «Записать кастом» (package R5): the board's own form records one order (`customOrderCreate`), with «Принял» read
+  // among the page's chatters (`customOrderTakers`), nothing else.
   custom: [
     { methods: ['POST'], path: '/api/v1/custom-orders' },
+    { methods: ['GET'], path: '/api/v1/custom-orders/takers' },
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
   // «Спросить» (package R5): Workboard's question window asks one question about the fan (`teamQuestionAsk`).
@@ -43,21 +45,27 @@ export const FRAME_ALLOW_LISTS: Readonly<Record<WorkboardFrameScreen, readonly F
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
   // The launcher's «Кастомы»: Workboard's customs facts screen reads the board (`customOrdersBoard`), the given and the
-  // closed (`customOrdersDone`), the findings (`customFindingsList`), what changed by itself (`customOrderChanges`) and an
-  // order (`customOrder`), and takes a step of one (`customOrderAct`, a narrow session's steps: Hub decides). Exactly
-  // these paths: a finding's resolution needs the password, the page list stays off, a new order is the fan panel's.
+  // closed (`customOrdersDone`), the findings (`customFindingsList`), what changed by itself (`customOrderChanges`), an
+  // order (`customOrder`) and «Принял» of one (`customOrderTakers`), and takes a step of one (`customOrderAct`, a narrow
+  // session's steps: Hub decides). Exactly these paths: a finding's resolution needs the password, the page list stays
+  // off, a new order is the fan panel's.
   customs: [
     { methods: ['GET'], path: '/api/v1/custom-orders' },
     { methods: ['GET'], path: '/api/v1/custom-orders/done' },
     { methods: ['GET'], path: '/api/v1/custom-orders/findings' },
     { methods: ['GET'], path: '/api/v1/custom-orders/changes' },
+    { methods: ['GET'], path: '/api/v1/custom-orders/takers' },
     { methods: ['GET', 'POST'], path: '/api/v1/custom-orders/:code' },
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
 };
 
-/** A query string of plain characters only (no `#`, no second `?`, no spaces or quotes). */
-const QUERY = /^[A-Za-z0-9_.,~=&%:-]{0,400}$/;
+/**
+ * A query string of plain characters only (no `#`, no second `?`, no spaces or quotes): what the SDK's `URLSearchParams`
+ * writes passes whatever the value: a space is `+` there («Mia Free» is `Mia+Free`), `*` stays as it is. As long as a
+ * page label of 120 Cyrillic letters needs, encoded, with the other values (REPORT_FETCH_QUERY_MAX).
+ */
+const QUERY = new RegExp(`^[A-Za-z0-9_.,~=&%:*+-]{0,${String(REPORT_FETCH_QUERY_MAX)}}$`);
 /** A path segment of plain characters: no dot segments, nothing encoded (an encoded slash or dot would hide one). */
 const SEGMENT = /^[A-Za-z0-9_-]{1,80}$/;
 const DIGITS = /^[1-9][0-9]{0,18}$/;
@@ -133,16 +141,22 @@ const timeOf = (iso: string): string => {
   return Number.isFinite(at) ? formatTimeOfDay(at) : '';
 };
 
-/** The bar's compare line: «Сверка: Mia-2, Media Sale to Viggo, #…5305». Pure. */
-export function compareWords(sale: ReportSale, look: SaleLook | null): { readonly page: string; readonly rest: string } {
-  return { page: sale.pageLabel, rest: [saleWords(sale, look), saleMark(sale, look)].filter((part) => part !== '').join(', ') };
+/**
+ * The bar's compare line, «Сверка: Mia-2, Media Sale to Viggo, #…5305», in its parts: the page, the sale's words with
+ * the fan (what a narrow bar cuts), the mark. Pure.
+ */
+export function compareWords(sale: ReportSale, look: SaleLook | null): { readonly page: string; readonly sale: string; readonly mark: string } {
+  return { page: sale.pageLabel, sale: saleWords(sale, look), mark: saleMark(sale, look) };
 }
+
+/** The not-found line alone: a find of a sale this build cannot read is answered with it, never left unanswered. */
+export const NOT_FOUND_WORDS = 'Строка на сайте не найдена';
 
 /** The bar when the row is not on the site: «Строка на сайте не найдена: 22:30, $48, Viggo». Never a similar row. Pure. */
 export function notFoundWords(sale: ReportSale): string {
   const fan = sale.fanName ?? sale.fanHandle ?? '';
   const parts = [timeOf(sale.occurredAt), formatMills(sale.netMills), fan].filter((part) => part !== '');
-  return `Строка на сайте не найдена: ${parts.join(', ')}`;
+  return `${NOT_FOUND_WORDS}: ${parts.join(', ')}`;
 }
 
 /** The bar when the sale's page has no tab here: «Откройте вкладку Mia-2, строка найдётся сама». Pure. */

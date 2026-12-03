@@ -9,7 +9,8 @@
 //   it (core domain/report-board.ts). The token never leaves the background; the frame gets the status and the text.
 // - `report.find`: «show on the site». The sender's own tab when its route is on the sale's page; else the newest tab
 //   of that page is brought forward (no `tabs` permission: `tabs.update` + `windows.update` of a tab of ours) and gets
-//   the find; no such tab — the find waits for one (30 minutes at most) and goes to it when it reports that page.
+//   the find; no such tab — the find waits for one (30 minutes at most) and goes to it when it reports that page. A
+//   sign-in change while a tab comes forward ends the find: the old person's sale goes to no tab and waits for none.
 // - `report.statement`: the board asks the OnlyFans statements of its pages read again: said to every tab, ChatSpace's
 //   ask the hub's poll of those accounts at once (core feed-poll.ts `onSoon`).
 // - `report.sightings`: rows of Fansly's wallet list the site itself loaded, to Hub, only for a person with the board;
@@ -67,6 +68,8 @@ const same = (a: ReportPulse | null, b: ReportPulse | null): boolean =>
 export function createReportBoardBackground(deps: ReportBoardDeps): ReportBoardBackground {
   let report: ReportPulse | null = null;
   let customs = false;
+  /** Moved on by every sign-in change: a find of the sign-in before that was still on its way goes nowhere. */
+  let generation = 0;
   const waiting = new Map<string, { readonly sale: ReportSale; readonly at: number }>();
   const sent = new Set<string>();
   const lastReport = new Map<string, number>();
@@ -78,9 +81,11 @@ export function createReportBoardBackground(deps: ReportBoardDeps): ReportBoardB
     deps.emit('report.changed', { report, customs });
   };
   const pageOfTab = (tab: TabPresence): string | null => deps.pageOf(tab.routeAccount);
-  const deliver = async (tabSessionId: string, sale: ReportSale): Promise<boolean> => {
+  const deliver = async (tabSessionId: string, sale: ReportSale, asked: number): Promise<boolean> => {
     const port = deps.ports().find((candidate) => candidate.tabSessionId === tabSessionId);
     if (port === undefined || !(await deps.focus(port.tabId))) return false;
+    // Another person signed in while the tab came forward: the sale is the old one's, never shown to them.
+    if (asked !== generation) return false;
     return deps.emit('report.find', { sale }, tabSessionId) > 0;
   };
 
@@ -88,6 +93,7 @@ export function createReportBoardBackground(deps: ReportBoardDeps): ReportBoardB
     pulse: (value) => take(reportPulseOf(value), deps.servesCustoms()),
     served: () => take(report, deps.servesCustoms()),
     sessionChanged() {
+      generation += 1;
       waiting.clear();
       sent.clear();
       lastReport.clear();
@@ -116,12 +122,17 @@ export function createReportBoardBackground(deps: ReportBoardDeps): ReportBoardB
       return hub.frameRelay({ method, path, body });
     },
     async find(sale, from) {
+      const asked = generation;
       const tabs = deps.tabs();
       const own = tabs.find((tab) => tab.tabSessionId === from);
       if (own !== undefined && pageOfTab(own) === sale.pageLabel) return { where: 'here' };
       // The newest tab of the page: the one the person used last.
       const candidates = tabs.filter((tab) => tab.tabSessionId !== from && pageOfTab(tab) === sale.pageLabel).sort((a, b) => b.updatedAt - a.updatedAt);
-      for (const tab of candidates) if (await deliver(tab.tabSessionId, sale)) return { where: 'tab' };
+      for (const tab of candidates) {
+        if (await deliver(tab.tabSessionId, sale, asked)) return { where: 'tab' };
+        // Another sign-in came meanwhile: no other tab comes forward for the old one's sale, and it waits for none.
+        if (asked !== generation) return { where: 'none' };
+      }
       waiting.set(sale.pageLabel, { sale, at: deps.now() });
       return { where: 'none' };
     },

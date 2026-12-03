@@ -6,10 +6,10 @@
 //   `<frame origin>/workboard/frame/<screen>`: `allow="clipboard-write"`, no `sandbox`, `referrerpolicy="no-referrer"`.
 //   The board is created once per tab, hidden (never unloaded) when collapsed, so opening again is instant; a form of
 //   the fan panel is made for its fan and disposed when it closes (tab/frames.ts).
-// - The handshake (version 2): a random key in the frame's address fragment; on the frame's `load` the port is posted
-//   with the key to the frame origin, again with a fresh channel every 500 ms until the frame says `ready` on it.
-//   Nothing secret crosses: the frame asks for what it needs over the port, and the extension's background answers
-//   (the device token never leaves it).
+// - The handshake (version 2): a random key in the frame's address fragment, with what this build can do beyond the
+//   protocol (`caps`, FRAME_CAPS); on the frame's `load` the port is posted with the key to the frame origin, again
+//   with a fresh channel every 500 ms until the frame says `ready` on it. Nothing secret crosses: the frame asks for
+//   what it needs over the port, and the extension's background answers (the device token never leaves it).
 // - Keys: while the layer shows, the frame has the focus; a key that still lands on the site's page (the layer just
 //   opened) stops in the capture phase of the window and never reaches the site's hotkeys; Esc collapses.
 // - The bar (`.mini` of the prototype, 8-docs 2026-11-13-products report-panel-mockups/columns.html): 44 px at the
@@ -28,6 +28,12 @@ export const FRAME_Z = 2_147_483_000;
 /** The handshake's words (contracts report-board.ts; repeated here: the host kit carries no schemas). */
 export const FRAME_PORT = 'report-board/port';
 export const FRAME_PROTOCOL = 2;
+/**
+ * What this build can do beyond the protocol, said in the frame's address as `caps` (a comma list): the protocol stays
+ * 2 and an older board ignores it. `find-null`: «Показать на сайте» of a row «Нет в Hub» (no Hub id) is answered, so
+ * the board offers it there (an older extension dropped that find without a word).
+ */
+export const FRAME_CAPS: readonly string[] = ['find-null'];
 /** The port is offered this often after the frame's `load`, at most this many times (R-protocol, handshake v2). */
 export const FRAME_PORT_EVERY_MS = 500;
 export const FRAME_PORT_TRIES = 20;
@@ -46,8 +52,11 @@ export interface FrameBarView {
   readonly title: string;
   /** The chip: its text and tone (`clay` asks, `good` counted, `wait` a spinner). null — no chip yet. */
   readonly chip: { readonly text: string; readonly tone: 'plain' | 'clay' | 'good' | 'wait' } | null;
-  /** «Сверка: <b>page</b>, rest»; or a plain line (not found, open a tab). null — no compare. */
-  readonly compare: { readonly page: string; readonly rest: string } | { readonly words: string } | null;
+  /**
+   * «Сверка: <b>page</b>, sale, mark» (the sale's words with its fan, «Media Sale to Viggo»; the mark it is found by,
+   * «#…5305» or the time; either may be empty); or a plain line (not found, open a tab). null — no compare.
+   */
+  readonly compare: { readonly page: string; readonly sale: string; readonly mark: string } | { readonly words: string } | null;
   /** «Ваши продажи: 17,» and «$477.40». null — not known yet. */
   readonly sales: { readonly label: string; readonly total: string } | null;
   /** «Отчёт», or «К отчёту» in compare mode. */
@@ -119,7 +128,7 @@ const BAR_CSS = `
 .mini {
   position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; gap: 14px; height: 44px;
   padding: 0 10px 0 16px; background: var(--cg-raised); box-shadow: 0 -1px 0 var(--cg-rule-2), 0 -12px 30px -16px rgb(0 0 0 / .45);
-  font: 13px/18px var(--cg-font); color: var(--cg-ink); white-space: nowrap; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  font: 14px/20px var(--cg-font); color: var(--cg-ink); white-space: nowrap; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
 :host([data-scheme="dark"]) .mini { box-shadow: 0 -1px 0 var(--cg-rule-2), 0 -12px 30px -16px rgb(0 0 0 / .9); }
 .mini-t { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--cg-ink-strong); }
@@ -131,12 +140,15 @@ const BAR_CSS = `
 @keyframes sp { to { transform: rotate(360deg); } }
 .mini-c { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cg-ink-2); }
 .mini-c b { font-weight: 600; color: var(--cg-ink-strong); }
+.mini-c.is-sale { display: flex; }
+.mini-c.is-sale > span { flex: none; }
+.mini-c.is-sale > .mini-f { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .grow { flex: 1; }
-.mini-s { color: var(--cg-ink-muted); }
+.mini-s { flex: none; color: var(--cg-ink-muted); }
 .mini-s b { font-weight: 600; color: var(--cg-ink-strong); font-variant-numeric: tabular-nums; }
 button {
-  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 6px; cursor: pointer;
-  font: 600 12px/1 var(--cg-font); background: var(--cg-chip); box-shadow: inset 0 0 0 1px var(--cg-rule-2); color: var(--cg-ink-strong);
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 6px; cursor: pointer;
+  font: 600 13px/1 var(--cg-font); background: var(--cg-chip); box-shadow: inset 0 0 0 1px var(--cg-rule-2); color: var(--cg-ink-strong);
 }
 button:hover { background: var(--cg-clay-bg); box-shadow: inset 0 0 0 1px var(--cg-clay-line); color: var(--cg-clay-ink); }
 button:focus-visible { outline: 2px solid var(--cg-focus); outline-offset: 1px; }
@@ -220,6 +232,8 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
   let visible = false;
   let barHost: ReturnType<typeof hostOf> | null = null;
   let left = 0;
+  /** Gone for good: a draw or a show asked before `dispose` and run after it puts nothing into the page. */
+  let disposed = false;
 
   /**
    * The handshake (version 2): the key is ours alone — in the frame's address fragment, which no page script reads
@@ -307,7 +321,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
     made.setAttribute('referrerpolicy', 'no-referrer');
     made.setAttribute('title', 'Workboard');
     made.addEventListener('load', onLoad);
-    made.src = `${env.url}#k=${key}&v=${String(FRAME_PROTOCOL)}`;
+    made.src = `${env.url}#k=${key}&v=${String(FRAME_PROTOCOL)}&caps=${FRAME_CAPS.join(',')}`;
     iframe = made;
     // A frame that never loads (no answer, a refused address) says no `load` at all: the same end, by the clock.
     clearTimeout(deadline);
@@ -316,6 +330,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
   };
 
   const bar = (view: FrameBarView | null): void => {
+    if (disposed) return;
     if (view === null || visible) {
       if (barHost !== null) barHost.host.style.setProperty('display', 'none');
       if (view === null) return;
@@ -355,9 +370,24 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       line.className = 'mini-c';
       if ('words' in view.compare) line.textContent = view.compare.words;
       else {
+        // A narrow bar cuts the sale's words with the fan («Media Sale to Vi…»): the page, the mark and the sum stay whole.
+        line.className = 'mini-c is-sale';
+        const head = doc.createElement('span');
         const page = doc.createElement('b');
         page.textContent = view.compare.page;
-        line.append(doc.createTextNode('Сверка: '), page, doc.createTextNode(`, ${view.compare.rest}`));
+        head.append(doc.createTextNode('Сверка: '), page);
+        line.append(head);
+        if (view.compare.sale !== '') {
+          const sale = doc.createElement('span');
+          sale.className = 'mini-f';
+          sale.textContent = `, ${view.compare.sale}`;
+          line.append(sale);
+        }
+        if (view.compare.mark !== '') {
+          const mark = doc.createElement('span');
+          mark.textContent = `, ${view.compare.mark}`;
+          line.append(mark);
+        }
       }
       line.title = line.textContent ?? '';
       section.append(line);
@@ -383,6 +413,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
 
   return {
     show() {
+      if (disposed) return;
       // A frame that never answered is made again: the next press is a fresh try.
       if (failed && box !== null) {
         failed = false;
@@ -409,7 +440,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       else queue.push(message);
     },
     bar,
-    barShown: () => barHost !== null && barHost.host.style.display !== 'none',
+    barShown: () => !disposed && barHost !== null && barHost.host.style.display !== 'none',
     inset(px) {
       left = px;
       barHost?.host.style.setProperty('left', `${String(px)}px`);
@@ -419,6 +450,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       barHost?.host.setAttribute('data-scheme', env.scheme());
     },
     dispose() {
+      disposed = true;
       stopOffers(null);
       clearTimeout(deadline);
       for (const type of KEY_EVENTS) win.removeEventListener(type, onKey, true);

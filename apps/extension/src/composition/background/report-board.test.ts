@@ -1,3 +1,5 @@
+import type { ReportSale } from '@cg/contracts/report-board';
+import type { TabPresence } from '@cg/core/services';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createReportBoardBackground } from './report-board';
@@ -48,5 +50,36 @@ describe('sightings go to Hub only for a person with the board', () => {
     board.sessionChanged();
     tick(20_000);
     expect(await board.sightings('fansly-web:42', [row('4')])).toBe(false);
+  });
+});
+
+describe('«show on the site» in another tab of the page', () => {
+  const SALE: ReportSale = { transactionId: 77, pageLabel: 'test-1', platform: 'fansly', platformRef: '981337562090745305', kind: 'media', occurredAt: '2026-11-12T19:30:00.000Z', netMills: 48000, grossMills: null, fanName: 'Viggo', fanHandle: 'viggo_nord' };
+  const tab = (tabSessionId: string, routeAccount: string): TabPresence => ({ tabSessionId, routeAccount, updatedAt: 1 }) as unknown as TabPresence;
+
+  it.each([true, false])('another sign-in while the tab comes forward (focused: %s): the old sale goes to no tab and waits for none', async (focused) => {
+    let comeForward: (ok: boolean) => void = () => undefined;
+    const emit = vi.fn((_type: string, _payload: unknown, _to?: string) => 1);
+    const board = createReportBoardBackground({
+      hub: () => null,
+      tabs: () => [tab('asker', 'fansly-web:7'), tab('page', 'fansly-web:42')],
+      ports: () => [{ tabSessionId: 'page', tabId: 5 }],
+      pageOf: (key) => (key === 'fansly-web:42' ? 'test-1' : null),
+      focus: () =>
+        new Promise<boolean>((resolve) => {
+          comeForward = resolve;
+        }),
+      servesCustoms: () => false,
+      emit,
+      now: () => 1_000_000,
+      log: () => undefined,
+    });
+    const routed = board.find(SALE, 'asker');
+    board.sessionChanged();
+    comeForward(focused);
+    expect(await routed).toEqual({ where: 'none' });
+    // The page's tab reports its route now: nothing of the old sign-in waits for it.
+    board.presence('page');
+    expect(emit.mock.calls.filter(([type]) => type === 'report.find')).toEqual([]);
   });
 });

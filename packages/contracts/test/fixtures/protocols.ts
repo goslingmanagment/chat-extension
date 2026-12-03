@@ -186,6 +186,8 @@ const OUTREACH_SUMMARY = { outreachId: OUTREACH_ID, author: OUTREACH_PERSON, cre
 
 /** A sale «show on the site» asks for (hub package R). */
 const SALE = { transactionId: 77, pageLabel: 'mia-2', platform: 'fansly', platformRef: '981337562090745305', kind: 'media', occurredAt: '2026-11-12T19:30:00.000Z', netMills: 48000, grossMills: null, fanName: 'Viggo', fanHandle: 'viggo_nord' };
+/** An OnlyFans sale as Hub holds it: its ref is ChatSpace's feed's, not a number. */
+const SALE_OF = { ...SALE, transactionId: 78, pageLabel: 'lora-of', platform: 'onlyfans', platformRef: 'chatspace:ppv:message:5512308', kind: 'message_purchase' };
 
 export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixtures } = {
   'tab.register': {
@@ -260,6 +262,8 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
         { screen: 'report', method: 'PUT', path: '/api/v1/shift-reports/41/comment', body: '{"comment":"ok"}' },
         { screen: 'custom', method: 'POST', path: '/api/v1/custom-orders', body: '{}' },
         { screen: 'ask', method: 'POST', path: '/api/v1/team/questions', body: '{}' },
+        // A page label of 120 Cyrillic letters, as the SDK writes it.
+        { screen: 'customs', method: 'GET', path: `/api/v1/custom-orders/takers?pageLabel=${'%D0%9C'.repeat(120)}&transactionRef=981337562090745305`, body: null },
       ],
       // A screen of another build, a method of none, no body field.
       invalid: [{ screen: 'money', method: 'GET', path: '/api/v1/x', body: null }, { screen: 'report', method: 'PATCH', path: '/api/v1/x', body: null }, { screen: 'report', method: 'GET', path: '/api/v1/x' }],
@@ -267,7 +271,11 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
     res: { valid: [{ status: 200, body: '{}' }, { error: 'refused' }, { error: 'signed_out' }], invalid: [{ status: 200 }, { error: 'other' }] },
   },
   'report.find': {
-    req: { valid: [{ sale: SALE }], invalid: [{ sale: { ...SALE, transactionId: 'x' } }, {}] },
+    // A row «Нет в Hub» has no Hub id: it is found on the site by its platform id.
+    req: {
+      valid: [{ sale: SALE }, { sale: { ...SALE, transactionId: null, kind: 'message_purchase' } }, { sale: SALE_OF }, { sale: { ...SALE_OF, platformRef: 'chatspace:tip:88213' } }],
+      invalid: [{ sale: { ...SALE, transactionId: 'x' } }, { sale: { ...SALE, transactionId: 0 } }, { sale: { ...SALE, platformRef: '' } }, { sale: { ...SALE, platformRef: 'x'.repeat(129) } }, {}],
+    },
     res: { valid: [{ where: 'here' }, { where: 'tab' }, { where: 'none' }], invalid: [{ where: 'elsewhere' }] },
   },
   'report.statement': {
@@ -1029,7 +1037,7 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
     invalid: [{ command: { kind: 'surface', surface: 'coach' } }, { command: { kind: 'chat', fan: IDS.fan } }, { command: { kind: 'surface', surface: 'spenders' }, actionToken: 'x'.repeat(32) }, {}],
   },
   'report.changed': { valid: [{ report: null }, { report: { shiftId: 41, phase: 'draft', needsMe: false } }], invalid: [{}, { report: { needsMe: 'yes' } }] },
-  'report.find': { valid: [{ sale: SALE }], invalid: [{ sale: null }] },
+  'report.find': { valid: [{ sale: SALE }, { sale: { ...SALE, transactionId: null } }, { sale: SALE_OF }], invalid: [{ sale: null }] },
   'report.statement': { valid: [{ pages: ['lora-of'] }], invalid: [{ pages: 'lora-of' }] },
   'greet.start': { valid: [{ pageId: 11, fanRef: IDS.fan }], invalid: [{ pageId: 11 }, { pageId: 11, fanRef: IDS.fan, actionToken: 'x'.repeat(32) }] },
 };
