@@ -207,8 +207,7 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
     // The row is looked for on the site: «Кастомы» over it folds (it stays loaded; its row brings it back).
     hosts.get('customs')?.hide();
     compared = sale;
-    const words = compareWords(sale, env.saleLook);
-    compare = { page: words.page, rest: words.rest };
+    compare = compareWords(sale, env.saleLook);
     drawBar();
     const row = env.findRow === undefined ? null : await env.findRow(sale).catch(() => null);
     // Another find took its place, or another person signed in meanwhile: this row is not theirs to see.

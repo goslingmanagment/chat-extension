@@ -52,8 +52,11 @@ export interface FrameBarView {
   readonly title: string;
   /** The chip: its text and tone (`clay` asks, `good` counted, `wait` a spinner). null — no chip yet. */
   readonly chip: { readonly text: string; readonly tone: 'plain' | 'clay' | 'good' | 'wait' } | null;
-  /** «Сверка: <b>page</b>, rest»; or a plain line (not found, open a tab). null — no compare. */
-  readonly compare: { readonly page: string; readonly rest: string } | { readonly words: string } | null;
+  /**
+   * «Сверка: <b>page</b>, sale, mark» (the sale's words with its fan, «Media Sale to Viggo»; the mark it is found by,
+   * «#…5305» or the time; either may be empty); or a plain line (not found, open a tab). null — no compare.
+   */
+  readonly compare: { readonly page: string; readonly sale: string; readonly mark: string } | { readonly words: string } | null;
   /** «Ваши продажи: 17,» and «$477.40». null — not known yet. */
   readonly sales: { readonly label: string; readonly total: string } | null;
   /** «Отчёт», or «К отчёту» in compare mode. */
@@ -137,8 +140,11 @@ const BAR_CSS = `
 @keyframes sp { to { transform: rotate(360deg); } }
 .mini-c { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cg-ink-2); }
 .mini-c b { font-weight: 600; color: var(--cg-ink-strong); }
+.mini-c.is-sale { display: flex; }
+.mini-c.is-sale > span { flex: none; }
+.mini-c.is-sale > .mini-f { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .grow { flex: 1; }
-.mini-s { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cg-ink-muted); }
+.mini-s { flex: none; color: var(--cg-ink-muted); }
 .mini-s b { font-weight: 600; color: var(--cg-ink-strong); font-variant-numeric: tabular-nums; }
 button {
   all: unset; box-sizing: border-box; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 6px; cursor: pointer;
@@ -226,6 +232,8 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
   let visible = false;
   let barHost: ReturnType<typeof hostOf> | null = null;
   let left = 0;
+  /** Gone for good: a draw or a show asked before `dispose` and run after it puts nothing into the page. */
+  let disposed = false;
 
   /**
    * The handshake (version 2): the key is ours alone — in the frame's address fragment, which no page script reads
@@ -322,6 +330,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
   };
 
   const bar = (view: FrameBarView | null): void => {
+    if (disposed) return;
     if (view === null || visible) {
       if (barHost !== null) barHost.host.style.setProperty('display', 'none');
       if (view === null) return;
@@ -361,9 +370,24 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       line.className = 'mini-c';
       if ('words' in view.compare) line.textContent = view.compare.words;
       else {
+        // A narrow bar cuts the sale's words with the fan («Media Sale to Vi…»): the page, the mark and the sum stay whole.
+        line.className = 'mini-c is-sale';
+        const head = doc.createElement('span');
         const page = doc.createElement('b');
         page.textContent = view.compare.page;
-        line.append(doc.createTextNode('Сверка: '), page, doc.createTextNode(`, ${view.compare.rest}`));
+        head.append(doc.createTextNode('Сверка: '), page);
+        line.append(head);
+        if (view.compare.sale !== '') {
+          const sale = doc.createElement('span');
+          sale.className = 'mini-f';
+          sale.textContent = `, ${view.compare.sale}`;
+          line.append(sale);
+        }
+        if (view.compare.mark !== '') {
+          const mark = doc.createElement('span');
+          mark.textContent = `, ${view.compare.mark}`;
+          line.append(mark);
+        }
       }
       line.title = line.textContent ?? '';
       section.append(line);
@@ -377,7 +401,6 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       const total = doc.createElement('b');
       total.textContent = view.sales.total;
       sales.append(doc.createTextNode(`${view.sales.label} `), total);
-      sales.title = sales.textContent ?? '';
       section.append(sales);
     }
     const button = doc.createElement('button');
@@ -390,6 +413,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
 
   return {
     show() {
+      if (disposed) return;
       // A frame that never answered is made again: the next press is a fresh try.
       if (failed && box !== null) {
         failed = false;
@@ -416,7 +440,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       else queue.push(message);
     },
     bar,
-    barShown: () => barHost !== null && barHost.host.style.display !== 'none',
+    barShown: () => !disposed && barHost !== null && barHost.host.style.display !== 'none',
     inset(px) {
       left = px;
       barHost?.host.style.setProperty('left', `${String(px)}px`);
@@ -426,6 +450,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       barHost?.host.setAttribute('data-scheme', env.scheme());
     },
     dispose() {
+      disposed = true;
       stopOffers(null);
       clearTimeout(deadline);
       for (const type of KEY_EVENTS) win.removeEventListener(type, onKey, true);

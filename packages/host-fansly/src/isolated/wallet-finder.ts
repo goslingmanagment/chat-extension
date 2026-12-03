@@ -15,8 +15,10 @@ import { fanIn, localMinute, millsOf, onlyOne, waitFor, type SaleToFind } from '
 export const WALLET_HISTORY_PATH = '/creator/wallet/history';
 /**
  * How Wallet history shows a sale: Fansly's own words of each kind, and the transaction's number printed. By Hub's kinds
- * (`message_purchase`, `post_purchase`, `stream_tip`, the rule's `ppv` and `post`: hub contracts `SALE_SITE_WORDS`) and
- * the board's first ones (`media`, `message`).
+ * (`message_purchase`, `post_purchase`, `stream_tip`, the rule's `ppv` and `post`: hub contracts `SALE_SITE_WORDS`), the
+ * board's first ones (`media`, `message`), and Fansly's own type codes: a row «Нет в Hub» keeps the code Wallet
+ * history's answer gave (main/index.ts `wallet`), read as Hub reads it (hub packages/fansly mappers.ts
+ * `mapFanslyTransactionType`: message and post purchases, subscriptions, tips, stream tips).
  */
 export const FANSLY_SALE_LOOK = {
   words: {
@@ -29,6 +31,20 @@ export const FANSLY_SALE_LOOK = {
     subscription: 'Subscription Sale to',
     tip: 'Tip from',
     stream_tip: 'Tip from',
+    '2010': 'Media Sale to',
+    '2016': 'Media Sale to',
+    '2110': 'Media Sale to',
+    '2116': 'Media Sale to',
+    '32001': 'Media Sale to',
+    '32101': 'Media Sale to',
+    '15000': 'Subscription Sale to',
+    '15001': 'Subscription Sale to',
+    '6515': 'Subscription Sale to',
+    '7001': 'Tip from',
+    '7101': 'Tip from',
+    '20001': 'Tip from',
+    '45001': 'Tip from',
+    '45101': 'Tip from',
   },
   number: true,
 } as const;

@@ -141,9 +141,12 @@ const timeOf = (iso: string): string => {
   return Number.isFinite(at) ? formatTimeOfDay(at) : '';
 };
 
-/** The bar's compare line: «Сверка: Mia-2, Media Sale to Viggo, #…5305». Pure. */
-export function compareWords(sale: ReportSale, look: SaleLook | null): { readonly page: string; readonly rest: string } {
-  return { page: sale.pageLabel, rest: [saleWords(sale, look), saleMark(sale, look)].filter((part) => part !== '').join(', ') };
+/**
+ * The bar's compare line, «Сверка: Mia-2, Media Sale to Viggo, #…5305», in its parts: the page, the sale's words with
+ * the fan (what a narrow bar cuts), the mark. Pure.
+ */
+export function compareWords(sale: ReportSale, look: SaleLook | null): { readonly page: string; readonly sale: string; readonly mark: string } {
+  return { page: sale.pageLabel, sale: saleWords(sale, look), mark: saleMark(sale, look) };
 }
 
 /** The not-found line alone: a find of a sale this build cannot read is answered with it, never left unanswered. */
