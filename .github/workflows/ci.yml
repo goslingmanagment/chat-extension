@@ -7,7 +7,10 @@
 #              lint (ESLint + dependency-cruiser), test (vitest + the
 #              dependency audit), build (build, webext-lint, gates,
 #              archive-check) (§3);
-#   check      «pnpm check»: green only when every part is;
+#   privacy    the privacy gate (tools/privacy/check.ts): no real name, id or
+#              server address in this public repository — on every run,
+#              documents alone included, in seconds (plain Node, no install);
+#   check      «pnpm check»: green only when every part and the privacy gate are;
 #   e2e-part   `pnpm e2e` in parts side by side — headless Firefox and
 #              geckodriver inside the image pinned by digest in
 #              tools/ci/e2e-image.sh, in a container with no network; each part
@@ -228,14 +231,37 @@ jobs:
         if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == '' && matrix.part == 'test'
         run: pnpm audit --audit-level high || echo "::warning title=pnpm audit::pnpm audit reports vulnerabilities or could not reach the registry — see the log of this step"
 
+  # The privacy gate (tools/privacy/check.ts, `pnpm privacy`): every tracked
+  # file's path and text against the hashed dictionary of real names, ids and
+  # addresses. Unlike the check parts it never skips a PR of prose — docs are
+  # where real names land — and it needs no `pnpm install`. It prints where and
+  # which entry, never the text: this log is public.
+  privacy:
+    name: privacy
+    runs-on: ${{ vars.CI_POOL == 'pc' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","ci-pc"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      # Node 26 (.nvmrc).
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+
+      - name: No real names, ids or server addresses
+        run: node tools/privacy/check.ts
+
   # «pnpm check», the check main's ruleset requires and the release gate reads.
-  # It only reads the parts' result: green when every part is (a part that saw
-  # prose alone or a proven tree is green too), red when any failed or never
+  # It only reads the parts' result and the privacy gate's: green when every
+  # part is (a part that saw prose alone or a proven tree is green too) and the
+  # privacy gate passed — a PR of prose included —, red when any failed or never
   # ran. `!cancelled()`: a failed part still gets a red gate, a superseded run
   # does not hold its runner. Seconds of shell on the smallest GitHub runner.
   check:
     name: pnpm check
-    needs: [check-part]
+    needs: [check-part, privacy]
     if: ${{ !cancelled() }}
     runs-on: ${{ vars.CI_POOL == 'pc' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","ci-pc"]') || 'ubuntu-24.04' }}
     timeout-minutes: 15
@@ -243,12 +269,14 @@ jobs:
       tree: ${{ needs.check-part.outputs.tree }}
       proven_by: ${{ needs.check-part.outputs.proven_by }}
     steps:
-      - name: Every part of pnpm check passed
+      - name: Every part of pnpm check and the privacy gate passed
         env:
           PARTS: ${{ needs.check-part.result }}
+          PRIVACY: ${{ needs.privacy.result }}
         run: |
-          echo "the parts of pnpm check: $PARTS"
+          echo "the parts of pnpm check: $PARTS; the privacy gate: $PRIVACY"
           [ "$PARTS" = success ] || { echo "::error title=pnpm check::a part of pnpm check did not pass ($PARTS) — see the «pnpm check: …» jobs of this run"; exit 1; }
+          [ "$PRIVACY" = success ] || { echo "::error title=pnpm check::the privacy gate did not pass ($PRIVACY) — see the «privacy» job of this run"; exit 1; }
 
   e2e-part:
     name: e2e ${{ matrix.shard }}
