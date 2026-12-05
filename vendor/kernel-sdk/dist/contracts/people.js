@@ -35,9 +35,11 @@ export const PERSON_STATES = ["invited", "set_up", "working", "left"];
  * системе»: the person gets the custom checks' matters (an unrecorded custom, «отдайте фану»), off by default;
  * submits_shift — «сдаёт смену в системе»: the person's switch of the shift report in Hub (ecosystem package F;
  * off — «Мои смены» as before); sees_own_pay — «видит свои деньги»: the person's switch of «Мои деньги» on «Мои
- * смены» (ecosystem package H1; off — the screen as before). Never anyone's rates.
+ * смены» (ecosystem package H1; off — the screen as before); reviews_shift_reports — «проверяет отчёты смен»
+ * (OA-002): explicit reviewer assignment for an agent person, decoupled from the `review:shift_reports` key capability.
+ * Never anyone's rates.
  */
-export const PERSON_RIGHTS = ["customs_lead", "records_customs", "submits_shift", "sees_own_pay"];
+export const PERSON_RIGHTS = ["customs_lead", "records_customs", "submits_shift", "sees_own_pay", "reviews_shift_reports"];
 export const PERSON_WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 /** Where a record came from: the owner's screen, the one-off import, an agent's accepted proposal. */
 export const PERSON_ORIGINS = ["owner", "import", "proposal"];
@@ -391,6 +393,9 @@ export const agentPersonSchema = z.object({
      *  line outside the key's grant is left out. */
     scheduleSlots: z.array(personScheduleSlotSchema),
     rights: z.array(personRightEnum),
+    /** The same rights with when each was granted (a right granted again has a new time). `submits_shift` holds for the
+     *  shifts begun at or after its `grantedAt`: the ledger reads it to tell the days a person hands in on the board. */
+    rightGrants: z.array(personRightSchema),
     /** The latest change of the person's record or anything that hangs off it. */
     updatedAt: isoTimestamp,
     /** Only for a key with read:pay_terms. */

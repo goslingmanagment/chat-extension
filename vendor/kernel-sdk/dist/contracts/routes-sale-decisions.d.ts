@@ -16,10 +16,10 @@ export declare const agentSaleDecisionBodySchema: z.ZodObject<{
     sourceRef: z.ZodString;
     kind: z.ZodEnum<{
         owner: "owner";
-        split: "split";
         pot: "pot";
-        exclude: "exclude";
+        split: "split";
         off_platform: "off_platform";
+        exclude: "exclude";
     }>;
     shares: z.ZodDefault<z.ZodArray<z.ZodObject<{
         person: z.ZodString;
@@ -31,6 +31,7 @@ export declare const agentSaleDecisionBodySchema: z.ZodObject<{
     note: z.ZodOptional<z.ZodString>;
     supersedes: z.ZodOptional<z.ZodNumber>;
     answers: z.ZodOptional<z.ZodNumber>;
+    move: z.ZodOptional<z.ZodBoolean>;
     transactionId: z.ZodOptional<z.ZodNumber>;
     pageLabel: z.ZodOptional<z.ZodString>;
     transactionRef: z.ZodOptional<z.ZodString>;
@@ -73,10 +74,10 @@ export declare const agentSaleDecisionSchema: z.ZodObject<{
     occurredAt: z.ZodNullable<z.ZodString>;
     kind: z.ZodEnum<{
         owner: "owner";
-        split: "split";
         pot: "pot";
-        exclude: "exclude";
+        split: "split";
         off_platform: "off_platform";
+        exclude: "exclude";
     }>;
     shares: z.ZodArray<z.ZodObject<{
         person: z.ZodNullable<z.ZodString>;
@@ -90,15 +91,16 @@ export declare const agentSaleDecisionSchema: z.ZodObject<{
     note: z.ZodNullable<z.ZodString>;
     source: z.ZodEnum<{
         agent: "agent";
-        ledger: "ledger";
         dispute: "dispute";
+        ledger: "ledger";
     }>;
     status: z.ZodEnum<{
         cancelled: "cancelled";
-        applied: "applied";
-        open: "open";
+        declined: "declined";
         superseded: "superseded";
         held: "held";
+        open: "open";
+        applied: "applied";
     }>;
     statusWords: z.ZodString;
     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -117,10 +119,10 @@ export declare const agentSaleDecisionsResponseSchema: z.ZodObject<{
         occurredAt: z.ZodNullable<z.ZodString>;
         kind: z.ZodEnum<{
             owner: "owner";
-            split: "split";
             pot: "pot";
-            exclude: "exclude";
+            split: "split";
             off_platform: "off_platform";
+            exclude: "exclude";
         }>;
         shares: z.ZodArray<z.ZodObject<{
             person: z.ZodNullable<z.ZodString>;
@@ -134,15 +136,16 @@ export declare const agentSaleDecisionsResponseSchema: z.ZodObject<{
         note: z.ZodNullable<z.ZodString>;
         source: z.ZodEnum<{
             agent: "agent";
-            ledger: "ledger";
             dispute: "dispute";
+            ledger: "ledger";
         }>;
         status: z.ZodEnum<{
             cancelled: "cancelled";
-            applied: "applied";
-            open: "open";
+            declined: "declined";
             superseded: "superseded";
             held: "held";
+            open: "open";
+            applied: "applied";
         }>;
         statusWords: z.ZodString;
         supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -164,10 +167,10 @@ export declare const agentSaleDecisionWriteResponseSchema: z.ZodObject<{
         occurredAt: z.ZodNullable<z.ZodString>;
         kind: z.ZodEnum<{
             owner: "owner";
-            split: "split";
             pot: "pot";
-            exclude: "exclude";
+            split: "split";
             off_platform: "off_platform";
+            exclude: "exclude";
         }>;
         shares: z.ZodArray<z.ZodObject<{
             person: z.ZodNullable<z.ZodString>;
@@ -181,15 +184,16 @@ export declare const agentSaleDecisionWriteResponseSchema: z.ZodObject<{
         note: z.ZodNullable<z.ZodString>;
         source: z.ZodEnum<{
             agent: "agent";
-            ledger: "ledger";
             dispute: "dispute";
+            ledger: "ledger";
         }>;
         status: z.ZodEnum<{
             cancelled: "cancelled";
-            applied: "applied";
-            open: "open";
+            declined: "declined";
             superseded: "superseded";
             held: "held";
+            open: "open";
+            applied: "applied";
         }>;
         statusWords: z.ZodString;
         supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -240,6 +244,9 @@ export declare const agentSaleQuestionsQuerySchema: z.ZodObject<{
         json: "json";
         md: "md";
     }>>;
+    person: z.ZodOptional<z.ZodString>;
+    from: z.ZodOptional<z.ZodString>;
+    to: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 export declare const agentSaleQuestionSchema: z.ZodObject<{
     id: z.ZodNumber;
@@ -260,14 +267,26 @@ export declare const agentSaleQuestionSchema: z.ZodObject<{
     askedAt: z.ZodString;
     sourceLink: z.ZodNullable<z.ZodString>;
     status: z.ZodEnum<{
-        open: "open";
         decided: "decided";
         closed: "closed";
+        open: "open";
         answered: "answered";
     }>;
     decisionId: z.ZodNullable<z.ZodNumber>;
     answer: z.ZodNullable<z.ZodString>;
     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
+    kind: z.ZodOptional<z.ZodEnum<{
+        claim: "claim";
+        imported: "imported";
+        double: "double";
+        question: "question";
+    }>>;
+    match: z.ZodOptional<z.ZodEnum<{
+        page: "page";
+        party: "party";
+        named: "named";
+        unlinked: "unlinked";
+    }>>;
 }, z.core.$strip>;
 export declare const agentSaleQuestionsResponseSchema: z.ZodObject<{
     questions: z.ZodArray<z.ZodObject<{
@@ -289,16 +308,39 @@ export declare const agentSaleQuestionsResponseSchema: z.ZodObject<{
         askedAt: z.ZodString;
         sourceLink: z.ZodNullable<z.ZodString>;
         status: z.ZodEnum<{
-            open: "open";
             decided: "decided";
             closed: "closed";
+            open: "open";
             answered: "answered";
         }>;
         decisionId: z.ZodNullable<z.ZodNumber>;
         answer: z.ZodNullable<z.ZodString>;
         ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
+        kind: z.ZodOptional<z.ZodEnum<{
+            claim: "claim";
+            imported: "imported";
+            double: "double";
+            question: "question";
+        }>>;
+        match: z.ZodOptional<z.ZodEnum<{
+            page: "page";
+            party: "party";
+            named: "named";
+            unlinked: "unlinked";
+        }>>;
     }, z.core.$strip>>;
     markdown: z.ZodNullable<z.ZodString>;
+    coverage: z.ZodOptional<z.ZodObject<{
+        state: z.ZodEnum<{
+            complete: "complete";
+            partial: "partial";
+        }>;
+        reasons: z.ZodArray<z.ZodEnum<{
+            truncated: "truncated";
+            pages_outside_key: "pages_outside_key";
+            unlinked_questions_omitted: "unlinked_questions_omitted";
+        }>>;
+    }, z.core.$strip>>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
 export declare const agentSaleQuestionWriteResponseSchema: z.ZodObject<{
@@ -321,14 +363,26 @@ export declare const agentSaleQuestionWriteResponseSchema: z.ZodObject<{
         askedAt: z.ZodString;
         sourceLink: z.ZodNullable<z.ZodString>;
         status: z.ZodEnum<{
-            open: "open";
             decided: "decided";
             closed: "closed";
+            open: "open";
             answered: "answered";
         }>;
         decisionId: z.ZodNullable<z.ZodNumber>;
         answer: z.ZodNullable<z.ZodString>;
         ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
+        kind: z.ZodOptional<z.ZodEnum<{
+            claim: "claim";
+            imported: "imported";
+            double: "double";
+            question: "question";
+        }>>;
+        match: z.ZodOptional<z.ZodEnum<{
+            page: "page";
+            party: "party";
+            named: "named";
+            unlinked: "unlinked";
+        }>>;
     }, z.core.$strip>;
     savedAt: z.ZodString;
 }, z.core.$strip>;
@@ -346,10 +400,10 @@ export declare const agentSaleDecisionFeedDecisionSchema: z.ZodObject<{
     pageLabel: z.ZodNullable<z.ZodString>;
     kind: z.ZodEnum<{
         owner: "owner";
-        split: "split";
         pot: "pot";
-        exclude: "exclude";
+        split: "split";
         off_platform: "off_platform";
+        exclude: "exclude";
     }>;
     shares: z.ZodArray<z.ZodObject<{
         person: z.ZodNullable<z.ZodString>;
@@ -366,8 +420,8 @@ export declare const agentSaleDecisionFeedDecisionSchema: z.ZodObject<{
     }>;
     source: z.ZodEnum<{
         agent: "agent";
-        ledger: "ledger";
         dispute: "dispute";
+        ledger: "ledger";
     }>;
     saidBy: z.ZodNullable<z.ZodString>;
     saidAt: z.ZodNullable<z.ZodString>;
@@ -377,6 +431,24 @@ export declare const agentSaleDecisionFeedDecisionSchema: z.ZodObject<{
         person: z.ZodNullable<z.ZodString>;
         reportDate: z.ZodString;
     }, z.core.$strip>>;
+    appliedDeliveries: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        person: z.ZodNullable<z.ZodString>;
+        userId: z.ZodNumber;
+        reportDate: z.ZodString;
+        shiftId: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+    }, z.core.$strip>>>;
+    pendingDeliveries: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        person: z.ZodNullable<z.ZodString>;
+        userId: z.ZodNumber;
+        since: z.ZodString;
+        reportDate: z.ZodNullable<z.ZodString>;
+        landsWith: z.ZodEnum<{
+            owner: "owner";
+            post: "post";
+            next_shift: "next_shift";
+        }>;
+    }, z.core.$strip>>>;
+    appealedPersons: z.ZodDefault<z.ZodArray<z.ZodString>>;
     ledgerDecisionId: z.ZodNullable<z.ZodNumber>;
 }, z.core.$strip>;
 export declare const agentSaleDecisionsFeedResponseSchema: z.ZodObject<{
@@ -384,9 +456,9 @@ export declare const agentSaleDecisionsFeedResponseSchema: z.ZodObject<{
         seq: z.ZodNumber;
         change: z.ZodEnum<{
             cancelled: "cancelled";
-            applied: "applied";
-            changed: "changed";
             superseded: "superseded";
+            changed: "changed";
+            applied: "applied";
             linked: "linked";
             made: "made";
         }>;
@@ -397,10 +469,10 @@ export declare const agentSaleDecisionsFeedResponseSchema: z.ZodObject<{
             pageLabel: z.ZodNullable<z.ZodString>;
             kind: z.ZodEnum<{
                 owner: "owner";
-                split: "split";
                 pot: "pot";
-                exclude: "exclude";
+                split: "split";
                 off_platform: "off_platform";
+                exclude: "exclude";
             }>;
             shares: z.ZodArray<z.ZodObject<{
                 person: z.ZodNullable<z.ZodString>;
@@ -417,8 +489,8 @@ export declare const agentSaleDecisionsFeedResponseSchema: z.ZodObject<{
             }>;
             source: z.ZodEnum<{
                 agent: "agent";
-                ledger: "ledger";
                 dispute: "dispute";
+                ledger: "ledger";
             }>;
             saidBy: z.ZodNullable<z.ZodString>;
             saidAt: z.ZodNullable<z.ZodString>;
@@ -428,6 +500,24 @@ export declare const agentSaleDecisionsFeedResponseSchema: z.ZodObject<{
                 person: z.ZodNullable<z.ZodString>;
                 reportDate: z.ZodString;
             }, z.core.$strip>>;
+            appliedDeliveries: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                person: z.ZodNullable<z.ZodString>;
+                userId: z.ZodNumber;
+                reportDate: z.ZodString;
+                shiftId: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+            }, z.core.$strip>>>;
+            pendingDeliveries: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                person: z.ZodNullable<z.ZodString>;
+                userId: z.ZodNumber;
+                since: z.ZodString;
+                reportDate: z.ZodNullable<z.ZodString>;
+                landsWith: z.ZodEnum<{
+                    owner: "owner";
+                    post: "post";
+                    next_shift: "next_shift";
+                }>;
+            }, z.core.$strip>>>;
+            appealedPersons: z.ZodDefault<z.ZodArray<z.ZodString>>;
             ledgerDecisionId: z.ZodNullable<z.ZodNumber>;
         }, z.core.$strip>;
     }, z.core.$strip>>;
@@ -459,10 +549,10 @@ export declare const saleDecisionRouteSchemas: {
             sourceRef: z.ZodString;
             kind: z.ZodEnum<{
                 owner: "owner";
-                split: "split";
                 pot: "pot";
-                exclude: "exclude";
+                split: "split";
                 off_platform: "off_platform";
+                exclude: "exclude";
             }>;
             shares: z.ZodDefault<z.ZodArray<z.ZodObject<{
                 person: z.ZodString;
@@ -474,6 +564,7 @@ export declare const saleDecisionRouteSchemas: {
             note: z.ZodOptional<z.ZodString>;
             supersedes: z.ZodOptional<z.ZodNumber>;
             answers: z.ZodOptional<z.ZodNumber>;
+            move: z.ZodOptional<z.ZodBoolean>;
             transactionId: z.ZodOptional<z.ZodNumber>;
             pageLabel: z.ZodOptional<z.ZodString>;
             transactionRef: z.ZodOptional<z.ZodString>;
@@ -538,10 +629,10 @@ export declare const saleDecisionRouteSchemas: {
                     occurredAt: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
                         owner: "owner";
-                        split: "split";
                         pot: "pot";
-                        exclude: "exclude";
+                        split: "split";
                         off_platform: "off_platform";
+                        exclude: "exclude";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
                         person: z.ZodNullable<z.ZodString>;
@@ -555,15 +646,16 @@ export declare const saleDecisionRouteSchemas: {
                     note: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         agent: "agent";
-                        ledger: "ledger";
                         dispute: "dispute";
+                        ledger: "ledger";
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        applied: "applied";
-                        open: "open";
+                        declined: "declined";
                         superseded: "superseded";
                         held: "held";
+                        open: "open";
+                        applied: "applied";
                     }>;
                     statusWords: z.ZodString;
                     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -646,10 +738,10 @@ export declare const saleDecisionRouteSchemas: {
                     occurredAt: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
                         owner: "owner";
-                        split: "split";
                         pot: "pot";
-                        exclude: "exclude";
+                        split: "split";
                         off_platform: "off_platform";
+                        exclude: "exclude";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
                         person: z.ZodNullable<z.ZodString>;
@@ -663,15 +755,16 @@ export declare const saleDecisionRouteSchemas: {
                     note: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         agent: "agent";
-                        ledger: "ledger";
                         dispute: "dispute";
+                        ledger: "ledger";
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        applied: "applied";
-                        open: "open";
+                        declined: "declined";
                         superseded: "superseded";
                         held: "held";
+                        open: "open";
+                        applied: "applied";
                     }>;
                     statusWords: z.ZodString;
                     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -753,10 +846,10 @@ export declare const saleDecisionRouteSchemas: {
                     occurredAt: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
                         owner: "owner";
-                        split: "split";
                         pot: "pot";
-                        exclude: "exclude";
+                        split: "split";
                         off_platform: "off_platform";
+                        exclude: "exclude";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
                         person: z.ZodNullable<z.ZodString>;
@@ -770,15 +863,16 @@ export declare const saleDecisionRouteSchemas: {
                     note: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         agent: "agent";
-                        ledger: "ledger";
                         dispute: "dispute";
+                        ledger: "ledger";
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        applied: "applied";
-                        open: "open";
+                        declined: "declined";
                         superseded: "superseded";
                         held: "held";
+                        open: "open";
+                        applied: "applied";
                     }>;
                     statusWords: z.ZodString;
                     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -866,10 +960,10 @@ export declare const saleDecisionRouteSchemas: {
                     occurredAt: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
                         owner: "owner";
-                        split: "split";
                         pot: "pot";
-                        exclude: "exclude";
+                        split: "split";
                         off_platform: "off_platform";
+                        exclude: "exclude";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
                         person: z.ZodNullable<z.ZodString>;
@@ -883,15 +977,16 @@ export declare const saleDecisionRouteSchemas: {
                     note: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         agent: "agent";
-                        ledger: "ledger";
                         dispute: "dispute";
+                        ledger: "ledger";
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        applied: "applied";
-                        open: "open";
+                        declined: "declined";
                         superseded: "superseded";
                         held: "held";
+                        open: "open";
+                        applied: "applied";
                     }>;
                     statusWords: z.ZodString;
                     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -960,9 +1055,9 @@ export declare const saleDecisionRouteSchemas: {
                     seq: z.ZodNumber;
                     change: z.ZodEnum<{
                         cancelled: "cancelled";
-                        applied: "applied";
-                        changed: "changed";
                         superseded: "superseded";
+                        changed: "changed";
+                        applied: "applied";
                         linked: "linked";
                         made: "made";
                     }>;
@@ -973,10 +1068,10 @@ export declare const saleDecisionRouteSchemas: {
                         pageLabel: z.ZodNullable<z.ZodString>;
                         kind: z.ZodEnum<{
                             owner: "owner";
-                            split: "split";
                             pot: "pot";
-                            exclude: "exclude";
+                            split: "split";
                             off_platform: "off_platform";
+                            exclude: "exclude";
                         }>;
                         shares: z.ZodArray<z.ZodObject<{
                             person: z.ZodNullable<z.ZodString>;
@@ -993,8 +1088,8 @@ export declare const saleDecisionRouteSchemas: {
                         }>;
                         source: z.ZodEnum<{
                             agent: "agent";
-                            ledger: "ledger";
                             dispute: "dispute";
+                            ledger: "ledger";
                         }>;
                         saidBy: z.ZodNullable<z.ZodString>;
                         saidAt: z.ZodNullable<z.ZodString>;
@@ -1004,6 +1099,24 @@ export declare const saleDecisionRouteSchemas: {
                             person: z.ZodNullable<z.ZodString>;
                             reportDate: z.ZodString;
                         }, z.core.$strip>>;
+                        appliedDeliveries: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                            person: z.ZodNullable<z.ZodString>;
+                            userId: z.ZodNumber;
+                            reportDate: z.ZodString;
+                            shiftId: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
+                        }, z.core.$strip>>>;
+                        pendingDeliveries: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                            person: z.ZodNullable<z.ZodString>;
+                            userId: z.ZodNumber;
+                            since: z.ZodString;
+                            reportDate: z.ZodNullable<z.ZodString>;
+                            landsWith: z.ZodEnum<{
+                                owner: "owner";
+                                post: "post";
+                                next_shift: "next_shift";
+                            }>;
+                        }, z.core.$strip>>>;
+                        appealedPersons: z.ZodDefault<z.ZodArray<z.ZodString>>;
                         ledgerDecisionId: z.ZodNullable<z.ZodNumber>;
                     }, z.core.$strip>;
                 }, z.core.$strip>>;
@@ -1110,14 +1223,26 @@ export declare const saleDecisionRouteSchemas: {
                     askedAt: z.ZodString;
                     sourceLink: z.ZodNullable<z.ZodString>;
                     status: z.ZodEnum<{
-                        open: "open";
                         decided: "decided";
                         closed: "closed";
+                        open: "open";
                         answered: "answered";
                     }>;
                     decisionId: z.ZodNullable<z.ZodNumber>;
                     answer: z.ZodNullable<z.ZodString>;
                     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
+                    kind: z.ZodOptional<z.ZodEnum<{
+                        claim: "claim";
+                        imported: "imported";
+                        double: "double";
+                        question: "question";
+                    }>>;
+                    match: z.ZodOptional<z.ZodEnum<{
+                        page: "page";
+                        party: "party";
+                        named: "named";
+                        unlinked: "unlinked";
+                    }>>;
                 }, z.core.$strip>;
                 savedAt: z.ZodString;
             }, z.core.$strip>;
@@ -1129,7 +1254,7 @@ export declare const saleDecisionRouteSchemas: {
         };
         readonly tags: readonly ["agent"];
         readonly summary: "Close a question with an answer in words, when there is no decision to record (needs write:shift_reports)";
-        readonly description: "Database only. An answer that decides the sale is a decision: `agentSaleDecisionAdd` with `answers`.";
+        readonly description: string;
         readonly body: z.ZodObject<{
             telegramUserId: z.ZodNumber;
             sourceRef: z.ZodString;
@@ -1199,14 +1324,26 @@ export declare const saleDecisionRouteSchemas: {
                     askedAt: z.ZodString;
                     sourceLink: z.ZodNullable<z.ZodString>;
                     status: z.ZodEnum<{
-                        open: "open";
                         decided: "decided";
                         closed: "closed";
+                        open: "open";
                         answered: "answered";
                     }>;
                     decisionId: z.ZodNullable<z.ZodNumber>;
                     answer: z.ZodNullable<z.ZodString>;
                     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
+                    kind: z.ZodOptional<z.ZodEnum<{
+                        claim: "claim";
+                        imported: "imported";
+                        double: "double";
+                        question: "question";
+                    }>>;
+                    match: z.ZodOptional<z.ZodEnum<{
+                        page: "page";
+                        party: "party";
+                        named: "named";
+                        unlinked: "unlinked";
+                    }>>;
                 }, z.core.$strip>;
                 savedAt: z.ZodString;
             }, z.core.$strip>;
@@ -1218,7 +1355,7 @@ export declare const saleDecisionRouteSchemas: {
         };
         readonly tags: readonly ["agent"];
         readonly summary: "Close a question without an answer, with why (needs write:shift_reports)";
-        readonly description: "Database only.";
+        readonly description: "Database only. A question is closed once: answered or closed already is 409 `question_closed`.";
         readonly body: z.ZodObject<{
             telegramUserId: z.ZodNumber;
             sourceRef: z.ZodString;
@@ -1288,14 +1425,26 @@ export declare const saleDecisionRouteSchemas: {
                     askedAt: z.ZodString;
                     sourceLink: z.ZodNullable<z.ZodString>;
                     status: z.ZodEnum<{
-                        open: "open";
                         decided: "decided";
                         closed: "closed";
+                        open: "open";
                         answered: "answered";
                     }>;
                     decisionId: z.ZodNullable<z.ZodNumber>;
                     answer: z.ZodNullable<z.ZodString>;
                     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
+                    kind: z.ZodOptional<z.ZodEnum<{
+                        claim: "claim";
+                        imported: "imported";
+                        double: "double";
+                        question: "question";
+                    }>>;
+                    match: z.ZodOptional<z.ZodEnum<{
+                        page: "page";
+                        party: "party";
+                        named: "named";
+                        unlinked: "unlinked";
+                    }>>;
                 }, z.core.$strip>;
                 savedAt: z.ZodString;
             }, z.core.$strip>;
@@ -1306,8 +1455,8 @@ export declare const saleDecisionRouteSchemas: {
             readonly kind: "agentKey";
         };
         readonly tags: readonly ["agent"];
-        readonly summary: "The questions about sales on the key's pages, as a list or as the memory file has them (needs write:shift_reports or read:team)";
-        readonly description: "Database only. The ones carried over from the ledger and the ones asked here.";
+        readonly summary: "The questions (and, with `person`, shift-report disputes) about sales on the key's pages, as JSON or markdown (needs write:shift_reports or read:team)";
+        readonly description: string;
         readonly querystring: z.ZodObject<{
             open: z.ZodPipe<z.ZodDefault<z.ZodEnum<{
                 true: "true";
@@ -1317,6 +1466,9 @@ export declare const saleDecisionRouteSchemas: {
                 json: "json";
                 md: "md";
             }>>;
+            person: z.ZodOptional<z.ZodString>;
+            from: z.ZodOptional<z.ZodString>;
+            to: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>;
         readonly response: {
             readonly 400: z.ZodObject<{
@@ -1381,16 +1533,39 @@ export declare const saleDecisionRouteSchemas: {
                     askedAt: z.ZodString;
                     sourceLink: z.ZodNullable<z.ZodString>;
                     status: z.ZodEnum<{
-                        open: "open";
                         decided: "decided";
                         closed: "closed";
+                        open: "open";
                         answered: "answered";
                     }>;
                     decisionId: z.ZodNullable<z.ZodNumber>;
                     answer: z.ZodNullable<z.ZodString>;
                     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
+                    kind: z.ZodOptional<z.ZodEnum<{
+                        claim: "claim";
+                        imported: "imported";
+                        double: "double";
+                        question: "question";
+                    }>>;
+                    match: z.ZodOptional<z.ZodEnum<{
+                        page: "page";
+                        party: "party";
+                        named: "named";
+                        unlinked: "unlinked";
+                    }>>;
                 }, z.core.$strip>>;
                 markdown: z.ZodNullable<z.ZodString>;
+                coverage: z.ZodOptional<z.ZodObject<{
+                    state: z.ZodEnum<{
+                        complete: "complete";
+                        partial: "partial";
+                    }>;
+                    reasons: z.ZodArray<z.ZodEnum<{
+                        truncated: "truncated";
+                        pages_outside_key: "pages_outside_key";
+                        unlinked_questions_omitted: "unlinked_questions_omitted";
+                    }>>;
+                }, z.core.$strip>>;
                 serverNow: z.ZodString;
             }, z.core.$strip>;
         };

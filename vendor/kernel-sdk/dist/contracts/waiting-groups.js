@@ -7,7 +7,8 @@
  */
 import { MATTER_INFO_KINDS } from "./matter-checks";
 export const WAITING_GROUP_IDS = [
-    "questions", "asks", "reports", "customs", "newcomers", "held", "publications", "content", "people", "ledger", "system", "other", "info",
+    "questions", "asks", "reports", "customs", "newcomers", "held", "publications", "content", "people", "traffic", "ledger", "system", "other",
+    "info",
 ];
 /**
  * The product a matter is decided in (products plan §4.4): Hub (the owner's: people and access, the ledger's checks,
@@ -35,21 +36,27 @@ export const WAITING_GROUPS = [
     // ContentOps' findings (`contentops.*`) and the content routines' (`content.*`): each line opens where it is decided.
     { id: "content", title: "Контент", product: "contentops" },
     { id: "people", title: "Люди и доступ", product: "hub" },
+    // The owner's own work on the pages' traffic: a new OnlyFans link without a source (`traffic.*`).
+    { id: "traffic", title: "Трафик", product: "hub" },
     { id: "ledger", title: "Проверки ledger", product: "hub" },
     { id: "system", title: "Сбор, сбои и рутины", product: "hub" },
     { id: "other", title: "Другие дела", product: "hub" },
     { id: "info", title: "Для сведения", product: "hub" },
 ];
 const INFO = new Set(MATTER_INFO_KINDS);
-const SYSTEM_KINDS = new Set(["page.login_needed", "incident.open", "extension.critical", "history.request"]);
+const SYSTEM_KINDS = new Set([
+    "page.login_needed", "incident.open", "extension.critical", "history.request",
+    // «Регистрация» on OnlyFans: the known days out of order, or none new for three weeks (onlyfans-registration-watch.ts).
+    "registration.of_order", "registration.of_stale",
+]);
 const LEDGER_KINDS = new Set(["ledger.check", "ledger.sheet_column", "ledger.off_platform"]);
 const REPORT_KINDS = new Set(["ledger.report_post", "ledger.paid_day_changed", "report.post_fix", "off_platform.pending"]);
 /** The group of a matter's kind. */
 export function waitingGroupOf(kind) {
     if (INFO.has(kind))
         return "info";
-    // Whose a sale is: the ledger's questions and the claims' disputes (package G).
-    if (kind === "ledger.sale_question" || kind.startsWith("sale."))
+    // Whose a sale is: the ledger's questions, the claims' disputes (package G), and Workboard pot health/matters (H11).
+    if (kind === "ledger.sale_question" || kind.startsWith("sale.") || kind.startsWith("pot."))
         return "questions";
     // A question to whoever decides and its answer (routes-team-questions.ts).
     if (kind.startsWith("question."))
@@ -57,6 +64,9 @@ export function waitingGroupOf(kind) {
     // The shift's report: the ledger's posts and paid days, the author's post to fix, «мимо площадки», the hand-in (F).
     if (REPORT_KINDS.has(kind) || kind.startsWith("shift.report"))
         return "reports";
+    // A custom order's every kind (custom-orders.ts CUSTOM_ORDER_CHECK_KINDS), the findings of a custom with no order
+    // (`custom.finding`, the owner's `custom.findings_owner`) and the owner's line of paid cards not at the model
+    // (`custom.not_at_model_owner`) included: they are decided on Workboard «Кастомы»; only the shooting's are ContentOps'.
     if (kind.startsWith("custom."))
         return "customs";
     if (kind === "person.onboarding_stuck")
@@ -71,6 +81,8 @@ export function waitingGroupOf(kind) {
     // The people checks' (package K) and a newcomer's way (package J: `person.no_pages`, `person.onboarding_stuck`).
     if (kind.startsWith("people.") || kind.startsWith("person."))
         return "people";
+    if (kind.startsWith("traffic."))
+        return "traffic";
     if (LEDGER_KINDS.has(kind))
         return "ledger";
     // Collection and failures, and the system state's (routines, copies, the Mac's reporter).
@@ -100,6 +112,7 @@ export function waitsInContentops(kind) {
 export const WAITING_TONES = ["bad", "warn"];
 const BAD_KINDS = new Set([
     "incident.open", "extension.critical", "page.login_needed", "routine.failed", "routine.silent", "copy.stale", "reporter.silent", "ledger.check",
+    "registration.of_order",
 ]);
 const WARN_KINDS = new Set(["publication.unknown", "send.held"]);
 /** The tone of a matter's kind. */

@@ -29,6 +29,14 @@ export declare function zonedDateTimeToUtc(parts: Pick<DateParts, "year" | "mont
 export declare function startOfBusinessDay(date: Date, timeZone?: string): Date;
 export declare function addUtcDays(date: Date, days: number): Date;
 export declare function toBusinessDate(date: Date, timeZone?: string): string;
+/** Moscow keeps UTC+3 all year: no clock change since 2014-10-26, and Hub holds no data older than that. */
+export declare const MOSCOW_UTC_OFFSET_MS: number;
+/**
+ * The agency's day of an instant (epoch ms): the Moscow `YYYY-MM-DD`, without a formatter. The one home of this
+ * arithmetic: look's `moscowDayOf`, the shifts' `moscowDayOf` (chatter-shifts.ts) and the rules call it. An invalid
+ * instant throws `RangeError`, as the Intl form does.
+ */
+export declare function moscowDayOfMs(at: number): string;
 export declare function isValidBusinessDateString(value: string): boolean;
 export declare function parseBusinessDate(value: string): Pick<DateParts, "day" | "month" | "year">;
 /** The agency's day: Moscow midnight to midnight, the same day the shifts and the

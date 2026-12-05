@@ -72,8 +72,8 @@ export declare const ofLinkHubMoneyReasonSchema: z.ZodEnum<{
 }>;
 export declare const ofLinkHubMoneySchema: z.ZodObject<{
     state: z.ZodEnum<{
-        no_data: "no_data";
         available: "available";
+        no_data: "no_data";
     }>;
     reason: z.ZodNullable<z.ZodEnum<{
         not_computed: "not_computed";
@@ -94,8 +94,8 @@ export type OfLinkHubMoney = z.infer<typeof ofLinkHubMoneySchema>;
 export declare const ofLinkHubMoneyTotalSchema: z.ZodObject<{
     state: z.ZodEnum<{
         partial: "partial";
-        no_data: "no_data";
         available: "available";
+        no_data: "no_data";
     }>;
     reason: z.ZodNullable<z.ZodEnum<{
         not_computed: "not_computed";
@@ -273,8 +273,8 @@ export declare const ofLinkSchema: z.ZodObject<{
     }, z.core.$strip>;
     hubMoney: z.ZodObject<{
         state: z.ZodEnum<{
-            no_data: "no_data";
             available: "available";
+            no_data: "no_data";
         }>;
         reason: z.ZodNullable<z.ZodEnum<{
             not_computed: "not_computed";
@@ -492,8 +492,8 @@ export declare const ofLinksResponseSchema: z.ZodObject<{
         }, z.core.$strip>;
         hubMoney: z.ZodObject<{
             state: z.ZodEnum<{
-                no_data: "no_data";
                 available: "available";
+                no_data: "no_data";
             }>;
             reason: z.ZodNullable<z.ZodEnum<{
                 not_computed: "not_computed";
@@ -605,6 +605,7 @@ export declare const ofLinkDaySchema: z.ZodObject<{
     claims: z.ZodNullable<z.ZodNumber>;
     subscribers: z.ZodNullable<z.ZodNumber>;
     fans: z.ZodNullable<z.ZodNumber>;
+    spenders: z.ZodNullable<z.ZodNumber>;
     vendorNetMills: z.ZodNullable<z.ZodNumber>;
     missedWindows: z.ZodNullable<z.ZodNumber>;
     flags: z.ZodArray<z.ZodEnum<{
@@ -695,6 +696,7 @@ export declare const ofLinkHistoryResponseSchema: z.ZodObject<{
         claims: z.ZodNullable<z.ZodNumber>;
         subscribers: z.ZodNullable<z.ZodNumber>;
         fans: z.ZodNullable<z.ZodNumber>;
+        spenders: z.ZodNullable<z.ZodNumber>;
         vendorNetMills: z.ZodNullable<z.ZodNumber>;
         missedWindows: z.ZodNullable<z.ZodNumber>;
         flags: z.ZodArray<z.ZodEnum<{
@@ -714,8 +716,8 @@ export declare const ofLinkHistoryResponseSchema: z.ZodObject<{
     }, z.core.$strip>>;
     hubMoney: z.ZodObject<{
         state: z.ZodEnum<{
-            no_data: "no_data";
             available: "available";
+            no_data: "no_data";
         }>;
         reason: z.ZodNullable<z.ZodEnum<{
             not_computed: "not_computed";
@@ -746,8 +748,8 @@ export declare const ofLinkTotalsSchema: z.ZodObject<{
     hubMoney: z.ZodObject<{
         state: z.ZodEnum<{
             partial: "partial";
-            no_data: "no_data";
             available: "available";
+            no_data: "no_data";
         }>;
         reason: z.ZodNullable<z.ZodEnum<{
             not_computed: "not_computed";
@@ -760,6 +762,31 @@ export declare const ofLinkTotalsSchema: z.ZodObject<{
         pendingMills: z.ZodNullable<z.ZodNumber>;
     }, z.core.$strip>;
 }, z.core.$strip>;
+/** One business day of a segment: the delta between the day's two cuts (its
+ * closing reads, see above), clipped by the segment's bounds. Every figure
+ * null: the day has no figures — no snapshot was read inside that stretch (a
+ * collection outage, or today before its first read), or the day's first read
+ * comes after unread days, so the change belongs to a stretch of several days,
+ * not to the day (never a zero); flag no_baseline: nothing was read before the
+ * part's start, so the value is all the link had accumulated, not the day's
+ * arrivals. A segment's own totals stay cut at its bounds, so its days need
+ * not add up to them. */
+export declare const ofLinkSegmentDaySchema: z.ZodObject<{
+    businessDate: z.ZodString;
+    clicks: z.ZodNullable<z.ZodNumber>;
+    fans: z.ZodNullable<z.ZodNumber>;
+    spenders: z.ZodNullable<z.ZodNumber>;
+    vendorNetMills: z.ZodNullable<z.ZodNumber>;
+    flags: z.ZodArray<z.ZodEnum<{
+        no_baseline: "no_baseline";
+        vendor_recalculated: "vendor_recalculated";
+        binding_changed: "binding_changed";
+        money_unknown: "money_unknown";
+        assumed_binding_start: "assumed_binding_start";
+        assumed_contractor_start: "assumed_contractor_start";
+    }>>;
+}, z.core.$strip>;
+export type OfLinkSegmentDay = z.infer<typeof ofLinkSegmentDaySchema>;
 /** One link over one stretch of time: the value at the end minus the value
  * at the start. A channel's segments are cut by the link's bindings only
  * (`contractorKey` null); a contractor's segments are cut by the bindings and
@@ -774,6 +801,7 @@ export declare const ofLinkSegmentSchema: z.ZodObject<{
     }>;
     linkRef: z.ZodString;
     name: z.ZodNullable<z.ZodString>;
+    linkCreatedAt: z.ZodNullable<z.ZodString>;
     channelKey: z.ZodNullable<z.ZodString>;
     contractorKey: z.ZodNullable<z.ZodString>;
     startAt: z.ZodString;
@@ -793,10 +821,144 @@ export declare const ofLinkSegmentSchema: z.ZodObject<{
         assumed_binding_start: "assumed_binding_start";
         assumed_contractor_start: "assumed_contractor_start";
     }>>;
+    days: z.ZodNullable<z.ZodArray<z.ZodObject<{
+        businessDate: z.ZodString;
+        clicks: z.ZodNullable<z.ZodNumber>;
+        fans: z.ZodNullable<z.ZodNumber>;
+        spenders: z.ZodNullable<z.ZodNumber>;
+        vendorNetMills: z.ZodNullable<z.ZodNumber>;
+        flags: z.ZodArray<z.ZodEnum<{
+            no_baseline: "no_baseline";
+            vendor_recalculated: "vendor_recalculated";
+            binding_changed: "binding_changed";
+            money_unknown: "money_unknown";
+            assumed_binding_start: "assumed_binding_start";
+            assumed_contractor_start: "assumed_contractor_start";
+        }>>;
+    }, z.core.$strip>>>;
 }, z.core.$strip>;
+/** What the ledger's journal says was paid to a contractor, over all time, read by the contractor's names in the
+ * journal (Hub stores no payment). Never a zero in place of an unknown:
+ *   known    `paidMills` is the sum (may be 0): expenses add, refunds (income) subtract; pending rows and rows in a
+ *            currency other than USD, USDT, USDC are not summed;
+ *   unknown  `reason` no_ledger_names — the contractor has no name in the journal Hub could ask by (none written, or
+ *            only names another contractor has too: such a name belongs to neither); ledger_unavailable — the
+ *            ledger did not answer, refused, does not open the read yet, or answered a truncated list.
+ * `shared`: the contractor has terms on several sources (over all time); the payments are the CONTRACTOR's, the
+ * same figure on each of them — Hub does not guess which payment was for which source.
+ * `otherCurrency`: some payment is in another currency, listed and not summed. */
+export declare const ofLinkContractorPaidSchema: z.ZodObject<{
+    status: z.ZodEnum<{
+        unknown: "unknown";
+        known: "known";
+    }>;
+    reason: z.ZodNullable<z.ZodEnum<{
+        no_ledger_names: "no_ledger_names";
+        ledger_unavailable: "ledger_unavailable";
+    }>>;
+    paidMills: z.ZodNullable<z.ZodNumber>;
+    paymentCount: z.ZodNullable<z.ZodNumber>;
+    lastPaymentDate: z.ZodNullable<z.ZodString>;
+    shared: z.ZodBoolean;
+    otherCurrency: z.ZodBoolean;
+}, z.core.$strip>;
+export type OfLinkContractorPaid = z.infer<typeof ofLinkContractorPaidSchema>;
+/** A contractor term of a channel, with what the term brought on THIS channel
+ * over the range: the contractor-cut segments of the channel inside the term
+ * (the earlier contractors' and the unbound stretches' figures are not here). */
+export declare const ofLinkChannelContractorSchema: z.ZodObject<{
+    contractorKey: z.ZodString;
+    contractorTitle: z.ZodString;
+    validFrom: z.ZodString;
+    validTo: z.ZodNullable<z.ZodString>;
+    validFromBasis: z.ZodEnum<{
+        confirmed: "confirmed";
+        assumed_link_created: "assumed_link_created";
+    }>;
+    note: z.ZodNullable<z.ZodString>;
+    totals: z.ZodObject<{
+        linkCount: z.ZodNumber;
+        clicks: z.ZodNumber;
+        claims: z.ZodNumber;
+        subscribers: z.ZodNumber;
+        fans: z.ZodNumber;
+        vendorNetMills: z.ZodNumber;
+        hubMoney: z.ZodObject<{
+            state: z.ZodEnum<{
+                partial: "partial";
+                available: "available";
+                no_data: "no_data";
+            }>;
+            reason: z.ZodNullable<z.ZodEnum<{
+                not_computed: "not_computed";
+                no_completed_walk: "no_completed_walk";
+                before_floor: "before_floor";
+            }>>;
+            revenueBasis: z.ZodLiteral<"creator_net_after_platform_fee">;
+            attributionRule: z.ZodLiteral<"ofapi_subscription_period_equal_split.v1">;
+            netMills: z.ZodNullable<z.ZodNumber>;
+            pendingMills: z.ZodNullable<z.ZodNumber>;
+        }, z.core.$strip>;
+    }, z.core.$strip>;
+    flags: z.ZodArray<z.ZodEnum<{
+        no_baseline: "no_baseline";
+        vendor_recalculated: "vendor_recalculated";
+        binding_changed: "binding_changed";
+        money_unknown: "money_unknown";
+        assumed_binding_start: "assumed_binding_start";
+        assumed_contractor_start: "assumed_contractor_start";
+    }>>;
+    paid: z.ZodNullable<z.ZodObject<{
+        status: z.ZodEnum<{
+            unknown: "unknown";
+            known: "known";
+        }>;
+        reason: z.ZodNullable<z.ZodEnum<{
+            no_ledger_names: "no_ledger_names";
+            ledger_unavailable: "ledger_unavailable";
+        }>>;
+        paidMills: z.ZodNullable<z.ZodNumber>;
+        paymentCount: z.ZodNullable<z.ZodNumber>;
+        lastPaymentDate: z.ZodNullable<z.ZodString>;
+        shared: z.ZodBoolean;
+        otherCurrency: z.ZodBoolean;
+    }, z.core.$strip>>;
+}, z.core.$strip>;
+/** One row of the ledger's journal for a contractor of the channel, newest first. `amountMills`: thousandths of the
+ * row's own currency, signed — a payment positive, a refund from the contractor negative; `summed`: part of
+ * `paidMills` (paid, and in dollars). */
+export declare const ofLinkPaymentSchema: z.ZodObject<{
+    contractorKey: z.ZodString;
+    contractorTitle: z.ZodString;
+    num: z.ZodString;
+    date: z.ZodString;
+    type: z.ZodEnum<{
+        expense: "expense";
+        income: "income";
+    }>;
+    status: z.ZodEnum<{
+        pending: "pending";
+        paid: "paid";
+    }>;
+    currency: z.ZodString;
+    amountMills: z.ZodNumber;
+    summed: z.ZodBoolean;
+    note: z.ZodNullable<z.ZodString>;
+}, z.core.$strip>;
+export type OfLinkPayment = z.infer<typeof ofLinkPaymentSchema>;
+/** One business day of a source's counter page (a source without links): its new subscribers. Null: no row that
+ * day, or the day is not finished in the counter — today always, and a past day whose row was last written before
+ * the day ended; `partial` then holds the value so far. */
+export declare const ofLinkCounterDaySchema: z.ZodObject<{
+    businessDate: z.ZodString;
+    newSubscribers: z.ZodNullable<z.ZodNumber>;
+    partial: z.ZodNullable<z.ZodNumber>;
+}, z.core.$strip>;
+export type OfLinkCounterDay = z.infer<typeof ofLinkCounterDaySchema>;
 export declare const ofLinkChannelSchema: z.ZodObject<{
     channelKey: z.ZodNullable<z.ZodString>;
     channelTitle: z.ZodNullable<z.ZodString>;
+    note: z.ZodNullable<z.ZodString>;
     contractors: z.ZodArray<z.ZodObject<{
         contractorKey: z.ZodString;
         contractorTitle: z.ZodString;
@@ -806,6 +968,54 @@ export declare const ofLinkChannelSchema: z.ZodObject<{
             confirmed: "confirmed";
             assumed_link_created: "assumed_link_created";
         }>;
+        note: z.ZodNullable<z.ZodString>;
+        totals: z.ZodObject<{
+            linkCount: z.ZodNumber;
+            clicks: z.ZodNumber;
+            claims: z.ZodNumber;
+            subscribers: z.ZodNumber;
+            fans: z.ZodNumber;
+            vendorNetMills: z.ZodNumber;
+            hubMoney: z.ZodObject<{
+                state: z.ZodEnum<{
+                    partial: "partial";
+                    available: "available";
+                    no_data: "no_data";
+                }>;
+                reason: z.ZodNullable<z.ZodEnum<{
+                    not_computed: "not_computed";
+                    no_completed_walk: "no_completed_walk";
+                    before_floor: "before_floor";
+                }>>;
+                revenueBasis: z.ZodLiteral<"creator_net_after_platform_fee">;
+                attributionRule: z.ZodLiteral<"ofapi_subscription_period_equal_split.v1">;
+                netMills: z.ZodNullable<z.ZodNumber>;
+                pendingMills: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strip>;
+        }, z.core.$strip>;
+        flags: z.ZodArray<z.ZodEnum<{
+            no_baseline: "no_baseline";
+            vendor_recalculated: "vendor_recalculated";
+            binding_changed: "binding_changed";
+            money_unknown: "money_unknown";
+            assumed_binding_start: "assumed_binding_start";
+            assumed_contractor_start: "assumed_contractor_start";
+        }>>;
+        paid: z.ZodNullable<z.ZodObject<{
+            status: z.ZodEnum<{
+                unknown: "unknown";
+                known: "known";
+            }>;
+            reason: z.ZodNullable<z.ZodEnum<{
+                no_ledger_names: "no_ledger_names";
+                ledger_unavailable: "ledger_unavailable";
+            }>>;
+            paidMills: z.ZodNullable<z.ZodNumber>;
+            paymentCount: z.ZodNullable<z.ZodNumber>;
+            lastPaymentDate: z.ZodNullable<z.ZodString>;
+            shared: z.ZodBoolean;
+            otherCurrency: z.ZodBoolean;
+        }, z.core.$strip>>;
     }, z.core.$strip>>;
     totals: z.ZodObject<{
         linkCount: z.ZodNumber;
@@ -817,8 +1027,8 @@ export declare const ofLinkChannelSchema: z.ZodObject<{
         hubMoney: z.ZodObject<{
             state: z.ZodEnum<{
                 partial: "partial";
-                no_data: "no_data";
                 available: "available";
+                no_data: "no_data";
             }>;
             reason: z.ZodNullable<z.ZodEnum<{
                 not_computed: "not_computed";
@@ -848,6 +1058,7 @@ export declare const ofLinkChannelSchema: z.ZodObject<{
         }>;
         linkRef: z.ZodString;
         name: z.ZodNullable<z.ZodString>;
+        linkCreatedAt: z.ZodNullable<z.ZodString>;
         channelKey: z.ZodNullable<z.ZodString>;
         contractorKey: z.ZodNullable<z.ZodString>;
         startAt: z.ZodString;
@@ -867,7 +1078,49 @@ export declare const ofLinkChannelSchema: z.ZodObject<{
             assumed_binding_start: "assumed_binding_start";
             assumed_contractor_start: "assumed_contractor_start";
         }>>;
+        days: z.ZodNullable<z.ZodArray<z.ZodObject<{
+            businessDate: z.ZodString;
+            clicks: z.ZodNullable<z.ZodNumber>;
+            fans: z.ZodNullable<z.ZodNumber>;
+            spenders: z.ZodNullable<z.ZodNumber>;
+            vendorNetMills: z.ZodNullable<z.ZodNumber>;
+            flags: z.ZodArray<z.ZodEnum<{
+                no_baseline: "no_baseline";
+                vendor_recalculated: "vendor_recalculated";
+                binding_changed: "binding_changed";
+                money_unknown: "money_unknown";
+                assumed_binding_start: "assumed_binding_start";
+                assumed_contractor_start: "assumed_contractor_start";
+            }>>;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>;
+    counterPage: z.ZodNullable<z.ZodObject<{
+        pageId: z.ZodNumber;
+        label: z.ZodString;
+    }, z.core.$strip>>;
+    counterDays: z.ZodNullable<z.ZodArray<z.ZodObject<{
+        businessDate: z.ZodString;
+        newSubscribers: z.ZodNullable<z.ZodNumber>;
+        partial: z.ZodNullable<z.ZodNumber>;
+    }, z.core.$strip>>>;
+    payments: z.ZodNullable<z.ZodArray<z.ZodObject<{
+        contractorKey: z.ZodString;
+        contractorTitle: z.ZodString;
+        num: z.ZodString;
+        date: z.ZodString;
+        type: z.ZodEnum<{
+            expense: "expense";
+            income: "income";
+        }>;
+        status: z.ZodEnum<{
+            pending: "pending";
+            paid: "paid";
+        }>;
+        currency: z.ZodString;
+        amountMills: z.ZodNumber;
+        summed: z.ZodBoolean;
+        note: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>>;
 }, z.core.$strip>;
 export declare const ofLinkContractorSchema: z.ZodObject<{
     contractorKey: z.ZodNullable<z.ZodString>;
@@ -883,8 +1136,8 @@ export declare const ofLinkContractorSchema: z.ZodObject<{
         hubMoney: z.ZodObject<{
             state: z.ZodEnum<{
                 partial: "partial";
-                no_data: "no_data";
                 available: "available";
+                no_data: "no_data";
             }>;
             reason: z.ZodNullable<z.ZodEnum<{
                 not_computed: "not_computed";
@@ -914,6 +1167,7 @@ export declare const ofLinkContractorSchema: z.ZodObject<{
         }>;
         linkRef: z.ZodString;
         name: z.ZodNullable<z.ZodString>;
+        linkCreatedAt: z.ZodNullable<z.ZodString>;
         channelKey: z.ZodNullable<z.ZodString>;
         contractorKey: z.ZodNullable<z.ZodString>;
         startAt: z.ZodString;
@@ -933,6 +1187,21 @@ export declare const ofLinkContractorSchema: z.ZodObject<{
             assumed_binding_start: "assumed_binding_start";
             assumed_contractor_start: "assumed_contractor_start";
         }>>;
+        days: z.ZodNullable<z.ZodArray<z.ZodObject<{
+            businessDate: z.ZodString;
+            clicks: z.ZodNullable<z.ZodNumber>;
+            fans: z.ZodNullable<z.ZodNumber>;
+            spenders: z.ZodNullable<z.ZodNumber>;
+            vendorNetMills: z.ZodNullable<z.ZodNumber>;
+            flags: z.ZodArray<z.ZodEnum<{
+                no_baseline: "no_baseline";
+                vendor_recalculated: "vendor_recalculated";
+                binding_changed: "binding_changed";
+                money_unknown: "money_unknown";
+                assumed_binding_start: "assumed_binding_start";
+                assumed_contractor_start: "assumed_contractor_start";
+            }>>;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
 export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
@@ -945,6 +1214,7 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
     channels: z.ZodArray<z.ZodObject<{
         channelKey: z.ZodNullable<z.ZodString>;
         channelTitle: z.ZodNullable<z.ZodString>;
+        note: z.ZodNullable<z.ZodString>;
         contractors: z.ZodArray<z.ZodObject<{
             contractorKey: z.ZodString;
             contractorTitle: z.ZodString;
@@ -954,6 +1224,54 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
                 confirmed: "confirmed";
                 assumed_link_created: "assumed_link_created";
             }>;
+            note: z.ZodNullable<z.ZodString>;
+            totals: z.ZodObject<{
+                linkCount: z.ZodNumber;
+                clicks: z.ZodNumber;
+                claims: z.ZodNumber;
+                subscribers: z.ZodNumber;
+                fans: z.ZodNumber;
+                vendorNetMills: z.ZodNumber;
+                hubMoney: z.ZodObject<{
+                    state: z.ZodEnum<{
+                        partial: "partial";
+                        available: "available";
+                        no_data: "no_data";
+                    }>;
+                    reason: z.ZodNullable<z.ZodEnum<{
+                        not_computed: "not_computed";
+                        no_completed_walk: "no_completed_walk";
+                        before_floor: "before_floor";
+                    }>>;
+                    revenueBasis: z.ZodLiteral<"creator_net_after_platform_fee">;
+                    attributionRule: z.ZodLiteral<"ofapi_subscription_period_equal_split.v1">;
+                    netMills: z.ZodNullable<z.ZodNumber>;
+                    pendingMills: z.ZodNullable<z.ZodNumber>;
+                }, z.core.$strip>;
+            }, z.core.$strip>;
+            flags: z.ZodArray<z.ZodEnum<{
+                no_baseline: "no_baseline";
+                vendor_recalculated: "vendor_recalculated";
+                binding_changed: "binding_changed";
+                money_unknown: "money_unknown";
+                assumed_binding_start: "assumed_binding_start";
+                assumed_contractor_start: "assumed_contractor_start";
+            }>>;
+            paid: z.ZodNullable<z.ZodObject<{
+                status: z.ZodEnum<{
+                    unknown: "unknown";
+                    known: "known";
+                }>;
+                reason: z.ZodNullable<z.ZodEnum<{
+                    no_ledger_names: "no_ledger_names";
+                    ledger_unavailable: "ledger_unavailable";
+                }>>;
+                paidMills: z.ZodNullable<z.ZodNumber>;
+                paymentCount: z.ZodNullable<z.ZodNumber>;
+                lastPaymentDate: z.ZodNullable<z.ZodString>;
+                shared: z.ZodBoolean;
+                otherCurrency: z.ZodBoolean;
+            }, z.core.$strip>>;
         }, z.core.$strip>>;
         totals: z.ZodObject<{
             linkCount: z.ZodNumber;
@@ -965,8 +1283,8 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
             hubMoney: z.ZodObject<{
                 state: z.ZodEnum<{
                     partial: "partial";
-                    no_data: "no_data";
                     available: "available";
+                    no_data: "no_data";
                 }>;
                 reason: z.ZodNullable<z.ZodEnum<{
                     not_computed: "not_computed";
@@ -996,6 +1314,7 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
             }>;
             linkRef: z.ZodString;
             name: z.ZodNullable<z.ZodString>;
+            linkCreatedAt: z.ZodNullable<z.ZodString>;
             channelKey: z.ZodNullable<z.ZodString>;
             contractorKey: z.ZodNullable<z.ZodString>;
             startAt: z.ZodString;
@@ -1015,7 +1334,49 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
                 assumed_binding_start: "assumed_binding_start";
                 assumed_contractor_start: "assumed_contractor_start";
             }>>;
+            days: z.ZodNullable<z.ZodArray<z.ZodObject<{
+                businessDate: z.ZodString;
+                clicks: z.ZodNullable<z.ZodNumber>;
+                fans: z.ZodNullable<z.ZodNumber>;
+                spenders: z.ZodNullable<z.ZodNumber>;
+                vendorNetMills: z.ZodNullable<z.ZodNumber>;
+                flags: z.ZodArray<z.ZodEnum<{
+                    no_baseline: "no_baseline";
+                    vendor_recalculated: "vendor_recalculated";
+                    binding_changed: "binding_changed";
+                    money_unknown: "money_unknown";
+                    assumed_binding_start: "assumed_binding_start";
+                    assumed_contractor_start: "assumed_contractor_start";
+                }>>;
+            }, z.core.$strip>>>;
         }, z.core.$strip>>;
+        counterPage: z.ZodNullable<z.ZodObject<{
+            pageId: z.ZodNumber;
+            label: z.ZodString;
+        }, z.core.$strip>>;
+        counterDays: z.ZodNullable<z.ZodArray<z.ZodObject<{
+            businessDate: z.ZodString;
+            newSubscribers: z.ZodNullable<z.ZodNumber>;
+            partial: z.ZodNullable<z.ZodNumber>;
+        }, z.core.$strip>>>;
+        payments: z.ZodNullable<z.ZodArray<z.ZodObject<{
+            contractorKey: z.ZodString;
+            contractorTitle: z.ZodString;
+            num: z.ZodString;
+            date: z.ZodString;
+            type: z.ZodEnum<{
+                expense: "expense";
+                income: "income";
+            }>;
+            status: z.ZodEnum<{
+                pending: "pending";
+                paid: "paid";
+            }>;
+            currency: z.ZodString;
+            amountMills: z.ZodNumber;
+            summed: z.ZodBoolean;
+            note: z.ZodNullable<z.ZodString>;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>;
     contractors: z.ZodArray<z.ZodObject<{
         contractorKey: z.ZodNullable<z.ZodString>;
@@ -1031,8 +1392,8 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
             hubMoney: z.ZodObject<{
                 state: z.ZodEnum<{
                     partial: "partial";
-                    no_data: "no_data";
                     available: "available";
+                    no_data: "no_data";
                 }>;
                 reason: z.ZodNullable<z.ZodEnum<{
                     not_computed: "not_computed";
@@ -1062,6 +1423,7 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
             }>;
             linkRef: z.ZodString;
             name: z.ZodNullable<z.ZodString>;
+            linkCreatedAt: z.ZodNullable<z.ZodString>;
             channelKey: z.ZodNullable<z.ZodString>;
             contractorKey: z.ZodNullable<z.ZodString>;
             startAt: z.ZodString;
@@ -1081,6 +1443,21 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
                 assumed_binding_start: "assumed_binding_start";
                 assumed_contractor_start: "assumed_contractor_start";
             }>>;
+            days: z.ZodNullable<z.ZodArray<z.ZodObject<{
+                businessDate: z.ZodString;
+                clicks: z.ZodNullable<z.ZodNumber>;
+                fans: z.ZodNullable<z.ZodNumber>;
+                spenders: z.ZodNullable<z.ZodNumber>;
+                vendorNetMills: z.ZodNullable<z.ZodNumber>;
+                flags: z.ZodArray<z.ZodEnum<{
+                    no_baseline: "no_baseline";
+                    vendor_recalculated: "vendor_recalculated";
+                    binding_changed: "binding_changed";
+                    money_unknown: "money_unknown";
+                    assumed_binding_start: "assumed_binding_start";
+                    assumed_contractor_start: "assumed_contractor_start";
+                }>>;
+            }, z.core.$strip>>>;
         }, z.core.$strip>>;
     }, z.core.$strip>>;
     generatedAt: z.ZodString;

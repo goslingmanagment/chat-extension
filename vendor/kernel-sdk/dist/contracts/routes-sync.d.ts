@@ -89,8 +89,8 @@ export declare const syncHistoryRequestCreateResponseSchema: z.ZodObject<{
             sharePercent: z.ZodNumber;
             limitedBy: z.ZodEnum<{
                 page: "page";
-                family: "family";
                 route: "route";
+                family: "family";
             }>;
             slowdown: z.ZodNullable<z.ZodObject<{
                 route: z.ZodString;
@@ -259,8 +259,8 @@ export declare const syncHistoryRequestGetResponseSchema: z.ZodObject<{
             sharePercent: z.ZodNumber;
             limitedBy: z.ZodEnum<{
                 page: "page";
-                family: "family";
                 route: "route";
+                family: "family";
             }>;
             slowdown: z.ZodNullable<z.ZodObject<{
                 route: z.ZodString;
@@ -425,8 +425,8 @@ export declare const syncHistoryRequestCancelResponseSchema: z.ZodObject<{
             sharePercent: z.ZodNumber;
             limitedBy: z.ZodEnum<{
                 page: "page";
-                family: "family";
                 route: "route";
+                family: "family";
             }>;
             slowdown: z.ZodNullable<z.ZodObject<{
                 route: z.ZodString;
@@ -522,8 +522,8 @@ export declare const syncHistoryRequestsResponseSchema: z.ZodObject<{
             sharePercent: z.ZodNumber;
             limitedBy: z.ZodEnum<{
                 page: "page";
-                family: "family";
                 route: "route";
+                family: "family";
             }>;
             slowdown: z.ZodNullable<z.ZodObject<{
                 route: z.ZodString;
@@ -566,13 +566,13 @@ export declare const syncResourceFileEnum: z.ZodEnum<{
     notifications: "notifications";
     posts: "posts";
     followers: "followers";
-    catalog: "catalog";
+    stats: "stats";
     transactions: "transactions";
     payouts: "payouts";
+    catalog: "catalog";
     repair: "repair";
     probe: "probe";
     ws: "ws";
-    stats: "stats";
     "dm-conversations": "dm-conversations";
     "dm-messages": "dm-messages";
     "dm-live": "dm-live";
@@ -908,10 +908,10 @@ export declare const syncPageWorkQuerySchema: z.ZodObject<{
     state: z.ZodOptional<z.ZodEnum<{
         cancelled: "cancelled";
         running: "running";
-        open: "open";
-        quarantined: "quarantined";
-        done: "done";
         superseded: "superseded";
+        open: "open";
+        done: "done";
+        quarantined: "quarantined";
     }>>;
     limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
     offset: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -936,10 +936,10 @@ export declare const syncPageWorkResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             running: "running";
-            open: "open";
-            quarantined: "quarantined";
-            done: "done";
             superseded: "superseded";
+            open: "open";
+            done: "done";
+            quarantined: "quarantined";
         }>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
             running: "running";
@@ -1007,10 +1007,10 @@ export declare const syncPageWorkGetResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             running: "running";
-            open: "open";
-            quarantined: "quarantined";
-            done: "done";
             superseded: "superseded";
+            open: "open";
+            done: "done";
+            quarantined: "quarantined";
         }>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
             running: "running";
@@ -1061,13 +1061,13 @@ export declare const syncPageRefreshBodySchema: z.ZodObject<{
         notifications: "notifications";
         posts: "posts";
         followers: "followers";
-        catalog: "catalog";
+        stats: "stats";
         transactions: "transactions";
         payouts: "payouts";
+        catalog: "catalog";
         repair: "repair";
         probe: "probe";
         ws: "ws";
-        stats: "stats";
         "dm-conversations": "dm-conversations";
         "dm-messages": "dm-messages";
         "dm-live": "dm-live";
@@ -1441,10 +1441,10 @@ export declare const syncRouteSchemas: {
             state: z.ZodOptional<z.ZodEnum<{
                 cancelled: "cancelled";
                 running: "running";
-                open: "open";
-                quarantined: "quarantined";
-                done: "done";
                 superseded: "superseded";
+                open: "open";
+                done: "done";
+                quarantined: "quarantined";
             }>>;
             limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
             offset: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -1470,10 +1470,10 @@ export declare const syncRouteSchemas: {
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         running: "running";
-                        open: "open";
-                        quarantined: "quarantined";
-                        done: "done";
                         superseded: "superseded";
+                        open: "open";
+                        done: "done";
+                        quarantined: "quarantined";
                     }>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
                         running: "running";
@@ -1578,10 +1578,10 @@ export declare const syncRouteSchemas: {
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         running: "running";
-                        open: "open";
-                        quarantined: "quarantined";
-                        done: "done";
                         superseded: "superseded";
+                        open: "open";
+                        done: "done";
+                        quarantined: "quarantined";
                     }>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
                         running: "running";
@@ -1671,13 +1671,13 @@ export declare const syncRouteSchemas: {
                 notifications: "notifications";
                 posts: "posts";
                 followers: "followers";
-                catalog: "catalog";
+                stats: "stats";
                 transactions: "transactions";
                 payouts: "payouts";
+                catalog: "catalog";
                 repair: "repair";
                 probe: "probe";
                 ws: "ws";
-                stats: "stats";
                 "dm-conversations": "dm-conversations";
                 "dm-messages": "dm-messages";
                 "dm-live": "dm-live";
@@ -1801,8 +1801,8 @@ export declare const syncRouteSchemas: {
                         sharePercent: z.ZodNumber;
                         limitedBy: z.ZodEnum<{
                             page: "page";
-                            family: "family";
                             route: "route";
+                            family: "family";
                         }>;
                         slowdown: z.ZodNullable<z.ZodObject<{
                             route: z.ZodString;
@@ -1952,8 +1952,8 @@ export declare const syncRouteSchemas: {
                         sharePercent: z.ZodNumber;
                         limitedBy: z.ZodEnum<{
                             page: "page";
-                            family: "family";
                             route: "route";
+                            family: "family";
                         }>;
                         slowdown: z.ZodNullable<z.ZodObject<{
                             route: z.ZodString;
@@ -2169,8 +2169,8 @@ export declare const syncRouteSchemas: {
                         sharePercent: z.ZodNumber;
                         limitedBy: z.ZodEnum<{
                             page: "page";
-                            family: "family";
                             route: "route";
+                            family: "family";
                         }>;
                         slowdown: z.ZodNullable<z.ZodObject<{
                             route: z.ZodString;
@@ -2375,8 +2375,8 @@ export declare const syncRouteSchemas: {
                         sharePercent: z.ZodNumber;
                         limitedBy: z.ZodEnum<{
                             page: "page";
-                            family: "family";
                             route: "route";
+                            family: "family";
                         }>;
                         slowdown: z.ZodNullable<z.ZodObject<{
                             route: z.ZodString;

@@ -6,6 +6,7 @@
 
 import * as z from 'zod/mini';
 import { ChatLengthSchema } from './chat-length';
+import { AccountRegistrationSchema } from './registration';
 import { AccountAdvancedSchema, FreshnessDaySchema, LocalSpendReportSchema, NetworkSessionSnapshotSchema, PageDiagnosticsSchema } from './diagnostics';
 import { SiteAccessRequestSchema, SiteAccessStateSchema } from './site-access';
 
@@ -963,8 +964,18 @@ export const TAB_REQUESTS = {
    * conversation (on OnlyFans the chat is the fan), read by ChatSpace's background chunk once per opened chat, a read in
    * flight joined. A page bound to the tab where the manifest admits `chat-length`. `chat` null — the hub holds no
    * message of that chat. Nothing is asked of ChatSpace or OnlyFans.
+   *
+   * 2026-12-05 (hub #1562; the owner: «Регистрация» as on Fansly, read with the open chat): the same read serves
+   * «Регистрация» of the chat's header and of the fan panel, on a page where the manifest admits `registration`
+   * (`onlyfans-registration-v1`). A page that admits only one of the two is read for it: `chat` null where `chat-length`
+   * is not admitted, `registration` absent where `registration` is not; null — the hub cannot tell the fan's day.
    */
-  'chat.length': { req: z.strictObject({ pageId: HubIntIdSchema, fanRef: NativeIdSchema }), res: z.strictObject({ chat: z.nullable(ChatLengthSchema) }), from: TAB, hosts: CHATSPACE },
+  'chat.length': {
+    req: z.strictObject({ pageId: HubIntIdSchema, fanRef: NativeIdSchema }),
+    res: z.strictObject({ chat: z.nullable(ChatLengthSchema), registration: z.optional(z.nullable(AccountRegistrationSchema)) }),
+    from: TAB,
+    hosts: CHATSPACE,
+  },
   /**
    * A write of «Заметки» the site took, from a tab that writes its notes itself (ChatSpace's OnlyMonster notes): told to
    * the hub's record of who wrote each note. Fansly's background tells its own. `queued` — owed to the hub now.

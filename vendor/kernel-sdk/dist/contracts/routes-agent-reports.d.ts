@@ -13,9 +13,9 @@ export declare const agentReportRouteSchemas: {
         readonly body: z.ZodObject<{
             title: z.ZodString;
             section: z.ZodEnum<{
-                content: "content";
                 system: "system";
                 team: "team";
+                content: "content";
                 traffic: "traffic";
                 learn: "learn";
             }>;
@@ -71,9 +71,9 @@ export declare const agentReportRouteSchemas: {
                     slug: z.ZodString;
                     title: z.ZodString;
                     section: z.ZodEnum<{
-                        content: "content";
                         system: "system";
                         team: "team";
+                        content: "content";
                         traffic: "traffic";
                         learn: "learn";
                     }>;
@@ -147,9 +147,9 @@ export declare const agentReportRouteSchemas: {
                     slug: z.ZodString;
                     title: z.ZodString;
                     section: z.ZodEnum<{
-                        content: "content";
                         system: "system";
                         team: "team";
+                        content: "content";
                         traffic: "traffic";
                         learn: "learn";
                     }>;
@@ -210,9 +210,9 @@ export declare const agentReportRouteSchemas: {
                     slug: z.ZodString;
                     title: z.ZodString;
                     section: z.ZodEnum<{
-                        content: "content";
                         system: "system";
                         team: "team";
+                        content: "content";
                         traffic: "traffic";
                         learn: "learn";
                     }>;
@@ -275,9 +275,9 @@ export declare const agentReportRouteSchemas: {
                     slug: z.ZodString;
                     title: z.ZodString;
                     section: z.ZodEnum<{
-                        content: "content";
                         system: "system";
                         team: "team";
+                        content: "content";
                         traffic: "traffic";
                         learn: "learn";
                     }>;

@@ -7,13 +7,19 @@
 import { z } from "zod";
 import { intId, isoTimestamp, mills } from "./primitives";
 /**
- * The kinds of package G's own matters, the server their one writer: the other side's «X считает своей …» (`sale.claim`),
- * the owner's dispute of a sale (`sale.dispute`), the owner's weekly line of sales nobody claimed (`sale.nobody_week`),
+ * The kinds of package G's own matters, the server their one writer: the other side's notice «X записывает себе …» (`sale.claim`),
+ * the owner's dispute of a sale (`sale.dispute`), the owner's old weekly line of sales nobody claimed (`sale.nobody_week`:
+ * opened no more since 2026-11-26, a chatter's «моё» on such a sale counts at once; the pass only closes it),
  * a report's «мимо площадки» waiting for the owner (`off_platform.pending`), the decisions carried over from the ledger
  * that wait to be tied to a sale (`sale.decisions.unlinked`). Kept apart from MATTER_SERVER_KINDS (as the shift report's):
  * «Состояние» closes every open matter of those that its own pass did not find. An agent key may open none of them.
  */
-export const SALE_CLAIM_MATTER_KINDS = ["sale.claim", "sale.dispute", "sale.nobody_week", "off_platform.pending", "sale.decisions.unlinked", "sale.pot_offer"];
+export const SALE_CLAIM_MATTER_KINDS = [
+    "sale.claim", "sale.dispute", "sale.nobody_week", "off_platform.pending", "sale.decisions.unlinked", "sale.pot_offer", "sale.delivery_declined",
+    // A share that will not land by itself (its person left, it waited over a week, a sale after the hand-in no draft took):
+    // the owner's to land in a report or settle by hand (0452). Never names a fan.
+    "sale.delivery_stuck",
+];
 const SALE_CLAIM_KIND_SET = new Set(SALE_CLAIM_MATTER_KINDS);
 export function isSaleClaimMatterKind(kind) {
     return SALE_CLAIM_KIND_SET.has(kind);
@@ -22,12 +28,12 @@ export const SALE_CLAIM_STATES = ["asked", "agreed", "owner", "decided", "withdr
 export const SALE_CLAIM_ANSWERS = ["agree", "disagree"];
 export const SALE_DISPUTE_OUTCOMES = ["first", "second", "half", "nobody"];
 /** «Закрыть без решения»: only a question carried over from the ledger whose people Hub could not tell. */
-export const SALE_DISPUTE_OUTCOMES_WITH_DISMISS = [...SALE_DISPUTE_OUTCOMES, "dismiss", "pot", "return"];
 /**
- * The answers to a sale its holder gave to the pot («<имя> отдаёт продажу в общак», the board): «В общак» (`pot`: the
- * owner's decision of kind pot), «Вернуть <имени>» (`return`: the sale is the person's again) and «Никому» (`nobody`).
+ * `give`, `split` — by the people named in `shares` (the window's button names its person: review round 2, N1); `rule` —
+ * the questions closed, the sale as the rule has it. `first`, `second`, `half` — a client before that: read by the same
+ * sides the window shows, in its order.
  */
-export const POT_OFFER_OUTCOMES = ["pot", "return", "nobody"];
+export const SALE_DISPUTE_OUTCOMES_WITH_DISMISS = [...SALE_DISPUTE_OUTCOMES, "dismiss", "pot", "return", "give", "split", "rule"];
 export const saleClaimStateEnum = z.enum(SALE_CLAIM_STATES);
 export const saleClaimAnswerEnum = z.enum(SALE_CLAIM_ANSWERS);
 const person = z.object({ userId: intId, name: z.string() });
@@ -53,15 +59,22 @@ export const saleClaimSchema = z.object({
     answer: saleClaimAnswerEnum.nullable(),
     answerNote: z.string().nullable(),
     answeredAt: isoTimestamp.nullable(),
-    /** Why it went to the owner: disagree, silence (24 hours), no_side, double, imported; null — it did not. */
-    escalatedWhy: z.enum(["disagree", "silence", "no_side", "double", "imported", "question"]).nullable(),
+    /**
+     * Why it went to the owner: disagree, silence (before the board), no_side, double (another person counts or already
+     * wrote the sale to themself), imported, paid (the colleague's report of a day the ledger already paid counts the
+     * sale: nothing moves by a word alone), appeal (a side said «Не согласен» to Gengar's decision: the decider's, the
+     * payouts of both sides wait); null — it did not.
+     */
+    escalatedWhy: z.enum(["disagree", "silence", "no_side", "double", "imported", "question", "paid", "appeal"]).nullable(),
+    /** A dispute on Gengar's line: until when he answers; null or absent — the decider's (or no dispute). */
+    arbiterUntil: isoTimestamp.nullable().optional(),
     /** The owner's decision of the sale; null — none. */
     decision: z.object({
         outcome: z.enum(["first", "second", "half", "nobody", "imported", "said"]),
         note: z.string().nullable(),
         decidedAt: isoTimestamp,
     }).nullable(),
-    /** When the side may answer it (asked, or gone to the owner by silence and not decided). */
+    /** Null: an answer has no deadline any more (a colleague's word on a sale counts at once); kept for an older client. */
     answerBy: isoTimestamp.nullable(),
     /** A question carried over from the ledger: its words. */
     question: z.string().nullable(),

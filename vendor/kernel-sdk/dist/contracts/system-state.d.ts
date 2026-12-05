@@ -54,8 +54,8 @@ export declare const routineReportSchema: z.ZodObject<{
     lastSuccessAt: z.ZodNullable<z.ZodISODateTime>;
     lastResult: z.ZodNullable<z.ZodEnum<{
         failed: "failed";
-        ok: "ok";
         skipped: "skipped";
+        ok: "ok";
         empty_input: "empty_input";
     }>>;
     detail: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -86,8 +86,8 @@ export declare const agentSystemRoutinesBodySchema: z.ZodObject<{
         lastSuccessAt: z.ZodNullable<z.ZodISODateTime>;
         lastResult: z.ZodNullable<z.ZodEnum<{
             failed: "failed";
-            ok: "ok";
             skipped: "skipped";
+            ok: "ok";
             empty_input: "empty_input";
         }>>;
         detail: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -147,8 +147,8 @@ export declare const systemStateRoutineSchema: z.ZodObject<{
     lastSuccessAt: z.ZodNullable<z.ZodString>;
     lastResult: z.ZodNullable<z.ZodEnum<{
         failed: "failed";
-        ok: "ok";
         skipped: "skipped";
+        ok: "ok";
         empty_input: "empty_input";
     }>>;
     detail: z.ZodNullable<z.ZodString>;
@@ -159,11 +159,11 @@ export declare const systemStateRoutineSchema: z.ZodObject<{
     reportedBy: z.ZodNullable<z.ZodString>;
     state: z.ZodEnum<{
         pending: "pending";
-        ok: "ok";
-        skipped: "skipped";
         unchecked: "unchecked";
         silent: "silent";
         empty: "empty";
+        skipped: "skipped";
+        ok: "ok";
         failing: "failing";
         empty_long: "empty_long";
         failed_once: "failed_once";
@@ -171,9 +171,9 @@ export declare const systemStateRoutineSchema: z.ZodObject<{
     }>;
     level: z.ZodEnum<{
         healthy: "healthy";
-        problem: "problem";
-        unchecked: "unchecked";
         attention: "attention";
+        unchecked: "unchecked";
+        problem: "problem";
     }>;
     silentAfter: z.ZodString;
 }, z.core.$strip>;
@@ -190,15 +190,15 @@ export declare const systemStateCopySchema: z.ZodObject<{
     reportedAt: z.ZodString;
     reportedBy: z.ZodNullable<z.ZodString>;
     state: z.ZodEnum<{
-        stale: "stale";
         unchecked: "unchecked";
+        stale: "stale";
         fresh: "fresh";
     }>;
     level: z.ZodEnum<{
         healthy: "healthy";
-        problem: "problem";
-        unchecked: "unchecked";
         attention: "attention";
+        unchecked: "unchecked";
+        problem: "problem";
     }>;
 }, z.core.$strip>;
 export declare const systemStateReporterSchema: z.ZodObject<{
@@ -290,8 +290,8 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         lastSuccessAt: z.ZodNullable<z.ZodString>;
         lastResult: z.ZodNullable<z.ZodEnum<{
             failed: "failed";
-            ok: "ok";
             skipped: "skipped";
+            ok: "ok";
             empty_input: "empty_input";
         }>>;
         detail: z.ZodNullable<z.ZodString>;
@@ -302,11 +302,11 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         reportedBy: z.ZodNullable<z.ZodString>;
         state: z.ZodEnum<{
             pending: "pending";
-            ok: "ok";
-            skipped: "skipped";
             unchecked: "unchecked";
             silent: "silent";
             empty: "empty";
+            skipped: "skipped";
+            ok: "ok";
             failing: "failing";
             empty_long: "empty_long";
             failed_once: "failed_once";
@@ -314,9 +314,9 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         }>;
         level: z.ZodEnum<{
             healthy: "healthy";
-            problem: "problem";
-            unchecked: "unchecked";
             attention: "attention";
+            unchecked: "unchecked";
+            problem: "problem";
         }>;
         silentAfter: z.ZodString;
     }, z.core.$strip>>;
@@ -333,15 +333,15 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         reportedAt: z.ZodString;
         reportedBy: z.ZodNullable<z.ZodString>;
         state: z.ZodEnum<{
-            stale: "stale";
             unchecked: "unchecked";
+            stale: "stale";
             fresh: "fresh";
         }>;
         level: z.ZodEnum<{
             healthy: "healthy";
-            problem: "problem";
-            unchecked: "unchecked";
             attention: "attention";
+            unchecked: "unchecked";
+            problem: "problem";
         }>;
     }, z.core.$strip>>;
     sandbox: z.ZodNullable<z.ZodObject<{

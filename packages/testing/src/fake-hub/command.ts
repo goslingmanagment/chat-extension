@@ -93,6 +93,21 @@ const isOnlineTemplates: FieldCheck = (value) =>
     value.every((item) => isObject(item) && Object.keys(item as Record<string, unknown>).every((key) => key === 'id' || key === 'group' || key === 'text') && ['id', 'group', 'text'].every((key) => isString((item as Record<string, unknown>)[key]))));
 
 const isWhole = (min: number): FieldCheck => (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= min;
+const isDay: FieldCheck = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+/** `registration.registration` (hub #1562): `{ kind: 'exact', on }`, `{ kind: 'estimate', on, notEarlier, notLater }` or null; nothing else. */
+const isRegistration: FieldCheck = (value) => {
+  if (value === null) return true;
+  if (!isObject(value)) return false;
+  const day = value as Record<string, unknown>;
+  if (day['kind'] === 'exact') return Object.keys(day).every((key) => key === 'kind' || key === 'on') && isDay(day['on']);
+  return (
+    day['kind'] === 'estimate' &&
+    Object.keys(day).every((key) => key === 'kind' || key === 'on' || key === 'notEarlier' || key === 'notLater') &&
+    isDay(day['on']) &&
+    (day['notEarlier'] === null || isDay(day['notEarlier'])) &&
+    isDay(day['notLater'])
+  );
+};
 /** `chatLength.authors`: chatters (a login, a count ≥ 1, at most `isMe`), the fan's and the unattributed counts or null; nothing else. */
 const isChatAuthors: FieldCheck = (value) => {
   if (!isObject(value)) return false;
@@ -162,6 +177,7 @@ const FIELDS: Readonly<Record<FakeHubCommand['op'], Readonly<Record<string, Fiel
   deletedMessage: { ...PAGE_FAN, messageId: (value) => typeof value === 'string' && /^[1-9]\d*$/.test(value), text: (value) => value === null || typeof value === 'string', deletedAt: (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)), sentAt: (value) => value === undefined || (typeof value === 'string' && Number.isFinite(Date.parse(value))), attachments: (value) => value === undefined || (typeof value === 'number' && Number.isInteger(value) && value >= 0), groupId: (value) => value === undefined || (typeof value === 'string' && /^[1-9]\d*$/.test(value)) },
   chatLength: { ...PAGE_FAN, groupId: isNativeId, approximate: isBoolean, messages: (value) => value === null || (typeof value === 'number' && Number.isInteger(value) && value >= 0), firstMessageAt: (value) => value === null || (typeof value === 'string' && Number.isFinite(Date.parse(value))), authors: isChatAuthors },
   talking: { ...PAGE_FAN, conversationRef: isNativeId, name: isString, agoMs: isNumber },
+  registration: { fanRef: isNativeId, registration: isRegistration },
   fanCard: { ...PAGE_FAN, card: isObject },
   messageAuthor: { ...PAGE_FAN, messageId: (value) => typeof value === 'string' && /^[1-9]\d*$/.test(value), login: (value) => typeof value === 'string' && value !== '', at: (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)), how: (value) => value === undefined || typeof value === 'string', edited: (value) => value === undefined || typeof value === 'boolean' },
   noteWrite: { ...PAGE_FAN, noteRef: (value) => typeof value === 'string' && value !== '', action: (value) => value === 'created' || value === 'edited' || value === 'deleted', login: (value) => typeof value === 'string' && value !== '', at: (value) => typeof value === 'string' && Number.isFinite(Date.parse(value)) },
@@ -202,6 +218,7 @@ const REQUIRED: Readonly<Partial<Record<FakeHubCommand['op'], readonly string[]>
   messageAuthor: ['pageLabel', 'fanRef', 'messageId', 'login', 'at'],
   deletedMessage: ['pageLabel', 'fanRef', 'messageId', 'text', 'deletedAt'],
   chatLength: ['pageLabel', 'fanRef', 'messages', 'firstMessageAt'],
+  registration: ['fanRef', 'registration'],
   queue: ['pageLabel'],
   online: ['pageLabel'],
   fanQueues: ['pageLabel', 'set'],

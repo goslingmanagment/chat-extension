@@ -23,8 +23,9 @@ export interface OwnShiftsWindow {
     };
 }
 /**
- * The window of `days` Moscow days ending on `until` (default today), as `accountChatterStats` reads it
- * (chatter-stats.ts `statsWindow`): a later `until` keeps today inside and lists the days to come empty. Pure.
+ * The window of `days` Moscow days ending on `until` (default today): a later `until` keeps today inside and lists the
+ * days to come empty. The ONE window: chatter-stats.ts `statsWindow` and team-shift-sales.ts `shiftSalesWindow` (the
+ * owner's «Смены», the notes beside them) cut it at `now` from here, so a chatter's week is the owner's. Pure.
  */
 export declare function ownShiftsWindow(input: {
     days: number;
@@ -75,11 +76,15 @@ export declare function pairShiftsWithReports(input: {
     hub?: ShiftReportsListResponse | null;
 }): OwnShiftRow[];
 /**
- * The sum of the report totals of the window before, to compare with; null — nothing to compare with: the reports did
- * not come, or none of that window is in the ledger (the reports began later: unknown, never a zero). Pure.
+ * The sum of the report totals of the window before, to compare with, counted as the window's own rows count them
+ * («По отчётам»): a shift handed in on the board (`hub`, the person's switch on, a shift begun after it) counts the
+ * total handed in, its post in the ledger is not counted again, and one not handed in counts nothing yet; every other
+ * report in the ledger counts its total. A board shift is in the window by the middle of its work, as Hub's shift is.
+ * Null — nothing to compare with: the reports did not come, or none of that window is known (the reports began later:
+ * unknown, never a zero). Pure.
  */
 export declare function previousReportedMills(reports: readonly AccountShiftReport[] | null, previous: {
     startsAt: number;
     endsAt: number;
-}): number | null;
+}, hub?: ShiftReportsListResponse | null): number | null;
 export {};

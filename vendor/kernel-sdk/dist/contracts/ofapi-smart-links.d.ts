@@ -165,8 +165,8 @@ export declare const ofapiMarketingResourceSchema: z.ZodObject<{
     spenders: z.ZodNullable<z.ZodNumber>;
     revenueMills: z.ZodNullable<z.ZodString>;
     revenueBasis: z.ZodEnum<{
-        net: "net";
         gross: "gross";
+        net: "net";
         unspecified: "unspecified";
     }>;
     cost: z.ZodNullable<z.ZodObject<{
@@ -191,6 +191,7 @@ export declare const ofapiMarketingPreviewValueSchema: z.ZodObject<{
         name: "name";
         tags: "tags";
         platform: "platform";
+        label: "label";
         link_type: "link_type";
         free_trial_days: "free_trial_days";
         pixel_id: "pixel_id";
@@ -202,7 +203,6 @@ export declare const ofapiMarketingPreviewValueSchema: z.ZodObject<{
         event_fan_sent_1_message: "event_fan_sent_1_message";
         event_fan_sent_3_messages: "event_fan_sent_3_messages";
         event_new_subscriber: "event_new_subscriber";
-        label: "label";
         http_method: "http_method";
         body_change: "body_change";
         headers_change: "headers_change";
@@ -238,6 +238,7 @@ export declare const ofapiMarketingIntentSchema: z.ZodObject<{
                 name: "name";
                 tags: "tags";
                 platform: "platform";
+                label: "label";
                 link_type: "link_type";
                 free_trial_days: "free_trial_days";
                 pixel_id: "pixel_id";
@@ -249,7 +250,6 @@ export declare const ofapiMarketingIntentSchema: z.ZodObject<{
                 event_fan_sent_1_message: "event_fan_sent_1_message";
                 event_fan_sent_3_messages: "event_fan_sent_3_messages";
                 event_new_subscriber: "event_new_subscriber";
-                label: "label";
                 http_method: "http_method";
                 body_change: "body_change";
                 headers_change: "headers_change";
@@ -303,8 +303,8 @@ export declare const ofapiMarketingMetricSchema: z.ZodObject<{
     amountGrossMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     amountNetMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     revenueBasis: z.ZodOptional<z.ZodEnum<{
-        net: "net";
         gross: "gross";
+        net: "net";
         unspecified: "unspecified";
     }>>;
     metricPath: z.ZodOptional<z.ZodString>;
@@ -322,8 +322,8 @@ export declare const ofapiMarketingAnalyticsSchema: z.ZodObject<{
         to: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>;
     requestedRevenueBasis: z.ZodNullable<z.ZodEnum<{
-        net: "net";
         gross: "gross";
+        net: "net";
     }>>;
     coverage: z.ZodObject<{
         state: z.ZodEnum<{
@@ -363,8 +363,8 @@ export declare const ofapiMarketingAnalyticsSchema: z.ZodObject<{
         amountGrossMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         amountNetMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         revenueBasis: z.ZodOptional<z.ZodEnum<{
-            net: "net";
             gross: "gross";
+            net: "net";
             unspecified: "unspecified";
         }>>;
         metricPath: z.ZodOptional<z.ZodString>;
@@ -404,8 +404,8 @@ export declare const ofapiMarketingDashboardSchema: z.ZodObject<{
         spenders: z.ZodNullable<z.ZodNumber>;
         revenueMills: z.ZodNullable<z.ZodString>;
         revenueBasis: z.ZodEnum<{
-            net: "net";
             gross: "gross";
+            net: "net";
             unspecified: "unspecified";
         }>;
         cost: z.ZodNullable<z.ZodObject<{
@@ -434,8 +434,8 @@ export declare const ofapiMarketingDashboardSchema: z.ZodObject<{
             to: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>;
         requestedRevenueBasis: z.ZodNullable<z.ZodEnum<{
-            net: "net";
             gross: "gross";
+            net: "net";
         }>>;
         coverage: z.ZodObject<{
             state: z.ZodEnum<{
@@ -475,8 +475,8 @@ export declare const ofapiMarketingDashboardSchema: z.ZodObject<{
             amountGrossMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             amountNetMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             revenueBasis: z.ZodOptional<z.ZodEnum<{
-                net: "net";
                 gross: "gross";
+                net: "net";
                 unspecified: "unspecified";
             }>>;
             metricPath: z.ZodOptional<z.ZodString>;
@@ -509,6 +509,7 @@ export declare const ofapiMarketingDashboardSchema: z.ZodObject<{
                     name: "name";
                     tags: "tags";
                     platform: "platform";
+                    label: "label";
                     link_type: "link_type";
                     free_trial_days: "free_trial_days";
                     pixel_id: "pixel_id";
@@ -520,7 +521,6 @@ export declare const ofapiMarketingDashboardSchema: z.ZodObject<{
                     event_fan_sent_1_message: "event_fan_sent_1_message";
                     event_fan_sent_3_messages: "event_fan_sent_3_messages";
                     event_new_subscriber: "event_new_subscriber";
-                    label: "label";
                     http_method: "http_method";
                     body_change: "body_change";
                     headers_change: "headers_change";

@@ -5,8 +5,10 @@
  *
  * Phases: draft («Черновик») → «Сдать смену» records a CANDIDATE, checking («Проверка»: Hub and Gengar check it, 10
  * minutes at most) → confirm («Подтвердите»: the person signs the candidate again, Gengar's proposals that are not
- * declined applied) → counted («Учтён»: a version exists, the ledger sees it) → fixing («Правка»: the counted version
- * stands until a new one is confirmed). Only the person confirms; no agent door has a confirm.
+ * declined applied; «Вернуть в черновик» goes back) → counted («Учтён»: a version exists, the ledger sees it). A counted
+ * report is closed (the sale game, PR-H2): it changes only by one line at a time («Отдать…», «Не моя», «В общак»,
+ * «Спор»), each a quiet system version. `fixing` («Правка») is never entered any more: a report left in it is closed by
+ * the board's pass; an older client still reads the word. Only the person confirms; no agent door has a confirm.
  *
  * Everything is behind the person's right `submits_shift` (off for everyone in production).
  */
@@ -58,17 +60,20 @@ export declare const shiftReportWordEnum: z.ZodEnum<{
     give: "give";
     pot: "pot";
 }>;
-export type ShiftReportWord = z.infer<typeof shiftReportWordEnum>;
 /** How long the check may hold the person: after this the server's timer moves `checking` to `confirm`. */
 export declare const SHIFT_REPORT_CHECK_MINUTES = 10;
-/** A question to a colleague unanswered this long settles for the one who asked (a pot question never does). */
-export declare const SHIFT_REPORT_ASK_SILENCE_HOURS = 24;
+/**
+ * A colleague's sale the person writes to themself («Моя», «Пополам с …») counts at once (owner, 2026-11-21): the
+ * colleague is told, not asked. Their notice («Ждут вас», the amber strip on their board) stays this long unanswered
+ * (a week: days off never close it unseen); «Не согласен» has no deadline.
+ */
+export declare const SALE_TAKE_NOTICE_DAYS = 7;
 /** A row of the person's own from this sum without a comment is pointed at («Без комментария: N продаж от $30»). */
 export declare const SHIFT_REPORT_BARE_NOTE_FROM_MILLS = 30000;
 /** The quick words of a sale's comment; each one appends to the text. */
 export declare const SHIFT_REPORT_QUICK_WORDS: readonly ["торг", "кастом", "голосовое", "допродажа"];
-/** A sighting still not in Hub this long after it was seen goes to the decider. */
-export declare const SALE_SIGHTING_UNMATCHED_HOURS = 48;
+/** The quick reasons of «Почему продажа ваша?»: one tap fills the line of why. */
+export declare const SHIFT_REPORT_TAKE_REASONS: readonly ["общался я", "мой кастом", "договорились"];
 /**
  * A person's name in the cases the board's texts need: «Спросить Олега», «Пополам с Олегом», «Вопрос ушёл Олегу». A
  * plain rule for Russian first names (a name in Latin letters, or one the rule does not know, stays as it is).
@@ -85,7 +90,8 @@ export declare function personNameForms(name: string): PersonNameForms;
 /**
  * Whose a sale is, as the board says it: `me` — the shift's person («моя»); `share` — half with `userId`
  * («пополам с Севой»); `user` — a colleague's («Олега»); `pot` («общак»); `nobody` («ничья»); `waiting` — a PPV that
- * waits for its sender's shift; `decide` — the owner decides by the rule (the shift's boundary, nobody wrote).
+ * goes to its sender's next shift (`userId` the sender, «Олега»); `decide` — the owner decides by the rule (the shift's
+ * boundary, nobody wrote).
  */
 export declare const shiftReportOwnerSchema: z.ZodObject<{
     kind: z.ZodEnum<{
@@ -147,8 +153,12 @@ export declare const shiftReportAskSchema: z.ZodObject<{
     answerBy: z.ZodNullable<z.ZodString>;
     decision: z.ZodNullable<z.ZodString>;
     oldWay: z.ZodOptional<z.ZodBoolean>;
+    taken: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
-/** Someone claims a sale of the person: the amber strip under the row, answered «Согласен» / «Не согласен». */
+/**
+ * A colleague wrote a sale of the person to themself (or half): the amber strip under the row, «Понятно» / «Не
+ * согласен». Before 2026-11-21 such a word was a question answered «Согласен» / «Не согласен».
+ */
 export declare const shiftReportIncomingSchema: z.ZodObject<{
     claimId: z.ZodNumber;
     from: z.ZodObject<{
@@ -178,6 +188,7 @@ export declare const shiftReportIncomingSchema: z.ZodObject<{
         disagree: "disagree";
     }>>;
     answerBy: z.ZodNullable<z.ZodString>;
+    taken: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
 /** Gengar's proposal for a sale of the candidate: a card under the row. */
 export declare const shiftReportProposalSchema: z.ZodObject<{
@@ -218,9 +229,9 @@ export declare const shiftReportProposalSchema: z.ZodObject<{
     deltaMills: z.ZodNumber;
     why: z.ZodString;
     state: z.ZodEnum<{
-        accepted: "accepted";
         proposed: "proposed";
         declined: "declined";
+        accepted: "accepted";
         late: "late";
     }>;
     superseded: z.ZodOptional<z.ZodBoolean>;
@@ -243,8 +254,9 @@ export declare const shiftReportRowNoteSchema: z.ZodObject<{
     byName: z.ZodString;
 }, z.core.$strip>;
 /**
- * One item of a row's «чья» menu, as the server decides it: on someone else's sale only «Моя» and «Пополам с <держатель>»;
- * on one's own «Моя», «Пополам с <каждый коллега>», «<коллега>» (отдать), «Общак», «Ничья».
+ * One item of a row's «чья» menu, as the server decides it: on someone else's sale the rule's own word (back to the
+ * rule), «Моя» and «Пополам с <держатель>»; on one's own «Моя», «Пополам с <каждый коллега>», «<коллега>» (отдать),
+ * «Общак», «Ничья».
  */
 export declare const shiftReportChoiceSchema: z.ZodObject<{
     owner: z.ZodObject<{
@@ -280,6 +292,10 @@ export declare const shiftReportChoiceSchema: z.ZodObject<{
         words: z.ZodString;
     }, z.core.$strip>>;
     hint: z.ZodString;
+    via: z.ZodEnum<{
+        line: "line";
+        ask: "ask";
+    }>;
     current: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
 /** Who decides a dispute, and how the texts name them: «Спор решит владелец», «Спор решит Марта». */
@@ -301,6 +317,64 @@ export declare const shiftReportDeciderSchema: z.ZodObject<{
     }, z.core.$strip>>;
     words: z.ZodString;
 }, z.core.$strip>;
+/**
+ * What the reader may do with one row of their own board in the sale game (PR-H2):
+ *  - `give` — «Отдать…» / «Поделить…»: a part of one's own share to a colleague of the page, at once (a line-1 move);
+ *  - `not_mine` — «Не моя» on a counted report (a share given by a colleague goes back to them);
+ *  - `pot` — «В общак» on a counted report (the owner decides);
+ *  - `dispute` — «Спор» («Оспорить у владельца» on a paid day): the decider's, money does not move until then;
+ *  - `take` — «Взять в текущую смену»: the way to the person's open shift (nothing is written here);
+ *  - `withdraw` — «Отменить» one's own move while the colleague has not got it yet.
+ */
+/**
+ * `mine` — «Вернуть себе»: the owner's share delivered to a draft, declined there, taken back. `appeal` — «Не согласен:
+ * владельцу» (or the lead's name) on Gengar's decision, for both of its sides (the one it gave nothing too) while the day
+ * is unpaid and no appeal is open: the decider's, the payouts of both wait (PR-H3).
+ */
+export declare const SHIFT_REPORT_GAME_ACTIONS: readonly ["give", "not_mine", "pot", "dispute", "take", "withdraw", "mine", "appeal"];
+export declare const shiftReportGameSchema: z.ZodObject<{
+    decisionId: z.ZodNullable<z.ZodNumber>;
+    line: z.ZodNullable<z.ZodNumber>;
+    shares: z.ZodArray<z.ZodObject<{
+        userId: z.ZodNumber;
+        name: z.ZodString;
+        forms: z.ZodObject<{
+            nom: z.ZodString;
+            gen: z.ZodString;
+            acc: z.ZodString;
+            ins: z.ZodString;
+            dat: z.ZodString;
+        }, z.core.$strip>;
+        percent: z.ZodNumber;
+        mills: z.ZodNumber;
+        mine: z.ZodBoolean;
+    }, z.core.$strip>>;
+    recipients: z.ZodArray<z.ZodObject<{
+        userId: z.ZodNumber;
+        name: z.ZodString;
+        forms: z.ZodObject<{
+            nom: z.ZodString;
+            gen: z.ZodString;
+            acc: z.ZodString;
+            ins: z.ZodString;
+            dat: z.ZodString;
+        }, z.core.$strip>;
+    }, z.core.$strip>>;
+    actions: z.ZodArray<z.ZodEnum<{
+        mine: "mine";
+        not_mine: "not_mine";
+        give: "give";
+        pot: "pot";
+        dispute: "dispute";
+        take: "take";
+        withdraw: "withdraw";
+        appeal: "appeal";
+    }>>;
+    why: z.ZodNullable<z.ZodString>;
+    disputed: z.ZodBoolean;
+    dayPaid: z.ZodBoolean;
+}, z.core.$strip>;
+export type ShiftReportGame = z.infer<typeof shiftReportGameSchema>;
 /** One row of a column: two lines, never more; the question, the claim, the card and the comment go under it. */
 export declare const shiftReportRowSchema: z.ZodObject<{
     key: z.ZodString;
@@ -318,6 +392,7 @@ export declare const shiftReportRowSchema: z.ZodObject<{
         fanRef: z.ZodNullable<z.ZodString>;
         name: z.ZodNullable<z.ZodString>;
         username: z.ZodNullable<z.ZodString>;
+        alias: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     }, z.core.$strip>;
     occurredAt: z.ZodString;
     netMills: z.ZodNumber;
@@ -339,6 +414,7 @@ export declare const shiftReportRowSchema: z.ZodObject<{
         }, z.core.$strip>;
         reason: z.ZodString;
         words: z.ZodString;
+        waitsUntil: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>;
     owner: z.ZodObject<{
         kind: z.ZodEnum<{
@@ -422,6 +498,7 @@ export declare const shiftReportRowSchema: z.ZodObject<{
         answerBy: z.ZodNullable<z.ZodString>;
         decision: z.ZodNullable<z.ZodString>;
         oldWay: z.ZodOptional<z.ZodBoolean>;
+        taken: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strip>>;
     incoming: z.ZodNullable<z.ZodObject<{
         claimId: z.ZodNumber;
@@ -452,6 +529,7 @@ export declare const shiftReportRowSchema: z.ZodObject<{
             disagree: "disagree";
         }>>;
         answerBy: z.ZodNullable<z.ZodString>;
+        taken: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strip>>;
     proposal: z.ZodNullable<z.ZodObject<{
         id: z.ZodNumber;
@@ -491,9 +569,9 @@ export declare const shiftReportRowSchema: z.ZodObject<{
         deltaMills: z.ZodNumber;
         why: z.ZodString;
         state: z.ZodEnum<{
-            accepted: "accepted";
             proposed: "proposed";
             declined: "declined";
+            accepted: "accepted";
             late: "late";
         }>;
         superseded: z.ZodOptional<z.ZodBoolean>;
@@ -551,6 +629,10 @@ export declare const shiftReportRowSchema: z.ZodObject<{
             words: z.ZodString;
         }, z.core.$strip>>;
         hint: z.ZodString;
+        via: z.ZodEnum<{
+            line: "line";
+            ask: "ask";
+        }>;
         current: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strip>>>;
     foundByHub: z.ZodOptional<z.ZodBoolean>;
@@ -572,6 +654,56 @@ export declare const shiftReportRowSchema: z.ZodObject<{
         }, z.core.$strip>>;
         words: z.ZodString;
     }, z.core.$strip>>;
+    game: z.ZodOptional<z.ZodObject<{
+        decisionId: z.ZodNullable<z.ZodNumber>;
+        line: z.ZodNullable<z.ZodNumber>;
+        shares: z.ZodArray<z.ZodObject<{
+            userId: z.ZodNumber;
+            name: z.ZodString;
+            forms: z.ZodObject<{
+                nom: z.ZodString;
+                gen: z.ZodString;
+                acc: z.ZodString;
+                ins: z.ZodString;
+                dat: z.ZodString;
+            }, z.core.$strip>;
+            percent: z.ZodNumber;
+            mills: z.ZodNumber;
+            mine: z.ZodBoolean;
+        }, z.core.$strip>>;
+        recipients: z.ZodArray<z.ZodObject<{
+            userId: z.ZodNumber;
+            name: z.ZodString;
+            forms: z.ZodObject<{
+                nom: z.ZodString;
+                gen: z.ZodString;
+                acc: z.ZodString;
+                ins: z.ZodString;
+                dat: z.ZodString;
+            }, z.core.$strip>;
+        }, z.core.$strip>>;
+        actions: z.ZodArray<z.ZodEnum<{
+            mine: "mine";
+            not_mine: "not_mine";
+            give: "give";
+            pot: "pot";
+            dispute: "dispute";
+            take: "take";
+            withdraw: "withdraw";
+            appeal: "appeal";
+        }>>;
+        why: z.ZodNullable<z.ZodString>;
+        disputed: z.ZodBoolean;
+        dayPaid: z.ZodBoolean;
+    }, z.core.$strip>>;
+    dispute: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        at: z.ZodEnum<{
+            decider: "decider";
+            gengar: "gengar";
+        }>;
+        until: z.ZodNullable<z.ZodString>;
+        appeal: z.ZodBoolean;
+    }, z.core.$strip>>>;
 }, z.core.$strip>;
 export type ShiftReportRow = z.infer<typeof shiftReportRowSchema>;
 export declare const shiftReportColumnSchema: z.ZodObject<{
@@ -598,6 +730,7 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
             fanRef: z.ZodNullable<z.ZodString>;
             name: z.ZodNullable<z.ZodString>;
             username: z.ZodNullable<z.ZodString>;
+            alias: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         }, z.core.$strip>;
         occurredAt: z.ZodString;
         netMills: z.ZodNumber;
@@ -619,6 +752,7 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
             }, z.core.$strip>;
             reason: z.ZodString;
             words: z.ZodString;
+            waitsUntil: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>;
         owner: z.ZodObject<{
             kind: z.ZodEnum<{
@@ -702,6 +836,7 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
             answerBy: z.ZodNullable<z.ZodString>;
             decision: z.ZodNullable<z.ZodString>;
             oldWay: z.ZodOptional<z.ZodBoolean>;
+            taken: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strip>>;
         incoming: z.ZodNullable<z.ZodObject<{
             claimId: z.ZodNumber;
@@ -732,6 +867,7 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                 disagree: "disagree";
             }>>;
             answerBy: z.ZodNullable<z.ZodString>;
+            taken: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strip>>;
         proposal: z.ZodNullable<z.ZodObject<{
             id: z.ZodNumber;
@@ -771,9 +907,9 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
             deltaMills: z.ZodNumber;
             why: z.ZodString;
             state: z.ZodEnum<{
-                accepted: "accepted";
                 proposed: "proposed";
                 declined: "declined";
+                accepted: "accepted";
                 late: "late";
             }>;
             superseded: z.ZodOptional<z.ZodBoolean>;
@@ -831,6 +967,10 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                 words: z.ZodString;
             }, z.core.$strip>>;
             hint: z.ZodString;
+            via: z.ZodEnum<{
+                line: "line";
+                ask: "ask";
+            }>;
             current: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strip>>>;
         foundByHub: z.ZodOptional<z.ZodBoolean>;
@@ -852,6 +992,56 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
             }, z.core.$strip>>;
             words: z.ZodString;
         }, z.core.$strip>>;
+        game: z.ZodOptional<z.ZodObject<{
+            decisionId: z.ZodNullable<z.ZodNumber>;
+            line: z.ZodNullable<z.ZodNumber>;
+            shares: z.ZodArray<z.ZodObject<{
+                userId: z.ZodNumber;
+                name: z.ZodString;
+                forms: z.ZodObject<{
+                    nom: z.ZodString;
+                    gen: z.ZodString;
+                    acc: z.ZodString;
+                    ins: z.ZodString;
+                    dat: z.ZodString;
+                }, z.core.$strip>;
+                percent: z.ZodNumber;
+                mills: z.ZodNumber;
+                mine: z.ZodBoolean;
+            }, z.core.$strip>>;
+            recipients: z.ZodArray<z.ZodObject<{
+                userId: z.ZodNumber;
+                name: z.ZodString;
+                forms: z.ZodObject<{
+                    nom: z.ZodString;
+                    gen: z.ZodString;
+                    acc: z.ZodString;
+                    ins: z.ZodString;
+                    dat: z.ZodString;
+                }, z.core.$strip>;
+            }, z.core.$strip>>;
+            actions: z.ZodArray<z.ZodEnum<{
+                mine: "mine";
+                not_mine: "not_mine";
+                give: "give";
+                pot: "pot";
+                dispute: "dispute";
+                take: "take";
+                withdraw: "withdraw";
+                appeal: "appeal";
+            }>>;
+            why: z.ZodNullable<z.ZodString>;
+            disputed: z.ZodBoolean;
+            dayPaid: z.ZodBoolean;
+        }, z.core.$strip>>;
+        dispute: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            at: z.ZodEnum<{
+                decider: "decider";
+                gengar: "gengar";
+            }>;
+            until: z.ZodNullable<z.ZodString>;
+            appeal: z.ZodBoolean;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>;
     before: z.ZodObject<{
         count: z.ZodNumber;
@@ -883,6 +1073,7 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                 fanRef: z.ZodNullable<z.ZodString>;
                 name: z.ZodNullable<z.ZodString>;
                 username: z.ZodNullable<z.ZodString>;
+                alias: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             }, z.core.$strip>;
             occurredAt: z.ZodString;
             netMills: z.ZodNumber;
@@ -904,6 +1095,7 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                 }, z.core.$strip>;
                 reason: z.ZodString;
                 words: z.ZodString;
+                waitsUntil: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
             owner: z.ZodObject<{
                 kind: z.ZodEnum<{
@@ -987,6 +1179,7 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                 answerBy: z.ZodNullable<z.ZodString>;
                 decision: z.ZodNullable<z.ZodString>;
                 oldWay: z.ZodOptional<z.ZodBoolean>;
+                taken: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>>;
             incoming: z.ZodNullable<z.ZodObject<{
                 claimId: z.ZodNumber;
@@ -1017,6 +1210,7 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                     disagree: "disagree";
                 }>>;
                 answerBy: z.ZodNullable<z.ZodString>;
+                taken: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>>;
             proposal: z.ZodNullable<z.ZodObject<{
                 id: z.ZodNumber;
@@ -1056,9 +1250,9 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                 deltaMills: z.ZodNumber;
                 why: z.ZodString;
                 state: z.ZodEnum<{
-                    accepted: "accepted";
                     proposed: "proposed";
                     declined: "declined";
+                    accepted: "accepted";
                     late: "late";
                 }>;
                 superseded: z.ZodOptional<z.ZodBoolean>;
@@ -1116,6 +1310,10 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                     words: z.ZodString;
                 }, z.core.$strip>>;
                 hint: z.ZodString;
+                via: z.ZodEnum<{
+                    line: "line";
+                    ask: "ask";
+                }>;
                 current: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>>>;
             foundByHub: z.ZodOptional<z.ZodBoolean>;
@@ -1137,6 +1335,56 @@ export declare const shiftReportColumnSchema: z.ZodObject<{
                 }, z.core.$strip>>;
                 words: z.ZodString;
             }, z.core.$strip>>;
+            game: z.ZodOptional<z.ZodObject<{
+                decisionId: z.ZodNullable<z.ZodNumber>;
+                line: z.ZodNullable<z.ZodNumber>;
+                shares: z.ZodArray<z.ZodObject<{
+                    userId: z.ZodNumber;
+                    name: z.ZodString;
+                    forms: z.ZodObject<{
+                        nom: z.ZodString;
+                        gen: z.ZodString;
+                        acc: z.ZodString;
+                        ins: z.ZodString;
+                        dat: z.ZodString;
+                    }, z.core.$strip>;
+                    percent: z.ZodNumber;
+                    mills: z.ZodNumber;
+                    mine: z.ZodBoolean;
+                }, z.core.$strip>>;
+                recipients: z.ZodArray<z.ZodObject<{
+                    userId: z.ZodNumber;
+                    name: z.ZodString;
+                    forms: z.ZodObject<{
+                        nom: z.ZodString;
+                        gen: z.ZodString;
+                        acc: z.ZodString;
+                        ins: z.ZodString;
+                        dat: z.ZodString;
+                    }, z.core.$strip>;
+                }, z.core.$strip>>;
+                actions: z.ZodArray<z.ZodEnum<{
+                    mine: "mine";
+                    not_mine: "not_mine";
+                    give: "give";
+                    pot: "pot";
+                    dispute: "dispute";
+                    take: "take";
+                    withdraw: "withdraw";
+                    appeal: "appeal";
+                }>>;
+                why: z.ZodNullable<z.ZodString>;
+                disputed: z.ZodBoolean;
+                dayPaid: z.ZodBoolean;
+            }, z.core.$strip>>;
+            dispute: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                at: z.ZodEnum<{
+                    decider: "decider";
+                    gengar: "gengar";
+                }>;
+                until: z.ZodNullable<z.ZodString>;
+                appeal: z.ZodBoolean;
+            }, z.core.$strip>>>;
         }, z.core.$strip>>;
     }, z.core.$strip>;
     marked: z.ZodNumber;
@@ -1149,10 +1397,10 @@ export declare const shiftReportHubPageCheckSchema: z.ZodObject<{
     pageLabel: z.ZodString;
     state: z.ZodEnum<{
         running: "running";
-        unchecked: "unchecked";
-        found: "found";
         statement: "statement";
         matched: "matched";
+        found: "found";
+        unchecked: "unchecked";
     }>;
     foundCount: z.ZodNumber;
     foundMills: z.ZodNumber;
@@ -1165,8 +1413,8 @@ export declare const shiftReportCandidateSchema: z.ZodObject<{
     by: z.ZodString;
     door: z.ZodEnum<{
         telegram: "telegram";
-        workboard: "workboard";
         extension: "extension";
+        workboard: "workboard";
     }>;
     cutoffAt: z.ZodString;
     count: z.ZodNumber;
@@ -1174,19 +1422,19 @@ export declare const shiftReportCandidateSchema: z.ZodObject<{
     hub: z.ZodObject<{
         state: z.ZodEnum<{
             running: "running";
-            unchecked: "unchecked";
-            found: "found";
             statement: "statement";
             matched: "matched";
+            found: "found";
+            unchecked: "unchecked";
         }>;
         pages: z.ZodArray<z.ZodObject<{
             pageLabel: z.ZodString;
             state: z.ZodEnum<{
                 running: "running";
-                unchecked: "unchecked";
-                found: "found";
                 statement: "statement";
                 matched: "matched";
+                found: "found";
+                unchecked: "unchecked";
             }>;
             foundCount: z.ZodNumber;
             foundMills: z.ZodNumber;
@@ -1209,7 +1457,23 @@ export declare const shiftReportCandidateSchema: z.ZodObject<{
         notes: z.ZodNumber;
     }, z.core.$strip>;
     superseded: z.ZodBoolean;
+    signed: z.ZodOptional<z.ZodBoolean>;
+    signatureDeclined: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
+/**
+ * A page of the shift Hub receives nothing from now: its browser waits for the owner's login (`login`), Fansly does not
+ * answer it (`fansly`), anything else (`other`). The owner's own reasons are never said here.
+ */
+export declare const shiftReportCollectionStopSchema: z.ZodObject<{
+    pageLabel: z.ZodString;
+    since: z.ZodString;
+    reason: z.ZodEnum<{
+        fansly: "fansly";
+        other: "other";
+        login: "login";
+    }>;
+}, z.core.$strip>;
+export type ShiftReportCollectionStop = z.infer<typeof shiftReportCollectionStopSchema>;
 export declare const shiftReportBoardSchema: z.ZodObject<{
     phase: z.ZodEnum<{
         draft: "draft";
@@ -1250,6 +1514,7 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                 fanRef: z.ZodNullable<z.ZodString>;
                 name: z.ZodNullable<z.ZodString>;
                 username: z.ZodNullable<z.ZodString>;
+                alias: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             }, z.core.$strip>;
             occurredAt: z.ZodString;
             netMills: z.ZodNumber;
@@ -1271,6 +1536,7 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                 }, z.core.$strip>;
                 reason: z.ZodString;
                 words: z.ZodString;
+                waitsUntil: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
             owner: z.ZodObject<{
                 kind: z.ZodEnum<{
@@ -1354,6 +1620,7 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                 answerBy: z.ZodNullable<z.ZodString>;
                 decision: z.ZodNullable<z.ZodString>;
                 oldWay: z.ZodOptional<z.ZodBoolean>;
+                taken: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>>;
             incoming: z.ZodNullable<z.ZodObject<{
                 claimId: z.ZodNumber;
@@ -1384,6 +1651,7 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                     disagree: "disagree";
                 }>>;
                 answerBy: z.ZodNullable<z.ZodString>;
+                taken: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>>;
             proposal: z.ZodNullable<z.ZodObject<{
                 id: z.ZodNumber;
@@ -1423,9 +1691,9 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                 deltaMills: z.ZodNumber;
                 why: z.ZodString;
                 state: z.ZodEnum<{
-                    accepted: "accepted";
                     proposed: "proposed";
                     declined: "declined";
+                    accepted: "accepted";
                     late: "late";
                 }>;
                 superseded: z.ZodOptional<z.ZodBoolean>;
@@ -1483,6 +1751,10 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                     words: z.ZodString;
                 }, z.core.$strip>>;
                 hint: z.ZodString;
+                via: z.ZodEnum<{
+                    line: "line";
+                    ask: "ask";
+                }>;
                 current: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>>>;
             foundByHub: z.ZodOptional<z.ZodBoolean>;
@@ -1504,6 +1776,56 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                 }, z.core.$strip>>;
                 words: z.ZodString;
             }, z.core.$strip>>;
+            game: z.ZodOptional<z.ZodObject<{
+                decisionId: z.ZodNullable<z.ZodNumber>;
+                line: z.ZodNullable<z.ZodNumber>;
+                shares: z.ZodArray<z.ZodObject<{
+                    userId: z.ZodNumber;
+                    name: z.ZodString;
+                    forms: z.ZodObject<{
+                        nom: z.ZodString;
+                        gen: z.ZodString;
+                        acc: z.ZodString;
+                        ins: z.ZodString;
+                        dat: z.ZodString;
+                    }, z.core.$strip>;
+                    percent: z.ZodNumber;
+                    mills: z.ZodNumber;
+                    mine: z.ZodBoolean;
+                }, z.core.$strip>>;
+                recipients: z.ZodArray<z.ZodObject<{
+                    userId: z.ZodNumber;
+                    name: z.ZodString;
+                    forms: z.ZodObject<{
+                        nom: z.ZodString;
+                        gen: z.ZodString;
+                        acc: z.ZodString;
+                        ins: z.ZodString;
+                        dat: z.ZodString;
+                    }, z.core.$strip>;
+                }, z.core.$strip>>;
+                actions: z.ZodArray<z.ZodEnum<{
+                    mine: "mine";
+                    not_mine: "not_mine";
+                    give: "give";
+                    pot: "pot";
+                    dispute: "dispute";
+                    take: "take";
+                    withdraw: "withdraw";
+                    appeal: "appeal";
+                }>>;
+                why: z.ZodNullable<z.ZodString>;
+                disputed: z.ZodBoolean;
+                dayPaid: z.ZodBoolean;
+            }, z.core.$strip>>;
+            dispute: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                at: z.ZodEnum<{
+                    decider: "decider";
+                    gengar: "gengar";
+                }>;
+                until: z.ZodNullable<z.ZodString>;
+                appeal: z.ZodBoolean;
+            }, z.core.$strip>>>;
         }, z.core.$strip>>;
         before: z.ZodObject<{
             count: z.ZodNumber;
@@ -1535,6 +1857,7 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                     fanRef: z.ZodNullable<z.ZodString>;
                     name: z.ZodNullable<z.ZodString>;
                     username: z.ZodNullable<z.ZodString>;
+                    alias: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                 }, z.core.$strip>;
                 occurredAt: z.ZodString;
                 netMills: z.ZodNumber;
@@ -1556,6 +1879,7 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                     }, z.core.$strip>;
                     reason: z.ZodString;
                     words: z.ZodString;
+                    waitsUntil: z.ZodOptional<z.ZodString>;
                 }, z.core.$strip>;
                 owner: z.ZodObject<{
                     kind: z.ZodEnum<{
@@ -1639,6 +1963,7 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                     answerBy: z.ZodNullable<z.ZodString>;
                     decision: z.ZodNullable<z.ZodString>;
                     oldWay: z.ZodOptional<z.ZodBoolean>;
+                    taken: z.ZodOptional<z.ZodBoolean>;
                 }, z.core.$strip>>;
                 incoming: z.ZodNullable<z.ZodObject<{
                     claimId: z.ZodNumber;
@@ -1669,6 +1994,7 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                         disagree: "disagree";
                     }>>;
                     answerBy: z.ZodNullable<z.ZodString>;
+                    taken: z.ZodOptional<z.ZodBoolean>;
                 }, z.core.$strip>>;
                 proposal: z.ZodNullable<z.ZodObject<{
                     id: z.ZodNumber;
@@ -1708,9 +2034,9 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                     deltaMills: z.ZodNumber;
                     why: z.ZodString;
                     state: z.ZodEnum<{
-                        accepted: "accepted";
                         proposed: "proposed";
                         declined: "declined";
+                        accepted: "accepted";
                         late: "late";
                     }>;
                     superseded: z.ZodOptional<z.ZodBoolean>;
@@ -1768,6 +2094,10 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                         words: z.ZodString;
                     }, z.core.$strip>>;
                     hint: z.ZodString;
+                    via: z.ZodEnum<{
+                        line: "line";
+                        ask: "ask";
+                    }>;
                     current: z.ZodOptional<z.ZodBoolean>;
                 }, z.core.$strip>>>;
                 foundByHub: z.ZodOptional<z.ZodBoolean>;
@@ -1789,6 +2119,56 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
                     }, z.core.$strip>>;
                     words: z.ZodString;
                 }, z.core.$strip>>;
+                game: z.ZodOptional<z.ZodObject<{
+                    decisionId: z.ZodNullable<z.ZodNumber>;
+                    line: z.ZodNullable<z.ZodNumber>;
+                    shares: z.ZodArray<z.ZodObject<{
+                        userId: z.ZodNumber;
+                        name: z.ZodString;
+                        forms: z.ZodObject<{
+                            nom: z.ZodString;
+                            gen: z.ZodString;
+                            acc: z.ZodString;
+                            ins: z.ZodString;
+                            dat: z.ZodString;
+                        }, z.core.$strip>;
+                        percent: z.ZodNumber;
+                        mills: z.ZodNumber;
+                        mine: z.ZodBoolean;
+                    }, z.core.$strip>>;
+                    recipients: z.ZodArray<z.ZodObject<{
+                        userId: z.ZodNumber;
+                        name: z.ZodString;
+                        forms: z.ZodObject<{
+                            nom: z.ZodString;
+                            gen: z.ZodString;
+                            acc: z.ZodString;
+                            ins: z.ZodString;
+                            dat: z.ZodString;
+                        }, z.core.$strip>;
+                    }, z.core.$strip>>;
+                    actions: z.ZodArray<z.ZodEnum<{
+                        mine: "mine";
+                        not_mine: "not_mine";
+                        give: "give";
+                        pot: "pot";
+                        dispute: "dispute";
+                        take: "take";
+                        withdraw: "withdraw";
+                        appeal: "appeal";
+                    }>>;
+                    why: z.ZodNullable<z.ZodString>;
+                    disputed: z.ZodBoolean;
+                    dayPaid: z.ZodBoolean;
+                }, z.core.$strip>>;
+                dispute: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                    at: z.ZodEnum<{
+                        decider: "decider";
+                        gengar: "gengar";
+                    }>;
+                    until: z.ZodNullable<z.ZodString>;
+                    appeal: z.ZodBoolean;
+                }, z.core.$strip>>>;
             }, z.core.$strip>>;
         }, z.core.$strip>;
         marked: z.ZodNumber;
@@ -1803,8 +2183,8 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
         by: z.ZodString;
         door: z.ZodEnum<{
             telegram: "telegram";
-            workboard: "workboard";
             extension: "extension";
+            workboard: "workboard";
         }>;
         cutoffAt: z.ZodString;
         count: z.ZodNumber;
@@ -1812,19 +2192,19 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
         hub: z.ZodObject<{
             state: z.ZodEnum<{
                 running: "running";
-                unchecked: "unchecked";
-                found: "found";
                 statement: "statement";
                 matched: "matched";
+                found: "found";
+                unchecked: "unchecked";
             }>;
             pages: z.ZodArray<z.ZodObject<{
                 pageLabel: z.ZodString;
                 state: z.ZodEnum<{
                     running: "running";
-                    unchecked: "unchecked";
-                    found: "found";
                     statement: "statement";
                     matched: "matched";
+                    found: "found";
+                    unchecked: "unchecked";
                 }>;
                 foundCount: z.ZodNumber;
                 foundMills: z.ZodNumber;
@@ -1847,6 +2227,8 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
             notes: z.ZodNumber;
         }, z.core.$strip>;
         superseded: z.ZodBoolean;
+        signed: z.ZodOptional<z.ZodBoolean>;
+        signatureDeclined: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strip>>;
     totals: z.ZodObject<{
         count: z.ZodNumber;
@@ -1900,6 +2282,21 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
     handedInAt: z.ZodNullable<z.ZodString>;
     countedAt: z.ZodNullable<z.ZodString>;
     preview: z.ZodOptional<z.ZodBoolean>;
+    otherShifts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        shiftId: z.ZodNumber;
+        startedAt: z.ZodString;
+        endedAt: z.ZodString;
+        ongoing: z.ZodBoolean;
+        phase: z.ZodEnum<{
+            draft: "draft";
+            checking: "checking";
+            confirm: "confirm";
+            counted: "counted";
+            fixing: "fixing";
+        }>;
+        count: z.ZodNumber;
+        mills: z.ZodNumber;
+    }, z.core.$strip>>>;
     previous: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         user: z.ZodObject<{
             userId: z.ZodNumber;
@@ -1915,6 +2312,21 @@ export declare const shiftReportBoardSchema: z.ZodObject<{
         comment: z.ZodString;
         at: z.ZodString;
     }, z.core.$strip>>>;
+    arriving: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        count: z.ZodNumber;
+        mills: z.ZodNumber;
+    }, z.core.$strip>>>;
+    openShiftId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    collectionStops: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        pageLabel: z.ZodString;
+        since: z.ZodString;
+        reason: z.ZodEnum<{
+            fansly: "fansly";
+            other: "other";
+            login: "login";
+        }>;
+    }, z.core.$strip>>>;
+    dayPaid: z.ZodOptional<z.ZodBoolean>;
     post: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         copiedAt: z.ZodNullable<z.ZodString>;
         seen: z.ZodNullable<z.ZodBoolean>;

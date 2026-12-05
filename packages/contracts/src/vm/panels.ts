@@ -225,8 +225,22 @@ export interface QueueVM {
 }
 
 export interface FanPanelVM {
-  /** 1.15.0 P11a: locally known account registration; absent when this host/owner does not offer it. */
-  readonly registration?: { readonly label: string; readonly at: IsoTimestamp };
+  /**
+   * 1.15.0 P11a: the fan's account registration; absent when this host/owner does not offer it, or nothing is known.
+   * 2026-12-05: on OnlyFans too (hub #1562), a calendar day by UTC, exact or estimated. The site words it (`text`, its
+   * hint `title`): Fansly «14 марта 2023» from the account's moment; OnlyFans «14.03.2023 · 3 года», «≈ март 2017 · 9 лет».
+   */
+  readonly registration?: {
+    readonly label: string;
+    /** The value as the row shows it. */
+    readonly text: string;
+    /** Its hint; null — none. */
+    readonly title: string | null;
+    /** What it stands for, for a test: Fansly's ISO moment, OnlyFans' `YYYY-MM-DD` (the likeliest day of an estimate). */
+    readonly at: string;
+    /** OnlyFans: the day OnlyFans told (`exact`) or the hub's estimate; absent — Fansly's moment. */
+    readonly kind?: 'exact' | 'estimate';
+  };
   /** `empty` — «Выберите чат»; `partial` — some blocks unknown (no dossier, host scores not loaded). */
   readonly view: VmView;
   readonly tab: 'fan' | 'recap' | 'memory' | 'queue';

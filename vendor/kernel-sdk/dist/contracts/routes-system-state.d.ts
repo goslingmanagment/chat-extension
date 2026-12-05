@@ -59,8 +59,8 @@ export declare const systemStateRouteSchemas: {
                     lastSuccessAt: import("zod").ZodNullable<import("zod").ZodString>;
                     lastResult: import("zod").ZodNullable<import("zod").ZodEnum<{
                         failed: "failed";
-                        ok: "ok";
                         skipped: "skipped";
+                        ok: "ok";
                         empty_input: "empty_input";
                     }>>;
                     detail: import("zod").ZodNullable<import("zod").ZodString>;
@@ -71,11 +71,11 @@ export declare const systemStateRouteSchemas: {
                     reportedBy: import("zod").ZodNullable<import("zod").ZodString>;
                     state: import("zod").ZodEnum<{
                         pending: "pending";
-                        ok: "ok";
-                        skipped: "skipped";
                         unchecked: "unchecked";
                         silent: "silent";
                         empty: "empty";
+                        skipped: "skipped";
+                        ok: "ok";
                         failing: "failing";
                         empty_long: "empty_long";
                         failed_once: "failed_once";
@@ -83,9 +83,9 @@ export declare const systemStateRouteSchemas: {
                     }>;
                     level: import("zod").ZodEnum<{
                         healthy: "healthy";
-                        problem: "problem";
-                        unchecked: "unchecked";
                         attention: "attention";
+                        unchecked: "unchecked";
+                        problem: "problem";
                     }>;
                     silentAfter: import("zod").ZodString;
                 }, import("zod/v4/core").$strip>>;
@@ -102,15 +102,15 @@ export declare const systemStateRouteSchemas: {
                     reportedAt: import("zod").ZodString;
                     reportedBy: import("zod").ZodNullable<import("zod").ZodString>;
                     state: import("zod").ZodEnum<{
-                        stale: "stale";
                         unchecked: "unchecked";
+                        stale: "stale";
                         fresh: "fresh";
                     }>;
                     level: import("zod").ZodEnum<{
                         healthy: "healthy";
-                        problem: "problem";
-                        unchecked: "unchecked";
                         attention: "attention";
+                        unchecked: "unchecked";
+                        problem: "problem";
                     }>;
                 }, import("zod/v4/core").$strip>>;
                 sandbox: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -168,8 +168,8 @@ export declare const systemStateRouteSchemas: {
                 lastSuccessAt: import("zod").ZodNullable<import("zod").ZodISODateTime>;
                 lastResult: import("zod").ZodNullable<import("zod").ZodEnum<{
                     failed: "failed";
-                    ok: "ok";
                     skipped: "skipped";
+                    ok: "ok";
                     empty_input: "empty_input";
                 }>>;
                 detail: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;

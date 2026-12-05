@@ -1,9 +1,10 @@
 import type { CgAnyErrorWire } from '@cg/contracts/errors-fansly';
-import type { RegistrationClient, RegistrationTarget, RegistrationView } from '@cg/contracts/registration-fansly';
+import type { RegistrationClient, RegistrationView } from '@cg/contracts/registration';
+import type { RegistrationTarget } from '@cg/contracts/registration-fansly';
 import { fanslyIdTimestampMs } from '../../../domain/hosts/fansly/snowflake';
 
 type Answer = { readonly ok: true; readonly fanId: string } | { readonly ok: false; readonly error: CgAnyErrorWire };
-const IDLE: RegistrationView = { state: 'idle', registeredAt: null, error: null };
+const IDLE: RegistrationView = { state: 'idle', value: null, error: null };
 
 /** One pending attempt at a time; answers last until the document or login ends. A late
  * answer may fill its own cache but never paints a different open group. */
@@ -34,7 +35,7 @@ export function createRegistration(deps: { session(): string | null; target(): R
       const state = answers.get(target.groupId)?.state;
       if (state === 'loading' || state === 'shown') return;
       const under = epoch;
-      answers.set(target.groupId, { state: 'loading', registeredAt: null, error: null });
+      answers.set(target.groupId, { state: 'loading', value: null, error: null });
       sync();
       let answer: Answer;
       try { answer = target.fanId === null ? await deps.read(target) : { ok: true, fanId: target.fanId }; }
@@ -43,8 +44,8 @@ export function createRegistration(deps: { session(): string | null; target(): R
       if (disposed || epoch !== under) return;
       const ms = answer.ok ? fanslyIdTimestampMs(answer.fanId, deps.now?.()) : null;
       answers.set(target.groupId, ms === null
-        ? { state: 'failed', registeredAt: null, error: answer.ok ? { code: 'CG-FAN-REQUEST' } : answer.error }
-        : { state: 'shown', registeredAt: ms, error: null });
+        ? { state: 'failed', value: null, error: answer.ok ? { code: 'CG-FAN-REQUEST' } : answer.error }
+        : { state: 'shown', value: { kind: 'instant', at: ms }, error: null });
       sync();
     },
     dispose() { disposed = true; epoch++; answers.clear(); listeners.clear(); },

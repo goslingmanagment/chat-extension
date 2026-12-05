@@ -464,7 +464,9 @@ export const FAN_PANEL_BIO_SAMPLES: { readonly valid: readonly C.FanPanelVM[]; r
     FAN_PANEL_BASE,
     { ...FAN_PANEL_BASE, bio: '## Fan\nLikes short replies.', bioSource: 'hub' },
     { ...FAN_PANEL_BASE, bio: 'Works shifts, writes in the evening.', bioSource: 'host' },
-    { ...FAN_PANEL_BASE, registration: { label: 'Регистрация', at: '2024-01-01T00:00:00.000Z' } },
+    { ...FAN_PANEL_BASE, registration: { label: 'Регистрация', text: '1 января 2024', title: null, at: '2024-01-01T00:00:00.000Z' } },
+    // 2026-12-05: OnlyFans' day, exact or estimated, with its hint.
+    { ...FAN_PANEL_BASE, registration: { label: 'Регистрация', text: '≈\u00a014.03.2023 · 3 года', title: 'Примерно, по номеру аккаунта: с 13.03.2023 по 15.03.2023', at: '2023-03-14', kind: 'estimate' } },
     // 1.20.0 (X47): the hub's profile in its headed blocks; the lean panel beside a site's own one.
     {
       ...FAN_PANEL_BASE,

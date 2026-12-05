@@ -346,6 +346,11 @@ export type FakeHubCommand =
       readonly authors?: FakeChatAuthorsSeed;
       readonly approximate?: boolean;
     }
+  /**
+   * 2026-12-05 (hub #1562): a fan's OnlyFans registration as `clientDeletedMessages` answers it on a page whose
+   * `registration` is on; null — the hub cannot tell. Unseeded fans have the stand's own by their id (data.ts).
+   */
+  | { readonly op: 'registration'; readonly fanRef: string; readonly registration: { readonly kind: 'exact'; readonly on: string } | { readonly kind: 'estimate'; readonly on: string; readonly notEarlier: string | null; readonly notLater: string } | null }
   /** Read-only snapshot for assertions (no secrets: token ids, never tokens). */
   | { readonly op: 'status' };
 

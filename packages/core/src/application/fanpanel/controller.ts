@@ -93,7 +93,10 @@ export interface WorkboardFormsPort {
 export interface FanPanelControllerDeps {
   /** Package R5: the tab's frame host of Workboard's windows; absent — «Записать кастом» and «Спросить» are not offered. */
   readonly workboard?: WorkboardFormsPort;
-  readonly registrationOf?: (fanId: string, i18n: I18n) => FanPanelVM['registration'];
+  /** The fan's account registration as the site words it (`now` — for how old it is); undefined — none known. */
+  readonly registrationOf?: (fanId: string, i18n: I18n, now: number) => FanPanelVM['registration'];
+  /** 2026-12-05: what `registrationOf` knows changed (ChatSpace: the open chat's read answered): the panel reads it again. */
+  readonly registrationChanged?: (listener: () => void) => () => void;
   readonly rpc: TabRpc;
   readonly host: HostPort;
   readonly i18n: I18n;
@@ -407,7 +410,7 @@ export function createFanPanelController(deps: FanPanelControllerDeps): FanPanel
       } else view = dataView(gaps);
     }
 
-    const registration = pageFlag(ctx, 'registration') ? deps.registrationOf?.(chat.platformFanId, i18n) : undefined;
+    const registration = pageFlag(ctx, 'registration') ? deps.registrationOf?.(chat.platformFanId, i18n, clock.now()) : undefined;
     const memory = memoryView(card?.memory ?? null);
     // Beside the site's own panel (X47) ChatSpace's own data is its panel's: no scores, lists or «О себе» of it here.
     const lean = deps.besideHostPanel === true;
@@ -538,6 +541,7 @@ export function createFanPanelController(deps: FanPanelControllerDeps): FanPanel
     }),
     i18n.subscribe(changed),
     deps.rowsChanged?.(changed) ?? ((): void => undefined),
+    deps.registrationChanged?.(changed) ?? ((): void => undefined),
   ];
 
   return {

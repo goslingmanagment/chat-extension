@@ -75,6 +75,12 @@ export declare const chatterStatsSchema: z.ZodObject<{
         }, z.core.$strip>>;
         pages: z.ZodArray<z.ZodString>;
         salesNetMills: z.ZodNumber;
+        byKind: z.ZodObject<{
+            ppv: z.ZodNumber;
+            tip: z.ZodNumber;
+            subscription: z.ZodNumber;
+            post: z.ZodNumber;
+        }, z.core.$strip>;
         overlapNetMills: z.ZodNumber;
         together: z.ZodArray<z.ZodString>;
         messages: z.ZodNumber;
@@ -254,6 +260,12 @@ export declare const teamChatterStatsResponseSchema: z.ZodObject<{
             }, z.core.$strip>>;
             pages: z.ZodArray<z.ZodString>;
             salesNetMills: z.ZodNumber;
+            byKind: z.ZodObject<{
+                ppv: z.ZodNumber;
+                tip: z.ZodNumber;
+                subscription: z.ZodNumber;
+                post: z.ZodNumber;
+            }, z.core.$strip>;
             overlapNetMills: z.ZodNumber;
             together: z.ZodArray<z.ZodString>;
             messages: z.ZodNumber;
@@ -488,11 +500,11 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
             netMills: z.ZodNumber;
             visitBy: z.ZodNullable<z.ZodString>;
             home: z.ZodOptional<z.ZodEnum<{
-                person: "person";
                 pot: "pot";
                 nobody: "nobody";
                 waiting: "waiting";
                 decide: "decide";
+                person: "person";
                 visit: "visit";
             }>>;
         }, z.core.$strip>>;

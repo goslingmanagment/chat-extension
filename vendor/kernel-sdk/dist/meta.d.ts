@@ -1,3 +1,3 @@
 /** sha256 over the normalized OpenAPI document — the cross-repo drift key. */
-export declare const KERNEL_CONTRACT_HASH = "04347e484006ace022bfdf2c8942093917b6b0dafc41db2a298d395fbe6452d0";
+export declare const KERNEL_CONTRACT_HASH = "6bcd9f5dac72a207db3fb7e553b5dd5b65f734ac9ee9d3c03731490b10e9cffc";
 export declare const KERNEL_SDK_VERSION = "0.4.0";

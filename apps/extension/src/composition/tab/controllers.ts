@@ -66,7 +66,9 @@ export interface OutreachSavedStore {
 
 /** What every family gets from the application. */
 export interface TabWorld {
-  readonly registrationOf?: (fanId: string, i18n: I18n) => FanPanelVM['registration'];
+  readonly registrationOf?: (fanId: string, i18n: I18n, now: number) => FanPanelVM['registration'];
+  /** 2026-12-05: what `registrationOf` knows changed (the adapter's `registrationChanged`). */
+  readonly registrationChanged?: (listener: () => void) => () => void;
   /** 1.20.0: the site's own fan panel stands next to the chat (the adapter's `fanPanelBesideHost`). */
   readonly fanPanelBesideHost?: true;
   readonly win: Window;
@@ -642,7 +644,7 @@ export async function startBoards(
   queues.attachBatch(preview);
   dock.bind(preview.results);
   const offDrafts = preview.onDrafts(() => newcomers.draftsChanged());
-  const fanPanel = chunk.createFanPanelController({ rpc, host: dock.fanStandIn === undefined ? boardsHost : fanStandInHost(boardsHost, dock.fanStandIn), i18n, clock, context, surfaces, rowOf, rowsChanged, ...(dock.workboard === undefined ? {} : { workboard: dock.workboard }), ...(world.registrationOf === undefined ? {} : { registrationOf: world.registrationOf }), ...(world.fanPanelBesideHost === true ? { besideHostPanel: true } : {}) });
+  const fanPanel = chunk.createFanPanelController({ rpc, host: dock.fanStandIn === undefined ? boardsHost : fanStandInHost(boardsHost, dock.fanStandIn), i18n, clock, context, surfaces, rowOf, rowsChanged, ...(dock.workboard === undefined ? {} : { workboard: dock.workboard }), ...(world.registrationOf === undefined ? {} : { registrationOf: world.registrationOf }), ...(world.registrationChanged === undefined ? {} : { registrationChanged: world.registrationChanged }), ...(world.fanPanelBesideHost === true ? { besideHostPanel: true } : {}) });
 
   // R12's order: the preview first — it answers for the parts of its own results.
   const controllers = [preview, spenders, newcomers, fanPanel, outreach, online, queues];

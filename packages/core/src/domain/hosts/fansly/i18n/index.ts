@@ -22,7 +22,7 @@ export { FANSLY_VAULT_TEXTS, type FanslyVaultCatalog } from './vault';
 
 export const FANSLY_CG_CATALOGS: { readonly [L in Locale]: CgFanslyCatalog } = { ru: FANSLY_CG_RU, en: FANSLY_CG_EN };
 
-export { REGISTRATION_TEXTS, REGISTRATION_I18N } from './registration';
+export { REGISTRATION_TEXTS, REGISTRATION_FORMAT } from './registration';
 export { NOTES_TEXTS } from './notes';
 export { FAN_MARKS_TEXTS } from './fan-marks';
 export { DELETED_TEXTS } from './deleted';
