@@ -13,6 +13,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { crc32 } from 'node:zlib';
 
 import { JOURNAL_KINDS, type SettingsV1 } from '@cg/contracts';
 import { $, $$, browser } from '@wdio/globals';
@@ -49,6 +50,26 @@ const REPO_ROOT = new URL('../../../../', import.meta.url).pathname;
 /** Where this run's pictures and reports go (the CLI makes a folder per run). */
 export const OUT = process.env['CG_SEE_OUT'] ?? join(REPO_ROOT, '.cache/see/manual');
 const STARTED = Date.now();
+
+/** The world a picture shows: the stand or the showcase (invented through and through), or the real fansly.com (--live). */
+export type PictureWorld = 'synthetic' | 'live';
+
+/**
+ * The picture with its world written in: a PNG text chunk `cg-world` (`tEXt`, right after `IHDR`). The privacy gate
+ * (tools/privacy/check.ts) takes a tracked PNG with `cg-world=synthetic` without a review and refuses one with
+ * `cg-world=live` always, so a --live shot cannot reach changes/ or site/. A copy, a crop or a `sips -Z` keeps the
+ * chunk only if the tool keeps text chunks: check with `node tools/privacy/check.ts`.
+ */
+export function markPictureWorld(png: Buffer, world: PictureWorld): Buffer {
+  const ihdrEnd = 8 + 4 + 4 + 13 + 4;
+  if (png.length < ihdrEnd || png.toString('latin1', 12, 16) !== 'IHDR') throw new Error('markPictureWorld: not a PNG');
+  const body = Buffer.from(`tEXtcg-world\0${world}`, 'latin1');
+  const chunk = Buffer.alloc(4 + body.length + 4);
+  chunk.writeUInt32BE(body.length - 4, 0);
+  body.copy(chunk, 4);
+  chunk.writeUInt32BE(crc32(body), 4 + body.length);
+  return Buffer.concat([png.subarray(0, ihdrEnd), chunk, png.subarray(ihdrEnd)]);
+}
 
 /** A line the CLI shows: what happened, seconds since the run began. */
 export function lap(label: string): void {
@@ -559,7 +580,7 @@ function makeSee(parts: Parts): See<SeeSite> {
       const onPage = (await browser.getUrl()).startsWith(ADDON_PAGE);
       const still = await stillPicture();
       const png = options.clip === undefined ? still : await cropPicture(still, options.clip);
-      writeFileSync(join(OUT, file), Buffer.from(png, 'base64'));
+      writeFileSync(join(OUT, file), markPictureWorld(Buffer.from(png, 'base64'), LIVE ? 'live' : 'synthetic'));
       const dock = onPage ? null : dockLine((await readReport())?.dock);
       parts.note({ file, name, seconds: (Date.now() - STARTED) / 1000, dock });
       lap(`shot ${file}${dock === null ? '' : ` — ${dock}`}`);
