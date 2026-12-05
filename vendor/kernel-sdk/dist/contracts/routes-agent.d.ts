@@ -2669,8 +2669,8 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
         observationsEnabled: z.ZodBoolean;
         fanslyReplayMode: z.ZodEnum<{
             off: "off";
-            shadow: "shadow";
             on: "on";
+            shadow: "shadow";
         }>;
         archiveGeneration: z.ZodNumber;
     }, z.core.$strict>;
@@ -30625,8 +30625,8 @@ export declare const agentRouteSchemas: {
                     observationsEnabled: z.ZodBoolean;
                     fanslyReplayMode: z.ZodEnum<{
                         off: "off";
-                        shadow: "shadow";
                         on: "on";
+                        shadow: "shadow";
                     }>;
                     archiveGeneration: z.ZodNumber;
                 }, z.core.$strict>;

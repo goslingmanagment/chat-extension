@@ -44,7 +44,11 @@ export const WAITING_GROUPS = [
     { id: "info", title: "Для сведения", product: "hub" },
 ];
 const INFO = new Set(MATTER_INFO_KINDS);
-const SYSTEM_KINDS = new Set(["page.login_needed", "incident.open", "extension.critical", "history.request"]);
+const SYSTEM_KINDS = new Set([
+    "page.login_needed", "incident.open", "extension.critical", "history.request",
+    // «Регистрация» on OnlyFans: the known days out of order, or none new for three weeks (onlyfans-registration-watch.ts).
+    "registration.of_order", "registration.of_stale",
+]);
 // With the ledger's checks: a chargeback or a refund to review (matters.ts REVERSAL_MATTER_KINDS; named here, not
 // imported: matters.ts reads this file's lists as it loads).
 const LEDGER_KINDS = new Set(["ledger.check", "ledger.sheet_column", "ledger.off_platform", "chargeback.review"]);
@@ -113,6 +117,7 @@ const BAD_KINDS = new Set([
     "incident.open", "extension.critical", "page.login_needed", "routine.failed", "routine.silent", "copy.stale", "reporter.silent", "ledger.check",
     // A custom's payment taken back with no word of the owner's: the order stands on money that is gone.
     "custom.paid_conflict",
+    "registration.of_order",
 ]);
 // A chargeback or a refund to review: what it means for the money is not known until the owner looks.
 const WARN_KINDS = new Set(["publication.unknown", "send.held", "chargeback.review"]);

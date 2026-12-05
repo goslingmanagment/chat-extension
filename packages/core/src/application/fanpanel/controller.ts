@@ -94,7 +94,10 @@ export interface WorkboardFormsPort {
 export interface FanPanelControllerDeps {
   /** Package R5: the tab's frame host of Workboard's windows; absent — «Записать кастом» and «Спросить» are not offered. */
   readonly workboard?: WorkboardFormsPort;
-  readonly registrationOf?: (fanId: string, i18n: I18n) => FanPanelVM['registration'];
+  /** The fan's account registration as the site words it (`now` — for how old it is); undefined — none known. */
+  readonly registrationOf?: (fanId: string, i18n: I18n, now: number) => FanPanelVM['registration'];
+  /** 2026-12-05: what `registrationOf` knows changed (ChatSpace: the open chat's read answered): the panel reads it again. */
+  readonly registrationChanged?: (listener: () => void) => () => void;
   readonly rpc: TabRpc;
   readonly host: HostPort;
   readonly i18n: I18n;
@@ -408,7 +411,7 @@ export function createFanPanelController(deps: FanPanelControllerDeps): FanPanel
       } else view = dataView(gaps);
     }
 
-    const registration = pageFlag(ctx, 'registration') ? deps.registrationOf?.(chat.platformFanId, i18n) : undefined;
+    const registration = pageFlag(ctx, 'registration') ? deps.registrationOf?.(chat.platformFanId, i18n, clock.now()) : undefined;
     // hub 0454: «Был чарджбэк» / «Был возврат» — the hub's card of this chat's fan only (another chat's card never
     // lends its word), on both sites and beside the site's own panel too.
     const chargebackRisk = chargebackRiskOf(card?.lifetime?.chargebackRisk ?? card?.last30?.chargebackRisk);
@@ -543,6 +546,7 @@ export function createFanPanelController(deps: FanPanelControllerDeps): FanPanel
     }),
     i18n.subscribe(changed),
     deps.rowsChanged?.(changed) ?? ((): void => undefined),
+    deps.registrationChanged?.(changed) ?? ((): void => undefined),
   ];
 
   return {

@@ -60,7 +60,10 @@ first), `log-download` (Hi on in a long chat, Ping off in a short one by its
 gate, pressed, then «Скачать лог» in the popup; the files land in
 the run's `downloads/`), `chatspace-chat-length` (the chat's length after «Заметки» in ChatSpace's header: «428» from the
 fake hub and its card on hover, the fan, three chatters with «(вы)», «Без автора» and the line that Hub counts what it
-has seen; a chat the hub holds nothing of, no badge; both themes), `chatspace-launcher` (the launcher at the bottom of
+has seen; a chat the hub holds nothing of, no badge; both themes), `chatspace-registration` («Регистрация» after the
+length: the button, the day OnlyFans told, the fan panel's row with no click, a fresh fan with no length badge
+estimated «≈», an older one by its month, an early one «до», «Дата неизвестна», the dark theme; `registration.json`
+what the tab reported of each), `chatspace-launcher` (the launcher at the bottom of
 ChatSpace's account rail, right above its version: the rail in both themes, a button under the pointer, a short window
 where the tiles scroll above it, then Spenders opened by the first click on a page without a chat; `rail.json` where each
 part stood), `report-chatspace` (the board «Отчёт» over ChatSpace, hub package R: the rail's fifth icon with its dot, the

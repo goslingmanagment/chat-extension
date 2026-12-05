@@ -77,10 +77,12 @@ export type ClientCursorRefusalReason = (typeof CLIENT_CURSOR_REFUSAL_REASONS)[n
  * Known names: documentation and the client's narrowing. On the wire they are open strings.
  *
  * Where each flag exists is the hub's (chat-extension R20 HF-2): a page of a
- * platform without the flag reads `platform_unsupported`. `drafts`, `vault`
- * and `registration` exist on Fansly only: the narrow token's Reply, Fix, Hi
- * and Ping on a Fansly page (R20 HF-12), and the extension's own vault and
- * «Регистрация». On OnlyFans those generations need no flag of their own.
+ * platform without the flag reads `platform_unsupported`. `drafts` and `vault`
+ * exist on Fansly only: the narrow token's Reply, Fix, Hi and Ping on a Fansly
+ * page (R20 HF-12), and the extension's own vault. On OnlyFans those
+ * generations need no flag of their own. `registration` exists on both: the
+ * extension's own «Регистрация» on Fansly, the hub's answer in
+ * `clientDeletedMessages` on OnlyFans (`onlyfans-registration-v1`).
  * `voice` (the voice script and the voice-note routes, `voice-notes-v1`,
  * HF-4б), `notes` and `notesFill` (the fan's notes and their fill; on
  * OnlyFans since 2026-10-28) exist on both. `previewSend`,
@@ -94,7 +96,7 @@ export type ClientCursorRefusalReason = (typeof CLIENT_CURSOR_REFUSAL_REASONS)[n
  * about a Fansly page.
  */
 export declare const CLIENT_FEATURE_FLAG_NAMES: readonly ["insertion", "freshText", "newcomers", "spenders", "stats", "preview", "previewSend", "previewSendMarkAiGenerated", "fanPanel", "navigation", "wsTap", "sound", "coach", "recap", "review", "splitAll", "drafts", "voice", "notesFill", "notes", "vault", "registration", "onlineProbe", "ofFeed", "ofPoll"];
-export declare const CLIENT_HUB_CAPABILITY_NAMES: readonly ["context-v1", "live-text-v1", "split-all-v1", "shared-recaps-v1", "recap-profile-v1", "archive-feed-v1", "spenders-stats-v1", "awaiting-reply-v1", "audience-new-v1", "preview-send-custody-v1", "client-health-perf-v1", "ai-usage-v1", "manual-greeting-v1", "coverage-check-v1", "conversation-recaps-v1", "hi-start-proof-v1", "voice-notes-v1", "send-attribution-v1", "note-attribution-v1", "note-attribution-read-v1", "message-authors-v1", "deleted-messages-v1", "fansly-proxies-v1", "live-ppv-v1", "live-text-review-coach-v1", "live-text-recap-v1", "live-text-fansly-tools-v1", "live-ppv-fansly-v1", "live-images-v1", "draft-media-v1", "recap-off-v1", "outreach-fix-v1", "chatter-activity-v1", "in-conversation-v1", "fan-card-v1", "win-back-v1", "handoff-v1", "fan-customs-v1", "online-v1", "hi-fan-account-v1", "coach-depth-v1", "fan-marks-v1", "other-pages-v1", "telegram-ai-v1", "fan-queues-v1", "fan-custom-name-v1", "ai-limit-v1", "onlyfans-feed-v1", "onlyfans-poll-v1", "chatspace-tab-state-v1", "chatspace-tab-state-v2", "outreach-store-v1", "fan-badges-v1", "fan-account-state-v1", "web-link-v1", "customs-frame-v1"];
+export declare const CLIENT_HUB_CAPABILITY_NAMES: readonly ["context-v1", "live-text-v1", "split-all-v1", "shared-recaps-v1", "recap-profile-v1", "archive-feed-v1", "spenders-stats-v1", "awaiting-reply-v1", "audience-new-v1", "preview-send-custody-v1", "client-health-perf-v1", "ai-usage-v1", "manual-greeting-v1", "coverage-check-v1", "conversation-recaps-v1", "hi-start-proof-v1", "voice-notes-v1", "send-attribution-v1", "note-attribution-v1", "note-attribution-read-v1", "message-authors-v1", "deleted-messages-v1", "fansly-proxies-v1", "live-ppv-v1", "live-text-review-coach-v1", "live-text-recap-v1", "live-text-fansly-tools-v1", "live-ppv-fansly-v1", "live-images-v1", "draft-media-v1", "recap-off-v1", "outreach-fix-v1", "chatter-activity-v1", "in-conversation-v1", "fan-card-v1", "win-back-v1", "handoff-v1", "fan-customs-v1", "online-v1", "hi-fan-account-v1", "coach-depth-v1", "fan-marks-v1", "other-pages-v1", "telegram-ai-v1", "fan-queues-v1", "fan-custom-name-v1", "ai-limit-v1", "onlyfans-feed-v1", "onlyfans-poll-v1", "chatspace-tab-state-v1", "chatspace-tab-state-v2", "outreach-store-v1", "fan-badges-v1", "fan-account-state-v1", "web-link-v1", "customs-frame-v1", "onlyfans-registration-v1"];
 /**
  * Append-only. `client_outdated` (the caller's `x-client-version` is below the
  * owner's minimum, or unreadable) is answered by the server-side check of
@@ -1592,6 +1594,28 @@ export declare const clientChatLengthSchema: z.ZodObject<{
     }, z.core.$strip>>;
     approximate: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
+/**
+ * The fan's OnlyFans registration day (`onlyfans-registration-v1`). `exact`: the day OnlyFans itself told Hub
+ * (`joinDate`). `estimate`: computed from the account's number, OnlyFans numbering accounts in the order they are
+ * made, between the nearest accounts whose day Hub knows (or by their recent pace just above the newest of them): `on`
+ * is the likeliest day, and the account was surely made not earlier than `notEarlier` and not later than `notLater`.
+ * `upper_bound`: no likely day can be told (above the newest known account once its day is over three weeks old, or
+ * below the oldest one), only the bounds: not earlier than `notEarlier` (null: no known account below it), not later
+ * than `notLater`. Never stored.
+ */
+export declare const clientAccountRegistrationSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    kind: z.ZodLiteral<"exact">;
+    on: z.ZodString;
+}, z.core.$strip>, z.ZodObject<{
+    kind: z.ZodLiteral<"estimate">;
+    on: z.ZodString;
+    notEarlier: z.ZodNullable<z.ZodString>;
+    notLater: z.ZodString;
+}, z.core.$strip>, z.ZodObject<{
+    kind: z.ZodLiteral<"upper_bound">;
+    notEarlier: z.ZodNullable<z.ZodString>;
+    notLater: z.ZodString;
+}, z.core.$strip>], "kind">;
 export declare const clientDeletedMessagesResponseSchema: z.ZodObject<{
     pageLabel: z.ZodString;
     fanRef: z.ZodString;
@@ -1620,6 +1644,19 @@ export declare const clientDeletedMessagesResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         approximate: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strip>>>;
+    registration: z.ZodOptional<z.ZodNullable<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        kind: z.ZodLiteral<"exact">;
+        on: z.ZodString;
+    }, z.core.$strip>, z.ZodObject<{
+        kind: z.ZodLiteral<"estimate">;
+        on: z.ZodString;
+        notEarlier: z.ZodNullable<z.ZodString>;
+        notLater: z.ZodString;
+    }, z.core.$strip>, z.ZodObject<{
+        kind: z.ZodLiteral<"upper_bound">;
+        notEarlier: z.ZodNullable<z.ZodString>;
+        notLater: z.ZodString;
+    }, z.core.$strip>], "kind">>>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
 /** Records in one report. */
@@ -4689,6 +4726,19 @@ export declare const clientRouteSchemas: {
                     }, z.core.$strip>>;
                     approximate: z.ZodOptional<z.ZodBoolean>;
                 }, z.core.$strip>>>;
+                registration: z.ZodOptional<z.ZodNullable<z.ZodDiscriminatedUnion<[z.ZodObject<{
+                    kind: z.ZodLiteral<"exact">;
+                    on: z.ZodString;
+                }, z.core.$strip>, z.ZodObject<{
+                    kind: z.ZodLiteral<"estimate">;
+                    on: z.ZodString;
+                    notEarlier: z.ZodNullable<z.ZodString>;
+                    notLater: z.ZodString;
+                }, z.core.$strip>, z.ZodObject<{
+                    kind: z.ZodLiteral<"upper_bound">;
+                    notEarlier: z.ZodNullable<z.ZodString>;
+                    notLater: z.ZodString;
+                }, z.core.$strip>], "kind">>>;
                 serverNow: z.ZodString;
             }, z.core.$strip>;
             readonly 400: z.ZodObject<{
@@ -7822,6 +7872,7 @@ export type ClientMessageAuthorsResponse = z.infer<typeof clientMessageAuthorsRe
 export type ClientDeletedMessagesResponse = z.infer<typeof clientDeletedMessagesResponseSchema>;
 export type ClientDeletedMessagesQuery = z.infer<typeof clientDeletedMessagesQuerySchema>;
 export type ClientChatLength = z.infer<typeof clientChatLengthSchema>;
+export type ClientAccountRegistration = z.infer<typeof clientAccountRegistrationSchema>;
 export type ClientChatAuthors = z.infer<typeof clientChatAuthorsSchema>;
 export type ClientFanslyProxiesResponse = z.infer<typeof clientFanslyProxiesResponseSchema>;
 export type ClientNoteAttributionWho = z.infer<typeof clientNoteAttributionWhoSchema>;

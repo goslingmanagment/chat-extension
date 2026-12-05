@@ -167,7 +167,7 @@ describe('§11 on the wired extension — memory and idle, measured on the stand
   const { hub } = useFakeHub();
   const report: Record<string, unknown> = {};
 
-  const leaveField = (): Promise<void> => $('[data-stand-conversation-header]').click();
+  const leaveField = (): Promise<void> => $('[data-stand-conversation-header] .conversation-header__text strong').click();
   const closeAll = async (): Promise<void> => {
     for (let press = 0; press < 5 && (await dockIs(() => true, 'the dock')).overlays.length > 0; press += 1) {
       await browser.keys(Key.Escape);

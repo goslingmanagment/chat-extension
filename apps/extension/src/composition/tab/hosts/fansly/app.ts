@@ -305,9 +305,10 @@ export function fanslyApp(): HostAppAdapter<FanslyPort, null> {
     saleScreen: (win) => win.location.pathname === WALLET_HISTORY_PATH,
     // The bar on Wallet history stands where the corner card does: in <body>, under Fansly's windows (mount.ts).
     pageLayer: PAGE_Z,
+    // The account's moment from its id, as the fan panel has always printed it (in the tab's own zone: an exact instant).
     registrationOf: (fanId, i18n) => {
       const at = fanslyRegistrationDate(fanId);
-      return at === null ? undefined : { label: REGISTRATION_TEXTS[i18n.language].label, at };
+      return at === null ? undefined : { label: REGISTRATION_TEXTS[i18n.language].label, text: i18n.formatTime(at, 'date'), title: null, at };
     },
   };
 }
