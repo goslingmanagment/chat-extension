@@ -413,7 +413,7 @@ tools/ci/e2e-docker-local-p3b.sh --stand-in               # неподписан
 | N+1 | `0.2.4.4147832` |
 | Контрольная | `0.2.4.4147833` |
 
-Полный журнал — `/Users/dmitriy/code/.worktrees/.heavy/p3b-check.log`; в нём отчёт `p3b-report.json`
+Полный журнал — `~/code/.worktrees/.heavy/p3b-check.log`; в нём отчёт `p3b-report.json`
 с `mode: "signed"`, `automation: false`, `signedState: 2` и пустым `signedOnly` (пропусков нет).
 В таблице — начала названий прошедших тестов из этого журнала и результат каждого пункта:
 

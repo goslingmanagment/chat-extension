@@ -101,7 +101,7 @@ The command takes variables from the environment and, for what is missing, from
 | Variable | What it is |
 |---|---|
 | `WEB_EXT_API_KEY`, `WEB_EXT_API_SECRET` | AMO API keys (JWT issuer and secret); only `web-ext sign` gets them |
-| `CG_RELEASE_SSH`, `CG_RELEASE_REMOTE_DIR` | the server and the site folder; default `root@152.53.191.242` and `/var/www/ext/chat-extension` |
+| `CG_RELEASE_SSH`, `CG_RELEASE_REMOTE_DIR` | the server and the site folder (e.g. `user@203.0.113.10` and `/var/www/example/chat-extension`: the folder's last part is the site's); no default — this repository is public, so only the env file names them, and `publish`, `pages` and `rollback` stop on one line without them (before the lock); `--dry-run`, `notes` and `status` need neither |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID` | the post's bot and the chatters' channel (`pnpm release` from 3.0.0, `announce`); the bot is an admin of the channel with the right to post media |
 | `TELEGRAM_PREVIEW_CHAT_ID` | the owner's test chat or channel with the same bot (`announce --preview`); not set yet |
 | `CG_RELEASE_HTTP_TIMEOUT_S` | how long to wait for one server answer when reading back (default 120) |

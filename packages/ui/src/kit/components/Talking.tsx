@@ -2,8 +2,8 @@
 // can pass, never a block — nobody owns a fan. Two shapes, both from the one `talking` view, both by the chat of a
 // target handle:
 // - the mark on a fan's row in our own lists (Spenders, «Ожидают ответа», «Новые», ⌘K, the quick jump): «в разговоре:
-//   Никита» — never in the site's own chat list;
-// - the notice of the open chat in the dock: «С ним сейчас говорит Никита · 4 мин назад» with «Понятно», which hides it
+//   Егор» — never in the site's own chat list;
+// - the notice of the open chat in the dock: «С ним сейчас говорит Егор · 4 мин назад» with «Понятно», which hides it
 //   for this chat until the mark changes (the other chatter writes again).
 // Neutral ink: an attribute of a fan, never our accent.
 

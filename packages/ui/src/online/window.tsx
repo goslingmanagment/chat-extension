@@ -121,7 +121,7 @@ function Sub({ vm }: { readonly vm: OnlineWindowVM }): JSX.Element {
   );
 }
 
-/** «Сначала те, кто ждёт ответа · Reply, Hi и Ping пишут от имени Lora · шаблоны из гайда команды», the source and the time. */
+/** «Сначала те, кто ждёт ответа · Reply, Hi и Ping пишут от имени Mia · шаблоны из гайда команды», the source and the time. */
 function Line({ vm }: { readonly vm: OnlineWindowVM }): JSX.Element | null {
   const i18n = useI18n();
   if (vm.view.s === 'loading' || vm.view.s === 'error' || vm.view.s === 'forbidden') return null;

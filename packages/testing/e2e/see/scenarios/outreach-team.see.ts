@@ -1,13 +1,13 @@
 // «Рассылки» on the hub, the page's team's (2026-11-01, the owner: «чтобы хранились рассылки у нас на сервере», the
-// team sees and continues each other's): Grisha made an outreach on his computer and sent one fan's version; here
-// «Рассылки» lists it with his name, a click opens it where he left it — his send stands («Отправлено · grisha»), the
+// team sees and continues each other's): Oleg made an outreach on his computer and sent one fan's version; here
+// «Рассылки» lists it with his name, a click opens it where he left it — his send stands («Отправлено · oleg»), the
 // other version waits for a click. The hub stops answering: the click warns «Хаб не отвечает» and the person may send
 // anyway. A new outreach leaves out, by default, a fan «Очереди» wrote to an hour ago («Без тех, кому писали за 3 дня»).
 
 import { WORLD } from '../../../src/scenarios/hub';
 import { SEE_AI_TEXTS, scenario, type See } from '../kit';
 
-const GRISHA = { id: 9_001, name: 'grisha' };
+const OLEG = { id: 9_001, name: 'oleg' };
 const OUTREACH_ID = '22222222-3333-4444-8555-666666666666';
 
 async function shot(s: See, name: string): Promise<void> {
@@ -33,7 +33,7 @@ scenario(
     await s.browser.waitUntil(() => s.has('modal', '.cg-ow__foot'), { timeout: 20_000, interval: 200, timeoutMsg: 'the outreach did not open' });
     await s.browser.pause(800);
 
-    // «Рассылки»: Grisha's outreach of the page, with his name.
+    // «Рассылки»: Oleg's outreach of the page, with his name.
     await s.press(/^Рассылки/, 'modal', '.cg-ow__savedb');
     await s.see('modal', 'Рассылки страницы');
     await s.browser.pause(300);
@@ -41,7 +41,7 @@ scenario(
 
     // His outreach opens where he left it: his send stands, the other version waits.
     await s.press(/gym/, 'modal', '.cg-ow__savedpop .cg-ow__pi:not(.is-on):not(.cg-ow__new) .cg-ow__pib');
-    await s.see('modal', /grisha/, 20_000);
+    await s.see('modal', /oleg/, 20_000);
     await s.browser.pause(1_500);
     await shot(s, 'team-outreach');
 
@@ -95,7 +95,7 @@ scenario(
         pageLabel,
         outreach: {
           id: OUTREACH_ID,
-          author: GRISHA,
+          author: OLEG,
           text: 'new set, the gym one. 8 minutes, all yours',
           agoMin: 50,
           // ChatSpace: the offer carries a paid video of the stand's vault and a free photo, $12.
@@ -106,7 +106,7 @@ scenario(
           ],
         },
       });
-      await hub.command({ op: 'outreachTouches', pageLabel, touches: [{ fanRef: fans.cold, kind: 'queue', agoMin: 60, by: GRISHA }] });
+      await hub.command({ op: 'outreachTouches', pageLabel, touches: [{ fanRef: fans.cold, kind: 'queue', agoMin: 60, by: OLEG }] });
     },
   },
 );

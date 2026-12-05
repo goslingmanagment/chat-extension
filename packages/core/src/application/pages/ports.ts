@@ -128,7 +128,7 @@ export interface PageEnv {
    */
   readonly phrases: SitePhrases;
   /**
-   * R20 F9b: the phrases of the site that serves a hub page's platform — a page is named «OnlyFans · lora-vip» by
+   * R20 F9b: the phrases of the site that serves a hub page's platform — a page is named «OnlyFans · model-one-vip» by
    * them. The pages carry every site's text pack, a site this build does not run on too; null — no site serves it.
    */
   readonly platformPhrases: (platform: string) => SitePhrases | null;

@@ -19,7 +19,7 @@ import { Length, Thumb, Thumbs } from './offer';
 import { blockedReason } from './rows';
 import { asideText, isPaid, mediumWords, tierWords, touchedText } from './words';
 
-/** «Ivan» of «Ivan Petrov»: the card says «Медиа для Ivan». */
+/** «Jamie» of «Jamie Carter»: the card says «Медиа для Jamie». */
 const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
 
 /** The registry's text of a shared code, or the site's own code as it is. */

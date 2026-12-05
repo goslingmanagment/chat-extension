@@ -296,7 +296,7 @@ describe('[host:fansly] where our own request may leave (the router of a contain
   });
 });
 
-describe('[host:fansly] the direct line that goes unanswered (Ivan, 2026-10-30)', () => {
+describe('[host:fansly] the direct line that goes unanswered (a chatter, 2026-10-30)', () => {
   /** A line that lets the request out and brings nothing back: only an abort ends it. */
   const silentLine = () => {
     const asked: string[] = [];

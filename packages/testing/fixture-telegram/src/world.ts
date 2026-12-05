@@ -1,4 +1,4 @@
-// The stand's synthetic world: Lora's Telegram account and its chats. Every name, text and id is invented. A message
+// The stand's synthetic world: Mia's Telegram account and its chats. Every name, text and id is invented. A message
 // is dated relative to the page's load (days before today at a time of day, or minutes before now), so the day lines
 // read as Web A's do on any day: Today, Yesterday, a weekday within a week, «October 19» before that, with the year
 // for an earlier year.
@@ -50,12 +50,12 @@ const JAMIE: SeedChat = {
   firstId: 3101,
   unread: 0,
   messages: [
-    { when: { day: 9, time: '21:14' }, text: 'hey Lora 👋 found you through your twitter, hope it’s ok to write here' },
+    { when: { day: 9, time: '21:14' }, text: 'hey Mia 👋 found you through your twitter, hope it’s ok to write here' },
     { own: true, when: { day: 9, time: '21:20' }, text: 'hi Jamie! of course it’s ok 😊 how did you like the pics?' },
     { when: { day: 9, time: '21:22' }, text: 'honestly? obsessed 😍' },
     { own: true, when: { day: 9, time: '21:31' }, kind: 'photo', text: 'a little something from the beach 🌊' },
     { when: { day: 9, time: '21:33' }, text: 'you look amazing in that one' },
-    { when: { day: 9, time: '21:35' }, kind: 'action', text: 'Lora pinned a photo' },
+    { when: { day: 9, time: '21:35' }, kind: 'action', text: 'Mia pinned a photo' },
     { when: { day: 4, time: '08:02' }, text: 'good morning sunshine ☀️' },
     { when: { day: 4, time: '08:03' }, text: 'what are you up to today?' },
     { own: true, when: { day: 4, time: '09:15' }, text: 'morning! coffee first, then the gym 💪' },
@@ -68,7 +68,7 @@ const JAMIE: SeedChat = {
     { own: true, when: { day: 4, time: '19:40' }, text: 'of course 😊', reply: { sender: 'Jamie', text: 'that was fun, talk later?' } },
     { when: { day: 1, time: '11:20' }, text: 'are you free this weekend? 😏' },
     { own: true, when: { day: 1, time: '11:24' }, text: 'depends who’s asking 🙈' },
-    { when: { day: 1, time: '11:25' }, text: 'me, obviously', reply: { sender: 'Lora', text: 'depends who’s asking 🙈' } },
+    { when: { day: 1, time: '11:25' }, text: 'me, obviously', reply: { sender: 'Mia', text: 'depends who’s asking 🙈' } },
     { when: { day: 1, time: '12:40' }, kind: 'album', text: 'my trip to the mountains' },
     { own: true, when: { day: 1, time: '12:52' }, text: 'wow, where is this??', reply: { sender: 'Jamie', text: 'my trip to the mountains' } },
     { when: { day: 1, time: '12:53' }, text: 'Colorado. you’d love it' },
@@ -79,7 +79,7 @@ const JAMIE: SeedChat = {
     { when: { ago: 95 }, text: 'hey you 😊' },
     { when: { ago: 94 }, text: 'I keep thinking about what you said' },
     { own: true, when: { ago: 80 }, text: 'which part? 😏' },
-    { when: { ago: 79 }, text: 'the part about the weekend', reply: { sender: 'Lora', text: 'which part? 😏' } },
+    { when: { ago: 79 }, text: 'the part about the weekend', reply: { sender: 'Mia', text: 'which part? 😏' } },
     { when: { ago: 78 }, text: 'so… are we doing something?' },
     { own: true, when: { ago: 60 }, text: 'maybe 🙊 tell me what you have in mind' },
     { when: { ago: 45 }, text: 'dinner first. then we’ll see 😘' },
@@ -91,9 +91,9 @@ const JAMIE: SeedChat = {
   ],
 };
 
-const SASHA: SeedChat = {
-  peerId: ID.sasha,
-  name: 'Саша',
+const VIKA: SeedChat = {
+  peerId: ID.vika,
+  name: 'Вика',
   status: 'online',
   colors: ['#a0de7e', '#54cb68'],
   clock: '24h',
@@ -101,10 +101,10 @@ const SASHA: SeedChat = {
   unread: 2,
   messages: [
     { when: { day: 2, time: '18:10' }, text: 'Привет! Ты правда отвечаешь сама? 🙂' },
-    { own: true, when: { day: 2, time: '18:25' }, text: 'Привет, Саша! Конечно сама 😊' },
+    { own: true, when: { day: 2, time: '18:25' }, text: 'Привет, Вика! Конечно сама 😊' },
     { when: { day: 2, time: '18:26' }, text: 'Круто. Как прошёл день?' },
     { own: true, when: { day: 2, time: '18:40' }, text: 'Устала, но довольна. Весь день снимали 📸' },
-    { when: { day: 2, time: '18:41' }, text: 'Покажешь потом что-нибудь?', reply: { sender: 'Lora', text: 'Устала, но довольна. Весь день снимали 📸' } },
+    { when: { day: 2, time: '18:41' }, text: 'Покажешь потом что-нибудь?', reply: { sender: 'Mia', text: 'Устала, но довольна. Весь день снимали 📸' } },
     { own: true, when: { day: 2, time: '18:50' }, text: 'Посмотрим 🙈' },
     { when: { ago: 14 }, text: 'Доброе утро ☀️' },
     { when: { ago: 12 }, text: 'Что делаешь сегодня вечером?' },
@@ -120,7 +120,7 @@ const MIKE: SeedChat = {
   firstId: 57,
   unread: 1,
   messages: [
-    { when: { day: 320, time: '20:05' }, text: 'hi Lora, big fan of your work' },
+    { when: { day: 320, time: '20:05' }, text: 'hi Mia, big fan of your work' },
     { own: true, when: { day: 320, time: '20:30' }, text: 'aw thank you Mike 💛' },
     { when: { day: 3, time: '14:05' }, text: 'still here, still a fan 😄' },
     { own: true, when: { day: 3, time: '14:20' }, text: 'happy to hear that! how have you been?' },
@@ -153,17 +153,17 @@ const SERVICE: SeedChat = {
   clock: '24h',
   firstId: 900,
   unread: 0,
-  messages: [{ when: { day: 1, time: '07:45' }, text: 'New login. Dear Lora, we detected a login into your account from a new device (Firefox on macOS). If this wasn’t you, go to Settings > Devices.' }],
+  messages: [{ when: { day: 1, time: '07:45' }, text: 'New login. Dear Mia, we detected a login into your account from a new device (Firefox on macOS). If this wasn’t you, go to Settings > Devices.' }],
 };
 
 /** The chats of the account, in the left column's order (the newest message first). */
-export const SEED_CHATS: readonly SeedChat[] = [JAMIE, SASHA, MIKE, SERVICE, BOT];
+export const SEED_CHATS: readonly SeedChat[] = [JAMIE, VIKA, MIKE, SERVICE, BOT];
 
 /** What the other account (slot 2) sees: a chat list of its own, Jamie's included (the same person writes to both). */
 export const OTHER_ACCOUNT_CHATS: readonly SeedChat[] = [JAMIE, MIKE];
 
 /** The account slots of `localStorage` (Web A `account<N>`): who is signed in where. */
 export const ACCOUNTS = {
-  1: { userId: TELEGRAM_STAND_IDS.account, firstName: 'Lora', lastName: '' },
+  1: { userId: TELEGRAM_STAND_IDS.account, firstName: 'Mia', lastName: '' },
   2: { userId: TELEGRAM_STAND_IDS.otherAccount, firstName: 'Mia', lastName: 'Stone' },
 } as const;

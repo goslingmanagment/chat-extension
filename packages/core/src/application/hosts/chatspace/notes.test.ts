@@ -5,7 +5,7 @@ import type { ChatRef } from '@cg/contracts/ids';
 
 import { createOmNotesStore, omWriteFailure } from './notes';
 
-const chat: ChatRef = { host: 'chatspace', hostAccountId: '36408', platformFanId: '518588958' };
+const chat: ChatRef = { host: 'chatspace', hostAccountId: '1001', platformFanId: '600000002' };
 const text = (raw: string): string => raw.replace(/<\/p><p>/g, '\n').replace(/<\/?p>/g, '');
 const write = (original: string | null, next: string): string => (original !== null && original.startsWith('<p>') ? `<p>${next.split('\n').join('</p><p>')}</p>` : next);
 
@@ -53,9 +53,9 @@ describe('ChatSpace notes over OnlyMonster', () => {
     // Already holding the text (the answer of an earlier edit was lost): nothing is written again.
     expect(await w.notes.edit(chat, '8', 'Фетиши', 'ноги\nчулки\nлатекс', { title: 'Фетиши', text: 'ноги\nчулки' })).toMatchObject({ ok: true });
     expect(w.host.update).toHaveBeenCalledTimes(1);
-    const made = await w.notes.create(chat, 'dmitriy', 'любит кошек');
-    expect(made).toMatchObject({ ok: true, note: { title: 'dmitriy', text: 'любит кошек' } });
-    expect(w.host.create).toHaveBeenCalledWith(chat, { title: 'dmitriy', text: 'любит кошек', color: null });
+    const made = await w.notes.create(chat, 'chatter1', 'любит кошек');
+    expect(made).toMatchObject({ ok: true, note: { title: 'chatter1', text: 'любит кошек' } });
+    expect(w.host.create).toHaveBeenCalledWith(chat, { title: 'chatter1', text: 'любит кошек', color: null });
   });
 
   it('a write whose fate is unknown is uncertain; a refusal before or by OnlyMonster is a refusal', () => {

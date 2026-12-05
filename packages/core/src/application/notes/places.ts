@@ -1,5 +1,5 @@
 // 2026-11-16: the place a questionnaire's «Локация» names, as the team writes it in a fan's name for oneself
-// («Anton/Germany/26», «Sam/US», «Chet/Australia/29»: hub prod, every name next to a questionnaire). The Goose and
+// («Lukas/Germany/26», «Sam/US», «Chet/Australia/29»: hub prod, every name next to a questionnaire). The Goose and
 // some chatters write the place in Russian («Германия (10.2026)», «Остин, Техас, США»), the names carry it in
 // English: the country, the US and the UK as «US» and «UK», a US state or big city as «US» (Cyrillic names too:
 // «Денис/Russia/33», «Тимофей/USA»). Pure data.

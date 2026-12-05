@@ -399,10 +399,10 @@ export interface ToastVM {
     readonly avatarUrl: string | null;
     readonly since: string | null;
     /**
-     * 1.69.0 (Grisha, 2026-10-31: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): the hub's label
-     * of the fan's page when the toast stands in a tab of another page (1.62.0 named the model, and three pages are «Lora
-     * Vie»). The card wears it on an ear on top, and its «Hi» says where it goes: «Hi в lora-2», «Переключу на вкладку
-     * lora-2». Absent — the fan of this tab's page.
+     * 1.69.0 (a chatter, 2026-10-31: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): the hub's label
+     * of the fan's page when the toast stands in a tab of another page (1.62.0 named the model, and three pages are «Mia
+     * Vie»). The card wears it on an ear on top, and its «Hi» says where it goes: «Hi в model-two-fansly-2», «Переключу на вкладку
+     * model-two-fansly-2». Absent — the fan of this tab's page.
      */
     readonly away?: string | null;
     /**

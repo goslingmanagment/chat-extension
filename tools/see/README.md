@@ -108,8 +108,8 @@ Wallet history's bar and highlight under a window, the side menu, the vault's en
 `fansly-video` (`--live` only, `CG_SEE_LIVE_SW=1 CG_SEE_LIVE_PATH=/creator/vault`: a vault video plays under Fansly's worker, each VHS probe with our `bytes=0-65535` answered 206; `video.json`; `CG_SEE_VIDEO_HOOK=off` is the red check),
 `fansly-newcomers-background` (the window closed mid-check: «Проверяю новых
 фоловеров в фоне», then «Новые фоловеры проверены» and its «Открыть» back on the same pass). `launch` (the showcase world's pictures of 3.0's launch, below).
-On Telegram (`--site telegram`: the Web A stand, `http://telegram.localhost:<port>/a/#<peer id>`, Lora's account bound
-to the fake hub's page `lora-tg`; its page API is `s.h.callTelegram(…)`, `client-context.json` holds the chat each AI
+On Telegram (`--site telegram`: the Web A stand, `http://telegram.localhost:<port>/a/#<peer id>`, Mia's account bound
+to the fake hub's page `model-one-tg`; its page API is `s.h.callTelegram(…)`, `client-context.json` holds the chat each AI
 request carried): `telegram-reply`, `telegram-fix`, `telegram-keys`,
 `telegram-switch`, `telegram-draft-edited`, `telegram-scrolled`, `telegram-attachment`, `telegram-unbound`
 (`?account=2`), `telegram-edit-mode`.

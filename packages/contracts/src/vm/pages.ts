@@ -21,7 +21,7 @@ import { type ActionButtonVM, type RunningOpVM, type VmView } from './view';
 
 /**
  * 1.3.0. What tells two hub pages of one title apart wherever pages are listed
- * or chosen: an owner may have «Lora Vie» on OnlyFans twice and on Fansly once.
+ * or chosen: an owner may have «Mia Rose» on OnlyFans twice and on Fansly once.
  * `platform` is the hub's open token (`onlyfans`, `fansly`, or a newer one —
  * printed as it is); `pageLabel` is the hub's own key of the page. Display
  * only: nothing is bound or looked up by either (AU-023).
@@ -77,7 +77,7 @@ export interface PopupVM {
   readonly problems: readonly CgErrorView[];
   /**
    * `page` (1.3.0) — what tells this page from another of the same title: its
-   * platform and the hub's page label («Lora Vie · OnlyFans · lora-vip»).
+   * platform and the hub's page label («Mia Rose · OnlyFans · model-one-vip»).
    */
   readonly persona:
     | { readonly s: 'set'; readonly label: string; readonly pageName: string; readonly page?: PageTagVM }

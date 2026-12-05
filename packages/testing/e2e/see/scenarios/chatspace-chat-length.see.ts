@@ -20,7 +20,7 @@ const FAN = STAND_IDS.fans.a1;
 /** A chat the hub holds no message of. */
 const QUIET = STAND_IDS.fans.a2;
 /** The person signed in, then two colleagues. */
-const [ME, TWO, THREE] = SHOWCASE ? (['kate', 'anna', 'max'] as const) : (['Nikita', 'Grisha', 'Ivan-Ari'] as const);
+const [ME, TWO, THREE] = SHOWCASE ? (['kate', 'anna', 'max'] as const) : (['Egor', 'Oleg', 'Artem-2'] as const);
 
 const box = (node: Element): Box => {
   const { x, y, width, height } = node.getBoundingClientRect();

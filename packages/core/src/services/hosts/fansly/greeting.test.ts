@@ -22,7 +22,7 @@ const REV = '00000000-0000-4000-8000-000000000501';
 const REV2 = '00000000-0000-4000-8000-000000000502';
 const GEN = '00000000-0000-4000-8000-000000000601';
 const OP = '00000000-0000-4000-8000-0000000000c1';
-const PAGE = { pageId: 13, pageLabel: 'lora-fansly', flagRevision: 4 };
+const PAGE = { pageId: 13, pageLabel: 'model-two-fansly', flagRevision: 4 };
 const T0 = Date.UTC(2026, 9, 16, 12);
 const settle = async (): Promise<void> => {
   for (let i = 0; i < 50; i++) await Promise.resolve();

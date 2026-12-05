@@ -86,7 +86,11 @@ export const ENV = {
   /** AMO API credentials, read by web-ext itself (JWT issuer and JWT secret). */
   amoKey: 'WEB_EXT_API_KEY',
   amoSecret: 'WEB_EXT_API_SECRET',
-  /** SSH destination of the server that serves the site, as ssh takes it (user@host or a Host from ~/.ssh/config). */
+  /**
+   * SSH destination of the server that serves the site, as ssh takes it (user@host or a Host from ~/.ssh/config).
+   * It and the folder below live only in the owner's env file (env.ts), never in this public repository: without them
+   * `publish`, `pages` and `rollback` stop before anything is done (cli.ts `server`).
+   */
   ssh: 'CG_RELEASE_SSH',
   /** Absolute path of the folder on that server served as the site folder. */
   remoteDir: 'CG_RELEASE_REMOTE_DIR',
@@ -112,9 +116,6 @@ export const DEFAULT_HTTP_TIMEOUT_S = 120;
 
 export const DEFAULT_HUB_REPO = 'goslingmanagment/hub';
 
-/** The server of ext.gosling-agency.ru and the site folder on it (~/code/8-docs/server-inventory.md); env overrides. */
-export const DEFAULT_SSH = 'root@152.53.191.242';
-export const DEFAULT_REMOTE_DIR = '/var/www/ext/chat-extension';
 
 /** The tag on origin that says a release is under way: one release at a time (lock.ts). */
 export const LOCK_TAG = 'release-lock';

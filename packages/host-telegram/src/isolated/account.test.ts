@@ -1,12 +1,12 @@
 // Whose account the tab acts for (Telegram spec §4.1): the active slot of `?account=N`, its session entry's `userId`
 // alone; never the legacy `user_auth`, never another slot's. A wrong answer here would put a chatter's own Telegram
-// under Lora's page.
+// under Mia's page.
 
 import { describe, expect, it } from 'vitest';
 
 import { accountSlotOf, activeUserIdOf, userIdOf } from './account';
 
-const LORA = '7700100200';
+const MIA = '7700100200';
 const OTHER = '7700100299';
 const store = (entries: Record<string, string>) => (key: string): string | null => entries[key] ?? null;
 const session = (userId: unknown): string => JSON.stringify({ dcId: 2, userId, dc2_auth_key: 'secret', firstName: 'x' });
@@ -25,15 +25,15 @@ describe('the active slot', () => {
 });
 
 describe('the active account', () => {
-  const both = store({ account1: session(LORA), account2: session(OTHER), user_auth: JSON.stringify({ dcId: 2, id: LORA }) });
+  const both = store({ account1: session(MIA), account2: session(OTHER), user_auth: JSON.stringify({ dcId: 2, id: MIA }) });
 
-  it('reads the active slot only: the second account in its own tab is not Lora', () => {
-    expect(activeUserIdOf('https://web.telegram.org/a/#1', true, both)).toBe(LORA);
+  it('reads the active slot only: the second account in its own tab is not Mia', () => {
+    expect(activeUserIdOf('https://web.telegram.org/a/#1', true, both)).toBe(MIA);
     expect(activeUserIdOf('https://web.telegram.org/a/?account=2#1', true, both)).toBe(OTHER);
   });
 
   it('never falls back to the legacy `user_auth` or another slot', () => {
-    const legacyOnly = store({ user_auth: JSON.stringify({ dcId: 2, id: LORA }), account1: session(LORA) });
+    const legacyOnly = store({ user_auth: JSON.stringify({ dcId: 2, id: MIA }), account1: session(MIA) });
     expect(activeUserIdOf('https://web.telegram.org/a/?account=2#1', true, legacyOnly)).toBeNull();
   });
 
@@ -45,8 +45,8 @@ describe('the active account', () => {
   });
 
   it('takes a numeric or a string id, and nothing that is not a user id', () => {
-    expect(userIdOf(session(7700100200))).toBe(LORA);
-    expect(userIdOf(session(LORA))).toBe(LORA);
+    expect(userIdOf(session(7700100200))).toBe(MIA);
+    expect(userIdOf(session(MIA))).toBe(MIA);
     for (const bad of [0, -1, '0123', '12a', null, 1.5, { id: 1 }]) expect(userIdOf(session(bad)), JSON.stringify(bad)).toBeNull();
     expect(userIdOf('[1,2]')).toBeNull();
   });

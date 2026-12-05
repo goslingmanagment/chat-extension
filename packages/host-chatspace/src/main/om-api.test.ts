@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 
 import { fanNote, fanNotesOf, listedOf, pollPageOf, readStateOf, writtenNote } from './om-api';
 
-const FAN = '518588958';
-const CREATOR = '514788334';
+const FAN = '600000002';
+const CREATOR = '600000001';
 
 const listMessage = (id: string, from: string) => ({ id, sent_at: '2026-10-19T23:23:28+00:00', platform_metadata: { fromUser: { id: Number(from) }, isFree: true, isOpened: false } });
 const chat = (last: unknown, unread: unknown = 0, meta: Record<string, unknown> = {}) => ({ platform_fan_id: FAN, unread_messages_count: unread, last_message: last, platform_metadata: { hasUnreadTips: false, ...meta } });
@@ -38,7 +38,7 @@ describe('chatReadState: when the history may be read', () => {
   });
 
   it('only the chat of the exact fan id: another fan the search found, or none, reads nothing', () => {
-    expect(listedOf(list({ ...chat(listMessage('20', CREATOR)), platform_fan_id: '5185889580' }), FAN, CREATOR)).toEqual({ last: null, mayRead: false });
+    expect(listedOf(list({ ...chat(listMessage('20', CREATOR)), platform_fan_id: '6000000020' }), FAN, CREATOR)).toEqual({ last: null, mayRead: false });
     expect(listedOf(list(), FAN, CREATOR)).toEqual({ last: null, mayRead: false });
     expect(listedOf({ chats: [] }, FAN, CREATOR)).toMatchObject({ ok: false, failure: 'invalid' });
   });
@@ -83,8 +83,8 @@ describe('fan notes: what MAIN makes of the API’s answers', () => {
   const rawNote = (over: Record<string, unknown> = {}) => ({
     id: 8801,
     organisation_id: 12,
-    fan_id: 518588958,
-    account_id: 36408,
+    fan_id: 600000002,
+    account_id: 1001,
     updated_by_user_id: 5501,
     title: 'Характеристика',
     note: 'Любит долгие разговоры\nПишет по вечерам',

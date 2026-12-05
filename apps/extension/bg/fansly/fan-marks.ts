@@ -6,7 +6,7 @@
 // The tab asks once per opened chat. Each page's and fan's answer is kept ten minutes for the person signed in, so a
 // chat opened again (in this tab or another) is answered from it, and a call while a read is in flight joins it. An
 // answer with no mark is kept one minute: a fan reported to the blocklist a moment ago shows on the next opening once
-// the hub has read the post (Ivan reopened such a chat within the ten minutes, 2026-10-30). A failed read is not kept:
+// the hub has read the post (a chatter reopened such a chat within the ten minutes, 2026-10-30). A failed read is not kept:
 // it is answered as its failure, and only the next opening of the chat asks again. The hub's
 // answer is bounded to what a tab shows: a post's link only when it is a `https://t.me/` one.
 //

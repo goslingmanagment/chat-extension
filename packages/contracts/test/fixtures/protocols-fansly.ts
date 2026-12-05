@@ -170,7 +170,7 @@ export const FANSLY_TAB_REQUEST_FIXTURES: { readonly [T in FanslyTabRequestType]
       invalid: [{ pageId: 12, hostAccountId: F.creator, fanRefs: [] }, { pageId: 12, hostAccountId: F.creator, fanRefs: ['x'] }, { pageId: 12, hostAccountId: F.creator }],
     },
     res: {
-      valid: [{ ok: true, fans: [{ fanRef: F.fan, otherPages: [{ pageLabel: 'lora-2', grossMills: 5_000, lastFanMessageAt: null, relation: 'follower' }] }] }, { ok: true, fans: [] }, failure, sharedFailure],
+      valid: [{ ok: true, fans: [{ fanRef: F.fan, otherPages: [{ pageLabel: 'model-two-fansly-2', grossMills: 5_000, lastFanMessageAt: null, relation: 'follower' }] }] }, { ok: true, fans: [] }, failure, sharedFailure],
       invalid: [{ ok: true }, { ok: true, fans: [{ fanRef: F.fan }] }, unknownFailure],
     },
   },
@@ -356,11 +356,11 @@ export const FANSLY_TAB_REQUEST_FIXTURES: { readonly [T in FanslyTabRequestType]
     req: { valid: [{ pageId: 11, fanRef: F.fan, cause }], invalid: [{ pageId: 11, fanRef: F.fan }, { pageId: '11', fanRef: F.fan, cause }, { pageId: 11, fanRef: F.fan, cause: { kind: 'timer', actionToken: cause.actionToken } }] },
     res: { valid: [{ delivered: true }, { delivered: false }], invalid: [{ delivered: 'yes' }, {}] },
   },
-  // 1.69.0: «Назад в lora-1» of the card a handed-over Hi brought: the tab it came from, to the front.
+  // 1.69.0: «Назад в model-two-fansly» of the card a handed-over Hi brought: the tab it came from, to the front.
   'fansly.greet.back': {
     req: {
-      valid: [{ from: { tabSessionId: uuid(302), pageId: 11, pageLabel: 'lora-1' } }],
-      invalid: [{}, { from: { tabSessionId: 'tab', pageId: 11, pageLabel: 'lora-1' } }, { from: { tabSessionId: uuid(302), pageId: 11 } }],
+      valid: [{ from: { tabSessionId: uuid(302), pageId: 11, pageLabel: 'model-two-fansly' } }],
+      invalid: [{}, { from: { tabSessionId: 'tab', pageId: 11, pageLabel: 'model-two-fansly' } }, { from: { tabSessionId: uuid(302), pageId: 11 } }],
     },
     res: { valid: [{ focused: true }, { focused: false }], invalid: [{ focused: 'yes' }, {}] },
   },

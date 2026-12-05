@@ -526,7 +526,7 @@ async function startFansly(kit: BackgroundKit): Promise<BackgroundHostHandle> {
       // 2026-10-25: «Hi» of a greeting reminder's toast pressed in a tab of another model.
       case 'fansly.greet.handover':
         return ok(await handoverGreet(kit, reminder, payload as FanslyTabRequestPayload<'fansly.greet.handover'>, tab));
-      // 2026-10-31: «Назад в lora-1» of the card that Hi brought into this tab.
+      // 2026-10-31: «Назад в model-two-fansly» of the card that Hi brought into this tab.
       case 'fansly.greet.back':
         return ok(await backFromGreet(kit, (payload as FanslyTabRequestPayload<'fansly.greet.back'>).from));
       // 2026-10-29: «Hi» inside a greeting reminder's toast — its one fan proved alone, no window.
@@ -727,7 +727,7 @@ function startGreetReminder(kit: BackgroundKit, newcomers: FanslyNewcomers): Fan
 /**
  * «Hi» of a greeting reminder's toast pressed in a tab of another model (2026-10-25): the click's own `navigate` token is
  * spent first — nothing is handed over that no click of that tab stands behind —, then a tab of the fan's model comes to
- * the front and gets the click (`greet.start`): it greets there as the toast's Hi does in its own tab. 2026-10-31 (Grisha:
+ * the front and gets the click (`greet.start`): it greets there as the toast's Hi does in its own tab. 2026-10-31 (a chatter:
  * «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): with the page's label and the tab the click came
  * from, so the card it brings says where the person is now and leads back.
  */
@@ -764,7 +764,7 @@ async function handoverGreet(kit: BackgroundKit, reminder: FanslyGreetReminder |
 }
 
 /**
- * «Назад в lora-1» of the card a handed-over «Hi» brought into a tab (2026-10-31): the tab the click came from to the front
+ * «Назад в model-two-fansly» of the card a handed-over «Hi» brought into a tab (2026-10-31): the tab the click came from to the front
  * again — that document, else a tab of its page (the person reloaded it) —, by the person's click; nothing is sent to it.
  */
 async function backFromGreet(kit: BackgroundKit, from: FanslyTabRequestPayload<'fansly.greet.back'>['from']): Promise<{ readonly focused: boolean }> {

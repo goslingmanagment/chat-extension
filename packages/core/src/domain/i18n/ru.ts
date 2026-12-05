@@ -1829,7 +1829,7 @@ export const RU: I18nCatalog<'ru'> = {
   'toast.greetGreetedHere': 'Его уже кто-то поприветствовал, ничего не отправлено',
   'toast.greetUncertain': 'Не знаю, ушло ли: посмотрите чат',
   'toast.greetFailed': 'Не отправлено',
-  // 2026-10-31 (Grisha: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): a fan of another page's tab.
+  // 2026-10-31 (a chatter: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): a fan of another page's tab.
   'toast.greetHiAt': 'Hi в {page}',
   'toast.greetAway': 'Переключу на вкладку {page}',
   'toast.greetAwayAccount': 'Переключу аккаунт на {page}',

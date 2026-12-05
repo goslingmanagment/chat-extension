@@ -124,8 +124,8 @@ export const UI_ACTION_SAMPLES: { readonly [T in C.UiActionType]: C.UiActionOf<T
   SetPreference: { type: 'SetPreference', key: 'ui.resultStyle', value: 'sheet' },
   SetAccountLabel: { type: 'SetAccountLabel', accountHandle: 'acc-1', label: 'Main' },
   SetAccountMuted: { type: 'SetAccountMuted', accountHandle: 'acc-1', muted: true },
-  ChoosePersona: { type: 'ChoosePersona', pageHandle: 'page-11', personaKey: 'lora' },
-  ImportLegacyPersonas: { type: 'ImportLegacyPersonas', text: '{"currentLegacyData":{"accountMappings":{"100000000000000001":"lora"}}}' },
+  ChoosePersona: { type: 'ChoosePersona', pageHandle: 'page-11', personaKey: 'mia' },
+  ImportLegacyPersonas: { type: 'ImportLegacyPersonas', text: '{"currentLegacyData":{"accountMappings":{"100000000000000001":"mia"}}}' },
   SignIn: { type: 'SignIn', login: 'chatter1', password: 'synthetic-password' },
   SignOut: { type: 'SignOut' },
   RecheckStatus: { type: 'RecheckStatus' },
@@ -206,7 +206,7 @@ export const VM_SCHEMA_FIXTURES: readonly VmSchemaFixture[] = [
     C.UserOptionsSchema,
     [{}, { tone: 'flirty', split: true }, { tone: null }, { variants: 3 }, { window: 3000 }, { window: 3001 }, { window: 5000 }, { question: 'Что ему предложить?', attachMyDraft: true, preset: 'situation' }],
     [
-      { persona: 'lora' },
+      { persona: 'mia' },
       { model: 'claude-sonnet' },
       { providerUrl: 'https://x.test' },
       { variants: 2 },
@@ -247,7 +247,7 @@ export const VM_SCHEMA_FIXTURES: readonly VmSchemaFixture[] = [
     C.UiActionSchema,
     Object.values(UI_ACTION_SAMPLES),
     [
-      { type: 'Generate', targetHandle: TARGET, feature: 'reply', options: { persona: 'lora' } },
+      { type: 'Generate', targetHandle: TARGET, feature: 'reply', options: { persona: 'mia' } },
       { type: 'Generate', targetHandle: TARGET, feature: 'hi', options: { tone: 'flirty' } },
       { type: 'Generate', targetHandle: TARGET, feature: 'reply', options: { variants: 3 } },
       { type: 'Generate', targetHandle: TARGET, feature: 'recap', options: { split: true } },
@@ -449,7 +449,7 @@ export const CLAIM_RENEW_SAMPLES: { readonly valid: readonly C.ClaimVM[]; readon
 const FAN_PANEL_BASE: C.FanPanelVM = {
   view: { s: 'ready' },
   tab: 'fan',
-  personaLabel: 'Лора · VIP',
+  personaLabel: 'Мия · VIP',
   fan: { name: 'Hubert', username: 'hubert_pl', initials: 'H', lastSeenAt: null, online: null },
   spent: null,
   subscription: null,
@@ -759,7 +759,7 @@ export const FOCUS_PLACE_SAMPLES: { readonly valid: readonly C.FocusPlace[]; rea
  * everywhere: a list without it prints titles as before.
  */
 type PersonaPageRow = C.PersonasBodyVM['pages'][number];
-const PERSONA_PAGE_BASE: PersonaPageRow = { pageHandle: 'page-11', pageName: 'Lora Vie', persona: null, replacementNeeded: false, choices: [] };
+const PERSONA_PAGE_BASE: PersonaPageRow = { pageHandle: 'page-11', pageName: 'Mia Rose', persona: null, replacementNeeded: false, choices: [] };
 export const PAGE_TAG_SAMPLES: {
   readonly valid: readonly C.PageTagVM[];
   readonly rows: readonly PersonaPageRow[];
@@ -768,33 +768,33 @@ export const PAGE_TAG_SAMPLES: {
   readonly invalid: readonly unknown[];
 } = {
   valid: [
-    { platform: 'onlyfans', pageLabel: 'lora-vip' },
-    { platform: 'fansly', pageLabel: 'lora-fansly' },
+    { platform: 'onlyfans', pageLabel: 'model-one-vip' },
+    { platform: 'fansly', pageLabel: 'model-two-fansly' },
     // An open token: a platform this build does not know is printed as it is.
-    { platform: 'somewhere-new', pageLabel: 'lora-new' },
+    { platform: 'somewhere-new', pageLabel: 'model-one-new' },
     // 1.15.0 (R20 F9b): the platform as people name it, the phrase of the site that serves it.
-    { platform: 'onlyfans', pageLabel: 'lora-vip', platformName: 'OnlyFans' },
+    { platform: 'onlyfans', pageLabel: 'model-one-vip', platformName: 'OnlyFans' },
   ],
-  rows: [PERSONA_PAGE_BASE, { ...PERSONA_PAGE_BASE, page: { platform: 'onlyfans', pageLabel: 'lora-vip' } }],
+  rows: [PERSONA_PAGE_BASE, { ...PERSONA_PAGE_BASE, page: { platform: 'onlyfans', pageLabel: 'model-one-vip' } }],
   popup: [
-    { s: 'set', label: 'Лора · VIP', pageName: 'Lora Vie' },
-    { s: 'set', label: 'Лора · VIP', pageName: 'Lora Vie', page: { platform: 'onlyfans', pageLabel: 'lora-vip' } },
-    { s: 'no-persona', pageName: 'Lora Vie', page: { platform: 'fansly', pageLabel: 'lora-fansly' } },
+    { s: 'set', label: 'Мия · VIP', pageName: 'Mia Rose' },
+    { s: 'set', label: 'Мия · VIP', pageName: 'Mia Rose', page: { platform: 'onlyfans', pageLabel: 'model-one-vip' } },
+    { s: 'no-persona', pageName: 'Mia Rose', page: { platform: 'fansly', pageLabel: 'model-two-fansly' } },
     { s: 'not-connected' },
   ],
   accountPages: [
-    { pageName: 'Lora Vie', platform: 'onlyfans', persona: null },
-    { pageName: 'Lora Vie', platform: 'onlyfans', persona: 'Лора · VIP', pageLabel: 'lora-vip' },
+    { pageName: 'Mia Rose', platform: 'onlyfans', persona: null },
+    { pageName: 'Mia Rose', platform: 'onlyfans', persona: 'Мия · VIP', pageLabel: 'model-one-vip' },
   ],
   invalid: [
-    // @ts-expect-error the tag names both: a platform alone does not tell «Lora Vie» VIP from «Lora Vie» free
+    // @ts-expect-error the tag names both: a platform alone does not tell «Mia Rose» VIP from «Mia Rose» free
     { platform: 'onlyfans' } satisfies C.PageTagVM,
     // @ts-expect-error the label is the hub's key of the page, a string — not the page id
     { platform: 'onlyfans', pageLabel: 11 } satisfies C.PageTagVM,
     // @ts-expect-error a row's tag is the pair, not a ready-made text
-    { ...PERSONA_PAGE_BASE, page: 'OnlyFans · lora-vip' } satisfies PersonaPageRow,
+    { ...PERSONA_PAGE_BASE, page: 'OnlyFans · model-one-vip' } satisfies PersonaPageRow,
     // @ts-expect-error the platform's name is the site's phrase, a text — not the phrases of every language
-    { platform: 'onlyfans', pageLabel: 'lora-vip', platformName: { ru: 'OnlyFans', en: 'OnlyFans' } } satisfies C.PageTagVM,
+    { platform: 'onlyfans', pageLabel: 'model-one-vip', platformName: { ru: 'OnlyFans', en: 'OnlyFans' } } satisfies C.PageTagVM,
   ],
 };
 

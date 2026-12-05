@@ -94,7 +94,7 @@ function acceptance(n = 0): AcceptanceEvent {
     clientEventId: `00000000-0000-4000-8000-${String(uuidCounter * 1000 + n).padStart(12, '0')}`,
     kind: 'ai_acceptance',
     observedAt: new Date(T0).toISOString(),
-    pageLabel: 'lora-of',
+    pageLabel: 'model-one',
     payload: { generationRef: GEN, lifecycle: 'shown', opId: OP, feature: 'reply', surface: 'dock' },
   };
 }

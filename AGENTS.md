@@ -84,7 +84,7 @@ it again. Rollback: `pnpm release rollback --to <version> --confirm <version>`. 
 
 ## Dangerous
 
-- **Live site — only the owner's test chat** (OnlyMonster 36408 → chat 518588958). Never send anything to real fans.
+- **Live site — only the owner's test chat** (`$CHATSPACE_TEST_ACCOUNT` → chat `$CHATSPACE_TEST_CHAT`, both in `~/.config/agency/secrets.env`). Never send anything to real fans.
   Opening a chat in ChatSpace and our own read of its history mark the chat read on OnlyFans: never open other chats,
   never press Alt+1–9, J, K, ⌘U on the live tab (our navigation opens other fans' chats).
 - **The extension never sends on its own.** Only on a human click: in an open chat — insertion through `__omComposerBridge`
@@ -106,7 +106,7 @@ it again. Rollback: `pnpm release rollback --to <version> --confirm <version>`. 
   owner's «да» in the chat; the rest (chats opened, uploads, notes, a scheduled post taken off) is free. The test
   chat, `--chat $FANSLY_TEST_MODEL_CHAT` (a real fan, silent since 2024-12): sends there are allowed once and for all
   (the owner, 2026-10-24) — texts like the model's own, never a burst.
-- **Telegram Web** (`web.telegram.org/a/`, docs/specs/2026-10-27-telegram-site.md) — agents never open Lora's live
+- **Telegram Web** (`web.telegram.org/a/`, docs/specs/2026-10-27-telegram-site.md) — agents never open a model's live
   Telegram: opening a chat marks it read, her fans are real. Live checks only on two park accounts of the agency
   (`alina`, `yulya`: HR accounts with real candidates): open only the chat between them, straight by its hash `#<id>`,
   write only there; log out of Telegram Web afterwards (never «terminate all sessions»: it kills the tg CLI's

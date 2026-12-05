@@ -396,7 +396,7 @@ export function makeHarness(): Harness {
     http,
     fetchImpl,
     env: {
-      [ENV.ssh]: 'deploy@ext.example.test',
+      [ENV.ssh]: 'user@203.0.113.10',
       [ENV.remoteDir]: remoteDir,
       [ENV.amoKey]: 'user:00000000:000',
       [ENV.amoSecret]: 'synthetic-amo-secret',

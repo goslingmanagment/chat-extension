@@ -1,7 +1,7 @@
 # Инвентаризация расширения ChatGoose для Fansly (fansly-chat)
 
 > Статус: финальная версия. Дата: 2026-10-02.
-> Репозиторий: `/Users/dmitriy/code/1-platform/fansly-chat` (ветка `main`, HEAD `a534d72`, версия 2.7.1 от 2026-09-28, 404 коммита).
+> Репозиторий: `~/code/1-platform/fansly-chat` (ветка `main`, HEAD `a534d72`, версия 2.7.1 от 2026-09-28, 404 коммита).
 > Ссылки `файл:строка` — относительно корня репозитория, если не указано иное. Репозиторий не менялся (только чтение).
 
 ## 0. Коротко
@@ -77,7 +77,7 @@
 
 ### 2.5 Релиз и автообновление
 
-- Версия = `package.json` + `manifest.json` (должны совпадать). `scripts/deploy.sh`: преффлайты (main, чистое дерево, HEAD == origin/main, no-downgrade против отдаваемого фида, прод-ядро живо, контракт ядра задеплоен — `deploy.sh:200-360`) → стемпинг страниц → **`web-ext sign --channel unlisted`** (AMO unlisted, ключи из `.env.deploy`) (`deploy.sh:561-570`) → загрузка XPI и `updates.json` на VPS `root@45.8.230.111` по ssh/scp → `https://ext.gosling-agency.ru/updates.json` (`deploy.sh:6-18, 587-600`) → git-тег `v<версия>` → опциональный анонс в Telegram (`SKIP_ANNOUNCE=1`).
+- Версия = `package.json` + `manifest.json` (должны совпадать). `scripts/deploy.sh`: преффлайты (main, чистое дерево, HEAD == origin/main, no-downgrade против отдаваемого фида, прод-ядро живо, контракт ядра задеплоен — `deploy.sh:200-360`) → стемпинг страниц → **`web-ext sign --channel unlisted`** (AMO unlisted, ключи из `.env.deploy`) (`deploy.sh:561-570`) → загрузка XPI и `updates.json` на VPS `root@203.0.113.10` по ssh/scp → `https://ext.gosling-agency.ru/updates.json` (`deploy.sh:6-18, 587-600`) → git-тег `v<версия>` → опциональный анонс в Telegram (`SKIP_ANNOUNCE=1`).
 - Фид — единственный канал дистрибуции; Firefox сам подтягивает обновления по `update_url`.
 - **Чаттеры работают в Firefox ≥142** (десктоп; см. README «Setup»). Хоткеи различают mac/win.
 

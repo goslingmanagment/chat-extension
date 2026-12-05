@@ -1220,7 +1220,7 @@ describe('[host:fansly] «Hi» inside a greeting reminder: its one fan, proved a
     const late = t.world.follow(2, T0 - minutes(4));
     const lateChat = t.world.chat(late, [{ from: 'model', content: 'Thanks for the follow' }]);
     const sends: FanslySendStart[] = [];
-    const page = { pageId: 13, pageLabel: 'lora-fansly', flagRevision: 4 };
+    const page = { pageId: 13, pageLabel: 'model-two-fansly', flagRevision: 4 };
     const greeting = createFanslyGreeting({
       tokens: { redeem: () => true },
       newcomers: t.service,

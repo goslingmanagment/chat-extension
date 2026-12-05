@@ -148,14 +148,14 @@ describe('[AI-121] [AI-122] [AI-126] preconditions and the environment fence', (
 
   it('[AI-140] a choice follows the persona the owner edited: same key, the definition the catalog has now', () => {
     const edited = WORLD.persona.otherDefinitionId;
-    const catalog = (definitionId: string, status: 'active' | 'archived' = 'active') => ({ personas: [{ key: persona.key, displayName: 'Lora', version: 2, definitionId, status }] });
+    const catalog = (definitionId: string, status: 'active' | 'archived' = 'active') => ({ personas: [{ key: persona.key, displayName: 'Mia', version: 2, definitionId, status }] });
     expect(currentPersona(persona, catalog(edited))).toEqual({ key: persona.key, definitionId: edited });
     // Current, archived, unknown or no catalog: the choice stays as it is (the same object).
     expect(currentPersona(persona, catalog(persona.definitionId))).toBe(persona);
     expect(currentPersona(persona, catalog(edited, 'archived'))).toBe(persona);
     expect(currentPersona({ ...persona, key: 'gone' }, catalog(edited))).toEqual({ ...persona, key: 'gone' });
     expect(currentPersona(persona, null)).toBe(persona);
-    const other = { key: 'ari', definitionId: 'pdef_aaaaaaaaaaaaaaaa' };
+    const other = { key: 'sofia', definitionId: 'pdef_aaaaaaaaaaaaaaaa' };
     expect(followedPersonas({ '11': persona, '15': persona, '20': other }, catalog(edited))).toEqual({ '11': { key: persona.key, definitionId: edited }, '15': { key: persona.key, definitionId: edited } });
     expect(followedPersonas({ '11': persona, '20': other }, catalog(persona.definitionId))).toBeNull();
     expect(followedPersonas({}, catalog(edited))).toBeNull();

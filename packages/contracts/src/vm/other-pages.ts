@@ -3,7 +3,7 @@
 import { type IsoTimestamp, type MoneyMills } from '../primitives';
 
 export interface OtherPageVM {
-  /** The page as the hub names it: «lora-2». */
+  /** The page as the hub names it: «model-two-fansly-2». */
   readonly pageLabel: string;
   /** What he paid there; 0: nothing. */
   readonly grossMills: MoneyMills;

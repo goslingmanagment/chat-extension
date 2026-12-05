@@ -1,4 +1,4 @@
-// «Рассылки» kept on this computer (2026-11-01, Dmitriy: «локально хранить состояние всех рассылок, чтобы можно было к
+// «Рассылки» kept on this computer (2026-11-01, the owner: «локально хранить состояние всех рассылок, чтобы можно было к
 // любой вернуться с того же момента»): an outreach is written and one version sent; the page loads again (as Fansly
 // does when our «Перейти в чат» finds the chat not open) and the outreach comes back — its chip in the corner, the
 // window with the version that went and the ones that wait; «Новая рассылка», then «Рассылки» in the head lists both

@@ -96,12 +96,12 @@ describe('[host:fansly] who wrote each note: every write Fansly confirmed, told 
     // An edit whose answer was lost: maybe written, nothing told.
     w.answers.push(held);
     w.start.mockImplementationOnce(() => Promise.resolve({ response: w.answers.shift(), status: 200 })).mockRejectedValueOnce(new FanslyApiError('timeout', { sent: true }));
-    expect(await w.notes.edit({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Саша', current: { title: 'Анкета', text: 'Имя: Алекс' }, origin: 'field', fields: ['Имя'] }, sender)).toEqual({ ok: false, error: { code: 'CG-NOTE-UNCERTAIN' } });
+    expect(await w.notes.edit({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Вика', current: { title: 'Анкета', text: 'Имя: Алекс' }, origin: 'field', fields: ['Имя'] }, sender)).toEqual({ ok: false, error: { code: 'CG-NOTE-UNCERTAIN' } });
     expect(told(w)).toHaveLength(1);
     w.answers.push(held, {});
-    expect(await w.notes.edit({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Саша', current: { title: 'Анкета', text: 'Имя: Алекс' }, origin: 'fill', fields: ['Имя', 'Работа'] }, sender)).toMatchObject({ ok: true });
+    expect(await w.notes.edit({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Вика', current: { title: 'Анкета', text: 'Имя: Алекс' }, origin: 'fill', fields: ['Имя', 'Работа'] }, sender)).toMatchObject({ ok: true });
     w.answers.push({});
-    expect(await w.notes.remove({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Саша', origin: 'list' }, sender)).toEqual({ ok: true });
+    expect(await w.notes.remove({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Вика', origin: 'list' }, sender)).toEqual({ ok: true });
     expect(told(w).slice(1)).toEqual([
       { pageId: 7, fanRef: FAN, noteRef: '801', noteKind: 'note', action: 'edited', origin: 'fill', fields: ['Имя', 'Работа'] },
       { pageId: 7, fanRef: FAN, noteRef: '801', noteKind: 'note', action: 'deleted', origin: 'list', fields: undefined },
@@ -111,7 +111,7 @@ describe('[host:fansly] who wrote each note: every write Fansly confirmed, told 
       throw new Error('gone');
     });
     w.answers.push({});
-    expect(await w.notes.remove({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Саша' }, sender)).toEqual({ ok: true });
+    expect(await w.notes.remove({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Вика' }, sender)).toEqual({ ok: true });
   });
 
   it('the name: set where there was none, changed, cleared — each told with the name’s own note; one Fansly holds already is no write', async () => {
@@ -123,9 +123,9 @@ describe('[host:fansly] who wrote each note: every write Fansly confirmed, told 
     w.answers.push(named('Алекс'));
     expect(await w.notes.name({ ...target, name: 'Алекс', current: null }, sender)).toEqual({ ok: true, customName: { noteId: '802', name: 'Алекс' } });
     w.answers.push(named('Алекс'), {});
-    expect(await w.notes.name({ ...target, name: 'Саша', current: { noteId: '802', name: 'Алекс' } }, sender)).toMatchObject({ ok: true });
-    w.answers.push(named('Саша'), {});
-    expect(await w.notes.name({ ...target, name: '', current: { noteId: '802', name: 'Саша' } }, sender)).toEqual({ ok: true, customName: null });
+    expect(await w.notes.name({ ...target, name: 'Вика', current: { noteId: '802', name: 'Алекс' } }, sender)).toMatchObject({ ok: true });
+    w.answers.push(named('Вика'), {});
+    expect(await w.notes.name({ ...target, name: '', current: { noteId: '802', name: 'Вика' } }, sender)).toEqual({ ok: true, customName: null });
     // Nothing to clear: no write.
     w.answers.push(none);
     expect(await w.notes.name({ ...target, name: '', current: null }, sender)).toEqual({ ok: true, customName: null });
@@ -209,11 +209,11 @@ describe('[host:fansly] two tabs editing the same fan', () => {
     w.b.toggle();
     await vi.waitFor(() => expect(w.b.panel().body).toBe('ready'));
     w.b.dispatch({ type: 'edit', noteId: '801' });
-    w.b.dispatch({ type: 'input', title: 'Анкета', text: 'Имя: Саша' });
+    w.b.dispatch({ type: 'input', title: 'Анкета', text: 'Имя: Вика' });
     w.stored[0]!.note = 'Имя: Алекс\nРабота: врач';
     w.b.dispatch({ type: 'refresh' });
-    await vi.waitFor(() => expect(w.b.panel().editor).toMatchObject({ text: 'Имя: Саша', problem: { kind: 'changed', latest: { text: 'Имя: Алекс\nРабота: врач' } } }));
-    w.stored[0]!.note = 'Имя: Саша';
+    await vi.waitFor(() => expect(w.b.panel().editor).toMatchObject({ text: 'Имя: Вика', problem: { kind: 'changed', latest: { text: 'Имя: Алекс\nРабота: врач' } } }));
+    w.stored[0]!.note = 'Имя: Вика';
     w.b.dispatch({ type: 'refresh' });
     await vi.waitFor(() => expect(w.b.panel().editor).toBeNull());
     expect(w.writes()).toEqual([]);
@@ -233,8 +233,8 @@ describe('[host:fansly] audit №13: a note longer than the panel holds', () => 
     expect(read.ok ? read.notes[0] : null).not.toHaveProperty('cut');
     w.answers.push([{ id: FAN, notes: [{ id: '804', contentType: 12000, contentId: FAN, title: 'Старое', note: long }] }]);
     expect(await w.notes.edit({ ...target, noteId: '804', title: 'Старое', text: 'x', current: { title: 'Старое', text: long.slice(0, 50_000) } }, sender)).toEqual({ ok: false, error: { code: 'CG-NOTE-WRITE', detail: 'long note' } });
-    w.answers.push([{ id: FAN, notes: [{ id: '801', contentType: 12000, contentId: FAN, title: 'Анкета', note: 'Имя: Саша' }] }]);
-    expect(await w.notes.edit({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Саша', current: { title: 'Анкета', text: 'Имя: Алекс' } }, sender)).toEqual({ ok: true, note: { noteId: '801', title: 'Анкета', text: 'Имя: Саша', foreign: false } });
+    w.answers.push([{ id: FAN, notes: [{ id: '801', contentType: 12000, contentId: FAN, title: 'Анкета', note: 'Имя: Вика' }] }]);
+    expect(await w.notes.edit({ ...target, noteId: '801', title: 'Анкета', text: 'Имя: Вика', current: { title: 'Анкета', text: 'Имя: Алекс' } }, sender)).toEqual({ ok: true, note: { noteId: '801', title: 'Анкета', text: 'Имя: Вика', foreign: false } });
     expect(w.prepare.mock.calls.map(([call]) => (call as { route: string }).route)).toEqual(['account.byIds', 'account.byIds', 'account.byIds']);
   });
 });

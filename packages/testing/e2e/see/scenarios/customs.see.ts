@@ -31,7 +31,7 @@ function order(pageLabel: string, id: number, description: string, priceMills: n
     paidAt: null,
     deliveredMessageRef: null,
     deliveredAt: fields.given === true ? ago(fields.hours) : null,
-    createdBy: 'Nikita',
+    createdBy: 'Egor',
     createdAt: ago(fields.hours + 30),
     deliveryCandidates: [],
     code: `K-${String(id)}`,
@@ -47,8 +47,8 @@ function order(pageLabel: string, id: number, description: string, priceMills: n
 
 function customsOf(pageLabel: string) {
   return [
-    order(pageLabel, 13, 'Фото в душе, 8 штук', 45_000, { label: 'Снят', state: 'shot', hours: 5, deadline: day(1), leader: { name: 'Nikita', product: 'workboard' }, mayGive: true }),
-    order(pageLabel, 11, 'Видео 5 минут в красном белье, с его именем', 120_000, { label: 'У модели', state: 'at_model', hours: 46, deadline: day(-2), overdue: 2, leader: { name: 'Lora', product: 'contentops' }, mayGive: true }),
+    order(pageLabel, 13, 'Фото в душе, 8 штук', 45_000, { label: 'Снят', state: 'shot', hours: 5, deadline: day(1), leader: { name: 'Egor', product: 'workboard' }, mayGive: true }),
+    order(pageLabel, 11, 'Видео 5 минут в красном белье, с его именем', 120_000, { label: 'У модели', state: 'at_model', hours: 46, deadline: day(-2), overdue: 2, leader: { name: 'Mia', product: 'contentops' }, mayGive: true }),
     order(pageLabel, 12, 'Фотосет в очках, 10 фото', 60_000, { label: 'Записан', state: 'recorded', hours: 22, deadline: day(4), leader: null, mayGive: true }),
     order(pageLabel, 10, 'Голосовое с днём рождения', 30_000, { label: 'Отдан', state: 'given', hours: 380, deadline: null, leader: null, given: true }),
   ];
@@ -184,7 +184,7 @@ scenario(
         pageLabel: STAND_PAGE,
         handoff: {
           pageLabel: STAND_PAGE,
-          recent: [{ fanRef: a1, conversationRef: a1, username: 'stand_fan_1_1', alias: '💵Alder/Canada/38', lastSentAt: ago(1), messages: 6, chatters: ['Nikita'], inConversation: [] }],
+          recent: [{ fanRef: a1, conversationRef: a1, username: 'stand_fan_1_1', alias: '💵Alder/Canada/38', lastSentAt: ago(1), messages: 6, chatters: ['Egor'], inConversation: [] }],
           waiting: { total: 0, head: [] },
           promises: [],
           customs: [

@@ -16,11 +16,11 @@
 // 2026-10-29 (the owner chose «Hi прямо в напоминании»): what «Hi» wrote stands in the card — «Пишу приветствие…», then the
 // greeting as an AI draft (dashed, serif) with «Отправить» filled, «Ещё вариант» and «Открыть чат»; a line under it says
 // «Отправляю…», «Отправлено», why it did not go, or that somebody greeted the fan already.
-// 2026-10-31 (Grisha: «иногда hi в уведомлении переключает на вторую вкладку … есть какой то индикатор … я теряюсь»): a
+// 2026-10-31 (a chatter: «иногда hi в уведомлении переключает на вторую вкладку … есть какой то индикатор … я теряюсь»): a
 // reminder about a fan of another page wears that page's hub label on an ear over its top left corner (the shape of a
-// browser tab: «из другой вкладки»), and its «Hi» says where it goes, «Hi в lora-2 ↗», with «Переключу на вкладку lora-2»
+// browser tab: «из другой вкладки»), and its «Hi» says where it goes, «Hi в model-two-fansly-2 ↗», with «Переключу на вкладку model-two-fansly-2»
 // under the buttons. The tab that Hi brings forward shows the same card in the same corner, where the eye already is:
-// «Вы во вкладке lora-2», how the Hi goes there, and «Назад в lora-1». No colour of its own: the shape and the words say it.
+// «Вы во вкладке model-two-fansly-2», how the Hi goes there, and «Назад в model-two-fansly». No colour of its own: the shape and the words say it.
 
 import { type JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';

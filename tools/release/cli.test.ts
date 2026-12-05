@@ -90,6 +90,21 @@ describe('the post: the last step of a release from 3.0.0', () => {
   });
 });
 
+describe('the server: only in the env file (the repository is public)', () => {
+  it('a release without CG_RELEASE_SSH stops before the lock and AMO; --dry-run plans without it', async () => {
+    const h = world('fixed');
+    (h.deps.env as Record<string, string | undefined>)[ENV.ssh] = undefined;
+    expect(await h.run('--dry-run'), h.err.join('\n')).toBe(0);
+    expect(h.out).toContain(`note: ${ENV.ssh} is not set — the plan shows its name instead of the value.`);
+
+    h.forget();
+    expect(await h.run()).toBe(2);
+    expect(h.err.join('\n')).toContain(`${ENV.ssh} is not set: the server and the site folder live only in ~/.config/agency/secrets.env`);
+    expect(h.world.originLock).toBeNull();
+    expect(sentNothing(h)).toEqual([]);
+  });
+});
+
 describe('a version signed before the rename', () => {
   it('rollback finds its record and XPI under the old names', async () => {
     const h = world('new');

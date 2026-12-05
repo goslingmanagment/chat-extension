@@ -170,15 +170,29 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
     return value;
   }
 
+  /**
+   * The server and its site folder: only the owner's env file names them (this repository is public, env.ts). A run
+   * that would reach the server stops on one line before anything is done — before the lock, AMO or a tag.
+   */
+  function requireServer(): void {
+    const missing = [ENV.ssh, ENV.remoteDir].filter((name) => (deps.env[name] ?? '') === '');
+    if (missing.length > 0) refuse(`${missing.join(' and ')} ${missing.length === 1 ? 'is' : 'are'} not set: the server and the site folder live only in ~/.config/agency/secrets.env, never in this repository (docs/release.md, "Keys").`);
+  }
+
   /** The server as the environment names it; in a plan a missing variable is shown by its name. */
   function serverDeps(plan: boolean): ServerDeps {
+    if (!plan) requireServer();
     const placeholder = (name: string): string => {
       print(`note: ${name} is not set — the plan shows its name instead of the value.`);
       return name;
     };
-    const ssh = deps.env[ENV.ssh] ?? (plan ? placeholder(ENV.ssh) : requireEnv(ENV.ssh));
-    const named = deps.env[ENV.remoteDir];
-    const remoteDir = named === undefined || named === '' ? (plan ? `/${placeholder(ENV.remoteDir)}` : requireEnv(ENV.remoteDir)) : checkSiteFolder(named, checkout.target.siteBase);
+    const named = (name: string): string | null => {
+      const value = deps.env[name];
+      return value === undefined || value === '' ? null : value;
+    };
+    const ssh = named(ENV.ssh) ?? placeholder(ENV.ssh);
+    const dir = named(ENV.remoteDir);
+    const remoteDir = dir === null ? `/${placeholder(ENV.remoteDir)}` : checkSiteFolder(dir, checkout.target.siteBase);
     return {
       exec: deps.exec,
       http: deps.http,
@@ -345,6 +359,8 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
       const holder = await lockHolder(checkout);
       print(holder === null ? 'lock: free' : `lock: TAKEN — ${describeHolder(holder)}`);
     } else {
+      // The server is reached last, after AMO: without it, stop before the lock, a signature or a tag.
+      requireServer();
       const lock = await acquireLock(checkout, { version, by: deps.who, at: deps.now().toISOString() });
       if (!lock.ok) refuse(lock.reason);
       print(`lock: taken (${deps.who})`);

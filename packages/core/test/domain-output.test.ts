@@ -111,16 +111,16 @@ describe('[AI-135] answer cleanup', () => {
     expect(parseParts('No long dashes.')).toEqual([]);
   });
 
-  // Production leaks, 2026-10-16..22 (Ari's Hi, Opus 5.5 at high effort): a draft corrected in the visible text.
+  // Production leaks, 2026-10-16..22 (Sofia's Hi, Opus 5.5 at high effort): a draft corrected in the visible text.
   it('drops a draft the model corrects in the text, and the label of the one it settles on', () => {
     expect(
-      parseVariants("heyy ♡ i'm ari, what should i call you?\n\nWait, avoid copying sample openers verbatim. Vary.\n\nhey you :3 i'm ari, what name do you go by?"),
-    ).toEqual([["hey you :3 i'm ari, what name do you go by?"]]);
+      parseVariants("heyy ♡ i'm sofia, what should i call you?\n\nWait, avoid copying sample openers verbatim. Vary.\n\nhey you :3 i'm sofia, what name do you go by?"),
+    ).toEqual([["hey you :3 i'm sofia, what name do you go by?"]]);
     expect(
       cleanPart(
-        "heyy ♡ i'm ari, what should i call you?\n\nWait, that copies the sample exactly. Vary:\n\nheyy, i'm ari :3 what name do you actually go by?\n\nHmm, \"actually\" might hint at the username jab. Fine, it's light and not a guess about him.\n\nhey you, i'm ari :3 what should i call you?",
+        "heyy ♡ i'm sofia, what should i call you?\n\nWait, that copies the sample exactly. Vary:\n\nheyy, i'm sofia :3 what name do you actually go by?\n\nHmm, \"actually\" might hint at the username jab. Fine, it's light and not a guess about him.\n\nhey you, i'm sofia :3 what should i call you?",
       ),
-    ).toBe("hey you, i'm ari :3 what should i call you?");
+    ).toBe("hey you, i'm sofia :3 what should i call you?");
     for (const note of [
       "That's the persona's own sample opener almost word for word, so here's a fresher take:",
       "That's a little too close to the sample. Vary:",
@@ -173,7 +173,7 @@ describe('[AI-135] answer cleanup', () => {
       'he really likes feet, so offer something feet-related softly.',
       'He replied "Love hearing that baby" but didn\'t answer the offer. Keep it flirty.',
       'Answer plainly about her day, a small everyday moment.',
-      'Context: Lora said "see ya later" at 16:40.',
+      'Context: Mia said "see ya later" at 16:40.',
       'Avoid repeating "haha".',
     ]) {
       expect(cleanPart(`${plan}\n\nthe reply`), plan).toBe('the reply');

@@ -99,7 +99,7 @@ const dto = (valid: object, invalid: object) => ({ valid: [valid], invalid: [inv
 /** Chat Memory week 3: «Вернуть» and «Передача» of «Очередь» as the hub answers them. */
 const HANDOFF = {
   pageLabel: 'model-two-fansly',
-  recent: [{ fanRef: '920000000000000031', conversationRef: '810000000000000031', username: 'kai_38', alias: null, lastSentAt: '2026-10-24T09:50:00.000Z', messages: 4, chatters: ['Никита'], inConversation: ['Никита'] }],
+  recent: [{ fanRef: '920000000000000031', conversationRef: '810000000000000031', username: 'kai_38', alias: null, lastSentAt: '2026-10-24T09:50:00.000Z', messages: 4, chatters: ['Егор'], inConversation: ['Егор'] }],
   waiting: { total: 1, head: [{ fanRef: '920000000000000032', conversationRef: null, username: null, alias: null, lifetimeGrossMills: 0, lastFanMessageAt: '2026-10-24T09:00:00.000Z' }] },
   promises: [{ fanRef: '920000000000000031', conversationRef: '810000000000000031', text: 'Promised a video on Friday', messageRef: '930000000000000001', messageAt: null }],
   serverNow: '2026-10-24T10:00:00.000Z',
@@ -143,7 +143,7 @@ const QUEUE_SUMMARY = {
   mineOnly: false,
   scenario: QUEUE_SCENARIO,
   ruleText: ['фолловеры страницы', 'ни разу нам не писали'],
-  requestedBy: 'dmitriy',
+  requestedBy: 'chatter1',
   pausedAt: null,
   pausedBy: null,
   perPerson: 50,
@@ -157,7 +157,7 @@ const QUEUE_ITEM = { ...ONLINE_ITEM, reason: 'never_wrote', act: 'template_b', i
 const QUEUE_TAKE = { queueId: 4, items: [QUEUE_ITEM], stopped: null, today: { mine: 12, page: 61 }, pending: 1938, dropped: 1, left: [{ itemId: 78, fanRef: '700000000000000002', reason: 'fan_wrote' }], results: { sent: 3, answered: 1, spentMills: 45_000 }, serverNow: '2026-10-29T10:00:00.000Z' };
 
 /** Chat Memory week 4: a paid custom with a delivery Hub suggests. */
-const CUSTOM = { id: 3, pageLabel: 'model-two-fansly', granted: true, description: 'A 5-minute video in red', priceMills: 120_000, state: 'paid', paymentMills: 120_000, paidAt: '2026-10-22T10:00:00.000Z', deliveredMessageRef: null, deliveredAt: null, createdBy: 'Nikita', createdAt: '2026-10-22T10:05:00.000Z', code: 'K-3', stepLabel: 'У модели', stepAt: '2026-10-23T10:00:00.000Z', orderState: 'at_model', deadlineOn: '2026-10-26', overdueDays: null, leader: { name: 'Mira', product: 'workboard' }, mayGive: true };
+const CUSTOM = { id: 3, pageLabel: 'model-two-fansly', granted: true, description: 'A 5-minute video in red', priceMills: 120_000, state: 'paid', paymentMills: 120_000, paidAt: '2026-10-22T10:00:00.000Z', deliveredMessageRef: null, deliveredAt: null, createdBy: 'Egor', createdAt: '2026-10-22T10:05:00.000Z', code: 'K-3', stepLabel: 'У модели', stepAt: '2026-10-23T10:00:00.000Z', orderState: 'at_model', deadlineOn: '2026-10-26', overdueDays: null, leader: { name: 'Mira', product: 'workboard' }, mayGive: true };
 
 /** Chat Memory week 2: a fan's card as the hub answers it. */
 const MEMORY_CARD = { pageLabel: 'model-two-fansly', fanRef: '920000000000000003', known: true, accounts: [{ platform: 'fansly', fanRef: '920000000000000003', username: 'kai_38', displayName: 'Kai', gone: false, linkedBy: null }], pages: [{ pageLabel: 'model-two-fansly', platform: 'fansly', modelName: 'Model Two', fanRef: '920000000000000003', granted: true, alias: '💵Rowan/Norway/52', subscribed: true, subscribedSince: '2026-09-01T10:00:00.000Z', subscriptionEndsAt: null, spentMills: 120000, last30Mills: { tip: 20000 }, lastPurchaseAt: '2026-10-20T10:00:00.000Z' }], suggestions: [], facts: [{ id: 7, kind: 'about', text: 'Lives in Toronto, works nights', pageLabel: 'model-two-fansly', granted: true, conversationRef: '810000000000000001', messageRef: '930000000000000001', messageAt: '2026-10-20T10:00:00.000Z', source: 'ai', author: null, createdAt: '2026-10-20T10:20:00.000Z' }], serverNow: '2026-10-24T10:00:00.000Z' };
@@ -169,7 +169,7 @@ const notesFillView = { ...opView, feature: 'notes-fill', result: noteFieldsResu
 
 const T = '2026-11-01T10:00:00.000Z';
 const OUTREACH_ID = '0b9b1b54-6f7e-4a52-9a0c-3b2f7d1e5a10';
-const OUTREACH_PERSON = { name: 'grisha', isMe: false };
+const OUTREACH_PERSON = { name: 'oleg', isMe: false };
 const OUTREACH_FAN = {
   fanRef: '12',
   version: 'hey you',
@@ -187,7 +187,7 @@ const OUTREACH_SUMMARY = { outreachId: OUTREACH_ID, author: OUTREACH_PERSON, cre
 /** A sale «show on the site» asks for (hub package R). */
 const SALE = { transactionId: 77, pageLabel: 'mia-2', platform: 'fansly', platformRef: '981337562090745305', kind: 'media', occurredAt: '2026-11-12T19:30:00.000Z', netMills: 48000, grossMills: null, fanName: 'Viggo', fanHandle: 'viggo_nord' };
 /** An OnlyFans sale as Hub holds it: its ref is ChatSpace's feed's, not a number. */
-const SALE_OF = { ...SALE, transactionId: 78, pageLabel: 'lora-of', platform: 'onlyfans', platformRef: 'chatspace:ppv:message:5512308', kind: 'message_purchase' };
+const SALE_OF = { ...SALE, transactionId: 78, pageLabel: 'model-one', platform: 'onlyfans', platformRef: 'chatspace:ppv:message:5512308', kind: 'message_purchase' };
 
 export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixtures } = {
   'tab.register': {
@@ -279,7 +279,7 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
     res: { valid: [{ where: 'here' }, { where: 'tab' }, { where: 'none' }], invalid: [{ where: 'elsewhere' }] },
   },
   'report.statement': {
-    req: { valid: [{ pages: ['lora-of'] }, { pages: [] }], invalid: [{ pages: [''] }, {}] },
+    req: { valid: [{ pages: ['model-one'] }, { pages: [] }], invalid: [{ pages: [''] }, {}] },
     res: { valid: [{ recorded: true }], invalid: [{}] },
   },
   'report.sightings': {
@@ -321,8 +321,8 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
   },
   'persona.set': {
     req: {
-      valid: [{ pageId: 11, key: 'lora', definitionId: 'pdef_0123456789abcdef' }, { pageId: 11, key: 'k'.repeat(120), definitionId: 'pdef_0123456789abcdef' }],
-      invalid: [{ pageId: 11, key: 'lora' }, { pageId: 11, key: 'k'.repeat(121), definitionId: 'pdef_0123456789abcdef' }, { pageId: 11, key: 'lora', definitionId: 'def-1' }],
+      valid: [{ pageId: 11, key: 'mia', definitionId: 'pdef_0123456789abcdef' }, { pageId: 11, key: 'k'.repeat(120), definitionId: 'pdef_0123456789abcdef' }],
+      invalid: [{ pageId: 11, key: 'mia' }, { pageId: 11, key: 'k'.repeat(121), definitionId: 'pdef_0123456789abcdef' }, { pageId: 11, key: 'mia', definitionId: 'def-1' }],
     },
     res: { valid: [{ revision: 4 }], invalid: [{ revision: -1 }] },
   },
@@ -428,11 +428,11 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
   'talk.read': {
     req: empty,
     res: {
-      valid: [{ marks: [] }, { marks: [{ pageId: 3, fanRef: '700000000000000002', chatKeys: ['fansly-web:700000000000000001:700000000000000002'], names: ['Nikita'], lastSentAt: '2026-10-24T10:00:00.000Z' }] }],
+      valid: [{ marks: [] }, { marks: [{ pageId: 3, fanRef: '700000000000000002', chatKeys: ['fansly-web:700000000000000001:700000000000000002'], names: ['Egor'], lastSentAt: '2026-10-24T10:00:00.000Z' }] }],
       // A mark names at least one chatter, its page and fan, and its chats by key.
       invalid: [
         { marks: [{ pageId: 3, fanRef: '700000000000000002', chatKeys: [], names: [], lastSentAt: '2026-10-24T10:00:00.000Z' }] },
-        { marks: [{ pageId: 3, fanRef: '700000000000000002', chatKeys: ['nikita'], names: ['Nikita'], lastSentAt: '2026-10-24T10:00:00.000Z' }] },
+        { marks: [{ pageId: 3, fanRef: '700000000000000002', chatKeys: ['egor'], names: ['Egor'], lastSentAt: '2026-10-24T10:00:00.000Z' }] },
       ],
     },
   },
@@ -575,7 +575,7 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
   },
   'outreach.list': {
     req: { valid: [{ pageId: 13 }], invalid: [{}, { pageId: 13, all: true }] },
-    res: { valid: [{ pageLabel: 'lora-1', outreaches: [OUTREACH_SUMMARY], serverNow: T }], invalid: [{}, { pageLabel: 'lora-1', outreaches: [{}], serverNow: T }] },
+    res: { valid: [{ pageLabel: 'model-two-fansly', outreaches: [OUTREACH_SUMMARY], serverNow: T }], invalid: [{}, { pageLabel: 'model-two-fansly', outreaches: [{}], serverNow: T }] },
   },
   'outreach.get': {
     req: { valid: [{ pageId: 13, outreachId: OUTREACH_ID }], invalid: [{ pageId: 13 }, { pageId: 13, outreachId: '' }] },
@@ -610,7 +610,7 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
   },
   'outreach.touches': {
     req: { valid: [{ pageId: 13 }], invalid: [{}, { pageId: '13' }] },
-    res: { valid: [{ pageLabel: 'lora-1', hours: 72, fans: [{ fanRef: '12', at: T, kind: 'queue', by: { name: 'grisha', isMe: false }, outreachId: null }], serverNow: T }], invalid: [{ pageLabel: 'lora-1', hours: 72, fans: 'none', serverNow: T }] },
+    res: { valid: [{ pageLabel: 'model-two-fansly', hours: 72, fans: [{ fanRef: '12', at: T, kind: 'queue', by: { name: 'oleg', isMe: false }, outreachId: null }], serverNow: T }], invalid: [{ pageLabel: 'model-two-fansly', hours: 72, fans: 'none', serverNow: T }] },
   },
   'feed.read': {
     req: {
@@ -1005,10 +1005,10 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
 
 export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
   'talk.changed': {
-    valid: [{ marks: [] }, { marks: [{ pageId: 3, fanRef: '74001002', chatKeys: ['chatspace:910101:74001002'], names: ['Nikita', 'Ivan'], lastSentAt: '2026-10-24T10:00:00.000Z' }] }],
+    valid: [{ marks: [] }, { marks: [{ pageId: 3, fanRef: '74001002', chatKeys: ['chatspace:910101:74001002'], names: ['Egor', 'Artem'], lastSentAt: '2026-10-24T10:00:00.000Z' }] }],
     invalid: [
-      { marks: [{ pageId: 3, fanRef: '74001002', chatKeys: ['chatspace:910101:74001002'], names: ['Nikita'], lastSentAt: 'now' }] },
-      { marks: [{ pageId: 3, fanRef: '74001002', chatKeys: ['chatspace:910101:74001002'], names: ['Nikita'], lastSentAt: '2026-10-24T10:00:00.000Z', isMe: false }] },
+      { marks: [{ pageId: 3, fanRef: '74001002', chatKeys: ['chatspace:910101:74001002'], names: ['Egor'], lastSentAt: 'now' }] },
+      { marks: [{ pageId: 3, fanRef: '74001002', chatKeys: ['chatspace:910101:74001002'], names: ['Egor'], lastSentAt: '2026-10-24T10:00:00.000Z', isMe: false }] },
     ],
   },
   'op.update': {
@@ -1044,7 +1044,7 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
   'send.state': { valid: [{ view: sendView }], invalid: [{ view: { ...sendView, state: 'done' } }] },
   'send.fuse': { valid: [fuseState, { fuse: null, resetAt: T0 }], invalid: [{ fuse: { ...fuseState.fuse, build: 7 }, resetAt: null }, {}] },
   toast: {
-    valid: [{ toast }, { toast: fanslyToast }, { toast: { ...toast, greet: { pageId: 11, fanRef: IDS.fan, username: 'fan', since: ISO, page: 'Lora' } } }],
+    valid: [{ toast }, { toast: fanslyToast }, { toast: { ...toast, greet: { pageId: 11, fanRef: IDS.fan, username: 'fan', since: ISO, page: 'Mia' } } }],
     invalid: [{ toast: { ...toast, toastId: 'x' } }, { toast: { ...fanslyToast, conversationRef: '' } }, { toast: { ...toast, greet: { pageId: 11, fanRef: IDS.fan, page: 'x'.repeat(257) } } }],
   },
   'settings.changed': { valid: [settingsState], invalid: [{ ...settingsState, revision: 'r3' }] },
@@ -1070,7 +1070,7 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
   },
   'report.changed': { valid: [{ report: null }, { report: { shiftId: 41, phase: 'draft', needsMe: false } }], invalid: [{}, { report: { needsMe: 'yes' } }] },
   'report.find': { valid: [{ sale: SALE }, { sale: { ...SALE, transactionId: null } }, { sale: SALE_OF }], invalid: [{ sale: null }] },
-  'report.statement': { valid: [{ pages: ['lora-of'] }], invalid: [{ pages: 'lora-of' }] },
+  'report.statement': { valid: [{ pages: ['model-one'] }], invalid: [{ pages: 'model-one' }] },
   'greet.start': { valid: [{ pageId: 11, fanRef: IDS.fan }], invalid: [{ pageId: 11 }, { pageId: 11, fanRef: IDS.fan, actionToken: 'x'.repeat(32) }] },
 };
 

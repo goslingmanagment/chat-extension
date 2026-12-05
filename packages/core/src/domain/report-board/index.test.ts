@@ -39,7 +39,7 @@ describe('frameRequestAllowed: what a Workboard frame may ask of Hub with the de
   it('passes a query as the SDK writes it (URLSearchParams): a space is `+`, `*` stays; never `#`, a space, a quote', () => {
     // «Mia Free» without a model slug: «Скопировать пост» of its model was refused (403) before.
     expect(frameRequestAllowed('report', 'POST', '/api/v1/shift-reports/41/post-copied?model=Mia+Free')).toBe(true);
-    expect(frameRequestAllowed('customs', 'GET', '/api/v1/custom-orders/takers?pageLabel=Lora*VIP+2')).toBe(true);
+    expect(frameRequestAllowed('customs', 'GET', '/api/v1/custom-orders/takers?pageLabel=Mia*VIP+2')).toBe(true);
     // Whatever a value holds, the SDK's query passes: every other character comes percent-encoded. This is
     // `new URLSearchParams({ pageLabel: ' !"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~ Миа', transactionRef }).toString()`.
     const anything = 'pageLabel=+%21%22%23%24%25%26%27%28%29*%2B%2C-.%2F%3A%3B%3C%3D%3E%3F%40%5B%5C%5D%5E_%60%7B%7C%7D%7E+%D0%9C%D0%B8%D0%B0&transactionRef=981337562090745305';

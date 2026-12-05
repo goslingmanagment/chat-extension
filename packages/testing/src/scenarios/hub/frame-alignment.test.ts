@@ -61,7 +61,7 @@ const CALLS: Readonly<Record<WorkboardFrameScreen, readonly Call[]>> = {
     { op: 'shiftReportOffPlatformAdd', params: SHIFT },
     { op: 'shiftReportOffPlatformWithdraw', params: { ...SHIFT, offPlatformId: 4 } },
     { op: 'shiftReportReportSale', params: SHIFT },
-    { op: 'shiftReportPostCopied', params: SHIFT, query: { model: 'Lora Vie' } },
+    { op: 'shiftReportPostCopied', params: SHIFT, query: { model: 'Mia Rose' } },
   ],
   custom: [{ op: 'customOrderCreate' }, { op: 'customOrderTakers', query: { pageLabel: PAGE } }],
   ask: [{ op: 'teamQuestionAsk' }],

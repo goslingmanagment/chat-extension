@@ -11,10 +11,10 @@ const T = '2026-10-20T12:00:00.000Z';
 const post = (postedAt: string, handle = 'stand_fan_1', link: string | null = 'https://t.me/c/1716498488/1'): FanslyFanMarks['blocklist'][number] => ({ postedAt, text: ` https://fansly.com/${handle}\nDNP + TM `, author: ' agency ', link, handle });
 const MARKS: FanslyFanMarks = {
   lists: [
-    { here: false, name: 'Lora', label: '💩 Бомж', since: null },
+    { here: false, name: 'Mia', label: '💩 Бомж', since: null },
     { here: true, name: 'Model Two', label: ' 💩 Бомж ', since: T },
-    { here: false, name: 'Lora', label: '💩 Бомж', since: null },
-    { here: false, name: 'Ari', label: '💩бомж', since: null },
+    { here: false, name: 'Mia', label: '💩 Бомж', since: null },
+    { here: false, name: 'Sofia', label: '💩бомж', since: null },
   ],
   blocklist: [post('2026-09-01T10:00:00.000Z', 'old_name'), post(T)],
 };
@@ -25,8 +25,8 @@ describe('[host:fansly] the fan marks of an answer', () => {
       lists: {
         label: '💩 Бомж',
         groups: [
-          { label: '💩 Бомж', here: true, names: ['Lora'] },
-          { label: '💩бомж', here: false, names: ['Ari'] },
+          { label: '💩 Бомж', here: true, names: ['Mia'] },
+          { label: '💩бомж', here: false, names: ['Sofia'] },
         ],
       },
       posts: [
@@ -58,17 +58,17 @@ describe('[host:fansly] the fan marks of an answer', () => {
 
   it('a list named with the team note after a dash is the short name, one group with the same list elsewhere', () => {
     const lists: FanslyFanMarks['lists'] = [
-      { here: false, name: 'Lilly', label: ' 💩 Бомж - денег нет и не собирается тратить ', since: null },
-      { here: true, name: 'Lora', label: ' 💩 Бомж ', since: T },
+      { here: false, name: 'Emma', label: ' 💩 Бомж - денег нет и не собирается тратить ', since: null },
+      { here: true, name: 'Mia', label: ' 💩 Бомж ', since: T },
     ];
-    expect(fanMarksView({ lists, blocklist: [] }, 'x').lists).toEqual({ label: '💩 Бомж', groups: [{ label: '💩 Бомж', here: true, names: ['Lilly'] }] });
-    expect(fanMarksView({ lists: [{ here: false, name: 'Ari', label: 'Бомж-список', since: null }], blocklist: [] }, 'x').lists?.label).toBe('Бомж-список');
+    expect(fanMarksView({ lists, blocklist: [] }, 'x').lists).toEqual({ label: '💩 Бомж', groups: [{ label: '💩 Бомж', here: true, names: ['Emma'] }] });
+    expect(fanMarksView({ lists: [{ here: false, name: 'Sofia', label: 'Бомж-список', since: null }], blocklist: [] }, 'x').lists?.label).toBe('Бомж-список');
   });
 
   it('no list and no post is no mark; a list only elsewhere still marks; an unknown username says no post is renamed', () => {
     expect(fanMarksView({ lists: [], blocklist: [] }, 'x')).toBe(FAN_MARKS_NONE);
-    expect(fanMarksView({ lists: [{ here: false, name: 'Ari', label: '  ', since: null }], blocklist: [] }, 'x')).toBe(FAN_MARKS_NONE);
-    expect(fanMarksView({ lists: [{ here: false, name: 'Ari', label: '💩 Бомж', since: null }], blocklist: [] }, 'x').lists).toEqual({ label: '💩 Бомж', groups: [{ label: '💩 Бомж', here: false, names: ['Ari'] }] });
+    expect(fanMarksView({ lists: [{ here: false, name: 'Sofia', label: '  ', since: null }], blocklist: [] }, 'x')).toBe(FAN_MARKS_NONE);
+    expect(fanMarksView({ lists: [{ here: false, name: 'Sofia', label: '💩 Бомж', since: null }], blocklist: [] }, 'x').lists).toEqual({ label: '💩 Бомж', groups: [{ label: '💩 Бомж', here: false, names: ['Sofia'] }] });
     expect(fanMarksView({ lists: [], blocklist: [post(T, 'old_name')] }, null).posts[0]?.renamed).toBe(false);
   });
 });

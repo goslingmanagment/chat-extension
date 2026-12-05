@@ -10,7 +10,7 @@ import { useI18n } from '../context';
 import { Icon } from './Icon';
 import { useTooltip } from './Tooltip';
 
-/** One page: «lora-2: $1,653 · писал 5 д назад · подписан». */
+/** One page: «model-two-fansly-2: $1,653 · писал 5 д назад · подписан». */
 export function otherPagesLine(i18n: Pick<I18n, 't' | 'formatMoneyMills' | 'formatAge'>, page: OtherPageVM): string {
   const facts = [
     page.grossMills > 0 ? i18n.formatMoneyMills(page.grossMills) : i18n.t('online.row.notPaid'),

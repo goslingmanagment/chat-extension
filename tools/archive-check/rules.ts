@@ -14,6 +14,7 @@ import ts from 'typescript';
 import { isStandSource } from '../../apps/extension/build/sources-archive.ts';
 import { HOSTS, type HostDescriptor } from '../../apps/extension/src/hosts/index.ts';
 import type { ZipEntry } from '../lib/zip.ts';
+import { realIdSha256 } from '../privacy/denylist.ts';
 
 export interface ArchiveProblem {
   readonly archive: string;
@@ -56,16 +57,10 @@ const STAND_SOURCE_DIRS: ReadonlyArray<readonly [string, RegExp, string]> = [
 ];
 
 /**
- * Real ids that must never ship, as sha256 of the decimal string: the archive
- * that carries this checker must not carry the ids themselves. Today: the
- * owner's OnlyMonster test account and test chat from decision X9
- * (rules.test.ts recomputes both from docs/decisions.md).
+ * Every standalone run of 5+ digits is hashed and looked up among the real ids that must never ship: the `id`
+ * category of the privacy gate's dictionary (tools/privacy/denylist.json, sha256 of the decimal string only), so the
+ * archive that carries this checker does not carry the ids themselves.
  */
-export const REAL_ID_SHA256: ReadonlySet<string> = new Set([
-  '8c5c7d36ab0e8de3fe20bfdddf463fb579d40290fcc7660dd15f7be5345ae513',
-  'fd088c4b834f95a3fe504ce81606cec4844c762c32f737b19f8587009d29fd07',
-]);
-/** Every standalone run of 5+ digits is hashed and looked up in REAL_ID_SHA256. */
 const NUMERIC_TOKEN = /\b\d{5,}\b/g;
 
 export const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
@@ -98,7 +93,7 @@ const ALLOWED_IMAGES = /^(?:icons?\/|apps\/extension\/public\/icons?\/)/;
  */
 const SELF = /^(?:tools\/archive-check\/|apps\/extension\/src\/hosts\/[^/]+\.ts$)/;
 export interface ArchiveCheckOptions {
-  /** Defaults to REAL_ID_SHA256 (tests pass synthetic ids). */
+  /** Defaults to the real ids of tools/privacy/denylist.json (tests pass synthetic ids). */
   readonly realIdHashes?: ReadonlySet<string>;
   /** Defaults to the host registry's sites (tests pass synthetic ones). */
   readonly hosts?: readonly HostDescriptor[];
@@ -110,7 +105,7 @@ export function checkArchive(
   kind: 'xpi' | 'sources',
   options: ArchiveCheckOptions = {},
 ): ArchiveProblem[] {
-  const realIdHashes = options.realIdHashes ?? REAL_ID_SHA256;
+  const realIdHashes = options.realIdHashes ?? realIdSha256();
   const hosts = options.hosts ?? HOSTS;
   const markers = hostCodeMarkers(hosts);
   const problems: ArchiveProblem[] = [];

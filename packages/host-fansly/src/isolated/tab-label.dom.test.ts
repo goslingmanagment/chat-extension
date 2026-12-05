@@ -1,4 +1,4 @@
-// The tab's label next to a neighbour's unread counter (2026-11-12, the owner's tab: «ari-1 · (25) ari-1 · (30) ari-1 ·
+// The tab's label next to a neighbour's unread counter (2026-11-12, the owner's tab: «model-three-fansly · (25) model-three-fansly · (30) model-three-fansly ·
 // (26) …»): FBuddy rewrites the title every 10 s and takes its old counter off the start of the title only, so a label
 // ahead of the counter grew the title by a label and a counter each round.
 
@@ -31,43 +31,43 @@ afterEach(() => {
 
 describe('the tab label and an unread counter', () => {
   it('stays one label after one counter through the refreshes', async () => {
-    labelled('Fansly', 'ari-1');
-    expect(document.title).toBe('ari-1 · Fansly');
+    labelled('Fansly', 'model-three-fansly');
+    expect(document.title).toBe('model-three-fansly · Fansly');
     for (const unread of [25, 30, 26, 26, 120]) {
       neighbourRefresh(unread);
       await settled();
-      expect(document.title).toBe(`(${unread >= 99 ? '99+' : String(unread)}) ari-1 · Fansly`);
+      expect(document.title).toBe(`(${unread >= 99 ? '99+' : String(unread)}) model-three-fansly · Fansly`);
     }
     neighbourRefresh(0);
     await settled();
-    expect(document.title).toBe('ari-1 · Fansly');
+    expect(document.title).toBe('model-three-fansly · Fansly');
   });
 
   it("goes back onto Fansly's fresh title, and the next counter lands in front of it", async () => {
-    labelled('Fansly', 'ari-1');
+    labelled('Fansly', 'model-three-fansly');
     neighbourRefresh(25);
     await settled();
     document.title = 'Messages | Fansly';
     await settled();
-    expect(document.title).toBe('ari-1 · Messages | Fansly');
+    expect(document.title).toBe('model-three-fansly · Messages | Fansly');
     neighbourRefresh(26);
     await settled();
-    expect(document.title).toBe('(26) ari-1 · Messages | Fansly');
+    expect(document.title).toBe('(26) model-three-fansly · Messages | Fansly');
   });
 
   it('folds a title an earlier build piled up', () => {
-    labelled('ari-1 · (25) ari-1 · (30) ari-1 · Fansly', 'ari-1');
-    expect(document.title).toBe('ari-1 · Fansly');
+    labelled('model-three-fansly · (25) model-three-fansly · (30) model-three-fansly · Fansly', 'model-three-fansly');
+    expect(document.title).toBe('model-three-fansly · Fansly');
     label?.dispose();
-    labelled('(31) ari-1 · (25) ari-1 · (30) ari-1 · Fansly', 'ari-1');
-    expect(document.title).toBe('(31) ari-1 · Fansly');
+    labelled('(31) model-three-fansly · (25) model-three-fansly · (30) model-three-fansly · Fansly', 'model-three-fansly');
+    expect(document.title).toBe('(31) model-three-fansly · Fansly');
   });
 
   it('leaves the counter where it is when the label changes or goes', () => {
-    const tab = labelled('(25) Fansly', 'ari-1');
-    expect(document.title).toBe('(25) ari-1 · Fansly');
-    tab.set('ari-2');
-    expect(document.title).toBe('(25) ari-2 · Fansly');
+    const tab = labelled('(25) Fansly', 'model-three-fansly');
+    expect(document.title).toBe('(25) model-three-fansly · Fansly');
+    tab.set('model-three-fansly-2');
+    expect(document.title).toBe('(25) model-three-fansly-2 · Fansly');
     tab.set(null);
     expect(document.title).toBe('(25) Fansly');
   });

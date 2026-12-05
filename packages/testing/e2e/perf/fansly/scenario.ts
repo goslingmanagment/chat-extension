@@ -179,7 +179,7 @@ export async function runScenario(subject: PerfSubject, options: ScenarioOptions
   await browser.url(fanslyStandUrl('/messages'));
   await waitForFanslyStandReady();
   // fansly.com caps its content at `--maxContentWidth: 70em` (the live snapshot: `app-messages-route` 1120 px wide in
-  // a 1728-px window, docs/research/fansly/chat-dom-2026-10-13.json); the stand's route takes the whole width. The
+  // a 1728-px window, the snapshot of 2026-10-13 in docs/research/fansly.md §3); the stand's route takes the whole width. The
   // column it leaves on the right is where the old extension docks «Всегда справа» (fansly-chat placement.ts). The
   // neighbour, as FBuddy does, widens the content to 1800 px with `!important`: with it there is no such column.
   await browser.execute((css: string) => {
@@ -330,7 +330,7 @@ export async function runScenario(subject: PerfSubject, options: ScenarioOptions
   };
 }
 
-/** The window of the live snapshot (docs/research/fansly/chat-dom-2026-10-13.json: 1728 × 936). */
+/** The window of the live snapshot (docs/research/fansly.md §3, 2026-10-13: 1728 × 936). */
 export const LIVE_VIEWPORT = { width: 1728, height: 936 } as const;
 /**
  * Fansly's content width cap, centred: the live snapshot's `app-messages-route` is 1120 px (`70em` of the site's 16 px);

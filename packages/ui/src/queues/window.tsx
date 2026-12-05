@@ -1,5 +1,5 @@
 // The window of «Очереди» (2026-10-29, the owner's prototype; view `queues`): «Онлайн»'s twin. In the head the
-// creator, the page and who works the queues («вы: Макс»); under it the page's queues as chips («Холодные живые ·
+// creator, the page and who works the queues («вы: Кирилл»); under it the page's queues as chips («Холодные живые ·
 // 12/50» with «постоянная», «только моя», «пауза»), then the chosen queue's goal and who is in it, how it writes and
 // who asked for it. On the left the fans who answered a message from a queue first («Ответили», across the queues),
 // then the person's portion («Моя порция 6 из 10»); the foot counts the day and, for a template queue, holds

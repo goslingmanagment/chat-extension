@@ -103,7 +103,7 @@ export function asideText(i18n: I18n, reason: OutreachAsideVM, media: OutreachMe
   }
 }
 
-/** «Писали рассылкой 2 ч назад · grisha»: a touch of the last 3 days (an outreach, a fan queue, «Онлайн»). */
+/** «Писали рассылкой 2 ч назад · oleg»: a touch of the last 3 days (an outreach, a fan queue, «Онлайн»). */
 export function touchedText(i18n: I18n, touch: { readonly at: string; readonly what: 'outreach' | 'queue' | 'online'; readonly by: string | null }): string {
   const what = i18n.t(touch.what === 'queue' ? 'outreach.touch.queue' : touch.what === 'online' ? 'outreach.touch.online' : 'outreach.touch.outreach');
   const age = i18n.formatAge(touch.at);

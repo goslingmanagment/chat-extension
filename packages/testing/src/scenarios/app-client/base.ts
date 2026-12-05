@@ -185,7 +185,7 @@ export const FANS = {
   leo: { key: 'f2007', name: 'Leo', username: 'leo_88' },
 } as const satisfies Record<string, FanFixture>;
 
-export const PERSONA = { label: 'Лора · VIP', pageName: 'LoraVie VIP' } as const;
+export const PERSONA = { label: 'Мия · VIP', pageName: 'Mia Rose VIP' } as const;
 export const HOST_ACCOUNT_ID = '1001';
 export const CREATOR_ID = '3003';
 

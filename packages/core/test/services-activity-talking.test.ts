@@ -19,42 +19,42 @@ const SIGNED_IN_AT = NOW - 7 * ACTIVITY_LIMITS.maxIdleMs;
 describe('the beat', () => {
   it('a page once, idle from its most recent input over its tabs; a page with no input since its tabs opened says null', () => {
     const tabs: BeatTab[] = [
-      { pageLabel: 'ari-1', lastInputAt: NOW - 9 * 60_000 },
-      { pageLabel: 'ari-1', lastInputAt: NOW - 20_000 },
-      { pageLabel: 'lora-1', lastInputAt: null },
+      { pageLabel: 'model-three-fansly', lastInputAt: NOW - 9 * 60_000 },
+      { pageLabel: 'model-three-fansly', lastInputAt: NOW - 20_000 },
+      { pageLabel: 'model-two-fansly', lastInputAt: null },
       { pageLabel: null, lastInputAt: NOW },
     ];
     expect(beatPagesOf(tabs, NOW, SIGNED_IN_AT)).toEqual([
-      { pageLabel: 'ari-1', idleMs: 20_000 },
-      { pageLabel: 'lora-1', idleMs: null },
+      { pageLabel: 'model-three-fansly', idleMs: 20_000 },
+      { pageLabel: 'model-two-fansly', idleMs: null },
     ]);
   });
 
   it.each([ACTIVITY_LIMITS.maxIdleMs, ACTIVITY_LIMITS.maxIdleMs + 1, 3 * ACTIVITY_LIMITS.maxIdleMs])('idle for %i ms reports no input, including on later beats', (idleMs) => {
-    const tabs: BeatTab[] = [{ pageLabel: 'ari-1', lastInputAt: NOW - idleMs }];
+    const tabs: BeatTab[] = [{ pageLabel: 'model-three-fansly', lastInputAt: NOW - idleMs }];
     for (const elapsed of [0, ACTIVITY_LIMITS.beatMs, 2 * ACTIVITY_LIMITS.beatMs]) {
-      expect(beatPagesOf(tabs, NOW + elapsed, SIGNED_IN_AT)).toEqual([{ pageLabel: 'ari-1', idleMs: null }]);
+      expect(beatPagesOf(tabs, NOW + elapsed, SIGNED_IN_AT)).toEqual([{ pageLabel: 'model-three-fansly', idleMs: null }]);
     }
-    expect(beatPagesOf([{ pageLabel: 'ari-1', lastInputAt: NOW - ACTIVITY_LIMITS.maxIdleMs + 1 }], NOW, SIGNED_IN_AT))
-      .toEqual([{ pageLabel: 'ari-1', idleMs: ACTIVITY_LIMITS.maxIdleMs - 1 }]);
+    expect(beatPagesOf([{ pageLabel: 'model-three-fansly', lastInputAt: NOW - ACTIVITY_LIMITS.maxIdleMs + 1 }], NOW, SIGNED_IN_AT))
+      .toEqual([{ pageLabel: 'model-three-fansly', idleMs: ACTIVITY_LIMITS.maxIdleMs - 1 }]);
   });
 
   it('only input after this sign-in counts; invalid or future input cannot hide another tab\'s real input', () => {
     const signedInAt = NOW - 10_000;
     expect(beatPagesOf([
-      { pageLabel: 'lora-1', lastInputAt: signedInAt - 1 },
-      { pageLabel: 'lora-1', lastInputAt: signedInAt },
-      { pageLabel: 'ari-1', lastInputAt: NOW - 500 },
-      { pageLabel: 'ari-1', lastInputAt: NOW + 1 },
-      { pageLabel: 'ari-1', lastInputAt: Number.NaN },
+      { pageLabel: 'model-two-fansly', lastInputAt: signedInAt - 1 },
+      { pageLabel: 'model-two-fansly', lastInputAt: signedInAt },
+      { pageLabel: 'model-three-fansly', lastInputAt: NOW - 500 },
+      { pageLabel: 'model-three-fansly', lastInputAt: NOW + 1 },
+      { pageLabel: 'model-three-fansly', lastInputAt: Number.NaN },
     ], NOW, signedInAt)).toEqual([
-      { pageLabel: 'lora-1', idleMs: null },
-      { pageLabel: 'ari-1', idleMs: 500 },
+      { pageLabel: 'model-two-fansly', idleMs: null },
+      { pageLabel: 'model-three-fansly', idleMs: 500 },
     ]);
-    const tabs: BeatTab[] = [{ pageLabel: 'ari-1', lastInputAt: NOW }];
-    expect(beatPagesOf(tabs, NOW, signedInAt)).toEqual([{ pageLabel: 'ari-1', idleMs: 0 }]);
+    const tabs: BeatTab[] = [{ pageLabel: 'model-three-fansly', lastInputAt: NOW }];
+    expect(beatPagesOf(tabs, NOW, signedInAt)).toEqual([{ pageLabel: 'model-three-fansly', idleMs: 0 }]);
     for (const unknown of [null, Number.NaN, NOW + 1]) {
-      expect(beatPagesOf(tabs, NOW, unknown)).toEqual([{ pageLabel: 'ari-1', idleMs: null }]);
+      expect(beatPagesOf(tabs, NOW, unknown)).toEqual([{ pageLabel: 'model-three-fansly', idleMs: null }]);
     }
   });
 
@@ -75,14 +75,14 @@ describe('the beat', () => {
     tabs = [{ pageLabel: null, lastInputAt: null }];
     await beat.tabsChanged();
     expect(sent).toEqual([]);
-    tabs = [{ pageLabel: 'ari-1', lastInputAt: NOW - 1000 }];
+    tabs = [{ pageLabel: 'model-three-fansly', lastInputAt: NOW - 1000 }];
     await beat.tabsChanged();
     // Its keepalive changes nothing until the alarm.
     await beat.tabsChanged();
     await beat.beat();
     expect(sent).toEqual([
-      { instanceId: INSTANCE, pages: [{ pageLabel: 'ari-1', idleMs: 1000 }] },
-      { instanceId: INSTANCE, pages: [{ pageLabel: 'ari-1', idleMs: 1000 }] },
+      { instanceId: INSTANCE, pages: [{ pageLabel: 'model-three-fansly', idleMs: 1000 }] },
+      { instanceId: INSTANCE, pages: [{ pageLabel: 'model-three-fansly', idleMs: 1000 }] },
     ]);
     tabs = [];
     await beat.tabsChanged();
@@ -90,11 +90,11 @@ describe('the beat', () => {
     await beat.close();
     expect(sent.slice(2)).toEqual([{ instanceId: INSTANCE, pages: [], closed: true }]);
     // Open again, then a sign-out: one closing beat, and nothing at all once the hub does not take beats.
-    tabs = [{ pageLabel: 'ari-1', lastInputAt: null }];
+    tabs = [{ pageLabel: 'model-three-fansly', lastInputAt: null }];
     await beat.tabsChanged();
     await beat.close();
     expect(sent.slice(3)).toEqual([
-      { instanceId: INSTANCE, pages: [{ pageLabel: 'ari-1', idleMs: null }] },
+      { instanceId: INSTANCE, pages: [{ pageLabel: 'model-three-fansly', idleMs: null }] },
       { instanceId: INSTANCE, pages: [], closed: true },
     ]);
     enabled = false;
@@ -107,7 +107,7 @@ describe('the beat', () => {
     const clock = new FakeClock(NOW);
     const sent: { userId: number; request: ActivityBeatRequest }[] = [];
     let session: { userId: number; signedInAt: number } | null = { userId: 1, signedInAt: SIGNED_IN_AT };
-    let tabs: BeatTab[] = [{ pageLabel: 'ari-1', lastInputAt: NOW - 1000 }];
+    let tabs: BeatTab[] = [{ pageLabel: 'model-three-fansly', lastInputAt: NOW - 1000 }];
     const deps = {
       clock,
       hub: () => ({ activityBeat: (request: ActivityBeatRequest) => {
@@ -122,7 +122,7 @@ describe('the beat', () => {
     };
     let beat = new ActivityBeat(deps);
     await beat.tabsChanged();
-    expect(sent[0]).toEqual({ userId: 1, request: { instanceId: INSTANCE, pages: [{ pageLabel: 'ari-1', idleMs: 1000 }] } });
+    expect(sent[0]).toEqual({ userId: 1, request: { instanceId: INSTANCE, pages: [{ pageLabel: 'model-three-fansly', idleMs: 1000 }] } });
     if (signOut) {
       await beat.close();
       expect(sent.at(-1)).toEqual({ userId: 1, request: { instanceId: INSTANCE, pages: [], closed: true } });
@@ -136,34 +136,34 @@ describe('the beat', () => {
     // Presence still retains A's timestamp. B's first keepalive must open with no active minute.
     await beat.tabsChanged();
     expect(sent).toHaveLength(before + 1);
-    expect(sent.at(-1)).toEqual({ userId: 2, request: { instanceId: INSTANCE, pages: [{ pageLabel: 'ari-1', idleMs: null }] } });
+    expect(sent.at(-1)).toEqual({ userId: 2, request: { instanceId: INSTANCE, pages: [{ pageLabel: 'model-three-fansly', idleMs: null }] } });
     // A suspended background starts again. The stored sign-in boundary still rejects A's input.
     beat = new ActivityBeat(deps);
     await beat.tabsChanged();
-    expect(sent.at(-1)?.request.pages).toEqual([{ pageLabel: 'ari-1', idleMs: null }]);
+    expect(sent.at(-1)?.request.pages).toEqual([{ pageLabel: 'model-three-fansly', idleMs: null }]);
     clock.t += 1000;
-    tabs = [{ pageLabel: 'ari-1', lastInputAt: clock.now() }];
+    tabs = [{ pageLabel: 'model-three-fansly', lastInputAt: clock.now() }];
     await beat.beat();
-    expect(sent.at(-1)).toEqual({ userId: 2, request: { instanceId: INSTANCE, pages: [{ pageLabel: 'ari-1', idleMs: 0 }] } });
+    expect(sent.at(-1)).toEqual({ userId: 2, request: { instanceId: INSTANCE, pages: [{ pageLabel: 'model-three-fansly', idleMs: 0 }] } });
     // A later alarm reports the same real input instant, never a new active minute.
     clock.t += ACTIVITY_LIMITS.beatMs;
     await beat.beat();
-    expect(sent.at(-1)?.request.pages).toEqual([{ pageLabel: 'ari-1', idleMs: ACTIVITY_LIMITS.beatMs }]);
+    expect(sent.at(-1)?.request.pages).toEqual([{ pageLabel: 'model-three-fansly', idleMs: ACTIVITY_LIMITS.beatMs }]);
   });
 
   it("ChatSpace's overview «/» keeps the page the tab was last on — not the pages it lists, not input made on it", () => {
-    const pageOf = (account: string | null) => ({ 'chatspace:1': 'lora-of', 'chatspace:2': 'lora-vip-of', 'chatspace:9': null }[account ?? ''] ?? null);
+    const pageOf = (account: string | null) => ({ 'chatspace:1': 'model-one', 'chatspace:2': 'model-one-vip', 'chatspace:9': null }[account ?? ''] ?? null);
     const last = new Map<string, BeatTab>();
     expect(beatTabsOf([{ tabSessionId: 't1', routeAccount: 'chatspace:1', lastInputAt: NOW - 60_000 }], pageOf, last))
-      .toEqual([{ pageLabel: 'lora-of', lastInputAt: NOW - 60_000 }]);
-    // On the overview, a click there: still lora-of with its own last input; lora-vip-of it merely lists stays out.
+      .toEqual([{ pageLabel: 'model-one', lastInputAt: NOW - 60_000 }]);
+    // On the overview, a click there: still model-one with its own last input; model-one-vip it merely lists stays out.
     expect(beatTabsOf([{ tabSessionId: 't1', routeAccount: null, lastInputAt: NOW }], pageOf, last))
-      .toEqual([{ pageLabel: 'lora-of', lastInputAt: NOW - 60_000 }]);
+      .toEqual([{ pageLabel: 'model-one', lastInputAt: NOW - 60_000 }]);
     // On to the other account: its page; a tab that opened on the overview has none; an unbound account forgets.
     expect(beatTabsOf([
       { tabSessionId: 't1', routeAccount: 'chatspace:2', lastInputAt: NOW },
       { tabSessionId: 't2', routeAccount: null, lastInputAt: NOW },
-    ], pageOf, last)).toEqual([{ pageLabel: 'lora-vip-of', lastInputAt: NOW }, { pageLabel: null, lastInputAt: NOW }]);
+    ], pageOf, last)).toEqual([{ pageLabel: 'model-one-vip', lastInputAt: NOW }, { pageLabel: null, lastInputAt: NOW }]);
     beatTabsOf([{ tabSessionId: 't1', routeAccount: 'chatspace:9', lastInputAt: NOW }], pageOf, last);
     expect(beatTabsOf([{ tabSessionId: 't1', routeAccount: null, lastInputAt: NOW }], pageOf, last))
       .toEqual([{ pageLabel: null, lastInputAt: NOW }]);
@@ -174,7 +174,7 @@ describe('the beat', () => {
   });
 });
 
-const answer = (fans: InConversationResult['fans']): InConversationResult => ({ pageLabel: 'ari-1', fans, serverNow: new Date(NOW).toISOString() });
+const answer = (fans: InConversationResult['fans']): InConversationResult => ({ pageLabel: 'model-three-fansly', fans, serverNow: new Date(NOW).toISOString() });
 const chatter = (name: string, minutesAgo: number, isMe = false) => ({
   userId: name.length,
   name,
@@ -191,9 +191,9 @@ describe('«в разговоре»', () => {
     ];
     const marks = talkingMarksOf(
       answer([
-        { fanRef: '900000000000000001', conversationRef: '810000000000000001', chatters: [chatter('Ivan', 9), chatter('Me', 1, true), chatter('Nikita', 2)] },
+        { fanRef: '900000000000000001', conversationRef: '810000000000000001', chatters: [chatter('Artem', 9), chatter('Me', 1, true), chatter('Egor', 2)] },
         { fanRef: '900000000000000002', conversationRef: null, chatters: [chatter('Me', 1, true)] },
-        { fanRef: '900000000000000003', conversationRef: null, chatters: [chatter('Nikita', 16)] },
+        { fanRef: '900000000000000003', conversationRef: null, chatters: [chatter('Egor', 16)] },
       ]),
       { pageId: 10, accounts },
       NOW,
@@ -203,7 +203,7 @@ describe('«в разговоре»', () => {
         pageId: 10,
         fanRef: '900000000000000001',
         chatKeys: ['fansly-web:700000000000000001:900000000000000001', 'fansly-web:700000000000000009:900000000000000001'],
-        names: ['Nikita', 'Ivan'],
+        names: ['Egor', 'Artem'],
         lastSentAt: new Date(NOW - 2 * 60_000).toISOString(),
       },
     ]);
@@ -213,7 +213,7 @@ describe('«в разговоре»', () => {
     const clock = new FakeClock(NOW);
     const emitted: number[] = [];
     const answers: (InConversationResult | Error)[] = [
-      answer([{ fanRef: '900000000000000001', conversationRef: null, chatters: [chatter('Nikita', 1)] }]),
+      answer([{ fanRef: '900000000000000001', conversationRef: null, chatters: [chatter('Egor', 1)] }]),
       new Error('offline'),
       answer([]),
     ];
@@ -228,7 +228,7 @@ describe('«в разговоре»', () => {
         },
       }),
       enabled: () => true,
-      pages: () => [{ pageLabel: 'ari-1', pageId: 10, accounts: [{ host: 'chatspace', hostAccountId: '74001001' }] }],
+      pages: () => [{ pageLabel: 'model-three-fansly', pageId: 10, accounts: [{ host: 'chatspace', hostAccountId: '74001001' }] }],
       emit: (marks) => emitted.push(marks.marks.length),
     });
     service.tabsChanged();
@@ -258,8 +258,8 @@ describe('«в разговоре»', () => {
     const clock = new FakeClock(NOW);
     const answers: InConversationResult[] = [
       answer([
-        { fanRef: '900000000000000001', conversationRef: null, chatters: [chatter('Nikita', 14)] },
-        { fanRef: '900000000000000002', conversationRef: null, chatters: [chatter('Vanya', 0)] },
+        { fanRef: '900000000000000001', conversationRef: null, chatters: [chatter('Egor', 14)] },
+        { fanRef: '900000000000000002', conversationRef: null, chatters: [chatter('Pasha', 0)] },
       ]),
     ];
     let asked = 0;
@@ -274,7 +274,7 @@ describe('«в разговоре»', () => {
         },
       }),
       enabled: () => true,
-      pages: () => [{ pageLabel: 'ari-1', pageId: 10, accounts: [{ host: 'fansly', hostAccountId: '74001001' }] }],
+      pages: () => [{ pageLabel: 'model-three-fansly', pageId: 10, accounts: [{ host: 'fansly', hostAccountId: '74001001' }] }],
       emit: () => undefined,
     });
     service.tabsChanged();
@@ -283,7 +283,7 @@ describe('«в разговоре»', () => {
     failing = true;
     await clock.advance(2 * 60_000);
     await settle();
-    // Nikita's message is 16 minutes old now: his mark is gone though the hub is not heard; Vanya's stays.
+    // Egor's message is 16 minutes old now: his mark is gone though the hub is not heard; Pasha's stays.
     expect(service.current().marks.map((mark) => mark.fanRef)).toEqual(['900000000000000002']);
 
     // A page the hub never answered: the tabs' presence every few seconds asks nothing more than the 30 s beat.
@@ -291,7 +291,7 @@ describe('«в разговоре»', () => {
       clock,
       hub: () => ({ inConversation: () => ((asked += 1), Promise.reject(new Error('offline'))) }),
       enabled: () => true,
-      pages: () => [{ pageLabel: 'lora-1', pageId: 11, accounts: [] }],
+      pages: () => [{ pageLabel: 'model-two-fansly', pageId: 11, accounts: [] }],
       emit: () => undefined,
     });
     asked = 0;
@@ -309,12 +309,12 @@ describe('«в разговоре»', () => {
     expect(talkingKeyOfHandle('nav.chat.74001001.900000000000000001.810000000000000001')).toBe('acc:74001001:900000000000000001');
     const controller = createTalkingController({
       rpc: {
-        request: () => Promise.resolve({ ok: true, payload: { marks: [{ pageId: 10, fanRef: '900000000000000001', chatKeys: ['fansly-web:74001001:900000000000000001' as const], names: ['Nikita'], lastSentAt: new Date(NOW).toISOString() }] } }),
+        request: () => Promise.resolve({ ok: true, payload: { marks: [{ pageId: 10, fanRef: '900000000000000001', chatKeys: ['fansly-web:74001001:900000000000000001' as const], names: ['Egor'], lastSentAt: new Date(NOW).toISOString() }] } }),
         onEvent: () => () => undefined,
       },
     });
     await settle();
-    expect(controller.mark(talkingKeyOfHandle('nav.chat.74001001.900000000000000001') ?? '')?.names).toEqual(['Nikita']);
+    expect(controller.mark(talkingKeyOfHandle('nav.chat.74001001.900000000000000001') ?? '')?.names).toEqual(['Egor']);
     controller.dispose();
   });
 });

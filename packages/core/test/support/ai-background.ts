@@ -45,7 +45,7 @@ import { WORLD, session as worldSession, uuid } from './world';
 export const TAB = uuid(0xa1);
 export const OTHER_TAB = uuid(0xa2);
 
-export const PERSONA_LABEL = 'Лора · VIP';
+export const PERSONA_LABEL = 'Мия · VIP';
 
 export const CATALOG: PersonaCatalog = {
   personas: [

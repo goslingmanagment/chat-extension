@@ -136,7 +136,7 @@ export function ActionButton({
   readonly variant?: ButtonVariant;
   readonly size?: 'md' | 'sm';
   readonly icon?: IconName;
-  /** After the text: a reminder's «Hi в lora-2 ↗» says it leads out of the tab. */
+  /** After the text: a reminder's «Hi в model-two-fansly-2 ↗» says it leads out of the tab. */
   readonly trailing?: ComponentChildren;
   readonly class?: string;
 }): JSX.Element {

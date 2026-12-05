@@ -90,7 +90,7 @@ function runningOp(n: number, feature: OpView['feature'], fan: string, now: numb
         platform: 'onlyfans',
         platformAccountId: seen.account.platformAccountId ?? '3003',
         pageId: 11,
-        pageLabel: 'loravie-vip',
+        pageLabel: 'miarose-vip',
         bindingRevision: 2,
       },
       chat,
@@ -108,9 +108,9 @@ function runningOp(n: number, feature: OpView['feature'], fan: string, now: numb
 export function workingState(now: number = PAGES_NOW): BackgroundState {
   const hub = DEFAULT_SETTINGS.hub.baseUrl;
   const accounts: SeenAccountFixture[] = [
-    { account: account('1001', '3003', 'loravie_vip', 'LoraVie VIP'), lastSeenAt: iso(now - MIN), openTabs: 1, routeTabs: 1 },
-    { account: account('1002', '3004', 'loravie_free', 'LoraVie Free'), lastSeenAt: iso(now - 3 * HOUR), openTabs: 0 },
-    { account: account('1003', '3005', 'lora_reels', 'Lora Reels'), lastSeenAt: iso(now - 26 * HOUR), openTabs: 0 },
+    { account: account('1001', '3003', 'miarose_vip', 'Mia Rose VIP'), lastSeenAt: iso(now - MIN), openTabs: 1, routeTabs: 1 },
+    { account: account('1002', '3004', 'miarose_free', 'MiaRose Free'), lastSeenAt: iso(now - 3 * HOUR), openTabs: 0 },
+    { account: account('1003', '3005', 'mia_reels', 'Mia Reels'), lastSeenAt: iso(now - 26 * HOUR), openTabs: 0 },
     { account: account('1004', '3006', 'anna_m', 'Anna M'), lastSeenAt: iso(now - 50 * HOUR), openTabs: 0 },
   ];
   const first = accounts[0] as SeenAccountFixture;
@@ -122,10 +122,10 @@ export function workingState(now: number = PAGES_NOW): BackgroundState {
     settings: {
       ...DEFAULT_SETTINGS,
       personas: { scope: { hubOrigin: hub, userId: 7 }, byPageId: {
-          '11': { key: 'lora-vip', definitionId: PERSONA_DEFINITION('lora-vip') },
-          '12': { key: 'lora-free', definitionId: PERSONA_DEFINITION('lora-free') },
-          '13': { key: 'lora-free', definitionId: PERSONA_DEFINITION('lora-free') },
-          '14': { key: 'lora-vip', definitionId: PERSONA_DEFINITION('lora-vip') },
+          '11': { key: 'model-one-vip', definitionId: PERSONA_DEFINITION('model-one-vip') },
+          '12': { key: 'model-one-free', definitionId: PERSONA_DEFINITION('model-one-free') },
+          '13': { key: 'model-one-free', definitionId: PERSONA_DEFINITION('model-one-free') },
+          '14': { key: 'model-one-vip', definitionId: PERSONA_DEFINITION('model-one-vip') },
         },
       },
       onboarding: { checklistDismissed: true, lastSeenVersion: PAGES_VERSION, keysFooter: { shown: 0, dismissed: false } },
@@ -141,7 +141,7 @@ export function workingState(now: number = PAGES_NOW): BackgroundState {
       configRevision: 4,
       minVersion: '0.1.0',
       identity: { userId: 7, username: 'chatter1', role: 'chatter', tokenClient: 'chat-extension' },
-      pages: [page(11, 'loravie-vip', 'LoraVie VIP', '3003'), page(12, 'loravie-free', 'LoraVie Free', '3004'), page(13, 'lora-reels', 'Lora Reels', '3005'), page(14, 'anna-m', 'Anna M', '3006')],
+      pages: [page(11, 'miarose-vip', 'Mia Rose VIP', '3003'), page(12, 'miarose-free', 'MiaRose Free', '3004'), page(13, 'model-one-reels', 'Mia Reels', '3005'), page(14, 'anna-m', 'Anna M', '3006')],
       bindingsByHost: {},
       flags: Object.fromEntries(CLIENT_FEATURE_FLAG_NAMES.map((flag) => [flag, false])),
       limits: {
@@ -162,9 +162,9 @@ export function workingState(now: number = PAGES_NOW): BackgroundState {
     },
     catalog: {
       personas: [
-        { key: 'lora-vip', displayName: 'Лора · VIP', version: 3, definitionId: PERSONA_DEFINITION('lora-vip'), status: 'active' },
-        { key: 'lora-free', displayName: 'Лора · Free', version: 2, definitionId: PERSONA_DEFINITION('lora-free'), status: 'active' },
-        { key: 'lora-old', displayName: 'Лора · старая', version: 1, definitionId: PERSONA_DEFINITION('lora-old'), status: 'archived' },
+        { key: 'model-one-vip', displayName: 'Мия · VIP', version: 3, definitionId: PERSONA_DEFINITION('model-one-vip'), status: 'active' },
+        { key: 'model-one-free', displayName: 'Мия · Free', version: 2, definitionId: PERSONA_DEFINITION('model-one-free'), status: 'active' },
+        { key: 'model-one-old', displayName: 'Мия · старая', version: 1, definitionId: PERSONA_DEFINITION('model-one-old'), status: 'archived' },
       ],
     },
     diagnostics: {
@@ -244,26 +244,26 @@ export function troubledState(now: number = PAGES_NOW): BackgroundState {
 }
 
 /**
- * The owner's own hub (1.3.0): several pages of ONE title — «Lora Vie» on OnlyFans twice and on Fansly once —
+ * The owner's own hub (1.3.0): several pages of ONE title — «Mia Rose» on OnlyFans twice and on Fansly once —
  * and one page on a platform this build has no word for. Only the platform and the hub's page label tell them
  * apart; every list of pages must show both.
  */
 export function sameTitleState(now: number = PAGES_NOW): BackgroundState {
   const state = workingState(now);
   const tags: Readonly<Record<number, { readonly title: string; readonly pageLabel: string; readonly platform: string }>> = {
-    11: { title: 'Lora Vie', pageLabel: 'lora-vip', platform: 'onlyfans' },
-    12: { title: 'Lora Vie', pageLabel: 'lora-free', platform: 'onlyfans' },
-    13: { title: 'Lora Vie', pageLabel: 'lora-fansly', platform: 'fansly' },
-    14: { title: 'Lilly', pageLabel: 'lilly-new', platform: 'somewhere-new' },
+    11: { title: 'Mia Rose', pageLabel: 'model-one-vip', platform: 'onlyfans' },
+    12: { title: 'Mia Rose', pageLabel: 'model-one-free', platform: 'onlyfans' },
+    13: { title: 'Mia Rose', pageLabel: 'model-two-fansly', platform: 'fansly' },
+    14: { title: 'Emma', pageLabel: 'model-four-new', platform: 'somewhere-new' },
   };
   return { ...state, bootstrap: { ...state.bootstrap, pages: state.bootstrap.pages.map((page) => ({ ...page, ...tags[page.pageId] })) } };
 }
 
 /** What the popup must fit into its 360 px: a persona, a page title and a hub page label that are each longer than a row. */
 export const LONG_TITLE = {
-  persona: 'Лора · VIP · вечерняя смена с длинным названием персоны',
-  title: 'Lora Vie — The Official And Only Page Of Lora With A Very Long Title',
-  pageLabel: 'lora-vie-official-and-only-page-with-a-very-long-hub-label-2026',
+  persona: 'Мия · VIP · вечерняя смена с длинным названием персоны',
+  title: 'Mia Rose — The Official And Only Page Of Mia With A Very Long Title',
+  pageLabel: 'model-one-vie-official-and-only-page-with-a-very-long-hub-label-2026',
 } as const;
 
 /** The same shift on a hub whose page has a long title and a long label, with a persona whose name is long too. */

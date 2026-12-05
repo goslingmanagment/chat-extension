@@ -48,7 +48,7 @@ scenario(
           fanRef: STAND_IDS.fans.a1,
           known: true,
           accounts: [{ platform: 'onlyfans', fanRef: STAND_IDS.fans.a1, username: 'stand_fan_1_1', displayName: 'Fan Alder', gone: false, linkedBy: null }],
-          pages: [page('lora-1', false, '❌ПОКА НЕТ ДЕНЕГ❌ alder/canada', 384_000, 0), page(STAND_PAGE, true, '💵Alder/Canada/38', 1_248_000, 32_000)],
+          pages: [page('model-two-fansly', false, '❌ПОКА НЕТ ДЕНЕГ❌ alder/canada', 384_000, 0), page(STAND_PAGE, true, '💵Alder/Canada/38', 1_248_000, 32_000)],
           suggestions: [
             {
               platform: 'onlyfans',
@@ -58,14 +58,14 @@ scenario(
               gone: false,
               reason: 'same_alias',
               shared: 'Alder/Canada/38',
-              sharedOn: 'lora-2',
-              pages: [page('lora-2', false, '💵Alder/Canada/38', 96_000, 12_000, STAND_IDS.fans.a2)],
+              sharedOn: 'model-two-fansly-2',
+              pages: [page('model-two-fansly-2', false, '💵Alder/Canada/38', 96_000, 12_000, STAND_IDS.fans.a2)],
             },
           ],
           facts: [
             { id: 1, kind: 'about', text: 'Живёт в Торонто, работает по ночам', pageLabel: STAND_PAGE, granted: true, conversationRef: STAND_IDS.fans.a1, messageRef: '9001', messageAt: at(30), source: 'ai', author: null, createdAt: at(29), quote: { text: 'toronto 🇨🇦 i work nights at the hospital so i text late lol', from: 'fan', at: at(30), media: false } },
-            { id: 2, kind: 'about', text: 'Любит кошек, у него рыжий кот', pageLabel: 'lora-1', granted: false, conversationRef: STAND_IDS.fans.a1, messageRef: '9002', messageAt: at(200), source: 'ai', author: null, createdAt: at(199) },
-            { id: 3, kind: 'promise', text: 'Видео в красном белье к пятнице', pageLabel: STAND_PAGE, granted: true, conversationRef: STAND_IDS.fans.a1, messageRef: '9003', messageAt: at(5), source: 'chatter', author: 'Nikita', createdAt: at(4), quote: { text: 'the red set is for you, i will send it on friday 😘', from: 'model', at: at(5), media: false } },
+            { id: 2, kind: 'about', text: 'Любит кошек, у него рыжий кот', pageLabel: 'model-two-fansly', granted: false, conversationRef: STAND_IDS.fans.a1, messageRef: '9002', messageAt: at(200), source: 'ai', author: null, createdAt: at(199) },
+            { id: 3, kind: 'promise', text: 'Видео в красном белье к пятнице', pageLabel: STAND_PAGE, granted: true, conversationRef: STAND_IDS.fans.a1, messageRef: '9003', messageAt: at(5), source: 'chatter', author: 'Egor', createdAt: at(4), quote: { text: 'the red set is for you, i will send it on friday 😘', from: 'model', at: at(5), media: false } },
           ],
           customs: [],
           serverNow: new Date().toISOString(),

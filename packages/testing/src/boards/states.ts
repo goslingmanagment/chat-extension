@@ -274,8 +274,8 @@ function newcomersState(ctx: ScenarioCtx, variant: 'a' | 'b' | 'c' | 'd' | 'e'):
 // ── the fan panel ──
 
 const RECAP_SHORT = {
-  ru: 'Хуберт, 18 мес подписки, один из главных покупателей ($12,480). Много путешествует, сейчас в Варшаве. Любит, когда Лора первой рассказывает про свой день, отвечает быстро утром. Покупает сеты после «тизера» в тексте, торг не любит. Вчера купил сет за $25, ждёт продолжения.',
-  en: 'Hubert, 18 months subscribed, one of the top buyers ($12,480). Travels a lot, now in Warsaw. Likes it when Lora tells about her day first and answers fast in the morning. Buys sets after a teaser in the text, dislikes haggling. Bought a $25 set yesterday and waits for more.',
+  ru: 'Хуберт, 18 мес подписки, один из главных покупателей ($12,480). Много путешествует, сейчас в Варшаве. Любит, когда Мия первой рассказывает про свой день, отвечает быстро утром. Покупает сеты после «тизера» в тексте, торг не любит. Вчера купил сет за $25, ждёт продолжения.',
+  en: 'Hubert, 18 months subscribed, one of the top buyers ($12,480). Travels a lot, now in Warsaw. Likes it when Mia tells about her day first and answers fast in the morning. Buys sets after a teaser in the text, dislikes haggling. Bought a $25 set yesterday and waits for more.',
 } as const;
 
 /** 1.20.0 (X47): the hub's profile of the fan by its sections, as the panel draws it beside ChatSpace 0.195's own. */

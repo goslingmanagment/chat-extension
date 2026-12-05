@@ -14,10 +14,10 @@
 // such a fan is only the window's to show. Kept in storage.session, so an event page that unloads neither forgets a
 // follow nor reminds twice. It sends nothing and generates nothing: «Hi» is the person's click.
 //
-// Where the toast stands (the owner, 2026-10-25: «может приходит только в одно окно активное? … у Никиты приходят не
+// Where the toast stands (the owner, 2026-10-25: «может приходит только в одно окно активное? … у Егора приходят не
 // всегда»): in the creator's tab the person looks at (else their last), and also in every other tab on screen — a
 // chatter on another model's tab sees it there, with the model's name, and its «Hi» brings the model's tab forward and
-// greets there (`fansly.greet.handover`). 2026-10-31 (Grisha: «иногда hi в уведомлении переключает на вторую вкладку
+// greets there (`fansly.greet.handover`). 2026-10-31 (a chatter: «иногда hi в уведомлении переключает на вторую вкладку
 // … я теряюсь»): with the page's hub label too, since three pages of one model share her name.
 
 import { type SoundBatch } from '@cg/contracts/sound';
@@ -63,7 +63,7 @@ export interface FanslyGreetReminderDeps {
     readonly tabSessionId: string;
     readonly pageId: number;
     readonly page?: string | null;
-    /** 2026-10-31: the hub's label of the page (`lora-2`): what a toast in another page's tab names it by. */
+    /** 2026-10-31: the hub's label of the page (`model-two-fansly-2`): what a toast in another page's tab names it by. */
     readonly pageLabel?: string | null;
     readonly elsewhere?: readonly { readonly tabSessionId: string; readonly foreign: boolean }[];
   } | null;

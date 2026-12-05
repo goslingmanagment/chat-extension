@@ -243,9 +243,9 @@ export interface OnlineWindowVM {
   /** The hub's list: `loading`, `error` with «Повторить», `empty` — nobody online. */
   readonly view: VmView;
   readonly pageName: string | null;
-  /** The creator's handle where the site has one («@lora»); null — none. */
+  /** The creator's handle where the site has one («@mia»); null — none. */
   readonly creator: string | null;
-  /** «пишут от имени Lora»; null — no persona known. */
+  /** «пишут от имени Mia»; null — no persona known. */
   readonly persona: string | null;
   /** When the list was read: «данные на 19:12». */
   readonly stamp: DataStamp;

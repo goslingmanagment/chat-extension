@@ -589,7 +589,7 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
       openPrompt: (token) => rpc.request('debug.open', { token }).then((answer) => answer.ok && answer.payload.opened),
       copyText: (text) => clipboard.writeText(text).then((result) => result.ok),
       downloadLog: () => downloadLog(),
-      // «Назад в lora-1» (2026-10-31): the site brings that tab forward; one that is gone is said here.
+      // «Назад в model-two-fansly» (2026-10-31): the site brings that tab forward; one that is gone is said here.
       ...(site.greetBack === undefined
         ? {}
         : {
@@ -1242,8 +1242,8 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
       return;
     }
     const action = greetNewcomer(pageId, fanRef);
-    // 2026-10-31 (Grisha: «иногда hi … переключает на вторую вкладку … я теряюсь»): the card in the corner where the
-    // person's eye already is — «Вы во вкладке lora-2», how this Hi goes, «Назад в lora-1».
+    // 2026-10-31 (a chatter: «иногда hi … переключает на вторую вкладку … я теряюсь»): the card in the corner where the
+    // person's eye already is — «Вы во вкладке model-two-fansly-2», how this Hi goes, «Назад в model-two-fansly».
     if (pageLabel !== undefined && from !== undefined) shell.arrive({ pageId, fanRef, pageLabel, from, ...(fan === undefined ? {} : { fan }) });
     tokens.vouched(true);
     const dispatched = journal === null ? client.dispatch(action) : journal.asCommand(() => client.dispatch(action));

@@ -1,5 +1,5 @@
 // A working shift on the Telegram stand (Telegram spec §6.10): the TEST build installed, pointed at the fake hub, the
-// owner's Telegram world switched on there (`telegramWorld`: the page `lora-tg` granted and its own row on, its
+// owner's Telegram world switched on there (`telegramWorld`: the page `model-one-tg` granted and its own row on, its
 // persona in the catalog), a chatter signed in, the page's persona chosen (the bootstrap names it; the extension
 // assigns it itself, else the shift does), Telegram switched on as far as the stand goes — its origin granted, the
 // background registering its script —, and a tab of the stand open in a chat beside an extension page. The same for
@@ -21,7 +21,7 @@ import { openTelegramStand, TELEGRAM_STAND_IDS, telegramStandOrigin } from './te
 export interface TelegramShiftOptions {
   /** The chat the tab opens (its hash); default Jamie's. */
   readonly chat?: string;
-  /** The Telegram account slot of the address (`?account=N`); default none (slot 1, Lora's account). */
+  /** The Telegram account slot of the address (`?account=N`); default none (slot 1, Mia's account). */
   readonly account?: number;
   /** Settings on top of the defaults (the hub address is the fake hub's). */
   readonly settings?: { readonly generation?: Partial<SettingsV1['generation']>; readonly ui?: Partial<SettingsV1['ui']> };

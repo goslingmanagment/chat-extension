@@ -84,8 +84,8 @@ export function startFanslyInboxMark(env: Pick<SiteAppEnv<FanslyPort>, 'rpc' | '
 }
 
 /**
- * The page's hub label in front of the tab's title (2026-10-31; Grisha: «иногда hi в уведомлении переключает на вторую
- * вкладку … я теряюсь»): «lora-2 · Fansly», asked for each account the tab works under — the page bound to it and granted
+ * The page's hub label in front of the tab's title (2026-10-31; a chatter: «иногда hi в уведомлении переключает на вторую
+ * вкладку … я теряюсь»): «model-two-fansly-2 · Fansly», asked for each account the tab works under — the page bound to it and granted
  * to the person; none — Fansly's own title. A refusal is asked again on the next route (signed out, not granted yet, the
  * bootstrap loading), and a sign-in, a sign-out or a new bootstrap asks again at once: the tab outlives the session.
  */
@@ -292,7 +292,7 @@ export function fanslyApp(): HostAppAdapter<FanslyPort, null> {
         await port.request('fansly.online.seen', { pageId, hostAccountId }, { timeoutMs: 30_000 }).catch(() => undefined);
       },
     }),
-    // 2026-10-31: «Назад в lora-1» — the background brings the tab the handed-over Hi came from forward again.
+    // 2026-10-31: «Назад в model-two-fansly» — the background brings the tab the handed-over Hi came from forward again.
     greetBack: async (rpc, from) => {
       const port = rpc as unknown as { request(type: string, payload: unknown): Promise<{ readonly ok: boolean; readonly payload?: unknown }> };
       const answer = await port.request('fansly.greet.back', { from }).catch(() => null);

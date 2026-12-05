@@ -20,7 +20,7 @@
 // transport needs on top — `CLIENT_FLAG_REQUIREMENTS`).
 //
 // Telegram (docs/specs/2026-10-27-telegram-site.md §5, hub #909 at 52e09102): a
-// page of Lora's Telegram account, `lora-tg`, bound by the account's user id. It
+// page of Mia's Telegram account, `model-one-tg`, bound by the account's user id. It
 // has `insertion`, and `drafts` and `coach` behind `telegram-ai-v1`, and nothing
 // else (`TELEGRAM_FEATURE_NEEDS`); it reads its own row alone, like a Fansly page;
 // its bootstrap entry names the persona it is meant for. No chatter is granted it
@@ -65,22 +65,22 @@ export interface FakePage {
   readonly defaultPersonaKey?: string;
 }
 
-/** The Telegram persona of Lora (Telegram spec §7): the page `lora-tg` names it as its default. */
-export const TELEGRAM_PERSONA = { key: 'lora-telegram', displayName: 'Лора · Telegram', definitionId: 'pdef_loratelegram00001' } as const;
+/** The Telegram persona of Mia (Telegram spec §7): the page `model-one-tg` names it as its default. */
+export const TELEGRAM_PERSONA = { key: 'model-one-telegram', displayName: 'Мия · Telegram', definitionId: 'pdef_loratelegram00001' } as const;
 
 /**
- * The page of Lora's Telegram account (Telegram spec §5.5): its account id is the Telegram user id the stand's slot 1
+ * The page of Mia's Telegram account (Telegram spec §5.5): its account id is the Telegram user id the stand's slot 1
  * holds (packages/testing/fixture-telegram/src/protocol.ts `TELEGRAM_STAND_IDS.account`).
  */
 export const TELEGRAM_PAGE: FakePage = {
   pageId: 14,
-  pageLabel: 'lora-tg',
-  title: 'Лора · Telegram',
+  pageLabel: 'model-one-tg',
+  title: 'Мия · Telegram',
   platform: 'telegram',
   platformAccountId: '7700100200',
   bindingRevision: 1,
-  modelSlug: 'lora',
-  modelName: 'Lora',
+  modelSlug: 'mia',
+  modelName: 'Mia',
   defaultPersonaKey: TELEGRAM_PERSONA.key,
 };
 
@@ -260,7 +260,7 @@ export function fanslyPageFlags(flags: Readonly<Partial<Record<ClientFeatureFlag
 export const TELEGRAM_PAGE_FLAGS: readonly ClientFeatureFlag[] = CLIENT_FEATURE_FLAG_NAMES.filter((flag) => featureNeedsOn(flag, 'telegram') !== undefined);
 
 /**
- * An owner change of the Telegram page's own row (`chatExtensionFeatures["lora-tg"]`): as on Fansly, the only way to
+ * An owner change of the Telegram page's own row (`chatExtensionFeatures["model-one-tg"]`): as on Fansly, the only way to
  * switch it on (the `"*"` row never reaches it). Without `flags`, every switch the page has (drafts, coach, insertion), on.
  */
 export function telegramPageFlags(flags: Readonly<Partial<Record<ClientFeatureFlag, boolean>>> = Object.fromEntries(TELEGRAM_PAGE_FLAGS.map((flag) => [flag, true]))): Pick<FakeHubConfigPatch, 'pageFlags'> {
@@ -268,7 +268,7 @@ export function telegramPageFlags(flags: Readonly<Partial<Record<ClientFeatureFl
 }
 
 /**
- * The owner's changes that put Lora's Telegram into a run (Telegram spec §9.1), as commands of the control API: the
+ * The owner's changes that put Mia's Telegram into a run (Telegram spec §9.1), as commands of the control API: the
  * page's own row switched on, the Telegram persona in the catalog, and the page granted to the chatter beside every
  * other page (`grantPages` replaces a chatter's list).
  */

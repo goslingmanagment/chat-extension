@@ -358,14 +358,14 @@ describe('[host:fansly] «Заметки»: the controller', () => {
   it('audit №13: a name changed elsewhere is shown, and the next Enter writes the typed one over it', async () => {
     const w = await opened();
     w.port.name.mockResolvedValueOnce({ ok: false, error: { code: 'CG-NOTE-WRITE', detail: 'changed' }, latest: { noteId: '5', name: 'Шура' } } as never);
-    w.notes.dispatch({ type: 'name-input', value: 'Саша' });
+    w.notes.dispatch({ type: 'name-input', value: 'Вика' });
     w.notes.dispatch({ type: 'name-commit' });
     await w.settle();
-    expect(w.notes.panel().name).toMatchObject({ value: 'Саша', status: 'error', changed: { latest: 'Шура' } });
+    expect(w.notes.panel().name).toMatchObject({ value: 'Вика', status: 'error', changed: { latest: 'Шура' } });
     w.notes.dispatch({ type: 'name-commit' });
     await w.settle();
-    expect(w.port.name).toHaveBeenLastCalledWith({ accountId: '7', fanId: '91' }, 'Саша', { noteId: '5', name: 'Шура' });
-    expect(w.notes.panel().name).toMatchObject({ value: 'Саша', status: 'saved' });
+    expect(w.port.name).toHaveBeenLastCalledWith({ accountId: '7', fanId: '91' }, 'Вика', { noteId: '5', name: 'Шура' });
+    expect(w.notes.panel().name).toMatchObject({ value: 'Вика', status: 'saved' });
   });
 
   it('[2026-11-16] a questionnaire write names a fan who has no name for oneself in the team\'s «Имя/Страна/Возраст»; the name it gave grows with it; another name stays; «Отменить» puts the one before back', async () => {
@@ -373,7 +373,7 @@ describe('[host:fansly] «Заметки»: the controller', () => {
     // a field written never touches it.
     const named = await opened();
     named.notes.dispatch({ type: 'field-open', label: 'Имя' });
-    named.notes.dispatch({ type: 'field-input', value: 'Саша' });
+    named.notes.dispatch({ type: 'field-input', value: 'Вика' });
     named.notes.dispatch({ type: 'field-save' });
     await named.settle();
     expect(named.port.edit).toHaveBeenCalledTimes(1);
@@ -446,7 +446,7 @@ describe('[host:fansly] «Заметки»: the controller', () => {
 
   it('[2026-11-16] the name a questionnaire gives, as the team writes them (hub prod)', () => {
     const name = (text: string): string | null => noteFormName(parseNoteForm(text));
-    expect(name('Имя: Anton\nЛокация: Германия (10.2026)\nВозраст: 26')).toBe('Anton/Germany/26');
+    expect(name('Имя: Lukas\nЛокация: Германия (10.2026)\nВозраст: 26')).toBe('Lukas/Germany/26');
     expect(name('Имя: Денис\nЛокация: Россия (10.2026)\nВозраст: 33')).toBe('Денис/Russia/33');
     expect(name('Имя: Blasko\nЛокация: Остин, Техас, США (11.2026)')).toBe('Blasko/US');
     expect(name('Имя: Dan\nЛокация: Остин, Техас (10.2026)\nВозраст: 38')).toBe('Dan/US/38');

@@ -320,8 +320,8 @@ export const SCHEMA_FIXTURES: readonly SchemaFixture[] = [
   fixture(
     'GenerationIdentity',
     C.GenerationIdentitySchema,
-    [{ target, feature: 'reply', personaKey: 'lora', personaDefinitionId: 'pdef_0123456789abcdef', operationId: uuid(2), clientRequestId: uuid(2), tabSessionId: uuid(4), requestDigest: DIGEST }],
-    [{ target, feature: 'help', personaKey: 'lora', personaDefinitionId: 'pdef_0123456789abcdef', operationId: uuid(2), clientRequestId: uuid(2), tabSessionId: uuid(4), requestDigest: DIGEST }],
+    [{ target, feature: 'reply', personaKey: 'mia', personaDefinitionId: 'pdef_0123456789abcdef', operationId: uuid(2), clientRequestId: uuid(2), tabSessionId: uuid(4), requestDigest: DIGEST }],
+    [{ target, feature: 'help', personaKey: 'mia', personaDefinitionId: 'pdef_0123456789abcdef', operationId: uuid(2), clientRequestId: uuid(2), tabSessionId: uuid(4), requestDigest: DIGEST }],
   ),
   fixture('HostIdentity', C.HostIdentitySchema, [hostIdentity, { ...hostIdentity, chat: null, composerInstanceId: null }], [{ ...hostIdentity, routeEpoch: -1 }]),
   fixture('DraftProvenance', C.DraftProvenanceSchema, ['our-insert'], ['ours']),
@@ -363,7 +363,7 @@ export const SCHEMA_FIXTURES: readonly SchemaFixture[] = [
   fixture('ToneId', C.ToneIdSchema, ['chime', 'blip'], ['beep']),
   fixture('HostAccountKey', C.HostAccountKeySchema, ['chatspace:1001', 'fansly-web:7007'], ['1001', 'onlymonster:1001', 'chatspace:01']),
   fixture('PersonaScope', C.PersonaScopeSchema, [{ hubOrigin: HUB, userId: 7 }], [{ hubOrigin: HUB }, { hubOrigin: 'hub', userId: 7 }]),
-  fixture('PersonaAssignment', C.PersonaAssignmentSchema, [{ key: 'lora', definitionId: 'pdef_0123456789abcdef' }], [{ key: '', definitionId: 'pdef_0123456789abcdef' }]),
+  fixture('PersonaAssignment', C.PersonaAssignmentSchema, [{ key: 'mia', definitionId: 'pdef_0123456789abcdef' }], [{ key: '', definitionId: 'pdef_0123456789abcdef' }]),
   fixture(
     'SettingsV1',
     C.SettingsV1Schema,
@@ -373,7 +373,7 @@ export const SCHEMA_FIXTURES: readonly SchemaFixture[] = [
       { ...C.DEFAULT_SETTINGS, sound: { ...C.DEFAULT_SETTINGS.sound, volume: 7 } },
       { ...C.DEFAULT_SETTINGS, generation: { ...C.DEFAULT_SETTINGS.generation, windows: { quick: 100, ping: 100, improve: 25, deep: 3001 } } },
       { ...C.DEFAULT_SETTINGS, accounts: { labels: { [`chatspace:${IDS.acc}`]: repeat('x', 61) } } },
-      { ...C.DEFAULT_SETTINGS, personas: { scope: null, byPageId: { '0': { key: 'lora', definitionId: 'pdef_0123456789abcdef' } } } },
+      { ...C.DEFAULT_SETTINGS, personas: { scope: null, byPageId: { '0': { key: 'mia', definitionId: 'pdef_0123456789abcdef' } } } },
       // Per-account settings are keyed by host and account: a bare id could be any host's.
       { ...C.DEFAULT_SETTINGS, accounts: { labels: { [IDS.acc]: 'Main model' } } },
       { ...C.DEFAULT_SETTINGS, sound: { ...C.DEFAULT_SETTINGS.sound, mutedAccounts: [IDS.acc] } },

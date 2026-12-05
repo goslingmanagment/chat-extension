@@ -7,15 +7,16 @@
 // project is archived and the agency-wide file holds every key it had.)
 //
 // Only the release's own variables are taken (config.ts `ENV`); no value is
-// ever printed — `loadReleaseEnv` reports names and files only. The server
-// address and folder are no secret and have defaults (config.ts).
+// ever printed — `loadReleaseEnv` reports names and files only. The server's
+// address and folder have no default: this repository is public, so only the
+// env file names them (CG_RELEASE_SSH, CG_RELEASE_REMOTE_DIR).
 //
 // The 1Password item of the AMO website login is not the API keys (docs/release.md).
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DEFAULT_REMOTE_DIR, DEFAULT_SSH, ENV } from './config.ts';
+import { ENV } from './config.ts';
 
 /** The variables an env file may hand the release. */
 export const FILE_VARIABLES: readonly string[] = [ENV.amoKey, ENV.amoSecret, ENV.telegramToken, ENV.telegramChannel, ENV.telegramPreview, ENV.ssh, ENV.remoteDir];
@@ -55,8 +56,6 @@ export function loadReleaseEnv(base: Readonly<Record<string, string | undefined>
     env[name] = from.values.get(name);
     loaded.push({ name, file: from.file });
   }
-  if ((env[ENV.ssh] ?? '') === '') env[ENV.ssh] = DEFAULT_SSH;
-  if ((env[ENV.remoteDir] ?? '') === '') env[ENV.remoteDir] = DEFAULT_REMOTE_DIR;
   return { env, loaded };
 }
 

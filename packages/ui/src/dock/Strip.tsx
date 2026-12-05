@@ -252,7 +252,7 @@ export function Strip({ vm, onRefused }: StripProps): JSX.Element {
 
   const chipButton = (chip: ChipVM): JSX.Element => {
     const name = nameOf(chip);
-    // Reply's hint names whose voice the answer is in, as the Fansly extension's did («Ответ от имени „Lora“»): on
+    // Reply's hint names whose voice the answer is in, as the Fansly extension's did («Ответ от имени „Mia“»): on
     // a narrow composer it is the one place the persona is seen.
     const hint = chip.group === LEAD && vm.persona !== null ? t('dock.hint.replyAs', { persona: vm.persona.label }) : i18n.text(chip.hint);
     const off = whyOff(chip);

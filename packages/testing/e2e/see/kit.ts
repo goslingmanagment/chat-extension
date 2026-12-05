@@ -62,7 +62,7 @@ export function lap(label: string): void {
  */
 export const SEE_AI_TEXTS: Readonly<Record<string, string>> = {
   'fast-reply': 'good morning, my traveler ☀️ how was the flight? [NEXT] I just woke up and saw your messages… you made me smile before my coffee 🙈 [NEXT] the set is still waiting for you 😏 want me to send it now, or do you want to guess what’s inside first?',
-  'hi-greeting': 'hey you 👋 so glad you’re here! tell me one thing about your day [VARIANT] welcome, handsome ☺️ I was hoping you’d come by. what brought you to me? [VARIANT] hi! I’m Lora 💛 I read every message myself, so say hi back',
+  'hi-greeting': 'hey you 👋 so glad you’re here! tell me one thing about your day [VARIANT] welcome, handsome ☺️ I was hoping you’d come by. what brought you to me? [VARIANT] hi! I’m Mia 💛 I read every message myself, so say hi back',
   'improve-draft': 'I missed you so much today 🥺 tell me everything, how was the flight?',
   ping: 'still thinking about what you said yesterday… are you around? 😌',
   'fan-summary': '## Who he is\nHubert, 34, flies a lot for work. Answers in the evening, Warsaw time.\n\n## What he bought\n- the «Morning» set for $25, yesterday\n- two paid messages at $12 last week\n\n## What he answers to\n- questions about trips and coffee\n- short messages, no pressure\n\n## What to avoid\n- long texts and discounts in the first message',
@@ -73,7 +73,7 @@ export const SEE_AI_TEXTS: Readonly<Record<string, string>> = {
 };
 
 /**
- * The model's texts on Lora's Telegram (`--site telegram`, Telegram spec §7): Reply warm and flirty, never selling; Fix
+ * The model's texts on Mia's Telegram (`--site telegram`, Telegram spec §7): Reply warm and flirty, never selling; Fix
  * the chatter's own draft with its wallet kept character for character (`telegram-fix` changes it on purpose); Coach
  * advising, the sale left to the chatter.
  */
@@ -182,7 +182,7 @@ export interface See<S extends SeeSite = Site> {
   type(text: string): Promise<void>;
   /** ChatSpace, Telegram: the focus off the message field (on the chat's header), so our single-key hotkeys reach us. */
   leaveField(): Promise<void>;
-  /** ChatSpace: opens another chat of account a (`s.ids.fans.a2`); `newTab` — in a new ChatSpace tab. Telegram: as a click on its row (`s.tg.chats.sasha`). */
+  /** ChatSpace: opens another chat of account a (`s.ids.fans.a2`); `newTab` — in a new ChatSpace tab. Telegram: as a click on its row (`s.tg.chats.vika`). */
   openChat(fanId: string, newTab?: boolean): Promise<void>;
   /** The Telegram stand's ids (its chats, its accounts); its page's own API is `s.h.callTelegram`. */
   readonly tg: typeof TELEGRAM_STAND_IDS;

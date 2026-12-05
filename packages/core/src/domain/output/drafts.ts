@@ -17,7 +17,7 @@
 // A window's text (`whole`: «Онлайн», «Очереди», «Рассылка») is one message:
 // its parts are joined by a line break, never cut to the first one. The hub
 // lets the model split a Ping «if natural», and its question often sits in
-// the second part (Nikita, 2026-11-08: the window's Ping had none).
+// the second part (a chatter, 2026-11-08: the window's Ping had none).
 
 import { type CgCode } from '@cg/contracts/errors';
 import { PART_LIMITS } from '@cg/contracts/limits';

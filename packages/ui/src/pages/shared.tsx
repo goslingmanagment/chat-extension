@@ -264,7 +264,7 @@ export function Columns({ main, aside, even }: { readonly main: ComponentChildre
 }
 
 /**
- * «OnlyFans · lora-vip»: what tells a hub page from another of the same title (1.3.0, `PageTagVM`). The platform's
+ * «OnlyFans · model-one-vip»: what tells a hub page from another of the same title (1.3.0, `PageTagVM`). The platform's
  * name is the site's phrase the controller put in (1.15.0); a token no site names is printed as it is (an open
  * token of the hub).
  */
@@ -272,7 +272,7 @@ export function pageTagText(tag: PageTagVM): string {
   return `${tag.platformName ?? tag.platform} · ${tag.pageLabel}`;
 }
 
-/** A page's title with its tag in one string, for a label or a sentence: «Lora Vie (OnlyFans · lora-vip)». */
+/** A page's title with its tag in one string, for a label or a sentence: «Mia Rose (OnlyFans · model-one-vip)». */
 export function pageNameWithTag(pageName: string, tag: PageTagVM | null | undefined): string {
   return tag === null || tag === undefined ? pageName : `${pageName} (${pageTagText(tag)})`;
 }

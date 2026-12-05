@@ -156,7 +156,7 @@ describe('[LG-003] secrets never reach a sink', () => {
     h.logger.info('bg.x', 'm', {
       fields: {
         items: ['hey babe how are you'],
-        account: 'Lora Real Name',
+        account: 'Mira Real Name',
         fan: { name: 'Jess' },
         chat: 'fan wrote hello',
         result: 'Hey babe, model output here',
@@ -168,7 +168,7 @@ describe('[LG-003] secrets never reach a sink', () => {
         format: 'free text here',
         error: 'model said: hi babe',
         reason: 'привет',
-        byChat: { 'Alice Smith': 3, Алиса: 4, '518588958': 5 },
+        byChat: { 'Alice Smith': 3, Вера: 4, '600000002': 5 },
       },
     });
     const fields = h.sunk[0]?.fields ?? {};
@@ -187,7 +187,7 @@ describe('[LG-003] secrets never reach a sink', () => {
       error: '[text len=19]',
       reason: '[text len=6]',
       // An integer-like key comes first in an object, so the marks count from 1.
-      byChat: { '518588958': 5, '[key#1]': 3, '[key#2]': 4 },
+      byChat: { '600000002': 5, '[key#1]': 3, '[key#2]': 4 },
     });
     for (const name of ['chat', 'items', 'account', 'paid', 'resource', 'barcode', 'name', 'result', 'from', 'to', 'detail', 'format_text']) {
       expect(isAllowedStringField(name, null)).toBe(false);

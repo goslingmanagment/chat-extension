@@ -7,7 +7,7 @@ import { FEED_POLL_BACKOFF_MS, pollAccount, startChatSpaceFeedPoll } from '@cg/c
 import { describe, expect, it } from 'vitest';
 
 const lent = (over: Partial<OnlyfansPollResult> = {}): OnlyfansPollResult => ({
-  pageLabel: 'lora-of', granted: true, holder: 'tab', nextAt: '2026-11-01T00:10:00.000Z',
+  pageLabel: 'model-one', granted: true, holder: 'tab', nextAt: '2026-11-01T00:10:00.000Z',
   cursors: { subscribers: null, ledger: null }, maxPages: 5, serverNow: '2026-11-01T00:00:00.000Z', ...over,
 });
 

@@ -19,14 +19,14 @@
 ## Pinia-сторы (id → действия)
 _pc_query (кэш запросов Pinia Colada, Map), _pc_mutation, chatTabEntries, chats {chatsById; getChat,isFanOnline,isFanTyping,upsertChats,removeChats,updateOnlineStatuses}, accounts, tabEntries, badgeCounters, chatList {markChatAsRead,markAllChatsAsRead,markChatAsUnread,removeChatFromList,reconcileChatListTabs}, listLabels, chatMessages, ofComposerReply {setReplyTarget,...}, pendingMessages {enqueue,cancel,resend,confirmEchoedMessage,...}, inboxes, mimic {sessionStates; markChatHandled, releaseChatManually}, notifications, notificationList, chatTimers, followUpQueueSync, messageTranslator, postPreview, sidePanel, pinnedChats, chatGallery, collectionsDialog, ofComposerInsert {payloadsByChatKey, copiedMessage; setInsertPayload,clearInsertPayload,getInsertPayload}, messageTemplates, composerTranslator, followUpSettings, campaignCreate, templateEdit.
 
-## Ключи кэша Pinia Colada (пример для аккаунта 36408)
+## Ключи кэша Pinia Colada (пример для аккаунта 1001)
 ["userPermissions"] array(179), ["accounts"], ["fansMap",acc] {fanId: Fan}, ["badgeCountersMap"], ["fanInboxLinks",acc], ["translator",...], ["onlyfansLists",acc,"chat",""], ["telegramV2Lists",acc], ["listLabels",acc], ["chatCounts",acc] {pinned,priority,unread,withTips}, ["chatList",acc,"all"] infinite {items,hasMore,nextOffset}, ["onlyfansBuyingPowers"] {fanId:int}, ["onlyfansLastPayments",acc] {fanId: iso}, ["inboxes",acc], ["fanInsights",acc] {fanId:{temperature,reach,focus}}, ["mimicChats"], ["mimicSettings"] {isActive}, ["chatMessages",acc,fanId] infinite {items,hasMore,cursor}, ["chatMessagesSearch",...], ["fanStatus",acc,fan], ["ofUnsentMessages",acc,fan], ["ofMessageSendersMap",acc] {messageId:{userId,origin,unsentByUserId}}, ["ofOrgUsersMap"], ["accountSettings",acc], ["aiSettings",platformAccId], ["suggestionsToolbar",acc] {suggestions_enabled,replies[{id,name}],auto_generate_reply}, ["followUpQueue",acc,fan], ["vault-files",...], ["vault-folders",...], ["vault-tags",acc], ["ofStories",...], ["chatMedia",acc,fan], ["postPreview",...], ["taggableCreators",...].
 
 ## Формы данных
 - Message: {id, text(HTML: входящие `<p>…</p>`, исходящие с `<br />`), createdAt, platformSenderId, isOutgoing, platform:"onlyfans", platformMetadata:{isTip,tipText,gifUrl,giphyId,replyToMessage,mediaItems,audioItems,storyImageUrl,tags,taggedCreators,mediaCount,isFree,isOpened,isNew,isMediaReady,price,lockedMediaCounts,isLockedText,isLiked,isPinned,canBePinned,canReport,cancelSeconds,cancelSecondsAsOf,isFromQueue,queueId,isUnsent}}.
 - Chat (chatsById / chatList item): {id, platformFanId, lastMessage: Message, unreadMessagesCount, isMuted}.
 - Fan: {id,name,customName,username,avatarUrl,avatarThumbnailUrl,lastSeen,isRestricted,canReceiveMessages,isExpired,isVerified,note,isMuted,totalSpent,subscribedAt,isSubscribed,isSubscribedByAccount,isRebillOn,subscriptionExpiresAt,subscriptionPrice,listMembership{listId:{hasUser,canAddUser,cannotAddUserReason,name,isSystem}}}.
-- GET /api/v0/accounts → {items:[{id, platform_account_id, platform:"onlyfans"|"fansly", name, username, avatar, custom_label, note, subscribe_price, expires_on, timezone}]} — в организации 3 аккаунта: 2 OnlyFans (36408 loravievip, 36409 loravie) + 1 Fansly (24520); UI ChatSpace показывает только OnlyFans.
+- GET /api/v0/accounts → {items:[{id, platform_account_id, platform:"onlyfans"|"fansly", name, username, avatar, custom_label, note, subscribe_price, expires_on, timezone}]} — в организации 3 аккаунта: 2 OnlyFans (1001 miarosevip, 1002 miarose) + 1 Fansly (24520); UI ChatSpace показывает только OnlyFans.
 
 ## WebSocket wss://onlymonster.ai/api/chat-space/ws (uWebSockets за Cloudflare)
 - Клиент → {"action":"auth","token":JWT}; {"action":"subscribe_account","token":JWT,"account":{"account_id","platform":"onlyfans","platform_account_id"}}; в логах повторное `authenticated` примерно раз в 5 минут — по коду это переподключения, периодического re-auth нет.
@@ -46,9 +46,9 @@ _pc_query (кэш запросов Pinia Colada, Map), _pc_mutation, chatTabEntr
 - AI Suggestions: системные ответы на движке OM; кастомные — через AI Gateway (только OpenRouter, reasoning всегда выключен), промпт с переменными {chatHistory}, {lastFanMessage}; Auto-Generate при открытии чата (тратит кредиты).
 - Публичный API: https://omapi.onlymonster.ai, заголовок x-om-auth-token, 25 rps на организацию, 15 rps на эндпоинт, 1 rps на платформенный аккаунт для чатов; есть GET/POST сообщений, транзакции, подписки, чарджбэки, vault, members, tracking links. Вебхуки: chat.message (обе стороны), chat.message_sent/error (только для отправок через API), fans.ppv.purchased, fans.tip.received, fans.subscription.new_subscriber, message guard, vault.
 
-## Проверка прочтения (2026-10-02, тестовый чат владельца 36408/518588958)
-- `DELETE /api/v0/accounts/36408/platforms/onlyfans/chats/518588958/mark-as-read` (= «пометить непрочитанным») → в свежем списке (`GET …/chats?query=loravie&force=true`) `unread_messages_count: 1`.
-- Полная загрузка страницы чата в ChatSpace → два `GET …/chats/518588958/messages?limit=10[&cursor=…]`, других запросов к этому чату нет → через 12 c `unread_messages_count: 0`.
+## Проверка прочтения (2026-10-02, тестовый чат владельца `$CHATSPACE_TEST_ACCOUNT`/`$CHATSPACE_TEST_CHAT`)
+- `DELETE /api/v0/accounts/$CHATSPACE_TEST_ACCOUNT/platforms/onlyfans/chats/$CHATSPACE_TEST_CHAT/mark-as-read` (= «пометить непрочитанным») → в свежем списке (`GET …/chats?query=miarose&force=true`) `unread_messages_count: 1`.
+- Полная загрузка страницы чата в ChatSpace → два `GET …/chats/$CHATSPACE_TEST_CHAT/messages?limit=10[&cursor=…]`, других запросов к этому чату нет → через 12 c `unread_messages_count: 0`.
 - Вывод: загрузка истории в ChatSpace отмечает чат прочитанным на OnlyFans (как GET сообщений в OFAPI). Расширению нельзя грузить историю чатов, которые человек не открывал.
 
 ## Мост поля ввода

@@ -44,7 +44,7 @@ const fan = (n: number): string => String(800000000000000000n + BigInt(n));
 const group = (n: number): string => String(900000000000000000n + BigInt(n));
 const minutesAgo = (m: number): string => new Date(NOW - m * 60_000).toISOString();
 
-const account = (id: string): HostAccount => ({ host: 'fansly-web', hostAccountId: id, platform: 'fansly', platformAccountId: id, username: 'lora_vie', displayName: 'Lora' });
+const account = (id: string): HostAccount => ({ host: 'fansly-web', hostAccountId: id, platform: 'fansly', platformAccountId: id, username: 'mia_vie', displayName: 'Mia' });
 const bindingOf = (id: string): HubBinding => ({
   hubOrigin: 'https://hub.example.test',
   principalId: 7,
@@ -54,7 +54,7 @@ const bindingOf = (id: string): HubBinding => ({
   platform: 'fansly',
   platformAccountId: id,
   pageId: PAGE_ID,
-  pageLabel: 'lora-fansly',
+  pageLabel: 'model-two-fansly',
   bindingRevision: 1,
 });
 
@@ -656,18 +656,18 @@ describe('[host:fansly] «Новые» on Fansly: the card’s greeting (R20 P10
     const first = w.generate(1);
     await settle();
     // Another persona meanwhile (the same page): the result is not this card's.
-    w.context.set({ ...readyState(), persona: { key: 'p2', definitionId: 9, label: 'Lora · VIP' } as unknown as PageContextState['persona'] });
+    w.context.set({ ...readyState(), persona: { key: 'p2', definitionId: 9, label: 'Mia · VIP' } as unknown as PageContextState['persona'] });
     w.tab.done(uuid(0xc1), ['Hey!']);
     expect(await first).toMatchObject({ ok: false, code: 'CG-CONTEXT-CHANGED' });
     expect(w.greeting()?.text).toBe('');
     // The owner edited the persona meanwhile (its key stays, the choice followed): the same persona — the result is taken.
     const edited = greetingWorld();
-    const lora = (definitionId: string) => ({ ...readyState(), persona: { key: 'lora', definitionId, label: 'Lora' } as PageContextState['persona'] });
-    edited.context.set(lora('pdef_0000000000000001'));
+    const mia = (definitionId: string) => ({ ...readyState(), persona: { key: 'mia', definitionId, label: 'Mia' } as PageContextState['persona'] });
+    edited.context.set(mia('pdef_0000000000000001'));
     await edited.open();
     const kept = edited.generate(1);
     await settle();
-    edited.context.set(lora('pdef_0000000000000002'));
+    edited.context.set(mia('pdef_0000000000000002'));
     edited.tab.done(uuid(0xc1), ['Hey!']);
     expect(await kept).toMatchObject({ ok: true });
     expect(edited.greeting()?.text).toBe('Hey!');

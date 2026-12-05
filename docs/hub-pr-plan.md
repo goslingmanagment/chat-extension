@@ -327,7 +327,7 @@ H-0 → H-1a → H-1b → H-2a → H-2b → H-3 → (живой вход в Fire
    | `chatExtensionEnabled` | boolean | `false` | мастер-выключатель |
    | `chatExtensionFeatures` | string JSON | `"{}"` | `{"*": {flag: bool}, "<pageLabel>": {…}}`; строка страницы важнее `"*"`; неизвестные флаги игнорируются |
    | `chatExtensionMinVersion` | string | `"0.0.0"` | semver |
-   | `chatExtensionHostBindings` | string JSON | `"{}"` | `{"onlymonster:36408": "lora-vip-of"}` |
+   | `chatExtensionHostBindings` | string JSON | `"{}"` | `{"onlymonster:1001": "model-one-vip"}` |
    | `chatExtensionPreviewSendReceiptProfiles` | string JSON | `"[]"` | массив `clientReceiptProfileSchema` |
 
 2. **Проверка при записи** (`validateConfigOverride` в `packages/shared`): битый JSON и неверный semver **отвергаются**, а не подрезаются. При чтении — тоже защита: битое значение → всё выключено и запись в журнал ошибок.
@@ -868,7 +868,7 @@ export const clientBootstrapResponseSchema = z.object({
     tokenClient: clientOpenToken.nullable(), // "chat-extension" у узкого токена (H-3); null = полный
   }),
   pages: z.array(clientBootstrapPageSchema),
-  bindingsByHost: z.record(z.string().min(1).max(128), intId), // "onlymonster:36408" → pageId
+  bindingsByHost: z.record(z.string().min(1).max(128), intId), // "onlymonster:1001" → pageId
   flags: z.record(clientOpenToken, z.boolean()),
   limits: clientBootstrapLimitsSchema,
   capabilities: z.array(clientOpenToken).max(64),
@@ -1556,8 +1556,8 @@ export type ClientTokenProfile = keyof typeof CLIENT_TOKEN_PROFILES;
     - Слияние в `main` образ не публикует: образ собирается на сервере при ручной выкладке.
     - Но выкладки Sync Engine идут часто, и любое слитое изменение уезжает с ближайшей.
     - Отсюда правило «каждый PR инертен при слиянии».
-21. **Тестовый чат.** Фан 518588958 в аккаунте OM 36408 — это собственная страница агентства `lora-of` (id 8) в роли фана. Код хаба особо обрабатывает ссылки, равные собственному внешнему id страницы (`ofapi-ppv-ref-repair.ts:133-146`). Привязка никогда не должна сопоставлять фана со страницей.
-22. **Привязка OM.** Со стороны хаба сверено: страница 8 `lora-of` → 518588958 (loravie), страница 9 `lora-vip-of` → 514788334 (loravievip); `metadata.onlyfansUserId` совпадает. Осталось один раз посмотреть `platform_account_id` аккаунтов OM 36408/36409 в кэше `["accounts"]` в dev-профиле Firefox. Ожидание: 36408 → 514788334, 36409 → 518588958.
+21. **Тестовый чат.** Фан `$CHATSPACE_TEST_CHAT` в аккаунте OM `$CHATSPACE_TEST_ACCOUNT` — это собственная страница агентства `model-one` (id 8) в роли фана. Код хаба особо обрабатывает ссылки, равные собственному внешнему id страницы (`ofapi-ppv-ref-repair.ts:133-146`). Привязка никогда не должна сопоставлять фана со страницей.
+22. **Привязка OM.** Со стороны хаба сверено: страница 8 `model-one` → 3003 (miarose), страница 9 `model-one-vip` → 3004 (miarosevip); `metadata.onlyfansUserId` совпадает. Осталось один раз посмотреть `platform_account_id` аккаунтов OM 1001/1002 в кэше `["accounts"]` в dev-профиле Firefox. Ожидание: 1001 → 3004, 1002 → 3003.
 
 ---
 
@@ -1620,13 +1620,13 @@ export type ClientTokenProfile = keyof typeof CLIENT_TOKEN_PROFILES;
 **Что нужно для выкладки.**
 1. «Да» владельца на пачку.
 2. Чистый checkout, совпадающий с актуальным `origin/main`. Проверить вручную: защита от устаревшего checkout (#255) ещё не слита.
-3. `scripts/deploy-production.sh root@45.8.230.111 --verify-url https://gosling-agency.ru`. Миграции идут при старте. Автоматический откат — только если схема не менялась. Миграции из пачки должны быть в `ROLLBACK_COMPATIBLE_MIGRATIONS`.
+3. `scripts/deploy-production.sh root@203.0.113.10 --verify-url https://gosling-agency.ru`. Миграции идут при старте. Автоматический откат — только если схема не менялась. Миграции из пачки должны быть в `ROLLBACK_COMPATIBLE_MIGRATIONS`.
 4. После выкладки проверить:
    - `/api/v1/health`: новый `contractHash`, `compatibleClientSdks` содержит `b95b765c…`, `capabilities` не изменились;
    - тестовым токеном — bootstrap (всё выключено);
    - для H-0 — 403 на персоны и сырой шлюз, а владелец правит персону в кабинете.
 5. Флаги включает владелец в кабинете — каждое включение попадает в аудит. Для каждого флага — своё «да».
-   - Сначала `chatExtensionEnabled` и `chatExtensionFeatures` только для `lora-of` и `lora-vip-of`.
+   - Сначала `chatExtensionEnabled` и `chatExtensionFeatures` только для `model-one` и `model-one-vip`.
    - `aiLiveTextContextMode`: `shadow` → `serve` после сверки id на тестовом чате. *(Сделано 2026-10-08: в `shadow` прислано 2, совпало 2, конфликтов 0; затем `serve` — решение X20.)*
    - `aiTranscriptDeepMaxRows` — после EXPLAIN.
    - Сбор приветственного шаблона — политикой сбора OFAPI.
@@ -1635,7 +1635,7 @@ export type ClientTokenProfile = keyof typeof CLIENT_TOKEN_PROFILES;
 7. Перед каждым выпуском расширения: PR регистрации его SDK (`test(compat): register chat-extension SDK <hash12>`) → набор зелёный → выкладка хаба с этим реестром → выпуск XPI. Гейт `tools/release`: хеш ∈ `compatibleClientSdks` прода **и** строка есть в реестре на `origin/main`.
 
 **Живые проверки (X9).**
-- Только Firefox dev-профиль через `orca computer`; только тестовый чат: OM 36408 → чат 518588958.
+- Только Firefox dev-профиль через `orca computer`; только тестовый чат: OM `$CHATSPACE_TEST_ACCOUNT` → чат `$CHATSPACE_TEST_CHAT`.
 - Нужны после пачки B: вход узким токеном, bootstrap, сверка привязки по кэшу `["accounts"]`.
 - После пачки C: свежий текст, проверка id.
 - Чужие чаты не открываем, новые вкладки ChatSpace без нужды не открываем.
