@@ -7,9 +7,13 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { check, formatHit, lookupOf, scanText, vendorBaselineGrowth, vendorViolations, type FileScan } from './check.ts';
+import { createHash } from 'node:crypto';
+import { crc32, deflateSync } from 'node:zlib';
+
+import { check, formatHit, lookupOf, mediaProblem, scanText, vendorBaselineGrowth, vendorViolations, type FileScan } from './check.ts';
 import { parseDenylist } from './denylist.ts';
 import { denylistJson, denylistOf } from './hash-stdin.ts';
+import { pngWorlds, withWorld } from './png.ts';
 
 const SOURCE = ['# invented', 'model zorvathia кветлена', 'team quill_vexor plumtree+wobblesworth', 'fan brindlemoss', 'id 98765412', 'ip 198.18.44.7'].join('\n');
 const PLAIN = ['zorvathia', 'кветлена', 'кветлёна', 'quill_vexor', 'plumtree', 'wobblesworth', 'brindlemoss', '98765412', '198.18.44.7'];
@@ -92,5 +96,88 @@ describe('privacy gate: a repository', () => {
     expect(result.lines.some((line) => line.startsWith('vendor/kernel-sdk/x.js: vendored from the hub, 1 hit(s)'))).toBe(true);
     for (const word of PLAIN) expect(result.lines.join('\n').toLowerCase()).not.toContain(word);
     expect(check(`${root}/`, lookup, { 'vendor/kernel-sdk/x.js': { blobSha256: 'x', hits: 1 } }).vendor).toBe(0);
+  });
+});
+
+/** A 1×1 grey PNG, valid to the last CRC. */
+function tinyPng(): Buffer {
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc32(body), body.length + 4);
+    return out;
+  };
+  const ihdr = Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0, 0, 0]);
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.from([0, 128]))), chunk('IEND', Buffer.alloc(0))]);
+}
+const sha = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
+
+describe('privacy gate: pictures and sounds', () => {
+  it('reads and writes cg-world, one chunk after IHDR, a valid PNG still', () => {
+    const plain = tinyPng();
+    expect(pngWorlds(plain)).toEqual([]);
+    const synthetic = withWorld(plain, 'synthetic');
+    expect(pngWorlds(synthetic)).toEqual(['synthetic']);
+    expect(synthetic.toString('latin1', 37, 41)).toBe('tEXt');
+    // Written again: replaced, never two.
+    expect(pngWorlds(withWorld(synthetic, 'live'))).toEqual(['live']);
+    expect(pngWorlds(Buffer.from('not a png'))).toEqual([]);
+  });
+
+  it('a plain PNG fails, cg-world=live fails even when reviewed, cg-world=synthetic passes, a reviewed sha256 passes', () => {
+    const plain = tinyPng();
+    const live = withWorld(plain, 'live');
+    expect(mediaProblem('changes/a.png', plain, {})).toBe('unreviewed');
+    expect(mediaProblem('changes/a.png', live, { 'changes/a.png': sha(live) })).toBe('live');
+    expect(mediaProblem('changes/a.png', withWorld(plain, 'synthetic'), {})).toBeNull();
+    expect(mediaProblem('changes/a.png', withWorld(plain, 'stand?'), {})).toBe('unknown-world');
+    expect(mediaProblem('changes/a.png', plain, { 'changes/a.png': sha(plain) })).toBeNull();
+    expect(mediaProblem('changes/a.png', plain, { 'changes/a.png': '0'.repeat(64) })).toBe('changed');
+    expect(mediaProblem('site/a.mp3', Buffer.from('ID3 sound'), {})).toBe('unreviewed');
+  });
+
+  let root: string | null = null;
+  afterEach(() => {
+    if (root !== null) rmSync(root, { recursive: true, force: true });
+    root = null;
+  });
+
+  it('in a repository: every tracked picture or sound, and no entry of images-reviewed.json without its file', () => {
+    root = mkdtempSync(join(tmpdir(), 'cg-privacy-media-'));
+    const put = (path: string, data: Buffer): Buffer => {
+      mkdirSync(dirname(join(root as string, path)), { recursive: true });
+      writeFileSync(join(root as string, path), data);
+      return data;
+    };
+    const plain = tinyPng();
+    put('changes/plain.png', plain);
+    const live = put('changes/live.png', withWorld(plain, 'live'));
+    const shot = put('changes/shot.png', withWorld(plain, 'synthetic'));
+    const looked = put('site/looked.png', Buffer.concat([plain, Buffer.from('x')]));
+    put('docs/changed.png', plain);
+    put('packages/x/sound.mp3', Buffer.from('ID3 sound'));
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    execFileSync('git', ['add', '.'], { cwd: root });
+
+    const reviewed = {
+      'changes/live.png': sha(live),
+      'site/looked.png': sha(looked),
+      'docs/changed.png': '1'.repeat(64),
+      'changes/gone.png': '2'.repeat(64),
+      'changes/shot.png': sha(Buffer.concat([shot, Buffer.from('old')])),
+    };
+    const result = check(`${root}/`, lookup, {}, undefined, reviewed);
+    expect(result.firstParty + result.vendor).toBe(0);
+    expect(result.media).toBe(6);
+    const says = (start: string): string | undefined => result.lines.find((line) => line.startsWith(start));
+    expect(says('changes/live.png: cg-world=live')).toBeDefined();
+    expect(says('changes/plain.png: no one has looked at it')).toBeDefined();
+    expect(says('packages/x/sound.mp3: no one has looked at it')).toBeDefined();
+    expect(says('docs/changed.png: changed since it was looked at')).toBeDefined();
+    expect(says('tools/privacy/images-reviewed.json: changes/gone.png: no such tracked picture or sound')).toBeDefined();
+    expect(says('tools/privacy/images-reviewed.json: changes/shot.png: its sha256 is not the file')).toBeDefined();
+    expect(result.lines.some((line) => line.startsWith('site/looked.png') || line.includes('docs/changed.png: its'))).toBe(false);
   });
 });
