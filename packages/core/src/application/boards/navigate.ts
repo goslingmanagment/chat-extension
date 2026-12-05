@@ -18,7 +18,8 @@ import { type HostPort, type NavigationIntent, type NavigationReceipt } from '@c
 import { type ChatRef, type HumanCause } from '@cg/contracts/ids';
 import { type TabRequestPayload, type TabResponsePayload } from '@cg/contracts/tab-messages';
 
-import { flagRefusal } from '../../domain/ops/flags';
+import { pageAccountOf } from '../../domain/host/page-account';
+import { flagRefusal, flagStateOf } from '../../domain/ops/flags';
 import { pageFlagOf, type PageContextPort, type PageContextState } from './context';
 import { type IdSource, type RpcResult, type TabRpc } from './ports';
 
@@ -85,29 +86,67 @@ export interface ChatNavigator {
   open(chat: ChatRef, surface: Surface, boards: readonly BoardSwitch[], conversationRef?: string): Promise<NavigationReceipt>;
   /** The same click with ⌘/Ctrl held (`openChatTab`): the same checks, the chat in a new tab. null — opened; else why not. */
   openTab(chat: ChatRef, surface: Surface, boards: readonly BoardSwitch[], conversationRef?: string): Promise<CgCode | null>;
+  /**
+   * 2026-12-05 (an audit of one model's OnlyFans: both of its pages worked in one ChatSpace tab): the chat of a fan of
+   * another page whose account this tab's site has loaded — a greeting reminder's «Hi» about a free page's fan in a tab
+   * on the VIP page. The route moves to that account, so the boards (and the dock) become that page's. The switches
+   * asked are that page's own, and the chat's account must be the one the page binds to (`pageAccountOf`: the hub's
+   * rule of a binding over the accounts the site lists): never another creator's. The page bound here now — `open`.
+   */
+  openOnPage(chat: ChatRef, pageId: number, surface: Surface, boards: readonly BoardSwitch[]): Promise<NavigationReceipt>;
+}
+
+/** Why the chat may not be opened under the page's account now, or null: its switches, and the account the site lists for it. */
+function pageOpenRefusal(state: PageContextState, host: HostPort, chat: ChatRef, pageId: number, boards: readonly BoardSwitch[]): CgCode | null {
+  if (state.phase === 'blocked' && state.blocker?.code === 'CG-RUNTIME-UNREACHABLE') return state.blocker.code;
+  if (state.session === null || state.bootstrap === null) return 'CG-BINDING-MISSING';
+  const page = state.bootstrap.pages.find((entry) => entry.pageId === pageId) ?? null;
+  if (page === null || page.platformAccountId === null) return 'CG-BINDING-NOT-GRANTED';
+  // The one account of the site the page binds to, as the hub binds it (AU-022…AU-025): the chat must be under it.
+  const account = pageAccountOf(state.bootstrap, pageId, host.current().accounts);
+  if (chat.host !== host.kind || account === null || account.host !== chat.host || account.hostAccountId !== chat.hostAccountId) return 'CG-CONTEXT-CHANGED';
+  for (const flag of boards) {
+    const switched = flagStateOf(state.bootstrap, pageId, flag);
+    if (!switched.usable) return flagRefusal(switched).code;
+  }
+  return null;
 }
 
 export function createChatNavigator(deps: { readonly rpc: TabRpc; readonly host: HostPort; readonly ids: IdSource; readonly context: PageContextPort }): ChatNavigator {
+  /** The site's router to the chat, by the token of this click. */
+  async function go(chat: ChatRef, surface: Surface, conversationRef: string | undefined): Promise<NavigationReceipt> {
+    if (deps.host.current().contract.capabilities.navigate.state !== 'on') return { state: 'failed', code: 'CG-HOST-CONTRACT', insert: null };
+    const issued = await issueCause(deps.rpc, 'navigate', surface);
+    if (!issued.ok) return { state: 'failed', code: issued.code, insert: null };
+    const intent: NavigationIntent = {
+      intentId: deps.ids.uuid(),
+      cause: issued.cause,
+      target: { hostAccountId: chat.hostAccountId, platformFanId: chat.platformFanId, ...(conversationRef === undefined || conversationRef === chat.platformFanId ? {} : { conversationRef }) },
+    };
+    try {
+      return await deps.host.navigate(intent);
+    } catch {
+      return { state: 'failed', code: 'CG-NAV-FAILED', insert: null };
+    }
+  }
+
+  async function open(chat: ChatRef, surface: Surface, boards: readonly BoardSwitch[], conversationRef?: string): Promise<NavigationReceipt> {
+    const state = deps.context.current();
+    const refusal = boardOpenRefusal(state, boards);
+    if (refusal !== null) return { state: 'failed', code: refusal.code, insert: null };
+    // The switch that was asked is the page's of the boards' account: a chat of another account is not its to open.
+    if (state.binding?.hostAccountId !== chat.hostAccountId) return { state: 'failed', code: 'CG-CONTEXT-CHANGED', insert: null };
+    return go(chat, surface, conversationRef);
+  }
+
   return {
-    async open(chat, surface, boards, conversationRef) {
+    open,
+    async openOnPage(chat, pageId, surface, boards) {
       const state = deps.context.current();
-      const refusal = boardOpenRefusal(state, boards);
-      if (refusal !== null) return { state: 'failed', code: refusal.code, insert: null };
-      // The switch that was asked is the page's of the boards' account: a chat of another account is not its to open.
-      if (state.binding?.hostAccountId !== chat.hostAccountId) return { state: 'failed', code: 'CG-CONTEXT-CHANGED', insert: null };
-      if (deps.host.current().contract.capabilities.navigate.state !== 'on') return { state: 'failed', code: 'CG-HOST-CONTRACT', insert: null };
-      const issued = await issueCause(deps.rpc, 'navigate', surface);
-      if (!issued.ok) return { state: 'failed', code: issued.code, insert: null };
-      const intent: NavigationIntent = {
-        intentId: deps.ids.uuid(),
-        cause: issued.cause,
-        target: { hostAccountId: chat.hostAccountId, platformFanId: chat.platformFanId, ...(conversationRef === undefined || conversationRef === chat.platformFanId ? {} : { conversationRef }) },
-      };
-      try {
-        return await deps.host.navigate(intent);
-      } catch {
-        return { state: 'failed', code: 'CG-NAV-FAILED', insert: null };
-      }
+      if (state.binding?.pageId === pageId) return open(chat, surface, boards);
+      const refusal = pageOpenRefusal(state, deps.host, chat, pageId, boards);
+      if (refusal !== null) return { state: 'failed', code: refusal, insert: null };
+      return go(chat, surface, undefined);
     },
     async openTab(chat, surface, boards, conversationRef) {
       const state = deps.context.current();

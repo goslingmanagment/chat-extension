@@ -62,3 +62,5 @@ export function siteCapabilitiesOf(report: HostContractReport): Readonly<Record<
 export function receiptMatchOf(report: HostContractReport): NonNullable<ChatSpaceContractReport['receiptMatch']> | null {
   return ('receiptMatch' in report ? report.receiptMatch : undefined) ?? null;
 }
+
+export { pageAccountOf, pageIdOfAccount } from './page-account';

@@ -181,7 +181,8 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
     if (registry !== null) return registry(kind, type, payload);
     // A page command may come before the registry is loaded (the tab shows no chat yet): it is kept as it came
     // and checked against its schema once the application — and the registry with it — is in (below).
-    if (kind === 'evt' && (type === 'tab.command' || type === 'greet.start' || type === 'report.find' || type === 'report.statement')) return { ok: true, payload };
+    // 2026-12-05: a background toast too (a greeting reminder to a tab off the composer): it wakes the application (below).
+    if (kind === 'evt' && (type === 'tab.command' || type === 'greet.start' || type === 'report.find' || type === 'report.statement' || type === 'toast')) return { ok: true, payload };
     // The pulse's board for the launcher's fifth row (hub package R): its light form is checked here, as the ack's.
     if (type === 'report.changed' && kind === 'evt') return reportOf(payload) === undefined ? { ok: false } : { ok: true, payload };
     if (type === 'report.state' && kind === 'res') return reportOf(payload) === undefined ? { ok: false } : { ok: true, payload };
@@ -368,6 +369,8 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
 
   // ── the application: lazy, on the first composer ───────────────────────────
   let app: Promise<TabApp> | null = null;
+  /** The application is in: its shell hears the background's toasts itself. */
+  let appIn = false;
   const ensureApp = (): Promise<TabApp> =>
     (app ??= (async () => {
       life.throwIfAborted();
@@ -402,6 +405,7 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
         life.throwIfAborted();
       }
       probe?.set('app', { loadMs: performance.now() - loadStarted });
+      appIn = true;
       return started;
     })());
   const wake = (): void => {
@@ -447,6 +451,24 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
   };
   const offGreet = rpc.onEvent('greet.start', startGreet);
   life.addEventListener('abort', offGreet);
+  // 2026-12-05: a background toast to a tab whose application is not in yet — a greeting reminder in a tab off the
+  // composer (Fansly's feed or notifications, ChatSpace's overview): the reminder counts as shown there, so the
+  // application comes for it and shows it once it is in, never dropped.
+  const offToast = rpc.onEvent('toast', (raw) => {
+    if (life.aborted || appIn) return;
+    ensureApp().then(
+      (ready) => {
+        if (life.aborted) return;
+        const checked = registry?.('evt', 'toast', raw) ?? { ok: false as const };
+        if (checked.ok) ready.toast(checked.payload as Parameters<TabApp['toast']>[0]);
+      },
+      (error: unknown) => {
+        app = null;
+        if (!life.aborted) probe?.set('appError', String(error));
+      },
+    );
+  });
+  life.addEventListener('abort', offToast);
   // 2026-11-15 (hub package R): «show on the site» of a tab of another page, handed to this tab by the background.
   const offFind = (rpc.onEvent as unknown as (type: string, listener: (payload: unknown) => void) => () => void)('report.find', (raw) => {
     if (life.aborted) return;

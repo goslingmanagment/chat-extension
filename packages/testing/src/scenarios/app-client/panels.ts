@@ -405,11 +405,12 @@ export function toasts(view: VmView, list: readonly ToastVM[]): ToastsVM {
 /**
  * A greeting reminder (1.61.0): the fan as a card — picture, name, «@handle · N мин назад» — with «Hi» and «Позже».
  * 1.69.0: `away` — the toast stands in a tab of another page: its label on the ear, «Hi в {page}» and the line under it.
+ * 2026-12-05: `sameTab` — that page's account is loaded in this very tab (ChatSpace): its Hi moves the tab's account there.
  */
 export const greetToast = (
   ctx: ScenarioCtx,
   id: string,
-  fan: { readonly name: string; readonly handle: string | null; readonly avatarUrl: string | null; readonly minutesAgo: number; readonly away?: string; readonly urgent?: true },
+  fan: { readonly name: string; readonly handle: string | null; readonly avatarUrl: string | null; readonly minutesAgo: number; readonly away?: string; readonly sameTab?: true; readonly urgent?: true },
 ): ToastVM =>
   toast(ctx, id, 'info', {
     title: ctx.lang === 'ru' ? `Ждёт приветствия · ${fan.name}` : `Waiting for a greeting · ${fan.name}`,
@@ -424,6 +425,7 @@ export const greetToast = (
       avatarUrl: fan.avatarUrl,
       since: new Date(ctx.now - fan.minutesAgo * 60_000).toISOString(),
       ...(fan.away === undefined ? {} : { away: fan.away }),
+      ...(fan.away === undefined || fan.sameTab === undefined ? {} : { sameTab: true }),
       ...(fan.urgent === undefined ? {} : { urgent: true }),
     },
   });

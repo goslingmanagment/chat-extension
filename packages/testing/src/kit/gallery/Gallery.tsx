@@ -289,6 +289,9 @@ function toastsOf(ctx: ScenarioCtx): ToastVM[] {
     greetToast(ctx, 'g3', { name: 'Matt Riley', handle: 'matt84', avatarUrl: showcaseAvatarUrl('930000000000000781'), minutesAgo: 11, away: 'sofia-2' }),
     // …its third reminder, red; and the card its Hi brings into the tab of sofia-2, as its Hi goes there.
     greetToast(ctx, 'g4', { name: 'Matt Riley', handle: 'matt84', avatarUrl: showcaseAvatarUrl('930000000000000781'), minutesAgo: 15, away: 'sofia-2', urgent: true }),
+    // 2026-12-05: a reminder about a fan of the other account this ChatSpace tab has loaded (model-one while the tab is on
+    // model-one-vip): the page's label on the ear, its Hi switches the tab's account there.
+    greetToast(ctx, 'g5', { name: 'Matt Riley', handle: 'matt84', avatarUrl: showcaseAvatarUrl('930000000000000781'), minutesAgo: 4, away: 'model-one', sameTab: true }),
     arrivedToast(ctx, 'a1', { name: 'Matt Riley', avatarUrl: showcaseAvatarUrl('930000000000000781'), page: 'sofia-2', from: 'sofia-1', s: 'writing' }),
     arrivedToast(ctx, 'a2', { name: 'Matt Riley', avatarUrl: showcaseAvatarUrl('930000000000000781'), page: 'sofia-2', from: 'sofia-1', s: 'inserted' }),
     arrivedToast(ctx, 'a3', { name: 'Matt Riley', avatarUrl: showcaseAvatarUrl('930000000000000781'), page: 'sofia-2', from: 'sofia-1', s: 'sent' }),

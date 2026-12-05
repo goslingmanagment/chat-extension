@@ -25,6 +25,7 @@ import { type BackgroundToast } from '@cg/contracts/tab-messages';
 import { NATIVE_ID_PATTERN } from '@cg/contracts/primitives';
 
 import { snowflakeMs } from '../../../domain/hosts/fansly/newcomers/pass-rules';
+import { greetToastScope } from '../../../domain/newcomers/greet-scope';
 import { GREET_REMIND_STEPS_MS, GREET_REMIND_UNTIL_MS, GREET_REMINDED_MAX, greetRemindStep, greetRemindUrgent, nextGreetRemindAt } from '../../../domain/newcomers/remind';
 import { type Clock, type KeyValueStore, type TimerHandle } from '../../ports';
 import { NO_LOG, type ServiceLog } from '../../storage/ports';
@@ -204,13 +205,13 @@ export function createFanslyGreetReminder(deps: FanslyGreetReminderDeps): Fansly
             if (shown.size <= SHOWN_KEPT) break;
             shown.delete(old);
           }
-          deps.toast(target.tabSessionId, { toastId: deps.uuid(), kind: 'info', scope: `greet.${follow.f}`, fanLabel, greet });
+          deps.toast(target.tabSessionId, { toastId: deps.uuid(), kind: 'info', scope: greetToastScope(target.pageId, follow.f), fanLabel, greet });
           const page = target.page?.trim().slice(0, 256) || null;
           const pageLabel = target.pageLabel?.trim().slice(0, 64) || null;
           for (const other of target.elsewhere ?? []) {
             if (other.tabSessionId === target.tabSessionId) continue;
             const named = other.foreign && page !== null ? { ...greet, page, ...(pageLabel === null ? {} : { pageLabel }) } : greet;
-            deps.toast(other.tabSessionId, { toastId: deps.uuid(), kind: 'info', scope: `greet.${follow.f}`, fanLabel, greet: named });
+            deps.toast(other.tabSessionId, { toastId: deps.uuid(), kind: 'info', scope: greetToastScope(target.pageId, follow.f), fanLabel, greet: named });
           }
           reminded += 1;
         }

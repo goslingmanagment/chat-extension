@@ -41,3 +41,6 @@ export function parsePartHandle(handle: string): { readonly opId: string; readon
   if (match === null) return null;
   return { opId: match[1] as string, variant: Number(match[2]), index: Number(match[3]) };
 }
+
+/** 2026-12-05: the toast scope of a page's fan's reminder (domain/newcomers): the tab's «уже поприветствовали» takes it too. */
+export { greetToastScope } from '../../domain/newcomers/greet-scope';

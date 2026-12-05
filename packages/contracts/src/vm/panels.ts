@@ -385,6 +385,11 @@ export interface ToastVM {
      */
     readonly away?: string | null;
     /**
+     * 2026-12-05: with `away`, that page is another account of this very tab (ChatSpace holds every account of the
+     * person): «Hi» moves this tab there — «Переключу аккаунт на model-one» —, no other tab comes forward.
+     */
+    readonly sameTab?: boolean;
+    /**
      * 1.69.0: the card that «Hi» of a reminder in a tab of another page brought into this tab, in the same corner:
      * «Вы во вкладке {page}», how that Hi goes here, and «Назад в {from}» (the actions).
      */

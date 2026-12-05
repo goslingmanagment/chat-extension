@@ -171,6 +171,12 @@ export const BackgroundToastSchema = z.strictObject({
        * hub's label of that page (`lora-2`): the toast names the page by it, since titles repeat (three pages «Lora Vie»).
        */
       pageLabel: z.optional(displayText(64)),
+      /**
+       * 2026-12-05 (an audit of one model's OnlyFans: both of its pages worked in one ChatSpace tab): with `pageLabel`, the page's
+       * account is loaded in this very tab, on another account now: its «Hi» moves this tab to the fan's chat under the
+       * page's account («Переключу аккаунт на model-one»), no other tab comes forward.
+       */
+      sameTab: z.optional(z.literal(true)),
       /** 1.67.0 (the owner, 2026-10-29: «третий красный через 15»): the last of the fan's three reminders — red. */
       urgent: z.optional(z.literal(true)),
     }),
