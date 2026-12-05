@@ -35,16 +35,17 @@ export const MATTER_CHECK_KIND_PERIODS = {
     "ledger.sheet_column": 15,
     /** An off-platform sale («мимо площадки») still not in a report N days after it was said. */
     "ledger.off_platform": 15,
+    /**
+     * An OnlyFans link that never had a source, not finished, made in the last 30 days or with a new fan in the last 14
+     * (TRAFFIC_LINK_UNBOUND_*): one matter per link, closed when the link gets a source, finishes or falls out of that.
+     */
+    "traffic.link_unbound": 10,
 };
 export const MATTER_CHECK_KINDS = Object.keys(MATTER_CHECK_KIND_PERIODS);
 const CHECK_KIND_SET = new Set(MATTER_CHECK_KINDS);
 export function isMatterCheckKind(kind) {
     return CHECK_KIND_SET.has(kind);
 }
-/** The people checks: a person or a login, read from the people registry and the logins. */
-export const PEOPLE_CHECK_KINDS = MATTER_CHECK_KINDS.filter((kind) => kind.startsWith("people."));
-/** The ledger's: its checks, its notice about the payout tabs, its off-platform sales. */
-export const LEDGER_CHECK_KINDS = ["ledger.check", "ledger.sheet_column", "ledger.off_platform"];
 /**
  * Kinds that only inform: they wait for nobody, are not counted in «Ждут вас»
  * or on the extension's icon, and the list shows them apart («Для сведения»).
@@ -58,6 +59,10 @@ export function isMatterInfoKind(kind) {
 export const LEDGER_CHECK_RED_HOURS = { urgent: 2, other: 24 };
 /** How many days an off-platform sale may wait for its report before it is the owner's matter. */
 export const LEDGER_OFF_PLATFORM_DAYS = 7;
+/** A link without a source waits when it was made within this many days… */
+export const TRAFFIC_LINK_UNBOUND_MADE_DAYS = 30;
+/** …or got a new fan within this many days (old dead links with a stray click raise nothing). */
+export const TRAFFIC_LINK_UNBOUND_FAN_DAYS = 14;
 /** How many days without a touch make access to a page that is not worked idle. */
 export const PEOPLE_ACCESS_IDLE_DAYS = 30;
 /** How many days before its end an agent key is said to expire. */

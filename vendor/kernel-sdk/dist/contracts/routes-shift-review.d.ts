@@ -75,6 +75,7 @@ declare const shiftReviewMineSchema: z.ZodObject<{
     draft: z.ZodNullable<z.ZodString>;
     fixExpanded: z.ZodOptional<z.ZodBoolean>;
     replySeconds: z.ZodNullable<z.ZodNumber>;
+    replyTail: z.ZodOptional<z.ZodBoolean>;
     repeats: z.ZodNumber;
     marks: z.ZodArray<z.ZodEnum<{
         dash: "dash";
@@ -120,6 +121,7 @@ declare const shiftReviewMessageSchema: z.ZodObject<{
         draft: z.ZodNullable<z.ZodString>;
         fixExpanded: z.ZodOptional<z.ZodBoolean>;
         replySeconds: z.ZodNullable<z.ZodNumber>;
+        replyTail: z.ZodOptional<z.ZodBoolean>;
         repeats: z.ZodNumber;
         marks: z.ZodArray<z.ZodEnum<{
             dash: "dash";
@@ -183,6 +185,7 @@ declare const shiftReviewChatSchema: z.ZodObject<{
             draft: z.ZodNullable<z.ZodString>;
             fixExpanded: z.ZodOptional<z.ZodBoolean>;
             replySeconds: z.ZodNullable<z.ZodNumber>;
+            replyTail: z.ZodOptional<z.ZodBoolean>;
             repeats: z.ZodNumber;
             marks: z.ZodArray<z.ZodEnum<{
                 dash: "dash";
@@ -271,6 +274,26 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             from: z.ZodString;
             to: z.ZodString;
         }, z.core.$strip>>;
+        pausePolicy: z.ZodOptional<z.ZodObject<{
+            breaks: z.ZodArray<z.ZodObject<{
+                from: z.ZodString;
+                to: z.ZodString;
+                minutes: z.ZodNumber;
+                kind: z.ZodEnum<{
+                    rest: "rest";
+                    away: "away";
+                    away_excess: "away_excess";
+                }>;
+                overrunMinutes: z.ZodNumber;
+                awayIndex: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strip>>;
+            restMinutes: z.ZodNumber;
+            restOverrunMinutes: z.ZodNumber;
+            awayCount: z.ZodNumber;
+            awayExcessCount: z.ZodNumber;
+            awayMinutes: z.ZodNumber;
+            preliminary: z.ZodBoolean;
+        }, z.core.$strip>>;
         lastInputAt: z.ZodString;
         lastBeatAt: z.ZodString;
         pages: z.ZodArray<z.ZodObject<{
@@ -279,6 +302,8 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             messages: z.ZodNumber;
             worked: z.ZodBoolean;
             allFans: z.ZodOptional<z.ZodBoolean>;
+            watchFrom: z.ZodOptional<z.ZodString>;
+            watchTo: z.ZodOptional<z.ZodString>;
             sales: z.ZodOptional<z.ZodObject<{
                 netMills: z.ZodNumber;
                 byKind: z.ZodArray<z.ZodObject<{
@@ -356,6 +381,7 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
                 draft: z.ZodNullable<z.ZodString>;
                 fixExpanded: z.ZodOptional<z.ZodBoolean>;
                 replySeconds: z.ZodNullable<z.ZodNumber>;
+                replyTail: z.ZodOptional<z.ZodBoolean>;
                 repeats: z.ZodNumber;
                 marks: z.ZodArray<z.ZodEnum<{
                     dash: "dash";
@@ -581,6 +607,12 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
         }>>;
         pending: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strip>>;
+    colleagueSpans: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        pageLabel: z.ZodString;
+        name: z.ZodString;
+        from: z.ZodString;
+        to: z.ZodString;
+    }, z.core.$strip>>>;
     follows: z.ZodOptional<z.ZodArray<z.ZodObject<{
         pageLabel: z.ZodString;
         fanRef: z.ZodNullable<z.ZodString>;
@@ -639,6 +671,26 @@ export declare const shiftReviewRouteSchemas: {
                         from: z.ZodString;
                         to: z.ZodString;
                     }, z.core.$strip>>;
+                    pausePolicy: z.ZodOptional<z.ZodObject<{
+                        breaks: z.ZodArray<z.ZodObject<{
+                            from: z.ZodString;
+                            to: z.ZodString;
+                            minutes: z.ZodNumber;
+                            kind: z.ZodEnum<{
+                                rest: "rest";
+                                away: "away";
+                                away_excess: "away_excess";
+                            }>;
+                            overrunMinutes: z.ZodNumber;
+                            awayIndex: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strip>>;
+                        restMinutes: z.ZodNumber;
+                        restOverrunMinutes: z.ZodNumber;
+                        awayCount: z.ZodNumber;
+                        awayExcessCount: z.ZodNumber;
+                        awayMinutes: z.ZodNumber;
+                        preliminary: z.ZodBoolean;
+                    }, z.core.$strip>>;
                     lastInputAt: z.ZodString;
                     lastBeatAt: z.ZodString;
                     pages: z.ZodArray<z.ZodObject<{
@@ -647,6 +699,8 @@ export declare const shiftReviewRouteSchemas: {
                         messages: z.ZodNumber;
                         worked: z.ZodBoolean;
                         allFans: z.ZodOptional<z.ZodBoolean>;
+                        watchFrom: z.ZodOptional<z.ZodString>;
+                        watchTo: z.ZodOptional<z.ZodString>;
                         sales: z.ZodOptional<z.ZodObject<{
                             netMills: z.ZodNumber;
                             byKind: z.ZodArray<z.ZodObject<{
@@ -724,6 +778,7 @@ export declare const shiftReviewRouteSchemas: {
                             draft: z.ZodNullable<z.ZodString>;
                             fixExpanded: z.ZodOptional<z.ZodBoolean>;
                             replySeconds: z.ZodNullable<z.ZodNumber>;
+                            replyTail: z.ZodOptional<z.ZodBoolean>;
                             repeats: z.ZodNumber;
                             marks: z.ZodArray<z.ZodEnum<{
                                 dash: "dash";
@@ -949,6 +1004,12 @@ export declare const shiftReviewRouteSchemas: {
                     }>>;
                     pending: z.ZodOptional<z.ZodBoolean>;
                 }, z.core.$strip>>;
+                colleagueSpans: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    pageLabel: z.ZodString;
+                    name: z.ZodString;
+                    from: z.ZodString;
+                    to: z.ZodString;
+                }, z.core.$strip>>>;
                 follows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     pageLabel: z.ZodString;
                     fanRef: z.ZodNullable<z.ZodString>;

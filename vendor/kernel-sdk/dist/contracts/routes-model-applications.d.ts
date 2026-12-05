@@ -43,9 +43,9 @@ export declare const modelApplicationSubmitResponseSchema: z.ZodObject<{
 }, z.core.$strip>;
 /** A filling being typed, left unsent for 30 minutes, or sent. */
 export declare const modelApplicationStatusSchema: z.ZodEnum<{
+    sent: "sent";
     filling: "filling";
     abandoned: "abandoned";
-    sent: "sent";
 }>;
 export declare const adminModelApplicationItemSchema: z.ZodObject<{
     ref: z.ZodString;
@@ -56,9 +56,9 @@ export declare const adminModelApplicationItemSchema: z.ZodObject<{
     startedAt: z.ZodString;
     updatedAt: z.ZodString;
     status: z.ZodEnum<{
+        sent: "sent";
         filling: "filling";
         abandoned: "abandoned";
-        sent: "sent";
     }>;
     applicationId: z.ZodNullable<z.ZodNumber>;
     googleStatus: z.ZodNullable<z.ZodEnum<{
@@ -78,9 +78,9 @@ export declare const adminModelApplicationsResponseSchema: z.ZodObject<{
         startedAt: z.ZodString;
         updatedAt: z.ZodString;
         status: z.ZodEnum<{
+            sent: "sent";
             filling: "filling";
             abandoned: "abandoned";
-            sent: "sent";
         }>;
         applicationId: z.ZodNullable<z.ZodNumber>;
         googleStatus: z.ZodNullable<z.ZodEnum<{
@@ -99,9 +99,9 @@ export declare const adminModelApplicationResponseSchema: z.ZodObject<{
     startedAt: z.ZodString;
     updatedAt: z.ZodString;
     status: z.ZodEnum<{
+        sent: "sent";
         filling: "filling";
         abandoned: "abandoned";
-        sent: "sent";
     }>;
     applicationId: z.ZodNullable<z.ZodNumber>;
     googleStatus: z.ZodNullable<z.ZodEnum<{
@@ -143,9 +143,9 @@ export declare const modelApplicationRouteSchemas: {
                     startedAt: z.ZodString;
                     updatedAt: z.ZodString;
                     status: z.ZodEnum<{
+                        sent: "sent";
                         filling: "filling";
                         abandoned: "abandoned";
-                        sent: "sent";
                     }>;
                     applicationId: z.ZodNullable<z.ZodNumber>;
                     googleStatus: z.ZodNullable<z.ZodEnum<{
@@ -191,9 +191,9 @@ export declare const modelApplicationRouteSchemas: {
                 startedAt: z.ZodString;
                 updatedAt: z.ZodString;
                 status: z.ZodEnum<{
+                    sent: "sent";
                     filling: "filling";
                     abandoned: "abandoned";
-                    sent: "sent";
                 }>;
                 applicationId: z.ZodNullable<z.ZodNumber>;
                 googleStatus: z.ZodNullable<z.ZodEnum<{

@@ -22,6 +22,17 @@
 export declare const AGENT_CAPABILITIES: readonly ["read:messages", "read:money", "read:observations_envelope", "read:datasets", "request:hydration", "write:publication_drafts", "approve:publications", "approve:vault_albums", "write:fan_queues", "read:content", "read:team", "withdraw:publications", "delete:posts", "look:media", "write:matters", "read:pay_terms", "propose:people", "signin:contentops", "signin:taskindex", "signin:monitor", "write:reports", "write:system_state", "introspect:agent_keys", "write:customs", "write:shift_reports", "review:shift_reports"];
 export type AgentCapability = (typeof AGENT_CAPABILITIES)[number];
 /**
+ * The owner's agent door (payouts plan 2026-11-24, §1.8; 0442): a key that acts AS the owner, on the owner's word with
+ * a reason on every call, through its own routes (`/api/v1/owner-agent/*`) alone. NOT a capability of the agent plane:
+ * a key holding it is no agent principal (every `agentKey` route refuses it), holds nothing else, names the owner's
+ * login it acts as (`agent_keys.acts_as_user_id`), and is issued and rotated only by the server's CLI
+ * (`owner-agent-keys:issue`). The dashboard lists it and may revoke it; it never issues, changes or replaces one.
+ */
+export declare const OWNER_AGENT_CAPABILITY = "act:owner";
+/** Every value `agent_keys.capabilities` may hold: the agent plane's matrix and the owner's agent door. */
+export declare const AGENT_KEY_CAPABILITIES: readonly ["read:messages", "read:money", "read:observations_envelope", "read:datasets", "request:hydration", "write:publication_drafts", "approve:publications", "approve:vault_albums", "write:fan_queues", "read:content", "read:team", "withdraw:publications", "delete:posts", "look:media", "write:matters", "read:pay_terms", "propose:people", "signin:contentops", "signin:taskindex", "signin:monitor", "write:reports", "write:system_state", "introspect:agent_keys", "write:customs", "write:shift_reports", "review:shift_reports", "act:owner"];
+export type AgentKeyCapability = (typeof AGENT_KEY_CAPABILITIES)[number];
+/**
  * Boundary check for an UNVALIDATED capability name (it arrives from an issuance
  * request or from a stored row). Typed callers keep the literal union; only this
  * seam widens to `string`.

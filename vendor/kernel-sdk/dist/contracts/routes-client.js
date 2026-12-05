@@ -24,6 +24,7 @@
  */
 import { MOSCOW_TIME_ZONE, diffBusinessDays, isValidBusinessDateString, nextBusinessDate, platforms, userRoles, } from "../shared/index";
 import { z } from "zod";
+import { chargebackRiskSummarySchema } from "./payment-reversals";
 import { businessDate, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
 import { shiftReportPulseSchema } from "./shift-report-board";
 /** Open token: the wire form of every growing vocabulary (reason, flag, capability, platform, role…). */
@@ -198,6 +199,8 @@ export const CLIENT_HUB_CAPABILITY_NAMES = [
     "fan-account-state-v1",
     // The team's place without a password: `authWebLink` gives a one-time link that opens a narrow web session.
     "web-link-v1",
+    // Workboard's «Кастомы» in the extension's frame (`/workboard/frame/customs`): the launcher's row is drawn only then.
+    "customs-frame-v1",
 ];
 /**
  * Append-only. `client_outdated` (the caller's `x-client-version` is below the
@@ -2083,7 +2086,19 @@ export const clientOnlyfansPollBodySchema = z.object({
      * when it was read back to the hub's cursor with no refusal. «Новые» on a page fed by ChatSpace vouch for their
      * list by it. A report lends nothing.
      */
-    passed: z.object({ subscribers: z.boolean(), ledger: z.boolean() }).strict().optional(),
+    passed: z.object({
+        subscribers: z.boolean(),
+        ledger: z.boolean(),
+        /**
+         * The ledger's deep pass (0454, stage 2), when this pass was one (the answer named `deep`): the oldest sale time
+         * the pass read back to — the depth it proves — and how many ledger pages it read. Null — it saw no row. An
+         * extension that does not say it leaves the depth unknown.
+         */
+        deep: z.object({
+            ledgerOldestAt: isoTimestamp.nullable(),
+            ledgerPages: z.number().int().min(0).max(1000),
+        }).strict().optional(),
+    }).strict().optional(),
 }).strict();
 export const clientOnlyfansPollResponseSchema = z.object({
     pageLabel: z.string(),
@@ -2100,6 +2115,16 @@ export const clientOnlyfansPollResponseSchema = z.object({
     }),
     /** Pages of each list one poll reads back at most. */
     maxPages: z.number().int().min(1),
+    /**
+     * This grant is the ledger's deep pass (0454): the ledger is read from its newest row (its cursor withheld) back to
+     * the first sale older than `ledgerStopBeforeAt`, at most `ledgerMaxPages` pages; the subscribers keep `maxPages`
+     * only for an extension that reads this (an older one reads both lists to `maxPages`). The report of the pass says
+     * how deep it went (`passed.deep`). Absent — an ordinary poll.
+     */
+    deep: z.object({
+        ledgerStopBeforeAt: isoTimestamp,
+        ledgerMaxPages: z.number().int().min(1),
+    }).optional(),
     serverNow: isoTimestamp,
 });
 // ── who wrote each fan note (note-attribution-v1) ───────────────────────────
@@ -2213,6 +2238,14 @@ export const clientFanNoteAttributionsResponseSchema = z.object({
 //   with the extension then silent CHATTER_SHIFT_CLOSED_SILENT_MINUTES or more
 //   (closed, the computer asleep), the work ends at its last open minute plus
 //   CHATTER_SHIFT_CLOSED_GRACE_MINUTES.
+// - A break inside the person's own schedule slot is a pause, however long, not
+//   the end (the owner, 2026-11-19): one slot, one shift, one report. A gap of
+//   CHATTER_SHIFT_END_IDLE_MINUTES or more whose last action before it and first
+//   after it lie in one occurrence of the person's slots (the people registry's
+//   lines on any page of theirs, a swap's «off» taken out, its «cover» added)
+//   ends nothing, and the stretch goes on, paused, while that occurrence runs;
+//   with no action before its end it ends at its last action, as any other. A
+//   gap begun before CHATTER_SHIFT_SLOT_PAUSE_SINCE cuts as before.
 // - A stretch with CHATTER_SHIFT_MIN_WORKED_MINUTES of work and
 //   CHATTER_SHIFT_MIN_MESSAGES messages is a SHIFT; anything less is a VISIT, a
 //   look-in that is not counted as a shift. A stretch still going is a shift
@@ -2249,6 +2282,17 @@ export const CHATTER_SHIFT_CLOSED_SILENT_MINUTES = 10;
 export const CHATTER_SHIFT_CLOSED_GRACE_MINUTES = 2;
 /** Minutes without activity that end a stretch of work, the extension open or not. */
 export const CHATTER_SHIFT_END_IDLE_MINUTES = 60;
+/**
+ * From when a break inside the person's own schedule slot is a pause, not the end of the shift (the owner's rule,
+ * 2026-11-19): a gap that began before it cuts as before, so the shifts, numbers and reports of earlier days never
+ * change.
+ */
+export const CHATTER_SHIFT_SLOT_PAUSE_SINCE = "2026-11-19T00:00:00+03:00";
+/**
+ * From when an authored send minute counts as active work inside an already-started stretch of `workOfMinutes`
+ * (fixes return-minute / missed-beat false pauses without retroactively moving historical shifts).
+ */
+export const CHATTER_SHIFT_SEND_ACTIVE_SINCE = "2026-11-26T00:00:00+03:00";
 /** Less work than this is a visit, not a shift. */
 export const CHATTER_SHIFT_MIN_WORKED_MINUTES = 120;
 /** Fewer messages than this is a visit, not a shift, however long the extension was in use. */
@@ -2361,8 +2405,9 @@ export const teamShiftSchema = z.object({
     /** Still going: the end is the hub's now. */
     endedAt: isoTimestamp,
     /**
-     * Under CHATTER_SHIFT_END_IDLE_MINUTES since its last action, the extension open or not: a break is no end. A shift that
-     * truly ended is still «going» for that hour; `lastInputAt` says how long nothing has happened.
+     * Under CHATTER_SHIFT_END_IDLE_MINUTES since its last action, the extension open or not, or while the occurrence of the
+     * person's schedule slot its last action fell in runs: a break is no end. A shift that truly ended is still «going»
+     * for that hour, or to its slot's end; `lastInputAt` says how long nothing has happened.
      */
     ongoing: z.boolean(),
     workedMinutes: z.number().int().nonnegative(),
@@ -2701,23 +2746,6 @@ export const clientFanFactChangeParamsSchema = z.object({
     fanRef: clientFanRefSchema,
     factId: z.coerce.number().int().positive(),
 });
-export const clientFanCustomCreateBodySchema = z.object({
-    description: z.string().trim().min(1).max(500),
-    priceMills: mills.nonnegative().optional(),
-    /** A tip of `customPayments`: the custom is paid by it. */
-    paymentRef: clientNumericIdSchema.optional(),
-}).strict();
-export const clientFanCustomChangeBodySchema = z.discriminatedUnion("action", [
-    z.object({ action: z.literal("paid"), paymentRef: clientNumericIdSchema }).strict(),
-    z.object({ action: z.literal("delivered"), messageRef: clientNumericIdSchema }).strict(),
-    z.object({ action: z.literal("cancel") }).strict(),
-    z.object({ action: z.literal("edit"), description: z.string().trim().min(1).max(500), priceMills: mills.nonnegative().nullable() }).strict(),
-]);
-export const clientFanCustomParamsSchema = z.object({
-    pageLabel: pageLabelSchema,
-    fanRef: clientFanRefSchema,
-    customId: z.coerce.number().int().positive(),
-});
 export const clientFanFactChangeResponseSchema = z.object({
     /** false — the fact was no longer active (changed by someone else first): nothing changed. */
     changed: z.boolean(),
@@ -2813,6 +2841,12 @@ export const clientFanMarksResponseSchema = z.object({
     /** His account as the asked page knows it (fan-account-state-v1); null: the page never answered about him, or he
      *  is not linked to it. Absent from a hub before it. */
     accountState: clientFanAccountStateSchema.nullable().optional(),
+    /**
+     * The person took money back before (0454), on OnlyFans and Fansly alike: across every live page of the agency, no
+     * other page named and no sum (the chat's warning). Null — nothing to warn of, or a test login; absent from an older
+     * hub.
+     */
+    chargebackRisk: chargebackRiskSummarySchema.nullable().optional(),
 });
 // ── Other pages of fans a client lists itself (clientOtherPages) ─────────────
 //
@@ -4297,44 +4331,6 @@ export const clientRouteSchemas = {
         params: clientPageParamsSchema,
         response: {
             200: clientHandoffResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-            409: errorResponseSchema,
-        },
-    },
-    clientFanCustomCreate: {
-        auth: { kind: "apiKey", scope: "page" },
-        tags: ["client"],
-        summary: "A chatter writes a custom into the fan's record, paid by one of the suggested tips or not yet",
-        description: "Database-only. A device token's, for an active page granted to the caller. `paymentRef` must be one "
-            + "of the card's `customPayments` (else 409 `not_suggested`); without it the custom waits for its payment. "
-            + "Answers the card after it.",
-        params: clientPageFanParamsSchema,
-        body: clientFanCustomCreateBodySchema,
-        response: {
-            200: clientFanFactChangeResponseSchema,
-            400: errorResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-            409: errorResponseSchema,
-        },
-    },
-    clientFanCustomChange: {
-        auth: { kind: "apiKey", scope: "page" },
-        tags: ["client"],
-        summary: "A chatter marks a custom paid, delivered, cancelled, or edits it",
-        description: "Database-only. A device token's; the custom must be of the fan's card and of a page the caller works. "
-            + "`paid` takes a tip of `customPayments`, `delivered` a message of the custom's `deliveryCandidates` (else 409 "
-            + "`not_suggested`). A delivered or cancelled custom is final: a change answers `changed: false`. A step that is "
-            + "not the caller's — cancelling or editing an order another person took — is 409 `not_allowed`, as on the board; "
-            + "their own order they cancel at any step before it is given.",
-        params: clientFanCustomParamsSchema,
-        body: clientFanCustomChangeBodySchema,
-        response: {
-            200: clientFanFactChangeResponseSchema,
-            400: errorResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
             404: errorResponseSchema,

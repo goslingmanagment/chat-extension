@@ -8,6 +8,7 @@
  * code `K-<number>`, which the card text carries.
  */
 import { z } from "zod";
+import { agentSaleRequestSchema } from "./agent-doors";
 import { intId, isoDateTime, isoTimestamp, mills } from "./primitives";
 /**
  * The states. `checked` («Проверен», products plan §4.5, package C3): the team's customs lead (with a team lead — the
@@ -16,10 +17,6 @@ import { intId, isoDateTime, isoTimestamp, mills } from "./primitives";
 export const CUSTOM_ORDER_STATES = [
     "recorded", "paid", "checked", "at_model", "partly", "shot", "revision", "refused", "given", "closed", "cancelled",
 ];
-/** Still in work: neither given to the fan nor ended. */
-export const CUSTOM_ORDER_OPEN_STATES = ["recorded", "paid", "checked", "at_model", "partly", "shot", "revision", "refused"];
-/** Ended: nothing moves it any more but a person's «правка» after «отдали». */
-export const CUSTOM_ORDER_FINAL_STATES = ["closed", "cancelled"];
 export const CUSTOM_ORDER_ORIGINS = ["extension", "agent", "workboard", "import"];
 /**
  * The matters the custom checks keep (apps/runtime services/custom-orders/checks.ts), Hub's server the one
@@ -28,13 +25,20 @@ export const CUSTOM_ORDER_ORIGINS = ["extension", "agent", "workboard", "import"
 export const CUSTOM_ORDER_CHECK_KINDS = [
     "custom.not_at_model", "custom.checked_not_at_model", "custom.overdue", "custom.overdue_owner", "custom.shot_not_given", "custom.give_on_shift",
     "custom.unrecorded", "custom.card_without_order",
+    // Behind the switch `customsFacts` (customs facts spec C1, C3): the owner's line of the paid cards two days not at the
+    // model; a custom with no order (`custom_findings`) a day open, for the check's leader; the owner's line of those three
+    // days open. `custom.unrecorded` and `custom.card_without_order` are retired into findings when the switch goes on.
+    "custom.not_at_model_owner", "custom.finding", "custom.findings_owner",
+    // A sale that paid the order was taken back (a chargeback or a refund, 0454) and the owner has said nothing of the
+    // payment: the owner's, whatever the amount, while the board's rule says «конфликт оплаты» (custom-order-rules.ts),
+    // until the order is settled (cancelled, the sale unpaid, the owner's word) or the reversal is voided.
+    "custom.paid_conflict",
 ];
 const CHECK_KIND_SET = new Set(CUSTOM_ORDER_CHECK_KINDS);
 export function isCustomOrderCheckKind(kind) {
     return CHECK_KIND_SET.has(kind);
 }
 /** `K-<number>`: what a person says and types, never one of ContentOps' `CUS-217`. */
-export const CUSTOM_ORDER_CODE_PATTERN = /^K-[1-9]\d{0,15}$/;
 export function customOrderCode(id) {
     return `K-${id}`;
 }
@@ -61,12 +65,6 @@ export function findCustomOrderCode(text) {
 export const customOrderCodeSchema = z.string().trim().min(2).max(24).refine((value) => parseCustomOrderCode(value) !== null, {
     message: "a custom order code is K-<number>",
 });
-/**
- * A Telegram message, in ContentOps' form `tg:<chat>/<topic>/<message>` (chat
- * without `-100`). Pasted links and the other spellings are read by
- * `parseTelegramRef` (packages/contracts/src/custom-orders.ts).
- */
-export const TELEGRAM_REF_PATTERN = /^tg:[a-z0-9_]+\/[0-9]+(\/[0-9]+)?$/;
 function normalChat(raw) {
     const value = raw.trim();
     if (/^-?\d+$/.test(value)) {
@@ -148,6 +146,86 @@ export const customOrderFanSchema = z.object({
     username: z.string().nullable(),
     displayName: z.string().nullable(),
 });
+/**
+ * A fact of an order (customs facts spec §4): `yes` — proven; `part` — partly (some money, some parts, sent and not
+ * opened); `no` — not yet; `wait` — not yet, and it is the next move; `conflict` — the sources contradict it (a
+ * reversed sale, a refusal); `unknown` — Hub cannot tell.
+ */
+export const CUSTOM_FACT_VALUES = ["yes", "part", "no", "wait", "conflict", "unknown"];
+export const customFactSchema = z.object({
+    value: z.enum(CUSTOM_FACT_VALUES),
+    /** What the value rests on, in people's words («получено $50 из $150»); absent — the value says it all. */
+    note: z.string().optional(),
+});
+/**
+ * The four facts of an order, derived at read time from its row and its payments by one pure function
+ * (custom-order-rules.ts, `customOrderFactsOf`), never stored: the fan's money arrived (`paid`), the model has the
+ * card (`atModel`), the model delivered everything (`shot`), the fan received every file (`given`).
+ */
+export const customOrderFactsSchema = z.object({
+    paid: customFactSchema,
+    atModel: customFactSchema,
+    shot: customFactSchema,
+    given: customFactSchema,
+});
+/** The owner's word on an order's payment: shot without payment (`gift`), or paid outside the platform (`off_platform`). */
+export const CUSTOM_PAID_WORD_KINDS = ["gift", "off_platform"];
+export const customPaidWordSchema = z.object({
+    kind: z.enum(CUSTOM_PAID_WORD_KINDS),
+    note: z.string().nullable(),
+    /** Who said it, as the people registry named them then; null — not known. */
+    by: z.string().nullable(),
+    at: isoTimestamp,
+});
+/** The sources disagree about the order: one sentence (≤ 200), who wrote it and when. The order burns while it stands. */
+export const customOrderIssueSchema = z.object({
+    text: z.string(),
+    by: z.string().nullable(),
+    at: isoTimestamp,
+});
+/**
+ * Whose move an order waits for (customs facts spec §4; the one rule, services/custom-orders/leaders.ts, so the board
+ * and the matters never disagree): `person` — a person by name (the content manager, the acceptor, the check's
+ * leader); `shift` — whoever is on shift on the fan's page now; `model` — the model shoots; `fan` — the fan has to open
+ * what was sent; `owner` — the owner decides (a hold, a refusal, a reversed payment); `none` — nobody is named.
+ */
+export const CUSTOM_MOVE_WHO_KINDS = ["person", "shift", "model", "fan", "owner", "none"];
+/**
+ * Who gives a shot order to the fan (the owner, 2026-11-22; leaders.ts `giverOf`): `taker` — the order's taker («принял»,
+ * a living login working on its page) answers for it; `lead` — nobody is the taker, the check's leader names who took it.
+ */
+export const CUSTOM_GIVER_KINDS = ["taker", "lead"];
+export const customOrderMoveSchema = z.object({
+    /** The person's, the model's or the fan's name; null — the owner, or nobody named. */
+    who: z.string().nullable(),
+    /** `shift` is no longer named: whoever is on shift may give a shot order, the move is the taker's (`onShift`). */
+    whoKind: z.enum(CUSTOM_MOVE_WHO_KINDS),
+    /** The login of the person named (`whoKind` person); null — another kind. «Только мой ход» compares it, never a name. */
+    userId: intId.nullable(),
+    /** A shot order's move: the taker gives it, or the check's leader names the taker first; null — another move. */
+    giver: z.enum(CUSTOM_GIVER_KINDS).nullable(),
+    /** Someone else on shift on the fan's page now: they may give it too («на смене: X — тоже может отдать»); null — none. */
+    onShift: z.object({ userId: intId, name: z.string().nullable() }).nullable(),
+    /** What to do, in people's words: «передать модели», «посмотреть ролик целиком и отдать фану». */
+    what: z.string(),
+});
+/**
+ * Where an order's taker («принял») came from (`custom_order.accepted_by`): `manual` — a person chose it on the board;
+ * `agent` — an agent named the login; `card` — the author of the card in the chatters' work chat, by their Telegram id;
+ * `sale` — a linked sale whose one home is one chatter's whole; `backfill` — the one-off file.
+ */
+export const CUSTOM_TAKER_SOURCES = ["manual", "agent", "card", "sale", "backfill"];
+/** A Telegram card of an order: `work` — posted in the chatters' work chat (its author took it); `model` — the copy in the model's group. */
+export const CUSTOM_CARD_KINDS = ["work", "model"];
+/** The forwarding timer (customs facts spec C3): money linked or the owner's word, the card not at the model. */
+export const CUSTOM_TIMER_LEVELS = ["amber", "red"];
+export const customOrderTimerSchema = z.object({
+    kind: z.literal("forwarding"),
+    /** amber after 24 h, red after 48 h; under 24 h there is no timer. */
+    level: z.enum(CUSTOM_TIMER_LEVELS),
+    /** Since when the paid card waits for the model: the later of the record and the first sale (or the owner's word). */
+    since: isoTimestamp,
+});
 /** One order as every session door reads it. */
 export const customOrderSchema = z.object({
     id: intId,
@@ -190,8 +268,14 @@ export const customOrderSchema = z.object({
     payments: z.number().int().nonnegative(),
     givenAt: isoTimestamp.nullable(),
     givenMessageRef: z.string().nullable(),
-    /** Who took the order (a login); null — imported. */
+    /**
+     * «Отдал»: who sent the message that gave the order, as the extension reported the send (`client_send_attributions`),
+     * by the people registry's name; null — not known (a word, a send nobody reported).
+     */
+    givenBy: z.string().nullable(),
+    /** The order's taker («принял», a login): they answer for giving it to the fan; null — not named («не указан»). */
     acceptedBy: z.string().nullable(),
+    acceptedByUserId: intId.nullable(),
     /** The same person as the people registry names them; the login when the login has no person. */
     acceptedByName: z.string().nullable(),
     telegramRefs: z.array(z.string()),
@@ -199,6 +283,38 @@ export const customOrderSchema = z.object({
     origin: z.enum(CUSTOM_ORDER_ORIGINS),
     /** Days past the deadline while the model has not delivered it whole; null — not overdue. */
     overdueDays: z.number().int().positive().nullable(),
+    /**
+     * Moscow days from today to the deadline, in every state before «отдан» (0 — today, negative — past it); null — no
+     * deadline, or the order is given or ended. Unlike `overdueDays`, a shot order still counts until the fan has it.
+     */
+    dueLeftDays: z.number().int().nullable(),
+    /** The deadline was set by the system, «примерно» (recorded or first paid + 7 days); a later edit clears it. */
+    deadlineDefault: z.boolean(),
+    /** The four facts (`customOrderFactsOf`): paid, at the model, shot, given. */
+    facts: customOrderFactsSchema,
+    /** The agreed total, gross; null — not named (`facts.paid` is then never «yes» by the money). */
+    priceMills: mills.nullable(),
+    /** The owner's word on the payment: a gift, or paid outside the platform. */
+    paidWord: customPaidWordSchema.nullable(),
+    /** Why the order waits on purpose (the fan is unreachable, a prop is awaited): it does not burn. */
+    holdReason: z.string().nullable(),
+    /** The sources disagree about the order: the agent's one sentence. */
+    issue: customOrderIssueSchema.nullable(),
+    /** When the fan asked where the order is; null — he did not, or the page wrote to him since. */
+    fanAskedAt: isoTimestamp.nullable(),
+    /** Every file was sent to the fan and a priced one is not bought yet («отправлен, фан не открыл»): since when. */
+    sentAt: isoTimestamp.nullable(),
+    /** Whose move it is now (`customMoveOf`, leaders.ts); null — nobody's: given and waiting, closed, cancelled. */
+    move: customOrderMoveSchema.nullable(),
+    /**
+     * It burns (customs facts spec §7): more than one full day past the deadline, shot and nothing sent for 12 h, the
+     * fan asked where it is, a fact in conflict, an issue. Never on hold. Derived at read time (`customOrderUrgencyOf`).
+     */
+    burning: z.boolean(),
+    /** Why it burns or what it waits for, one Russian line; null — nothing to say (an ended order). */
+    reason: z.string().nullable(),
+    /** The forwarding timer (C3); null — none runs, or under 24 h. */
+    timer: customOrderTimerSchema.nullable(),
     /**
      * The parts ready in the current round: delivered whole after the last revision request about them (a delivery
      * that was sent back for revision does not count), or said whole by a person («снят»). The wanted parts not
@@ -261,18 +377,76 @@ export const customLookalikeSaleSchema = z.object({
     grossMills: mills,
     at: isoTimestamp,
 });
+/**
+ * The board's steps. Besides the path: `ungive` takes «отдан» back (the order is «снят» again), `retract` takes a
+ * delivery back (the shooting's leader), `hold` / `unhold` the order's wait on purpose, `issue_clear` the agent's
+ * sentence of a disagreement, `paid_word` the owner's word on the payment, `fan_asked_clear` the fan's «where is it»
+ * answered (customs facts spec §6, §7, §9, §10); `accepted_by` the order's taker named or corrected (in every state).
+ */
 export const CUSTOM_ORDER_ACTIONS = [
-    "edit", "deadline", "fan", "card", "payment", "unpay", "checked", "at_model", "partly", "shot", "revision", "refused", "given", "close", "cancel",
+    "edit", "deadline", "fan", "card", "payment", "unpay", "checked", "at_model", "partly", "shot", "revision", "refused", "given", "ungive",
+    "retract", "close", "cancel", "hold", "unhold", "issue_clear", "paid_word", "fan_asked_clear", "accepted_by",
 ];
 export const customOrdersBoardQuerySchema = z.object({
     /** One page's orders (an order of no known page shows on every page for the people who see it). */
     pageLabel: z.string().trim().min(1).max(120).optional(),
 }).strict();
+/**
+ * An order on the board's lists: the order without its card document while the facts screen is on (`factsOn`: the
+ * order's page has it), with the card's volume line alone; with the switch off, the card as before.
+ */
+export const customBoardOrderSchema = customOrderSchema.omit({ card: true }).extend({
+    card: customOrderCardSchema.optional(),
+    /** The card's «Длительность» («6 минут», «10 фото»); null — the card names none. */
+    volume: z.string().nullable(),
+});
+/**
+ * How a person takes back a step the system or an agent took (customs facts spec §10): the sale off the order, «отдан»
+ * off it, the delivery taken back (with a reason the person gives), the deadline back to what it was. Sent as the
+ * board's step with `undoOf` — the history event it takes back.
+ */
+export const customUndoSchema = z.discriminatedUnion("action", [
+    z.object({ action: z.literal("unpay"), transactionRef: z.string() }),
+    /** The mark it takes back: refused when «отдан» is another message's by then. */
+    z.object({ action: z.literal("ungive"), messageRef: z.string() }),
+    z.object({ action: z.literal("retract"), retracts: z.string() }),
+    z.object({ action: z.literal("deadline"), deadlineOn: day.nullable() }),
+]);
+/** A step of an order that came through the system's or an agent's door: «изменилось само». */
+export const customSelfChangeSchema = z.object({
+    /** The history event's id (`undoOf` of its undo). */
+    id: intId,
+    at: isoTimestamp,
+    code: z.string(),
+    /** The order's fan as the board names him (or the card's buyer); null — not known, or erased. */
+    fan: z.string().nullable(),
+    event: z.string(),
+    /** system | api. */
+    door: z.string(),
+    /** An agent key's name; null — Hub itself. */
+    actor: z.string().nullable(),
+    changes: z.record(z.string(), z.unknown()),
+    /** The viewer may take it back, so; null — not theirs to undo, or nothing to undo any more. */
+    undo: customUndoSchema.nullable(),
+});
+/**
+ * When the reader and the nightly pass last checked the sources (spec §9, «Система → Состояние»): `readerStale` — the
+ * 30-minute reader is late.
+ */
+export const customVerifiedSchema = z.object({
+    readerAt: isoTimestamp.nullable(),
+    nightlyAt: isoTimestamp.nullable(),
+    readerStale: z.boolean(),
+});
 export const customOrdersBoardResponseSchema = z.object({
     viewer: z.object({
         /** «Ведёт кастомы»: the lead's steps on every order. The owner has them too. */
         lead: z.boolean(),
         owner: z.boolean(),
+        /** The viewer as the people registry names them (the login without a person). */
+        name: z.string().nullable(),
+        /** The viewer's login: «Только мой ход» compares it with `move.userId` (never a name two people may share). */
+        userId: intId,
     }),
     /**
      * Who leads customs, for the board's header: per model of the pages the viewer sees (of the viewer's realm only), by
@@ -280,11 +454,52 @@ export const customOrdersBoardResponseSchema = z.object({
      * — nobody leads it: the owner.
      */
     leads: z.array(z.object({ model: z.string(), check: z.string().nullable(), shoot: z.string().nullable() })),
-    /** Open orders, and the given and closed of the last 7 days, the oldest step first. */
-    orders: z.array(customOrderSchema),
+    /**
+     * The facts screen is on (the live switch `customsFacts`): `orders` are the live orders alone, without their card;
+     * the given and closed are read by `customOrdersDone`. Off: the open orders and the given and closed of the last 7
+     * days, with their card, as before.
+     */
+    factsOn: z.boolean(),
+    /** The oldest step first. */
+    orders: z.array(customBoardOrderSchema),
     capped: z.boolean(),
-    /** Sales that look like a custom with no order (the viewer's chats; the lead and the owner every page's). */
+    /** Sales that look like a custom with no order (the viewer's chats; the lead and the owner every page's). Empty while `factsOn`: the findings are. */
     lookalikes: z.array(customLookalikeSaleSchema),
+    /**
+     * How fresh the board is (customs facts spec §9), from «Система → Состояние»: the last good pass of the reader
+     * (`customs-reader`, every 30 minutes) and of the nightly reconciliation (`customs-nightly`); null — never. `readerStale`
+     * — the reader is past twice its period and ten minutes (the system state's own rule for «молчит»), or never ran.
+     */
+    verified: customVerifiedSchema,
+    /**
+     * The open findings the viewer resolves (`customFindingsList`): how many, their money, the first fans' names; and how
+     * many of the last two weeks an agent dismissed as «не кастом» (a person may bring one back). Zero while the switch is
+     * off.
+     */
+    findings: z.object({
+        open: z.number().int().nonnegative(), amountMills: mills, fans: z.array(z.string()), agentDismissed: z.number().int().nonnegative(),
+    }),
+    /** The last 24 hours' steps by the system's or an agent's door on the viewer's orders (`customOrderChanges`): how many, the newest. */
+    changes: z.object({ count: z.number().int().nonnegative(), newest: customSelfChangeSchema.nullable() }),
+    /** How many are given and wait for the fan's word, and closed in the last 30 days (`customOrdersDone`); zero while off. */
+    done: z.object({ given: z.number().int().nonnegative(), closed: z.number().int().nonnegative() }),
+    serverNow: isoTimestamp,
+});
+/** «Отдано, ждём слово фана» and «Закрыто за месяц»: the orders given and not closed, and closed in the last `days`. */
+export const customOrdersDoneQuerySchema = z.object({
+    days: z.coerce.number().int().min(1).max(90).default(30),
+}).strict();
+export const customOrdersDoneResponseSchema = z.object({
+    /** Given, waiting for the fan's word (it closes by itself 72 h after the mark), the newest first. */
+    given: z.array(customBoardOrderSchema),
+    /** Closed in the last `days`, the newest first. */
+    closed: z.array(customBoardOrderSchema),
+    capped: z.boolean(),
+    serverNow: isoTimestamp,
+});
+/** «За сутки изменилось само»: the last 24 hours' steps of the system's and the agents' doors on the viewer's orders, the newest first. */
+export const customOrderChangesResponseSchema = z.object({
+    changes: z.array(customSelfChangeSchema),
     serverNow: isoTimestamp,
 });
 export const customOrderParamsSchema = z.object({ code: customOrderCodeSchema });
@@ -299,6 +514,8 @@ export const customOrderPaymentSchema = z.object({
     note: z.string().nullable(),
 });
 export const customOrderHistoryItemSchema = z.object({
+    /** The event's own id: a person's undo names the step it takes back by it (`undoOf`). */
+    id: intId,
     at: isoTimestamp,
     event: z.string(),
     /** A person's registry name (else the login) or an agent key's name; null — the system. */
@@ -331,16 +548,27 @@ export const customOrderDetailResponseSchema = z.object({
     serverNow: isoTimestamp,
 });
 const note = z.string().trim().min(1).max(500);
+/** The agreed total, gross, in mills. */
+const priceMills = mills.positive().max(1_000_000_000);
 const ref = z.string().trim().min(1).max(64).regex(/^[1-9]\d{0,29}$/);
+/** A Hub login: the taker named («принял»), the person on whose word an agent writes. */
+const login = z.string().trim().min(1).max(64);
 /** A fan as a person gives it: a profile link, a username, or the platform's number. */
 const fanInput = z.string().trim().min(1).max(300);
+/** A person's undo names the history event it takes back (`history[].id`): the event records it as `undoOf`. */
+const undoOf = intId.optional();
+/** A delivery to take back: its eventRef, or the Telegram link of its message (every delivery of that message). */
+const retractsInput = z.string().trim().min(3).max(300).refine((value) => parseTelegramRef(value) !== null || CUSTOM_ORDER_EVENT_REF_PATTERN.test(value), {
+    message: "the delivery's eventRef, or the Telegram link of its message",
+});
 export const customOrderActionBodySchema = z.discriminatedUnion("action", [
-    z.object({ action: z.literal("edit"), card: customOrderCardSchema }).strict(),
-    z.object({ action: z.literal("deadline"), deadlineOn: day.nullable() }).strict(),
+    /** The card (the whole of it), and the agreed total, gross (null — not named any more): a person's, never overwritten by an agent. */
+    z.object({ action: z.literal("edit"), card: customOrderCardSchema.optional(), priceMills: priceMills.nullable().optional() }).strict(),
+    z.object({ action: z.literal("deadline"), deadlineOn: day.nullable(), undoOf }).strict(),
     z.object({ action: z.literal("fan"), pageLabel: z.string().trim().min(1).max(120), fan: fanInput }).strict(),
     z.object({ action: z.literal("card"), telegramRef: telegramRefInputSchema }).strict(),
     z.object({ action: z.literal("payment"), transactionRef: ref }).strict(),
-    z.object({ action: z.literal("unpay"), transactionRef: ref }).strict(),
+    z.object({ action: z.literal("unpay"), transactionRef: ref, undoOf }).strict(),
     /** «Проверен»: the card is checked, the order goes to shooting. */
     z.object({ action: z.literal("checked") }).strict(),
     z.object({ action: z.literal("at_model"), telegramRef: telegramRefInputSchema.optional(), deadlineOn: day.optional() }).strict(),
@@ -354,8 +582,32 @@ export const customOrderActionBodySchema = z.discriminatedUnion("action", [
      * saw the chat, a Fansly chat the hub does not read).
      */
     z.object({ action: z.literal("given"), messageRef: ref.optional() }).strict(),
+    /**
+     * «Не отдан»: «отдан» taken back — the order is «снят» again; the message stays off it from then on. `messageRef` — the
+     * mark the person saw: refused (409 `mark_changed`) when «отдан» is another message's by now.
+     */
+    z.object({ action: z.literal("ungive"), undoOf, messageRef: ref.optional() }).strict(),
+    /** A delivery taken back by the shooting's leader (or the owner): its part stops counting. */
+    z.object({ action: z.literal("retract"), retracts: retractsInput, reason: note, undoOf }).strict(),
     z.object({ action: z.literal("close") }).strict(),
     z.object({ action: z.literal("cancel"), reason: note.optional() }).strict(),
+    /** The order waits on purpose (the fan is unreachable, a prop is awaited): it does not burn. */
+    z.object({ action: z.literal("hold"), reason: note }).strict(),
+    z.object({ action: z.literal("unhold") }).strict(),
+    /** The agent's sentence of a disagreement is settled. */
+    z.object({ action: z.literal("issue_clear") }).strict(),
+    /** The owner's word on the payment: a gift, or paid outside the platform; null — the word is taken back. */
+    z.object({
+        action: z.literal("paid_word"),
+        word: z.object({ kind: z.enum(CUSTOM_PAID_WORD_KINDS), note: note.optional() }).strict().nullable(),
+    }).strict(),
+    /** The page answered the fan's «where is it»: the ask is off the order. */
+    z.object({ action: z.literal("fan_asked_clear") }).strict(),
+    /**
+     * «Принял»: the order's taker, one of the page's chatters (`customOrderTakers`); null — not named. The owner's and the
+     * check's leader's, in every state. A person's taker is theirs: no evidence (a card, a sale, an agent) changes it again.
+     */
+    z.object({ action: z.literal("accepted_by"), acceptedBy: login.nullable() }).strict(),
 ]);
 /** «Записать кастом» on the board: from a sale that looks like a custom (its page and fan), or on a page for a fan. */
 export const customOrderCreateBodySchema = z.object({
@@ -363,23 +615,144 @@ export const customOrderCreateBodySchema = z.object({
     pageLabel: z.string().trim().min(1).max(120).optional(),
     fan: fanInput.optional(),
     card: customOrderCardSchema,
+    /** The agreed total, gross (the card's `price` stays the team's words). */
+    priceMills: priceMills.optional(),
     telegramRef: telegramRefInputSchema.optional(),
+    /**
+     * «Принял»: one of the page's chatters (their login, `customOrderTakers`). Absent — the sale's one home when one chatter
+     * holds it whole, else the person recording when they are a chatter working on the page, else nobody.
+     */
+    acceptedBy: login.optional(),
 }).strict().refine((body) => body.transactionRef !== undefined || body.pageLabel !== undefined, {
     message: "a sale, or a page", path: ["pageLabel"],
 });
+/** Who may be named an order's taker on a page («Принял»): `transactionRef` — the sale a record starts from. */
+export const customOrderTakersQuerySchema = z.object({
+    pageLabel: z.string().trim().min(1).max(120),
+    transactionRef: ref.optional(),
+}).strict();
+export const customOrderTakersResponseSchema = z.object({
+    /** The page's chatters: people working on it with a living login of its realm, by the registry's name. */
+    takers: z.array(z.object({ login: z.string(), name: z.string() })),
+    /**
+     * Whom a record names when the person chooses none: the sale's one home when one chatter holds it whole, else the
+     * viewer when they are one of `takers`; null — nobody (never the owner or a lead by default).
+     */
+    suggested: z.string().nullable(),
+});
 export const customSaleParamsSchema = z.object({ transactionRef: ref });
 export const customSaleDismissResponseSchema = z.object({ dismissed: z.boolean() });
+// ── Findings: a custom with no order (customs facts spec §8) ────────────────
+/**
+ * Where a trace of a custom with no order was found: a sale (Hub's id), the fan's chat (a message), the chatters' work
+ * chat or the model's group (a Telegram message), a line of a shift report.
+ */
+export const CUSTOM_FINDING_SOURCES = ["sale", "fan_chat", "work_chat", "model_group", "shift_report"];
+export const CUSTOM_FINDING_STATUSES = ["open", "recorded", "linked", "dismissed"];
+/**
+ * Why a finding is no order: не кастом, выбрал секстинг, не воспользовался, дубль, тест, кастом не просил (a tier bought, no
+ * custom asked for: the owner's decision of 2026-11-22, 0437).
+ */
+export const CUSTOM_FINDING_DISMISS_REASONS = ["not_custom", "sexting", "unused", "duplicate", "test", "not_asked"];
+export const customFindingSchema = z.object({
+    id: intId,
+    source: z.enum(CUSTOM_FINDING_SOURCES),
+    /** The trace's reference in its source: a sale's Hub id, a message's id or link, a report line. */
+    ref: z.string(),
+    pageLabel: z.string().nullable(),
+    fan: customOrderFanSchema.nullable(),
+    amountMills: mills.nullable(),
+    /** The words that make it look like a custom (≤ 300). */
+    quote: z.string().nullable(),
+    happenedAt: isoTimestamp,
+    status: z.enum(CUSTOM_FINDING_STATUSES),
+    /** The order it was recorded as or linked to. */
+    orderCode: z.string().nullable(),
+    dismissReason: z.enum(CUSTOM_FINDING_DISMISS_REASONS).nullable(),
+    resolvedAt: isoTimestamp.nullable(),
+    /** The agent key that resolved it (the reader's «не кастом»), by its name; null — a person, the system, or open. */
+    resolvedByAgent: z.string().nullable(),
+    createdAt: isoTimestamp,
+});
+export const customFindingParamsSchema = z.object({ findingId: z.string().trim().regex(/^[1-9]\d{0,18}$/) });
+/**
+ * «Найдено без заказа»: the open findings the viewer resolves, the newest first; and the ones an agent dismissed as «не
+ * кастом» in the last two weeks («Отклонено агентом»), which a person may bring back (`reopen`).
+ */
+export const customFindingsListResponseSchema = z.object({
+    findings: z.array(customFindingSchema),
+    dismissedByAgent: z.array(customFindingSchema),
+    serverNow: isoTimestamp,
+});
+/**
+ * A finding resolved by the check's leader of its page (the customs lead, the owner): recorded as an order (the board's
+ * «Записать кастом», filled from the finding; a sale's finding brings its sale as the payment, a card's finding its card),
+ * linked to an order there is (a sale's finding pays it, checked as the agent's sale is: the order's fan, its model, a
+ * live sale no other order holds and the platform did not take back; a card's finding attaches its card), dismissed with
+ * a reason from the list, or — dismissed by an agent — brought back (`reopen`: open again).
+ */
+export const customFindingActionBodySchema = z.discriminatedUnion("action", [
+    z.object({
+        action: z.literal("record"), card: customOrderCardSchema,
+        /** The page and the fan when the finding names none. */
+        pageLabel: z.string().trim().min(1).max(120).optional(), fan: fanInput.optional(),
+        /** The agreed total, gross. */
+        priceMills: priceMills.optional(),
+        telegramRef: telegramRefInputSchema.optional(),
+        /** «Принял», as on «Записать кастом»: absent — the finding's sale's one home, else the person when a chatter of the page. */
+        acceptedBy: login.optional(),
+    }).strict(),
+    z.object({ action: z.literal("link"), code: customOrderCodeSchema }).strict(),
+    z.object({ action: z.literal("dismiss"), reason: z.enum(CUSTOM_FINDING_DISMISS_REASONS) }).strict(),
+    z.object({ action: z.literal("reopen") }).strict(),
+]);
+export const customFindingActionResponseSchema = z.object({ finding: customFindingSchema });
 // ── The agent's door (write:customs) ────────────────────────────────────────
-/** An order as an agent key reads it: no money but the card's own price line. */
-export const agentCustomOrderSchema = customOrderSchema.omit({ paidGrossMills: true, paidNetMills: true }).extend({
+/**
+ * The fields of the board and the order's page that ContentOps «Съёмка» (which reads the agent's shape) does not
+ * carry: the facts and what they are read from (customs facts spec). The agent's wire carries them to a key with
+ * `read:money` only (`facts.paid` is about the fan's money); to any other key it stays as it was.
+ */
+const BOARD_ONLY_FIELDS = {
+    dueLeftDays: true, deadlineDefault: true, facts: true, priceMills: true, paidWord: true, holdReason: true, issue: true, fanAskedAt: true, sentAt: true,
+};
+/**
+ * The board's own reading of an order (whose move, what burns and why, the forwarding timer): off the agent's wire, but
+ * whose move and whether it burns on the live list to a key with `read:messages` (the reader's reminders read the
+ * board's one rule, never a copy of it).
+ */
+const BOARD_READING_FIELDS = { move: true, burning: true, reason: true, timer: true };
+/** An order as an agent key reads it: no money but the card's own price line; the facts with `read:money`. */
+export const agentCustomOrderSchema = customOrderSchema.omit({ paidGrossMills: true, paidNetMills: true, ...BOARD_ONLY_FIELDS, ...BOARD_READING_FIELDS })
+    .extend(customOrderSchema.pick(BOARD_ONLY_FIELDS).partial().shape)
+    .extend(customOrderSchema.pick({ move: true, burning: true }).partial().shape)
+    .extend({
     /** The card's text with the code, as «Скопировать карточку» gives it. */
     cardText: z.string(),
     sourceText: z.string().nullable(),
     messages: z.array(customOrderMessageSchema),
+    /**
+     * `state=live`, to a key with `read:money`, on an order whose money is not complete (`facts.paid` not yes): the fan's
+     * sales (any account of the person) of the last 30 days, on the key's pages of the order's model, that pay no order
+     * and that no person took off this one — the newest first, at most 10 (a fan often pays before the card is written).
+     * The reader reads the chat around each and names one back (`step payment --sale <saleRef>`) or leaves it; Hub never
+     * links one by its amount.
+     */
+    unlinkedSales: z.array(z.object({
+        saleRef: z.string(),
+        pageLabel: z.string(),
+        /** tip | subscription | message_purchase. */
+        kind: z.string(),
+        grossMills: mills,
+        at: isoTimestamp,
+    })).optional(),
 });
 export const agentCustomOrdersQuerySchema = z.object({
-    /** open (default): not given and not ended; all: the last 200 of every state. */
-    state: z.enum(["open", "all"]).default("open"),
+    /**
+     * open (default): not given and not ended; live: open and the given ones not closed yet (the reader watches them
+     * until they close); all: the last 200 of every state.
+     */
+    state: z.enum(["open", "live", "all"]).default("open"),
     code: customOrderCodeSchema.optional(),
     telegramRef: telegramRefInputSchema.optional(),
     limit: z.coerce.number().int().min(1).max(500).default(200),
@@ -388,21 +761,48 @@ export const agentCustomOrdersResponseSchema = z.object({
     orders: z.array(agentCustomOrderSchema),
     serverNow: isoTimestamp,
 });
-const login = z.string().trim().min(1).max(64);
+/** Why the order waits on purpose (the fan is unreachable, a prop is awaited). */
+const holdReason = note;
+/** A Telegram user's numeric id (the card's author in the chatters' work chat). */
+const telegramUserId = z.string().trim().regex(/^[1-9]\d{0,19}$/);
+/**
+ * A card's author and kind (the reader of the chats): `work` — the card in the chatters' work chat, whose author took
+ * the order (their Telegram id names its taker when the order has none); `model` — its copy in the model's group, whose
+ * author names nobody.
+ */
+const cardAuthorFields = {
+    authorTelegramId: telegramUserId.optional(),
+    cardKind: z.enum(CUSTOM_CARD_KINDS).optional(),
+};
 export const agentCustomOrderCreateBodySchema = z.object({
     /** The fan's page, of the key's grant; absent — not known yet. */
     pageLabel: z.string().trim().min(1).max(120).optional(),
     /** The fan: a profile link, a username or the platform's number; unmatched it stays the buyer's string. */
     fan: fanInput.optional(),
-    /** The chatter who took the order (their login). */
+    /**
+     * The chatter who took the order (their login), one working on the order's page; absent — a `work` card's author
+     * (`authorTelegramId`), else a named sale's one home when one chatter holds it whole. It fills only an order with no taker
+     * and never fails the create: the answer's `taker` says whether it named one and why not.
+     */
     acceptedBy: login.optional(),
     card: customOrderCardSchema,
     deadlineOn: day.optional(),
+    /** The agreed total, gross (needs `read:money`; the card's `price` stays the team's words). */
+    priceMills: priceMills.optional(),
+    /** Why the order waits on purpose (needs `read:messages`: the agent read it in the chats). */
+    holdReason: holdReason.optional(),
+    /**
+     * The sales that pay the order, as the agent read them in the fan's chat (needs `read:money`). Hub links each that
+     * holds by its rules and answers per sale (`sales`); a sale that does not hold never fails the create.
+     */
+    sales: z.array(agentSaleRequestSchema).min(1).max(20).optional(),
     /** The card's message in Telegram, when it is already posted. */
     telegramRef: telegramRefInputSchema.optional(),
     /** When the card was posted and by whom (its Telegram name): the order counts from then. */
     postedAt: isoDateTime({ offset: true }).optional(),
     author: z.string().trim().min(1).max(120).optional(),
+    /** The card's author by Telegram id and where the card is (`work` names the taker; never a name): the card's own. */
+    ...cardAuthorFields,
     /** The card's whole text as posted, without Markdown. */
     sourceText: z.string().trim().min(1).max(8000).optional(),
     /**
@@ -433,9 +833,41 @@ export const agentCustomOrderUpdateBodySchema = z.discriminatedUnion("action", [
     z.object({
         action: z.literal("edit"), card: cardPatchSchema, deadlineOn: day.nullable().optional(),
         sourceText: z.string().trim().min(1).max(8000).optional(), ifVersion: z.number().int().positive().optional(), onBehalfOf: login.optional(),
+        /**
+         * The agreed total, gross; null — not named any more (needs `read:money`). A hold's reason; null — the order waits no
+         * more (needs `read:messages`).
+         */
+        priceMills: priceMills.nullable().optional(), holdReason: holdReason.nullable().optional(),
     }).strict(),
-    /** The card reached the model's group (its copy there, if any). */
-    z.object({ action: z.literal("at_model"), telegramRef: telegramRefInputSchema.optional(), onBehalfOf: login.optional() }).strict(),
+    /**
+     * A sale pays the order (needs `read:money`): of the order's fan (any account of the person), on a page of the
+     * order's model among the key's pages; a tip, a subscription or a message purchase; held by no other order, not
+     * taken back, not taken off this order by a person. 409 with the reason otherwise.
+     */
+    z.object({ action: z.literal("payment"), sale: agentSaleRequestSchema, onBehalfOf: login.optional() }).strict(),
+    /**
+     * «Отдан» by the page's message that carried the order (needs `read:messages`): sent by a page of the order's model
+     * among the key's pages to any account of the order's fan, after the order was recorded, its last revision request and
+     * a person's last «не отдан», with media; a priced one bought — the purchase of its one priced offer becomes the order's
+     * payment in the same step (the same message named again links one the mark was set without). Refused while the order
+     * has a file named by its code (Hub's own rule finds that delivery), for a message a person took off the order, and
+     * when the order moved while it was checked (409 `version_changed`). Never by a word.
+     */
+    z.object({ action: z.literal("given"), messageRef: ref, onBehalfOf: login.optional() }).strict(),
+    /** The order's fan (needs `read:messages`): by the platform's id on a page of the key; only while the order has none. */
+    z.object({ action: z.literal("fan"), pageLabel: z.string().trim().min(1).max(120), fanRef: ref, onBehalfOf: login.optional() }).strict(),
+    /** The fan asked where the order is (needs `read:messages`): his message in the order's chat. */
+    z.object({ action: z.literal("fan_asked"), messageRef: ref, onBehalfOf: login.optional() }).strict(),
+    /** The deadline moved, as the chatter agreed with the fan: why, in a few words. Never over a person's deadline. */
+    z.object({ action: z.literal("deadline"), deadlineOn: day.nullable(), reason: note, onBehalfOf: login.optional() }).strict(),
+    /**
+     * The sources disagree about the order (the card at the model differs from what the fan bought…): one sentence (needs
+     * `read:messages`). Cleared by the agent only when it set it (409 `not_yours`: a person settles another's).
+     */
+    z.object({ action: z.literal("issue"), text: z.string().trim().min(1).max(200), onBehalfOf: login.optional() }).strict(),
+    z.object({ action: z.literal("issue_clear"), onBehalfOf: login.optional() }).strict(),
+    /** The card reached the model's group (its copy there, if any; its author and kind as `card`'s). */
+    z.object({ action: z.literal("at_model"), telegramRef: telegramRefInputSchema.optional(), ...cardAuthorFields, onBehalfOf: login.optional() }).strict(),
     /**
      * The model delivered (a file, an album, the line «6-08 го хард.mov»): the message is kept with its excerpt;
      * `complete` — that part is whole now. The order's readiness is by its current round, per part: a part is ready
@@ -494,8 +926,25 @@ export const agentCustomOrderUpdateBodySchema = z.discriminatedUnion("action", [
         action: z.literal("message"), kind: z.enum(["repost", "confirmation", "note"]), eventRef: customOrderEventRefSchema.optional(),
         message: agentMessageSchema, onBehalfOf: login.optional(),
     }).strict(),
-    /** Attach a Telegram card (a copy in another chat) to the order. */
-    z.object({ action: z.literal("card"), telegramRef: telegramRefInputSchema, onBehalfOf: login.optional() }).strict(),
+    /**
+     * Attach a Telegram card (a copy in another chat) to the order. A `work` card whose author (`authorTelegramId`) is a
+     * chatter working on the order's page names the taker when the order has none; a `model` card never does.
+     */
+    z.object({ action: z.literal("card"), telegramRef: telegramRefInputSchema, ...cardAuthorFields, onBehalfOf: login.optional() }).strict(),
+    /**
+     * «Принял»: the chatter who took the order (their login, working on the order's page: else 409 `taker_unknown`). Only
+     * while the order names none: another taker set is 409 `taker_set` (a person corrects it on the board); the same one is
+     * `unchanged`.
+     */
+    z.object({ action: z.literal("accepted_by"), acceptedBy: login, onBehalfOf: login.optional() }).strict(),
+    /**
+     * On a person's word: any step of the board «Кастомы» (`step`, the board's own body), as that person takes it there —
+     * `onBehalfOf` the person's login, `requestRef` the Telegram message where they asked. Hub checks the person's own
+     * rights by the board's own step (the agent never gets more than the person: 409 `not_allowed`); a value set so is the
+     * person's (an agent's or the system's evidence never overwrites it). The history keeps the key, the person and the
+     * request.
+     */
+    z.object({ action: z.literal("board"), step: customOrderActionBodySchema, onBehalfOf: login, requestRef: telegramRefInputSchema }).strict(),
 ]).superRefine((body, context) => {
     // A message step is known by its Telegram link, or by the sender's own eventRef; a repost is a card, so a link.
     if ((body.action === "delivery" || body.action === "revision" || body.action === "message") && body.message.telegramRef === undefined
@@ -513,6 +962,27 @@ export const agentCustomOrderEventSchema = z.object({
     /** stored — kept now; already — the hub had this very event (the same ref and kind) before. */
     result: z.enum(["stored", "already"]),
 });
+/**
+ * Why a named sale does not pay the order (customs facts spec §5): `capability_missing` — the key lacks read:money;
+ * `not_found` — no such sale on the key's pages; `order_no_page`, `order_no_fan` — the order names no page or no fan to
+ * check it against; `other_model` — a page of another model; `other_fan` — another fan's; `wrong_kind` — not a tip, a
+ * subscription or a message purchase, or no live sale; `taken` — another order holds it; `reversed` — the platform took
+ * it back; `rejected` — a person took it off this order; `not_allowed` — the order's state takes no payment.
+ */
+export const AGENT_CUSTOM_SALE_REFUSALS = [
+    "capability_missing", "not_found", "order_no_page", "order_no_fan", "other_model", "other_fan", "wrong_kind", "taken", "reversed",
+    "rejected", "not_allowed",
+];
+/** One named sale and what became of it. */
+export const agentCustomSaleOutcomeSchema = z.object({
+    /** The sale as it was named. */
+    sale: agentSaleRequestSchema,
+    /** Hub's id of the sale; null — not found. */
+    saleRef: z.string().nullable(),
+    /** linked — it pays the order now; already — it did before; refused — it does not (`reason`). */
+    result: z.enum(["linked", "already", "refused"]),
+    reason: z.enum(AGENT_CUSTOM_SALE_REFUSALS).nullable(),
+});
 export const agentCustomOrderResponseSchema = z.object({
     order: agentCustomOrderSchema,
     /** What the call did: created, changed, or nothing (the same again). */
@@ -523,6 +993,18 @@ export const agentCustomOrderResponseSchema = z.object({
      * step. A sender that must know its event is in the hub checks this, not the status.
      */
     event: agentCustomOrderEventSchema.nullable(),
+    /** A create that named sales: each, and what became of it. Absent — none named. */
+    sales: z.array(agentCustomSaleOutcomeSchema).optional(),
+    /**
+     * A call that carried evidence of the taker (`acceptedBy`, a `work` card's author, sales): `set` — it names the taker
+     * now (by `source`); `unchanged` — not, and why: `taker_set` (another taker is set: never replaced), `person_set` (a
+     * person decided the taker), `taker_unknown` (it names nobody working on the order's page). Absent — no such evidence.
+     */
+    taker: z.object({
+        result: z.enum(["set", "unchanged"]),
+        source: z.enum(CUSTOM_TAKER_SOURCES).nullable(),
+        reason: z.enum(["taker_set", "person_set", "taker_unknown"]).nullable(),
+    }).optional(),
 });
 /** The reader of the models' groups: the cards it found that no order has, for the lead. */
 export const agentCustomCardsBodySchema = z.object({
@@ -541,4 +1023,85 @@ export const agentCustomCardsResponseSchema = z.object({
     matched: z.array(z.object({ telegramRef: z.string(), code: z.string() })),
     opened: z.number().int().nonnegative(),
     closed: z.number().int().nonnegative(),
+});
+/**
+ * What the reader found of a custom with no order (needs `read:money` + `read:messages`), each once by `(source, ref)`:
+ * a sale (`ref` — Hub's id of the sale: its page, fan, sum and time are Hub's), a message of the fan's chat, of the
+ * work chat or of the model's group, a report line. `notCustom` — a candidate the reader read and found no custom:
+ * kept dismissed («не кастом»), so it is not offered again; a finding already there stays as it is (its resolution is
+ * a person's).
+ */
+export const agentCustomFindingsBodySchema = z.object({
+    findings: z.array(z.object({
+        source: z.enum(CUSTOM_FINDING_SOURCES),
+        ref: z.string().trim().min(1).max(200),
+        /** The page, of the key's pages; absent — not known (a card in the work chat). */
+        pageLabel: z.string().trim().min(1).max(120).optional(),
+        /** The fan's platform id on that page. */
+        fanRef: ref.optional(),
+        amountMills: mills.positive().optional(),
+        /** The words that make it look like a custom, verbatim (≤ 300). */
+        quote: z.string().trim().min(1).max(300).optional(),
+        happenedAt: isoDateTime({ offset: true }),
+        notCustom: z.literal(true).optional(),
+    }).strict().superRefine((item, context) => {
+        if (item.notCustom !== true && item.quote === undefined)
+            context.addIssue({ code: "custom", path: ["quote"], message: "a finding quotes its words" });
+        if (item.fanRef !== undefined && item.pageLabel === undefined)
+            context.addIssue({ code: "custom", path: ["pageLabel"], message: "a fan is named on a page" });
+    })).min(1).max(200),
+}).strict();
+/**
+ * A finding answered on a person's word (`customFindingAct`'s body as `step`): the person's own rights, by the board's own
+ * answer — the check's leader of its page, the customs lead, the owner; `requestRef` — where they asked.
+ */
+export const agentCustomFindingActBodySchema = z.object({
+    step: customFindingActionBodySchema,
+    onBehalfOf: login,
+    requestRef: telegramRefInputSchema,
+}).strict();
+/** What changed on the key's orders and findings, after a cursor (`after`: the last event's id read; 0 — from the start). */
+export const agentCustomEventsQuerySchema = z.object({
+    after: z.coerce.number().int().min(0).default(0),
+    limit: z.coerce.number().int().min(1).max(200).default(200),
+}).strict();
+const eventPersonSchema = z.object({ name: z.string(), login: z.string() });
+export const agentCustomEventsResponseSchema = z.object({
+    /** The oldest first. */
+    events: z.array(z.object({
+        /** The event's id: the next call's `after` is the last one's. */
+        id: intId,
+        at: isoTimestamp,
+        /** An order's step (`custom_order.*`), or a person's answer to a finding (`custom_finding.*`). */
+        object: z.enum(["custom_order", "custom_finding"]),
+        /** The order's code; null — a finding's event. */
+        code: z.string().nullable(),
+        findingId: intId.nullable(),
+        event: z.string(),
+        /** extension | workboard | telegram | api (an agent key) | system | contentops. */
+        door: z.string(),
+        /** The person who took it; null — an agent key or Hub itself. */
+        actor: eventPersonSchema.nullable(),
+        /** The agent key's name; null — none. */
+        agentKey: z.string().nullable(),
+        /** On whose word an agent took it. */
+        onBehalfOf: eventPersonSchema.nullable(),
+        changes: z.record(z.string(), z.unknown()),
+    })),
+    /** The cursor for the next call: the last event's id, or `after` when there is none. */
+    next: z.number().int().nonnegative(),
+    serverNow: isoTimestamp,
+});
+export const agentCustomFindingsResponseSchema = z.object({
+    findings: z.array(z.object({
+        source: z.enum(CUSTOM_FINDING_SOURCES),
+        ref: z.string(),
+        /**
+         * created — a new open finding; dismissed — kept as «не кастом»; already — Hub had this one (in whatever status);
+         * not_found — its page, fan or sale is not on the key's pages.
+         */
+        outcome: z.enum(["created", "dismissed", "already", "not_found"]),
+        /** The finding's id; null — not found. */
+        id: intId.nullable(),
+    })),
 });

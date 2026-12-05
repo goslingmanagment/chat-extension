@@ -18,9 +18,9 @@ export declare const agentReportSlugSchema: z.ZodString;
  */
 export declare const AGENT_REPORT_SECTIONS: readonly ["traffic", "team", "content", "system", "learn"];
 export declare const agentReportSectionSchema: z.ZodEnum<{
-    content: "content";
     system: "system";
     team: "team";
+    content: "content";
     traffic: "traffic";
     learn: "learn";
 }>;
@@ -33,9 +33,9 @@ export declare function agentReportBodyBytes(body: string): number;
 export declare const agentReportPutBodySchema: z.ZodObject<{
     title: z.ZodString;
     section: z.ZodEnum<{
-        content: "content";
         system: "system";
         team: "team";
+        content: "content";
         traffic: "traffic";
         learn: "learn";
     }>;
@@ -49,9 +49,9 @@ export declare const agentReportMetaSchema: z.ZodObject<{
     slug: z.ZodString;
     title: z.ZodString;
     section: z.ZodEnum<{
-        content: "content";
         system: "system";
         team: "team";
+        content: "content";
         traffic: "traffic";
         learn: "learn";
     }>;
@@ -73,9 +73,9 @@ export declare const agentReportPutResponseSchema: z.ZodObject<{
         slug: z.ZodString;
         title: z.ZodString;
         section: z.ZodEnum<{
-            content: "content";
             system: "system";
             team: "team";
+            content: "content";
             traffic: "traffic";
             learn: "learn";
         }>;
@@ -99,9 +99,9 @@ export declare const agentReportListResponseSchema: z.ZodObject<{
         slug: z.ZodString;
         title: z.ZodString;
         section: z.ZodEnum<{
-            content: "content";
             system: "system";
             team: "team";
+            content: "content";
             traffic: "traffic";
             learn: "learn";
         }>;
@@ -125,9 +125,9 @@ export declare const reportsListResponseSchema: z.ZodObject<{
         slug: z.ZodString;
         title: z.ZodString;
         section: z.ZodEnum<{
-            content: "content";
             system: "system";
             team: "team";
+            content: "content";
             traffic: "traffic";
             learn: "learn";
         }>;
@@ -151,9 +151,9 @@ export declare const reportGetResponseSchema: z.ZodObject<{
         slug: z.ZodString;
         title: z.ZodString;
         section: z.ZodEnum<{
-            content: "content";
             system: "system";
             team: "team";
+            content: "content";
             traffic: "traffic";
             learn: "learn";
         }>;

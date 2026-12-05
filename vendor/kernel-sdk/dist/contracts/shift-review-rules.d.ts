@@ -33,7 +33,7 @@ export declare const SHIFT_REVIEW_REPLY_NORM_SECONDS: number;
 export declare const SHIFT_REVIEW_FAN_QUIET_SECONDS: number;
 /** What the rules read of a message: `teamShiftReview`'s, or the same facts the server builds for «Смены». */
 export type ShiftReviewRuleMessage = Pick<ShiftReviewMessage, "at" | "side" | "by" | "byName" | "mass" | "inShift" | "deletedAt" | "priceMills" | "bought"> & {
-    mine: Pick<ShiftReviewMine, "replySeconds"> | null;
+    mine: Pick<ShiftReviewMine, "replySeconds" | "replyTail"> | null;
 };
 export interface ShiftReviewRuleChat {
     key: string;
@@ -41,9 +41,12 @@ export interface ShiftReviewRuleChat {
     messages: readonly ShiftReviewRuleMessage[];
 }
 export interface ShiftReviewRuleData {
-    shift: Pick<TeamShiftReviewResponse["shift"], "startedAt" | "endedAt">;
+    shift: Pick<TeamShiftReviewResponse["shift"], "startedAt" | "endedAt"> & {
+        pages?: ReadonlyArray<Pick<TeamShiftReviewResponse["shift"]["pages"][number], "pageLabel" | "watchFrom" | "watchTo">>;
+    };
     chats: readonly ShiftReviewRuleChat[];
     waits: TeamShiftReviewResponse["waits"];
+    colleagueSpans?: TeamShiftReviewResponse["colleagueSpans"];
 }
 /** An AI text whose words match the sent text at least this much went out as it was («ИИ без правки»). */
 export declare const SHIFT_REVIEW_AI_UNEDITED_MIN_SHARE = 0.98;
@@ -107,13 +110,23 @@ export declare function shiftReviewWaits(data: ShiftReviewRuleData): ShiftReview
 export declare function shiftReviewUnanswered(wait: ShiftReviewWait): boolean;
 /** A fan waiting since before the shift who did not write in it, and got no answer in it. */
 export declare function shiftReviewWaitingSilently(wait: ShiftReviewWait): boolean;
+/** Keys `<chat>|<to ms>` of waits that are silent tails from past shifts answered by the chatter (`inherited && !fanWrote && by === "me"`). */
+export declare function silentTailAnswerKeys(waits: readonly ShiftReviewWait[]): Set<string>;
+/**
+ * True when the chatter's reply answered a silent tail from a past shift (fan began waiting before the shift and did
+ * not write in it): excluded from the shift's reply median and counted separately in `tailReplies`. Live tails (fan
+ * wrote again in the shift) stay in the median, counted from the shift's start.
+ */
+export declare function shiftReviewReplyTail(message: Pick<ShiftReviewRuleMessage, "at" | "mine">, chatKey: string, silentTailAnswers: ReadonlySet<string>): boolean;
 export interface ShiftReviewCounts {
     /** The chatter's personal messages of the shift the fans could see: «Сообщения». */
     messages: number;
     /** The chatter's mass messages of the shift. */
     massMessages: number;
-    /** How long the fan had waited for each personal message that answered one, seconds: the replies. */
+    /** How long the fan had waited for each personal message that answered a live wait (silent past-shift tails excluded), seconds. */
     replyDelays: number[];
+    /** Personal replies that answered a silent tail from a past shift (`inherited && !fanWrote`): excluded from `replyDelays`. */
+    tailReplies: number;
     /** The chatter's fans who wrote in the shift (or began waiting in it) and got no answer before its end: «Без ответа к концу смены». */
     unanswered: number;
     /** Fans waiting since before the shift who did not write in it and got no answer in it. */

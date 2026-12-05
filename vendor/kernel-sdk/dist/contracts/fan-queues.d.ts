@@ -958,10 +958,10 @@ export declare const clientFanQueueItemDoneBodySchema: z.ZodObject<{
     }>>;
     templateId: z.ZodOptional<z.ZodString>;
     skipReason: z.ZodOptional<z.ZodEnum<{
+        dismiss: "dismiss";
         not_fit: "not_fit";
         later: "later";
         talking: "talking";
-        dismiss: "dismiss";
     }>>;
     uncertain: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strict>;

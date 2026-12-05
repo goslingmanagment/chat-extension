@@ -1,4 +1,5 @@
-import { CUSTOM_ORDER_ACTIONS, customOrderCardSchema, customOrderCode, } from "./custom-orders";
+import { moscowDayOfMs } from "../shared/index";
+import { CUSTOM_ORDER_ACTIONS, customOrderCardSchema, customOrderCode, customOrderIssueSchema, customPaidWordSchema, } from "./custom-orders";
 /**
  * Заказ кастома: the rules every door shares, pure — who may take which step
  * from which state, the parts an order wants and its overdue days, the card
@@ -22,7 +23,8 @@ export const STEP_FROM = {
     card: ALL,
     // «100$ после готовности»: a payment may come at any step, after «отдали» too; never to a cancelled order.
     payment: [...NOT_ENDED, "closed"],
-    unpay: NOT_ENDED,
+    // As a payment: a closed order's sale taken off too (the owner's alone there).
+    unpay: [...NOT_ENDED, "closed"],
     // «Проверен» before the model; a routine «со слов из Telegram» may still put a recorded or paid order there.
     checked: ["recorded", "paid"],
     at_model: ["recorded", "paid", "checked", "refused"],
@@ -32,6 +34,8 @@ export const STEP_FROM = {
     revision: ["partly", "shot", "revision", "given"],
     refused: ["at_model", "partly", "revision"],
     given: ["recorded", "paid", "checked", "at_model", "partly", "shot", "revision"],
+    // «Отдан» taken back while the order is not closed yet: it is «снят» again.
+    ungive: ["given"],
     close: ["given"],
     cancel: OPEN,
     // A delivery is kept in every state (its sender must know it is in the hub); it moves the order only from the
@@ -41,6 +45,20 @@ export const STEP_FROM = {
     message: ALL,
     retract: ALL,
     settle: DELIVERY_MOVES_FROM,
+    // A wait on purpose belongs to an order in work; it can always be taken off.
+    hold: OPEN,
+    unhold: ALL,
+    // The fan asks about an order that is not his yet.
+    fan_asked: OPEN,
+    // The sources disagree about an order until it closes; a standing issue can always be cleared.
+    issue: NOT_ENDED,
+    issue_clear: ALL,
+    // The owner's word on the payment, as a payment: at any step, after «отдан» too; never on a cancelled order.
+    paid_word: [...NOT_ENDED, "closed"],
+    // The page answered the fan's «where is it»: a standing ask can always be taken off.
+    fan_asked_clear: ALL,
+    // Who took the order is a fact of its whole life: named or corrected in every state, a given and a closed one's too.
+    accepted_by: ALL,
 };
 export const STEP_TO = {
     checked: "checked",
@@ -107,8 +125,8 @@ export function customPhaseOf(state) {
 export function customPhaseProduct(phase) {
     return phase === "shoot" ? "contentops" : "workboard";
 }
-/** The content side's steps: whoever leads the shooting takes them. */
-const SHOOT_STEPS = new Set(["at_model", "partly", "shot", "revision", "refused"]);
+/** The content side's steps: whoever leads the shooting takes them (a delivery taken back too). */
+const SHOOT_STEPS = new Set(["at_model", "partly", "shot", "revision", "refused", "retract"]);
 /** Whether the viewer leads a phase of the order (the owner always; an order of no page: the person right, a team lead). */
 export function leadsPhase(viewer, order, phase) {
     if (viewer.role === "owner")
@@ -130,26 +148,51 @@ export function worksOnPage(viewer, pageId) {
         return true;
     return viewer.leads !== undefined && (viewer.leads.check.includes(pageId) || viewer.leads.shoot.includes(pageId));
 }
-/** A chatter's steps: a payment, «отдали»; on their own order also its card, its fan and «отменить». */
-const CHATTER_STEPS = new Set(["payment", "given"]);
+/**
+ * A chatter's steps: a payment, «отдали» and taking it back, the fan's «where is it» answered; on their own order also its
+ * card, its fan and «отменить».
+ */
+const CHATTER_STEPS = new Set(["payment", "given", "ungive", "fan_asked_clear"]);
 const OWN_ORDER_STEPS = new Set(["edit", "fan", "unpay", "cancel"]);
+/** The owner's alone: his word on the payment, and settling the agent's sentence of a disagreement. */
+const OWNER_STEPS = new Set(["paid_word", "issue_clear"]);
+/** A wait on purpose: the owner's and the check's leader's. */
+const HOLD_STEPS = new Set(["hold", "unhold"]);
+/** «Принял» and «Проверен»: the check's leader's (the owner's always), by the one rule. */
+const CHECK_STEPS = new Set(["checked", "accepted_by"]);
 /** Whether the viewer may take `step` on the order now (its state included). */
 export function mayTakeStep(viewer, order, step) {
     if (!seesOrder(viewer, order))
         return false;
     if (!STEP_FROM[step].includes(order.state))
         return false;
+    if ((step === "unhold" && order.holdReason === null) || (step === "issue_clear" && order.issue === null))
+        return false;
+    if (step === "fan_asked_clear" && order.fanAskedAt === null)
+        return false;
+    if (step === "unpay" && order.state === "closed")
+        return viewer.role === "owner";
+    if (OWNER_STEPS.has(step))
+        return viewer.role === "owner";
+    if (HOLD_STEPS.has(step)) {
+        return viewer.role === "owner" || (viewer.leads !== undefined ? leadsPhase(viewer, order, "check") : leadsSteps(viewer));
+    }
     if (viewer.leads !== undefined) {
         const check = leadsPhase(viewer, order, "check");
         const shoot = leadsPhase(viewer, order, "shoot");
-        // «Проверен» is the check's; the content side's steps the shooting's (a fan's complaint after «отдан» either's).
-        if (step === "checked")
+        // «Проверен» and «Принял» are the check's; the content side's steps the shooting's (a fan's complaint after «отдан»
+        // either's).
+        if (CHECK_STEPS.has(step))
             return check;
         if (SHOOT_STEPS.has(step))
             return shoot || (step === "revision" && order.state === "given" && check);
-        // The card's fixes, its fan, its deadline, a payment, «отменить», «закрыть»: whoever leads a step of it.
-        if (check || shoot)
+        // The card's fixes, its fan, its deadline, a payment, «отменить», «закрыть»: whoever leads a step of it — and the
+        // customs lead (the person right) on every order they see, a model with its own team lead's too.
+        if (check || shoot || viewer.lead)
             return true;
+    }
+    else if (CHECK_STEPS.has(step)) {
+        return leadsSteps(viewer);
     }
     else if (leadsSteps(viewer)) {
         return true;
@@ -185,6 +228,253 @@ export function overdueDaysOf(order, now) {
         return null;
     return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${order.deadlineOn}T00:00:00Z`)) / 86_400_000);
 }
+/**
+ * Moscow days from today to the deadline in every state before «отдан» (0 — today, negative — past it): a shot order
+ * still counts until the fan has it, where `overdueDaysOf` stops at «снят». Null — no deadline, or given or ended.
+ */
+export function dueLeftDaysOf(order, now) {
+    if (!OPEN.includes(order.state) || order.deadlineOn === null)
+        return null;
+    return Math.round((Date.parse(`${order.deadlineOn}T00:00:00Z`) - Date.parse(`${moscowDay(now)}T00:00:00Z`)) / 86_400_000);
+}
+/** The states before the card reaches the model: a payment is the next move while nothing pays the order. */
+const BEFORE_MODEL = ["recorded", "paid", "checked"];
+/** The states from «у модели» on: the model has the card (a refusal too, a given or closed order). */
+const AT_MODEL_ON = ["at_model", "partly", "shot", "revision", "refused", "given", "closed"];
+const PAID_WORD_NOTES = { gift: "без оплаты, слово владельца", off_platform: "оплачен не через площадку" };
+function paidFact(input) {
+    if (input.paidWord !== null)
+        return { value: "yes", note: PAID_WORD_NOTES[input.paidWord.kind] };
+    // A sale taken back is a conflict whatever money still counts: the platform may retire the original row with it.
+    if (input.paymentReversed)
+        return { value: "conflict", note: "возврат оплаты" };
+    if (input.payments === 0)
+        return BEFORE_MODEL.includes(input.state) ? { value: "wait" } : { value: "no" };
+    // Never «оплачен» while the price is unknown: the screen says what came, «получено $X».
+    if (input.priceMills === null || input.priceMills <= 0)
+        return { value: "part", note: "цена не названа" };
+    return input.paidGrossMills >= input.priceMills ? { value: "yes" } : { value: "part", note: "не вся сумма" };
+}
+function atModelFact(input) {
+    if (AT_MODEL_ON.includes(input.state))
+        return { value: "yes" };
+    // Money is linked (or the owner's word stands) and the card is not there: «передать модели» is the next move.
+    if (BEFORE_MODEL.includes(input.state) && (input.payments > 0 || input.paidWord !== null))
+        return { value: "wait" };
+    return { value: "no" };
+}
+function shotFact(state) {
+    switch (state) {
+        case "shot":
+        case "given":
+        case "closed": return { value: "yes" };
+        case "partly": return { value: "part" };
+        case "revision": return { value: "wait", note: "правка" };
+        case "refused": return { value: "conflict", note: "отказ модели" };
+        case "at_model": return { value: "wait" };
+        default: return { value: "no" };
+    }
+}
+function givenFact(input) {
+    if (input.state === "given" || input.state === "closed")
+        return { value: "yes" };
+    if (!OPEN.includes(input.state))
+        return { value: "no" };
+    if (input.sentAt !== null)
+        return { value: "part", note: "отправлен, фан не открыл" };
+    return input.state === "shot" ? { value: "wait" } : { value: "no" };
+}
+/**
+ * The four facts of an order (paid, at the model, shot, given), derived from its row and its payments at read time
+ * and never stored: the server's board and the order's page read them, and so does the screen. «Given» is «yes» only
+ * in the states «отдан» and «закрыт»; «paid» is «yes» only by the price reached or the owner's word.
+ */
+export function customOrderFactsOf(input) {
+    return { paid: paidFact(input), atModel: atModelFact(input), shot: shotFact(input.state), given: givenFact(input) };
+}
+// ── What burns, why, and the forwarding timer (customs facts spec §7, C2, C3) ──
+/** A paid card not at the model: the timer is amber after this long, red after that, and the owner hears of it then. */
+export const CUSTOM_FORWARD_AMBER_HOURS = 24;
+export const CUSTOM_FORWARD_RED_HOURS = 48;
+/** Shot and nothing sent this long: it burns. */
+export const CUSTOM_SHOT_UNSENT_HOURS = 12;
+/** Burns by the deadline only past it by more than one full day (C2): from the second day after it. */
+const OVERDUE_BURN_DAYS = 2;
+const HOUR_MS = 3_600_000;
+const msOf = (value) => (value instanceof Date ? value.getTime() : Date.parse(value));
+/** One line: no line breaks, at most 200 characters. */
+const oneLine = (text) => {
+    const flat = text.replace(/\s+/gu, " ").trim();
+    const chars = [...flat];
+    return chars.length > 200 ? `${chars.slice(0, 199).join("").trimEnd()}…` : flat;
+};
+/**
+ * The forwarding timer (C3): money linked or the owner's word, the card not at the model yet (recorded, paid, checked),
+ * not on hold and no payment taken back — counted from the later of the record and the first sale (or the word): amber
+ * from 24 h, red from 48 h; null under 24 h and otherwise. The checks' matters read the same timer (`custom.not_at_model`, the owner's line).
+ */
+export function customForwardTimerOf(input, now) {
+    // A payment taken back (a reversal, a chargeback) stops it: the owner settles the money first.
+    if (input.holdReason !== null || !BEFORE_MODEL.includes(input.state) || input.facts.paid.value === "conflict")
+        return null;
+    const from = input.payments > 0 ? input.firstPaidAt : input.paidWord?.at ?? null;
+    if (from === null)
+        return null;
+    const since = Math.max(msOf(input.createdAt), msOf(from));
+    const hours = (now.getTime() - since) / HOUR_MS;
+    if (hours < CUSTOM_FORWARD_AMBER_HOURS)
+        return null;
+    return { kind: "forwarding", level: hours >= CUSTOM_FORWARD_RED_HOURS ? "red" : "amber", since: new Date(since).toISOString() };
+}
+/**
+ * Everything an order burns by, the first being its reason (customs facts spec §7), derived at read time — the board
+ * (`customOrderUrgencyOf`) and the checks' matters read the same list, so they never disagree. An open order: an issue
+ * (its sentence), the fan asked where it is, a reversed payment, the model's refusal, more than one full day past the
+ * deadline, shot and nothing sent for 12 h. A given order, until it closes: an issue, a reversed payment — the owner
+ * settles them first. An order on hold never burns.
+ */
+export function customOrderBurnsOf(input, now) {
+    if (input.holdReason !== null)
+        return [];
+    const burns = [];
+    if (input.state === "given") {
+        if (input.issue !== null)
+            burns.push({ kind: "issue", text: input.issue.text });
+        if (input.facts.paid.value === "conflict")
+            burns.push({ kind: "paid_conflict", text: "Отдан, но оплата возвращена" });
+        return burns;
+    }
+    if (!OPEN.includes(input.state))
+        return burns;
+    const dueLeft = dueLeftDaysOf(input, now);
+    const shotHours = input.state === "shot" ? Math.floor((now.getTime() - msOf(input.stateAt)) / HOUR_MS) : 0;
+    if (input.issue !== null)
+        burns.push({ kind: "issue", text: input.issue.text });
+    if (input.fanAskedAt !== null)
+        burns.push({ kind: "fan_asked", text: "Фан спросил, где заказ" });
+    if (input.facts.paid.value === "conflict")
+        burns.push({ kind: "paid_conflict", text: "Возврат оплаты" });
+    if (input.state === "refused")
+        burns.push({ kind: "refused", text: input.stateNote ? `Отказ модели: ${input.stateNote}` : "Отказ модели" });
+    if (dueLeft !== null && dueLeft <= -OVERDUE_BURN_DAYS)
+        burns.push({ kind: "overdue", text: `Срок прошёл: был ${deadlineWordsOf(input)}` });
+    if (input.state === "shot" && input.sentAt === null && shotHours >= CUSTOM_SHOT_UNSENT_HOURS) {
+        burns.push({ kind: "shot_unsent", text: `Снят ${shotHours} ч назад и не отправлен фану` });
+    }
+    return burns;
+}
+/** The deadline as the reasons name it: «21.11.2026», «21.11.2026 (примерно)». */
+function deadlineWordsOf(input) {
+    return input.deadlineOn === null ? "" : `${dottedDay(input.deadlineOn)}${input.deadlineDefault ? " (примерно)" : ""}`;
+}
+/**
+ * Whether an order burns and why, or what it waits for, in one line (customs facts spec §7), derived at read time:
+ * the first of `customOrderBurnsOf`, else what it waits for. An order on hold never burns.
+ */
+export function customOrderUrgencyOf(input, now) {
+    const timer = customForwardTimerOf(input, now);
+    const burns = customOrderBurnsOf(input, now);
+    if (!OPEN.includes(input.state)) {
+        if (burns.length > 0)
+            return { burning: true, reason: oneLine(burns[0].text), timer: null };
+        const ended = { given: "Отдан, ждём слово фана", closed: "Закрыт", cancelled: "Отменён" };
+        return { burning: false, reason: ended[input.state] ?? null, timer: null };
+    }
+    if (input.holdReason !== null)
+        return { burning: false, reason: oneLine(`На паузе: ${input.holdReason}`), timer };
+    if (burns.length > 0)
+        return { burning: true, reason: oneLine(burns[0].text), timer };
+    const dueLeft = dueLeftDaysOf(input, now);
+    const deadline = deadlineWordsOf(input);
+    const due = dueLeft === 0 ? ", срок сегодня" : dueLeft === -1 ? `, срок был вчера (${deadline})` : "";
+    const waits = (() => {
+        if (input.facts.given.value === "part")
+            return "Отправлен, фан ещё не открыл";
+        switch (input.state) {
+            case "shot": return "Снят, отдать фану";
+            case "revision": return input.stateNote ? `Правка: ${input.stateNote}` : "Правка у модели";
+            case "partly": return `${input.stateNote ? `Сдан частично: ${input.stateNote}` : "Сдан частично"}${due}`;
+            case "at_model": return `У модели${due}`;
+            default:
+                return input.payments > 0 || input.paidWord !== null ? `Оплата есть, карточка не у модели${due}` : `Ждём оплату${due}`;
+        }
+    })();
+    return { burning: false, reason: oneLine(waits), timer };
+}
+// ── How fresh the board is (customs facts spec §9) ──────────────────────────
+/**
+ * The reader's routines in «Система → Состояние», as the reader reports them (`PUT /api/v1/agent/system/routines`): the
+ * pass every 30 minutes and the nightly reconciliation. A pass that could not read one of its sources reports a failure,
+ * not a success, so the last success is what the board calls «Сверено». The keys are the reader's and the board's both.
+ */
+export const CUSTOMS_ROUTINES = {
+    reader: { key: "customs-reader", title: "Кастомы: читатель (каждые 30 минут)", periodSeconds: 1800 },
+    nightly: { key: "customs-nightly", title: "Кастомы: ночная сверка", periodSeconds: 86_400 },
+};
+/** The reader is stale: never succeeded, or its last success is older than twice its period and ten minutes. */
+export function customsReaderStale(readerAt, now) {
+    if (readerAt === null)
+        return true;
+    return now.getTime() - msOf(readerAt) > (2 * CUSTOMS_ROUTINES.reader.periodSeconds + 600) * 1000;
+}
+// ── Undo of what the system or an agent did (customs facts spec §10) ────────
+/** The doors whose steps are «изменилось само»: Hub itself, and an agent key. */
+export const SELF_CHANGE_DOORS = ["system", "api"];
+/**
+ * How the viewer takes back one step of an order's history that the system or an agent took — the board's «Отменить»
+ * in «За сутки изменилось само» and on the order's facts: a sale linked (`unpay`), «отдан» by a message (`ungive`), a
+ * delivery (`retract`), a deadline moved (back to what it was). Null — not such a step, its evidence is off the order
+ * already (`applied` false: the sale unlinked, the delivery taken back), the order moved on, or the step is not the
+ * viewer's (`may`). The same rule on the server (the changes' list) and on the screen (the order's history).
+ */
+export function customUndoOf(step, order, 
+/** The step's evidence is still on the order: its sale linked, its delivery not taken back; null — not asked. */
+applied, may) {
+    if (!SELF_CHANGE_DOORS.includes(step.door))
+        return null;
+    const text = (key) => {
+        const value = step.changes[key];
+        return typeof value === "string" || typeof value === "number" ? String(value) : null;
+    };
+    switch (step.event) {
+        case "custom_order.payment":
+        case "custom_order.recorded": {
+            const sale = text("transactionId");
+            return sale !== null && applied === true && may("unpay") ? { action: "unpay", transactionRef: sale } : null;
+        }
+        case "custom_order.given": {
+            const message = text("messageRef");
+            return message !== null && order.state === "given" && order.givenMessageRef === message && may("ungive") ? { action: "ungive", messageRef: message } : null;
+        }
+        case "custom_order.delivery": {
+            const ref = text("eventRef") ?? text("telegramRef");
+            return ref !== null && applied === true && may("retract") ? { action: "retract", retracts: ref } : null;
+        }
+        case "custom_order.deadline": {
+            const from = step.changes.from;
+            const to = step.changes.to;
+            if ((from !== null && typeof from !== "string") || to === undefined || order.deadlineOn !== to || !may("deadline"))
+                return null;
+            return { action: "deadline", deadlineOn: from };
+        }
+        default:
+            return null;
+    }
+}
+/** The stored owner's word on the payment, as the wire carries it; null — none, or a shape the contract does not know. */
+export function paidWordOf(stored) {
+    if (stored === null || typeof stored !== "object" || Array.isArray(stored))
+        return null;
+    const parsed = customPaidWordSchema.safeParse({ note: null, by: null, ...stored });
+    return parsed.success ? parsed.data : null;
+}
+/** The stored issue of an order, as the wire carries it; null — none, or a shape the contract does not know. */
+export function issueOf(stored) {
+    if (stored === null || typeof stored !== "object" || Array.isArray(stored))
+        return null;
+    const parsed = customOrderIssueSchema.safeParse({ by: null, ...stored });
+    return parsed.success ? parsed.data : null;
+}
 // ── The card ────────────────────────────────────────────────────────────────
 /** The stored card, its known fields only (a field the contract no longer knows is dropped, never served). */
 export function cardOf(stored) {
@@ -214,7 +504,6 @@ export function whatOf(card) {
     const chars = [...text];
     return chars.length > 140 ? `${chars.slice(0, 139).join("").trimEnd()}…` : text;
 }
-const MSK_OFFSET_MS = 3 * 3_600_000;
 /** `YYYY-MM-DD` → `DD.MM.YYYY`. */
 export function dottedDay(day) {
     const [year, month, date] = day.split("-");
@@ -222,7 +511,7 @@ export function dottedDay(day) {
 }
 /** The Moscow day of a moment, `YYYY-MM-DD`. */
 export function moscowDay(at) {
-    return new Date(at.getTime() + MSK_OFFSET_MS).toISOString().slice(0, 10);
+    return moscowDayOfMs(at.getTime());
 }
 /** The deadline is behind: its Moscow day has ended. */
 export function deadlinePassed(deadlineOn, now) {

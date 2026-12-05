@@ -1,4 +1,4 @@
-import { shiftReviewFansMessage, shiftReviewMedian, shiftReviewMine, shiftReviewSeen, shiftReviewWaits, } from "./shift-review-rules";
+import { shiftReviewFansMessage, shiftReviewMedian, shiftReviewMine, shiftReviewReplyTail, shiftReviewSeen, shiftReviewWaits, silentTailAnswerKeys, } from "./shift-review-rules";
 /**
  * The «Обучалка» shift audit's numbers (`shift_audit.py collect`, /OS), counted
  * from «Разбор смены» — the one computation the owner's screen and the agents'
@@ -64,6 +64,8 @@ export function shiftAuditNumbers(review) {
     const delays = new Map();
     const chatPage = new Map(review.chats.map((chat) => [chat.key, chat.pageLabel]));
     const minesOf = new Map();
+    const waits = shiftReviewWaits({ shift: review.shift, chats: review.chats, waits: review.waits, colleagueSpans: review.colleagueSpans });
+    const silentTailAnswers = silentTailAnswerKeys(waits);
     for (const chat of review.chats) {
         const page = of(chat.pageLabel);
         const inShift = chat.messages.filter((message) => message.inShift);
@@ -94,7 +96,7 @@ export function shiftAuditNumbers(review) {
         }
         for (const message of mine) {
             const seconds = message.mine?.replySeconds ?? null;
-            if (seconds === null)
+            if (seconds === null || shiftReviewReplyTail(message, chat.key, silentTailAnswers))
                 continue;
             delays.set(chat.pageLabel, [...(delays.get(chat.pageLabel) ?? []), seconds]);
             if (seconds > SHIFT_AUDIT_SLOW_REPLY_SECONDS)
@@ -118,7 +120,6 @@ export function shiftAuditNumbers(review) {
             }
         }
     }
-    const waits = shiftReviewWaits({ shift: review.shift, chats: review.chats, waits: review.waits });
     const atStart = new Set();
     const atEnd = new Set();
     for (const wait of waits) {

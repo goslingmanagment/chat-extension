@@ -48,7 +48,7 @@ export declare function canTransitionPublication(from: PublicationStatus, to: Pu
  */
 export declare const PUBLICATION_ACTIVE_STATUSES: readonly PublicationStatus[];
 /** The codes of the draft checks (spec §8.1). Severity is decided per finding. */
-export declare const PUBLICATION_FINDING_CODES: readonly ["publish_time_past", "file_of_another_model", "file_deleted", "media_not_on_page", "repost_within_threshold", "posted_before", "price_range_not_set", "price_out_of_range", "paid_post_off_on_onlyfans", "volume_high", "daily_limit_exceeded", "wall_not_on_page", "wall_default_unknown", "tier_not_on_page", "onlyfans_file_upload_unsupported", "onlyfans_file_too_large", "fansly_file_upload_unsupported", "fansly_several_tiers_unsupported", "platform_schedule_incomplete"];
+export declare const PUBLICATION_FINDING_CODES: readonly ["publish_time_past", "publish_time_far_future", "file_of_another_model", "file_deleted", "media_not_on_page", "repost_within_threshold", "posted_before", "price_range_not_set", "price_out_of_range", "paid_post_off_on_onlyfans", "volume_high", "daily_limit_exceeded", "wall_not_on_page", "wall_default_unknown", "tier_not_on_page", "onlyfans_file_upload_unsupported", "onlyfans_file_too_large", "fansly_file_upload_unsupported", "fansly_several_tiers_unsupported", "platform_schedule_incomplete"];
 export declare const PUBLICATION_FINDING_SEVERITIES: readonly ["blocking", "warning", "info"];
 /** Defaults of a page's publishing settings (a page without a settings row has these). */
 export declare const PUBLICATION_DEFAULT_REPOST_THRESHOLD_DAYS = 30;
@@ -90,10 +90,11 @@ export type PublicationAttachmentAccess = (typeof PUBLICATION_ATTACHMENT_ACCESS)
 export declare const PUBLICATION_EXTRA_ATTACHMENTS_MAX = 4;
 /** The largest new file Hub uploads to OnlyFans (OnlyFansAPI's direct upload, plan PR 4c). */
 export declare const ONLYFANS_UPLOAD_MAX_BYTES = 100000000;
-/** A story with a new file starts its upload this long before its time; a post when it goes into the schedule. */
+/** A story with a new file starts its upload this long before its time; a post's as soon as it is approved
+ *  (posts go into the platform's schedule at once, spec §3.4). */
 export declare const ONLYFANS_STORY_UPLOAD_LEAD_MINUTES = 60;
-/** Posts go into the platform's own schedule this far ahead; later ones wait in Hub (spec §3.4). */
-export declare const PUBLICATION_SCHEDULE_HORIZON_DAYS = 7;
+/** A post's time further ahead than this many days is approvable, with a warning: a typo in the day or the year? */
+export declare const PUBLICATION_FAR_FUTURE_WARNING_DAYS = 90;
 /** At most this many posts of one page go to the platform in a row... */
 export declare const PUBLICATION_BATCH_SIZE = 5;
 /** ...and the next batch of the page waits this long (spec §8.3). */
@@ -139,7 +140,8 @@ export declare const PUBLICATION_WITHDRAW_MIN_LEAD_MINUTES = 15;
 export declare const POST_WITHDRAW_SCHEDULE_MAX_AGE_MINUTES = 60;
 /** One approval takes at most this many publications (the batch body's cap). */
 export declare const PUBLICATION_APPROVE_BATCH_MAX = 200;
-/** The platform's schedule is read this many days ahead (Hub schedules 7 days ahead, spec §3.4). */
+/** The platform's schedule is read this many days ahead (UTC days, today included). Hub puts posts into it
+ *  at once however far ahead (spec §3.4, owner 2026-12-01); the read covers the next week. */
 export declare const PUBLICATION_QUEUE_READ_DAYS = 7;
 /** ...hourly while the page has Hub posts in it, otherwise daily (and on the owner's button). */
 export declare const PUBLICATION_QUEUE_READ_IN_FLIGHT_MINUTES = 60;

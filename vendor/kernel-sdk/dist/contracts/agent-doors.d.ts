@@ -89,6 +89,26 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 from: z.ZodString;
                 to: z.ZodString;
             }, z.core.$strip>>;
+            pausePolicy: z.ZodOptional<z.ZodObject<{
+                breaks: z.ZodArray<z.ZodObject<{
+                    from: z.ZodString;
+                    to: z.ZodString;
+                    minutes: z.ZodNumber;
+                    kind: z.ZodEnum<{
+                        rest: "rest";
+                        away: "away";
+                        away_excess: "away_excess";
+                    }>;
+                    overrunMinutes: z.ZodNumber;
+                    awayIndex: z.ZodNullable<z.ZodNumber>;
+                }, z.core.$strip>>;
+                restMinutes: z.ZodNumber;
+                restOverrunMinutes: z.ZodNumber;
+                awayCount: z.ZodNumber;
+                awayExcessCount: z.ZodNumber;
+                awayMinutes: z.ZodNumber;
+                preliminary: z.ZodBoolean;
+            }, z.core.$strip>>;
             lastInputAt: z.ZodString;
             lastBeatAt: z.ZodString;
             pages: z.ZodArray<z.ZodObject<{
@@ -97,6 +117,8 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
                 worked: z.ZodBoolean;
                 allFans: z.ZodOptional<z.ZodBoolean>;
+                watchFrom: z.ZodOptional<z.ZodString>;
+                watchTo: z.ZodOptional<z.ZodString>;
                 sales: z.ZodOptional<z.ZodObject<{
                     netMills: z.ZodNumber;
                     byKind: z.ZodArray<z.ZodObject<{
@@ -174,6 +196,7 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                     draft: z.ZodNullable<z.ZodString>;
                     fixExpanded: z.ZodOptional<z.ZodBoolean>;
                     replySeconds: z.ZodNullable<z.ZodNumber>;
+                    replyTail: z.ZodOptional<z.ZodBoolean>;
                     repeats: z.ZodNumber;
                     marks: z.ZodArray<z.ZodEnum<{
                         dash: "dash";
@@ -399,6 +422,12 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
             }>>;
             pending: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strip>>;
+        colleagueSpans: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            pageLabel: z.ZodString;
+            name: z.ZodString;
+            from: z.ZodString;
+            to: z.ZodString;
+        }, z.core.$strip>>>;
         follows: z.ZodOptional<z.ZodArray<z.ZodObject<{
             pageLabel: z.ZodString;
             fanRef: z.ZodNullable<z.ZodString>;
@@ -518,6 +547,14 @@ export declare const agentFanWatchResponseSchema: z.ZodObject<{
     }, z.core.$strip>>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
+/** A sale as an agent names it: by Hub's id, or by a page and the platform's id (the custom orders' payments too). */
+export declare const agentSaleRequestSchema: z.ZodUnion<readonly [z.ZodObject<{
+    saleRef: z.ZodString;
+}, z.core.$strict>, z.ZodObject<{
+    pageLabel: z.ZodString;
+    transactionRef: z.ZodString;
+}, z.core.$strict>]>;
+export type AgentSaleRequest = z.infer<typeof agentSaleRequestSchema>;
 export declare const agentSaleContextBodySchema: z.ZodObject<{
     sales: z.ZodArray<z.ZodUnion<readonly [z.ZodObject<{
         saleRef: z.ZodString;
@@ -526,6 +563,37 @@ export declare const agentSaleContextBodySchema: z.ZodObject<{
         transactionRef: z.ZodString;
     }, z.core.$strict>]>>;
 }, z.core.$strict>;
+/**
+ * What a purchase of content bought (Hub's one computation, `listSaleFacts`): the chat's PPV (`dm_offer`; `alsoOnWall`
+ * — its content was on the wall by then too, `wallPostRef` that post when Hub knows it), a wall post (`wall_post`; by
+ * the post carrying the content, by the offer's wall placement, or a post purchase itself), or Hub cannot tell
+ * (`unknown`: `no_correlation` — the platform named no content; `offer_not_captured` — it did, and Hub holds neither its
+ * chat message nor its wall post). Facts, no rule.
+ */
+export declare const agentSalePurchaseTargetSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
+    kind: z.ZodLiteral<"dm_offer">;
+    messageRef: z.ZodString;
+    sentAt: z.ZodNullable<z.ZodString>;
+    sender: z.ZodNullable<z.ZodString>;
+    text: z.ZodNullable<z.ZodString>;
+    alsoOnWall: z.ZodBoolean;
+    wallPostRef: z.ZodNullable<z.ZodString>;
+}, z.core.$strip>, z.ZodObject<{
+    kind: z.ZodLiteral<"wall_post">;
+    postRef: z.ZodNullable<z.ZodString>;
+    publishedAt: z.ZodNullable<z.ZodString>;
+    source: z.ZodEnum<{
+        post_purchase: "post_purchase";
+        creator_posts: "creator_posts";
+        media_offer_locations: "media_offer_locations";
+    }>;
+}, z.core.$strip>, z.ZodObject<{
+    kind: z.ZodLiteral<"unknown">;
+    reason: z.ZodEnum<{
+        no_correlation: "no_correlation";
+        offer_not_captured: "offer_not_captured";
+    }>;
+}, z.core.$strip>], "kind">;
 export declare const agentSaleContextResponseSchema: z.ZodObject<{
     sales: z.ZodArray<z.ZodObject<{
         saleRef: z.ZodString;
@@ -547,6 +615,30 @@ export declare const agentSaleContextResponseSchema: z.ZodObject<{
             sender: z.ZodNullable<z.ZodString>;
             text: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
+        purchaseTarget: z.ZodNullable<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            kind: z.ZodLiteral<"dm_offer">;
+            messageRef: z.ZodString;
+            sentAt: z.ZodNullable<z.ZodString>;
+            sender: z.ZodNullable<z.ZodString>;
+            text: z.ZodNullable<z.ZodString>;
+            alsoOnWall: z.ZodBoolean;
+            wallPostRef: z.ZodNullable<z.ZodString>;
+        }, z.core.$strip>, z.ZodObject<{
+            kind: z.ZodLiteral<"wall_post">;
+            postRef: z.ZodNullable<z.ZodString>;
+            publishedAt: z.ZodNullable<z.ZodString>;
+            source: z.ZodEnum<{
+                post_purchase: "post_purchase";
+                creator_posts: "creator_posts";
+                media_offer_locations: "media_offer_locations";
+            }>;
+        }, z.core.$strip>, z.ZodObject<{
+            kind: z.ZodLiteral<"unknown">;
+            reason: z.ZodEnum<{
+                no_correlation: "no_correlation";
+                offer_not_captured: "offer_not_captured";
+            }>;
+        }, z.core.$strip>], "kind">>;
         postTip: z.ZodBoolean;
         campaign: z.ZodBoolean;
         writers48h: z.ZodArray<z.ZodObject<{
@@ -567,11 +659,11 @@ export declare const agentSaleContextResponseSchema: z.ZodObject<{
             partnerUsername: z.ZodNullable<z.ZodString>;
             fanRecordUsername: z.ZodNullable<z.ZodString>;
             partnerUsernames: z.ZodArray<z.ZodString>;
-            pricedMessage: z.ZodNullable<z.ZodObject<{
+            pricedMessage: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                 sentAt: z.ZodString;
                 sender: z.ZodNullable<z.ZodString>;
                 text: z.ZodNullable<z.ZodString>;
-            }, z.core.$strip>>;
+            }, z.core.$strip>>>;
             pageMessages7d: z.ZodArray<z.ZodObject<{
                 name: z.ZodNullable<z.ZodString>;
                 messages: z.ZodNumber;
@@ -670,6 +762,26 @@ export declare const agentDoorRouteSchemas: {
                             from: z.ZodString;
                             to: z.ZodString;
                         }, z.core.$strip>>;
+                        pausePolicy: z.ZodOptional<z.ZodObject<{
+                            breaks: z.ZodArray<z.ZodObject<{
+                                from: z.ZodString;
+                                to: z.ZodString;
+                                minutes: z.ZodNumber;
+                                kind: z.ZodEnum<{
+                                    rest: "rest";
+                                    away: "away";
+                                    away_excess: "away_excess";
+                                }>;
+                                overrunMinutes: z.ZodNumber;
+                                awayIndex: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strip>>;
+                            restMinutes: z.ZodNumber;
+                            restOverrunMinutes: z.ZodNumber;
+                            awayCount: z.ZodNumber;
+                            awayExcessCount: z.ZodNumber;
+                            awayMinutes: z.ZodNumber;
+                            preliminary: z.ZodBoolean;
+                        }, z.core.$strip>>;
                         lastInputAt: z.ZodString;
                         lastBeatAt: z.ZodString;
                         pages: z.ZodArray<z.ZodObject<{
@@ -678,6 +790,8 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                             worked: z.ZodBoolean;
                             allFans: z.ZodOptional<z.ZodBoolean>;
+                            watchFrom: z.ZodOptional<z.ZodString>;
+                            watchTo: z.ZodOptional<z.ZodString>;
                             sales: z.ZodOptional<z.ZodObject<{
                                 netMills: z.ZodNumber;
                                 byKind: z.ZodArray<z.ZodObject<{
@@ -755,6 +869,7 @@ export declare const agentDoorRouteSchemas: {
                                 draft: z.ZodNullable<z.ZodString>;
                                 fixExpanded: z.ZodOptional<z.ZodBoolean>;
                                 replySeconds: z.ZodNullable<z.ZodNumber>;
+                                replyTail: z.ZodOptional<z.ZodBoolean>;
                                 repeats: z.ZodNumber;
                                 marks: z.ZodArray<z.ZodEnum<{
                                     dash: "dash";
@@ -980,6 +1095,12 @@ export declare const agentDoorRouteSchemas: {
                         }>>;
                         pending: z.ZodOptional<z.ZodBoolean>;
                     }, z.core.$strip>>;
+                    colleagueSpans: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        pageLabel: z.ZodString;
+                        name: z.ZodString;
+                        from: z.ZodString;
+                        to: z.ZodString;
+                    }, z.core.$strip>>>;
                     follows: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         pageLabel: z.ZodString;
                         fanRef: z.ZodNullable<z.ZodString>;
@@ -1228,6 +1349,30 @@ export declare const agentDoorRouteSchemas: {
                         sender: z.ZodNullable<z.ZodString>;
                         text: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>>;
+                    purchaseTarget: z.ZodNullable<z.ZodDiscriminatedUnion<[z.ZodObject<{
+                        kind: z.ZodLiteral<"dm_offer">;
+                        messageRef: z.ZodString;
+                        sentAt: z.ZodNullable<z.ZodString>;
+                        sender: z.ZodNullable<z.ZodString>;
+                        text: z.ZodNullable<z.ZodString>;
+                        alsoOnWall: z.ZodBoolean;
+                        wallPostRef: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strip>, z.ZodObject<{
+                        kind: z.ZodLiteral<"wall_post">;
+                        postRef: z.ZodNullable<z.ZodString>;
+                        publishedAt: z.ZodNullable<z.ZodString>;
+                        source: z.ZodEnum<{
+                            post_purchase: "post_purchase";
+                            creator_posts: "creator_posts";
+                            media_offer_locations: "media_offer_locations";
+                        }>;
+                    }, z.core.$strip>, z.ZodObject<{
+                        kind: z.ZodLiteral<"unknown">;
+                        reason: z.ZodEnum<{
+                            no_correlation: "no_correlation";
+                            offer_not_captured: "offer_not_captured";
+                        }>;
+                    }, z.core.$strip>], "kind">>;
                     postTip: z.ZodBoolean;
                     campaign: z.ZodBoolean;
                     writers48h: z.ZodArray<z.ZodObject<{
@@ -1248,11 +1393,11 @@ export declare const agentDoorRouteSchemas: {
                         partnerUsername: z.ZodNullable<z.ZodString>;
                         fanRecordUsername: z.ZodNullable<z.ZodString>;
                         partnerUsernames: z.ZodArray<z.ZodString>;
-                        pricedMessage: z.ZodNullable<z.ZodObject<{
+                        pricedMessage: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             sentAt: z.ZodString;
                             sender: z.ZodNullable<z.ZodString>;
                             text: z.ZodNullable<z.ZodString>;
-                        }, z.core.$strip>>;
+                        }, z.core.$strip>>>;
                         pageMessages7d: z.ZodArray<z.ZodObject<{
                             name: z.ZodNullable<z.ZodString>;
                             messages: z.ZodNumber;

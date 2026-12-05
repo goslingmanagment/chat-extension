@@ -6,24 +6,25 @@
  */
 import { z } from "zod";
 /**
- * The kinds of package G's own matters, the server their one writer: the other side's «X считает своей …» (`sale.claim`),
- * the owner's dispute of a sale (`sale.dispute`), the owner's weekly line of sales nobody claimed (`sale.nobody_week`),
+ * The kinds of package G's own matters, the server their one writer: the other side's notice «X записывает себе …» (`sale.claim`),
+ * the owner's dispute of a sale (`sale.dispute`), the owner's old weekly line of sales nobody claimed (`sale.nobody_week`:
+ * opened no more since 2026-11-26, a chatter's «моё» on such a sale counts at once; the pass only closes it),
  * a report's «мимо площадки» waiting for the owner (`off_platform.pending`), the decisions carried over from the ledger
  * that wait to be tied to a sale (`sale.decisions.unlinked`). Kept apart from MATTER_SERVER_KINDS (as the shift report's):
  * «Состояние» closes every open matter of those that its own pass did not find. An agent key may open none of them.
  */
-export declare const SALE_CLAIM_MATTER_KINDS: readonly ["sale.claim", "sale.dispute", "sale.nobody_week", "off_platform.pending", "sale.decisions.unlinked", "sale.pot_offer"];
+export declare const SALE_CLAIM_MATTER_KINDS: readonly ["sale.claim", "sale.dispute", "sale.nobody_week", "off_platform.pending", "sale.decisions.unlinked", "sale.pot_offer", "sale.delivery_declined", "sale.delivery_stuck"];
 export declare function isSaleClaimMatterKind(kind: string): boolean;
 export declare const SALE_CLAIM_STATES: readonly ["asked", "agreed", "owner", "decided", "withdrawn"];
 export declare const SALE_CLAIM_ANSWERS: readonly ["agree", "disagree"];
 export declare const SALE_DISPUTE_OUTCOMES: readonly ["first", "second", "half", "nobody"];
 /** «Закрыть без решения»: only a question carried over from the ledger whose people Hub could not tell. */
-export declare const SALE_DISPUTE_OUTCOMES_WITH_DISMISS: readonly ["first", "second", "half", "nobody", "dismiss", "pot", "return"];
 /**
- * The answers to a sale its holder gave to the pot («<имя> отдаёт продажу в общак», the board): «В общак» (`pot`: the
- * owner's decision of kind pot), «Вернуть <имени>» (`return`: the sale is the person's again) and «Никому» (`nobody`).
+ * `give`, `split` — by the people named in `shares` (the window's button names its person: review round 2, N1); `rule` —
+ * the questions closed, the sale as the rule has it. `first`, `second`, `half` — a client before that: read by the same
+ * sides the window shows, in its order.
  */
-export declare const POT_OFFER_OUTCOMES: readonly ["pot", "return", "nobody"];
+export declare const SALE_DISPUTE_OUTCOMES_WITH_DISMISS: readonly ["first", "second", "half", "nobody", "dismiss", "pot", "return", "give", "split", "rule"];
 export declare const saleClaimStateEnum: z.ZodEnum<{
     owner: "owner";
     withdrawn: "withdrawn";
@@ -39,10 +40,10 @@ export declare const saleClaimAnswerEnum: z.ZodEnum<{
 export declare const saleClaimSchema: z.ZodObject<{
     id: z.ZodNumber;
     kind: z.ZodEnum<{
-        imported: "imported";
         claim: "claim";
-        question: "question";
+        imported: "imported";
         double: "double";
+        question: "question";
     }>;
     transactionId: z.ZodNullable<z.ZodNumber>;
     pageLabel: z.ZodNullable<z.ZodString>;
@@ -75,18 +76,21 @@ export declare const saleClaimSchema: z.ZodObject<{
     answerNote: z.ZodNullable<z.ZodString>;
     answeredAt: z.ZodNullable<z.ZodString>;
     escalatedWhy: z.ZodNullable<z.ZodEnum<{
-        imported: "imported";
+        paid: "paid";
         silence: "silence";
         disagree: "disagree";
-        question: "question";
+        appeal: "appeal";
+        imported: "imported";
         double: "double";
+        question: "question";
         no_side: "no_side";
     }>>;
+    arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     decision: z.ZodNullable<z.ZodObject<{
         outcome: z.ZodEnum<{
             second: "second";
-            imported: "imported";
             nobody: "nobody";
+            imported: "imported";
             first: "first";
             half: "half";
             said: "said";
@@ -101,10 +105,10 @@ export declare const saleClaimSchema: z.ZodObject<{
 export declare const shiftReportClaimSchema: z.ZodObject<{
     id: z.ZodNumber;
     kind: z.ZodEnum<{
-        imported: "imported";
         claim: "claim";
-        question: "question";
+        imported: "imported";
         double: "double";
+        question: "question";
     }>;
     transactionId: z.ZodNullable<z.ZodNumber>;
     pageLabel: z.ZodNullable<z.ZodString>;
@@ -137,18 +141,21 @@ export declare const shiftReportClaimSchema: z.ZodObject<{
     answerNote: z.ZodNullable<z.ZodString>;
     answeredAt: z.ZodNullable<z.ZodString>;
     escalatedWhy: z.ZodNullable<z.ZodEnum<{
-        imported: "imported";
+        paid: "paid";
         silence: "silence";
         disagree: "disagree";
-        question: "question";
+        appeal: "appeal";
+        imported: "imported";
         double: "double";
+        question: "question";
         no_side: "no_side";
     }>>;
+    arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     decision: z.ZodNullable<z.ZodObject<{
         outcome: z.ZodEnum<{
             second: "second";
-            imported: "imported";
             nobody: "nobody";
+            imported: "imported";
             first: "first";
             half: "half";
             said: "said";

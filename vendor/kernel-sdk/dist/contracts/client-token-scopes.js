@@ -97,9 +97,6 @@ export const CLIENT_TOKEN_PROFILES = {
             "clientOutreachSave",
             "clientOutreachSend",
             "clientOutreachTouches",
-            // Chat Memory week 4: customs in the fan's card.
-            "clientFanCustomCreate",
-            "clientFanCustomChange",
             // ai-limit-v1: the person's own daily AI limit and today's AI spend.
             "clientAiLimit",
             // Дела: how many matters wait for the person and the newest of them, no evidence (the badge of a later package).
@@ -110,6 +107,7 @@ export const CLIENT_TOKEN_PROFILES = {
             "shiftReportsList",
             "shiftReportClaimable",
             "shiftReportLineSet",
+            "shiftReportReportSale",
             "shiftReportCommentSet",
             "shiftReportOffPlatformAdd",
             "shiftReportOffPlatformWithdraw",
@@ -130,6 +128,12 @@ export const CLIENT_TOKEN_PROFILES = {
             "shiftReportProposalAnswer",
             "shiftReportSightingAdd",
             "shiftReportPostCopied",
+            // The sale game (PR-H2): a move of one's own share («Отдать…», «Поделить…», «Не моя», «В общак» on a counted
+            // report), its «Отменить», and «Спор» on a sale; every path under /api/v1/shift-reports (no extension change).
+            "shiftReportMove",
+            "shiftReportMoveWithdraw",
+            "shiftReportDispute",
+            "shiftReportAppeal",
             "clientSaleSightings",
             // Workboard's screens in the extension's frame (products package R5; the frame host of package R): «Записать кастом»
             // (the customs record form) and «Спросить» (the question window) run their requests through the background with
@@ -139,6 +143,16 @@ export const CLIENT_TOKEN_PROFILES = {
             "customOrderCreate",
             "customOrderAct",
             "teamQuestionAsk",
+            // The launcher's «Кастомы»: Workboard's customs facts screen in the same frame reads the board, its given and
+            // closed, the findings, what changed by itself, and one order, and takes a narrow session's steps through
+            // `customOrderAct` above (a chatter's: a payment, «отдан» and its undo, their own order's card). A finding's
+            // resolution needs the password (`customFindingAct`, never here); the page list stays off.
+            "customOrdersBoard",
+            "customOrdersDone",
+            "customFindingsList",
+            "customOrderChanges",
+            "customOrder",
+            "customOrderTakers",
             // chatspace-tab-state-v1: the always-on ChatSpace tab's report (the server's own hub user).
             "clientChatspaceTabState",
             // onlyfans-feed-v1: what the page's ChatSpace already received, passed on

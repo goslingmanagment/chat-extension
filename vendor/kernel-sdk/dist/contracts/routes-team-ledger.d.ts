@@ -184,6 +184,50 @@ export declare const teamLedgerPayoutPersonResponseSchema: z.ZodObject<{
 export declare const teamLedgerPayoutPrepareQuerySchema: z.ZodObject<{
     person: z.ZodString;
 }, z.core.$strip>;
+/**
+ * One open sale question or dispute relevant to a person, from Hub's canonical selector (`payoutSaleBlockers`): shown
+ * in Workboard's payout panel («Открытые вопросы по его продажам») even when the person's balance is zero.
+ */
+export declare const teamLedgerPayoutSaleBlockerSchema: z.ZodObject<{
+    id: z.ZodNumber;
+    kind: z.ZodEnum<{
+        claim: "claim";
+        imported: "imported";
+        double: "double";
+        question: "question";
+    }>;
+    transactionId: z.ZodNullable<z.ZodNumber>;
+    pageLabel: z.ZodNullable<z.ZodString>;
+    netMills: z.ZodNullable<z.ZodNumber>;
+    occurredAt: z.ZodNullable<z.ZodString>;
+    askedAt: z.ZodString;
+    askedOf: z.ZodEnum<{
+        owner: "owner";
+        chatters: "chatters";
+    }>;
+    who: z.ZodNullable<z.ZodString>;
+    text: z.ZodString;
+    match: z.ZodEnum<{
+        page: "page";
+        unlinked: "unlinked";
+        party: "party";
+        named: "named";
+    }>;
+    link: z.ZodString;
+    sourceLink: z.ZodNullable<z.ZodString>;
+}, z.core.$strip>;
+export declare const teamLedgerPayoutSaleBlockersCoverageSchema: z.ZodObject<{
+    state: z.ZodEnum<{
+        complete: "complete";
+        partial: "partial";
+    }>;
+    reasons: z.ZodArray<z.ZodEnum<{
+        truncated: "truncated";
+        pages_outside_key: "pages_outside_key";
+        unlinked_questions_omitted: "unlinked_questions_omitted";
+        person_not_in_hub: "person_not_in_hub";
+    }>>;
+}, z.core.$strip>;
 /** One person's payout brief (ledger L5 `payout prepare`): read-only, nothing is recorded or sent. */
 export declare const teamLedgerPayoutPrepareResponseSchema: z.ZodObject<{
     slug: z.ZodString;
@@ -210,6 +254,46 @@ export declare const teamLedgerPayoutPrepareResponseSchema: z.ZodObject<{
         text: z.ZodString;
     }, z.core.$strip>>;
     blockers: z.ZodNumber;
+    saleQuestions: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodNumber;
+        kind: z.ZodEnum<{
+            claim: "claim";
+            imported: "imported";
+            double: "double";
+            question: "question";
+        }>;
+        transactionId: z.ZodNullable<z.ZodNumber>;
+        pageLabel: z.ZodNullable<z.ZodString>;
+        netMills: z.ZodNullable<z.ZodNumber>;
+        occurredAt: z.ZodNullable<z.ZodString>;
+        askedAt: z.ZodString;
+        askedOf: z.ZodEnum<{
+            owner: "owner";
+            chatters: "chatters";
+        }>;
+        who: z.ZodNullable<z.ZodString>;
+        text: z.ZodString;
+        match: z.ZodEnum<{
+            page: "page";
+            unlinked: "unlinked";
+            party: "party";
+            named: "named";
+        }>;
+        link: z.ZodString;
+        sourceLink: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>>;
+    saleQuestionsCoverage: z.ZodDefault<z.ZodObject<{
+        state: z.ZodEnum<{
+            complete: "complete";
+            partial: "partial";
+        }>;
+        reasons: z.ZodArray<z.ZodEnum<{
+            truncated: "truncated";
+            pages_outside_key: "pages_outside_key";
+            unlinked_questions_omitted: "unlinked_questions_omitted";
+            person_not_in_hub: "person_not_in_hub";
+        }>>;
+    }, z.core.$strip>>;
     suggestion: z.ZodNullable<z.ZodObject<{
         transferMills: z.ZodNumber;
         aboveTableMills: z.ZodNumber;
@@ -271,6 +355,7 @@ export declare const teamLedgerReportPostSchema: z.ZodObject<{
     pagesMills: z.ZodNumber;
     flags: z.ZodArray<z.ZodString>;
     blocking: z.ZodBoolean;
+    accrues: z.ZodOptional<z.ZodBoolean>;
     pages: z.ZodArray<z.ZodObject<{
         name: z.ZodString;
         pageLabel: z.ZodNullable<z.ZodString>;
@@ -424,6 +509,7 @@ export declare const teamLedgerReportsResponseSchema: z.ZodObject<{
         pagesMills: z.ZodNumber;
         flags: z.ZodArray<z.ZodString>;
         blocking: z.ZodBoolean;
+        accrues: z.ZodOptional<z.ZodBoolean>;
         pages: z.ZodArray<z.ZodObject<{
             name: z.ZodString;
             pageLabel: z.ZodNullable<z.ZodString>;
@@ -571,6 +657,8 @@ export declare const teamLedgerMonthResponseSchema: z.ZodObject<{
 }, z.core.$strip>;
 export type TeamLedgerPayoutsResponse = z.infer<typeof teamLedgerPayoutsResponseSchema>;
 export type TeamLedgerPayoutPrepareResponse = z.infer<typeof teamLedgerPayoutPrepareResponseSchema>;
+export type TeamLedgerPayoutSaleBlocker = z.infer<typeof teamLedgerPayoutSaleBlockerSchema>;
+export type TeamLedgerPayoutSaleBlockersCoverage = z.infer<typeof teamLedgerPayoutSaleBlockersCoverageSchema>;
 export type TeamLedgerPayoutPerson = z.infer<typeof teamLedgerPayoutPersonSchema>;
 export type TeamLedgerPayoutPersonResponse = z.infer<typeof teamLedgerPayoutPersonResponseSchema>;
 export type LedgerDayState = z.infer<typeof ledgerDayStateEnum>;
@@ -766,7 +854,7 @@ export declare const teamLedgerRouteSchemas: {
             readonly kind: "owner-session";
         };
         readonly tags: readonly ["admin"];
-        readonly summary: "One person's payout brief from the agency ledger: the transfer, the lines, the blockers, the message";
+        readonly summary: "One person's payout brief from the agency ledger plus Hub's open sale questions/disputes for them";
         readonly description: string;
         readonly querystring: z.ZodObject<{
             person: z.ZodString;
@@ -797,6 +885,46 @@ export declare const teamLedgerRouteSchemas: {
                     text: z.ZodString;
                 }, z.core.$strip>>;
                 blockers: z.ZodNumber;
+                saleQuestions: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                    id: z.ZodNumber;
+                    kind: z.ZodEnum<{
+                        claim: "claim";
+                        imported: "imported";
+                        double: "double";
+                        question: "question";
+                    }>;
+                    transactionId: z.ZodNullable<z.ZodNumber>;
+                    pageLabel: z.ZodNullable<z.ZodString>;
+                    netMills: z.ZodNullable<z.ZodNumber>;
+                    occurredAt: z.ZodNullable<z.ZodString>;
+                    askedAt: z.ZodString;
+                    askedOf: z.ZodEnum<{
+                        owner: "owner";
+                        chatters: "chatters";
+                    }>;
+                    who: z.ZodNullable<z.ZodString>;
+                    text: z.ZodString;
+                    match: z.ZodEnum<{
+                        page: "page";
+                        unlinked: "unlinked";
+                        party: "party";
+                        named: "named";
+                    }>;
+                    link: z.ZodString;
+                    sourceLink: z.ZodNullable<z.ZodString>;
+                }, z.core.$strip>>>;
+                saleQuestionsCoverage: z.ZodDefault<z.ZodObject<{
+                    state: z.ZodEnum<{
+                        complete: "complete";
+                        partial: "partial";
+                    }>;
+                    reasons: z.ZodArray<z.ZodEnum<{
+                        truncated: "truncated";
+                        pages_outside_key: "pages_outside_key";
+                        unlinked_questions_omitted: "unlinked_questions_omitted";
+                        person_not_in_hub: "person_not_in_hub";
+                    }>>;
+                }, z.core.$strip>>;
                 suggestion: z.ZodNullable<z.ZodObject<{
                     transferMills: z.ZodNumber;
                     aboveTableMills: z.ZodNumber;
@@ -1037,6 +1165,7 @@ export declare const teamLedgerRouteSchemas: {
                     pagesMills: z.ZodNumber;
                     flags: z.ZodArray<z.ZodString>;
                     blocking: z.ZodBoolean;
+                    accrues: z.ZodOptional<z.ZodBoolean>;
                     pages: z.ZodArray<z.ZodObject<{
                         name: z.ZodString;
                         pageLabel: z.ZodNullable<z.ZodString>;

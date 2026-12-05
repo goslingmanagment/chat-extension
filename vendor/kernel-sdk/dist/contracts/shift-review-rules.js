@@ -90,8 +90,23 @@ export function shiftReviewMedian(values) {
 /** The shift's waits, each with whose it is (see the file's head). */
 export function shiftReviewWaits(data) {
     const start = Date.parse(data.shift.startedAt);
+    const end = Date.parse(data.shift.endedAt);
     const norm = SHIFT_REVIEW_REPLY_NORM_SECONDS * 1000;
     const chats = new Map(data.chats.map((chat) => [chat.key, chat]));
+    const watchByPage = new Map();
+    for (const page of data.shift.pages ?? []) {
+        watchByPage.set(page.pageLabel, {
+            from: page.watchFrom === undefined ? start : Date.parse(page.watchFrom),
+            to: page.watchTo === undefined ? end : Date.parse(page.watchTo),
+        });
+    }
+    const spansByPage = new Map();
+    for (const span of data.colleagueSpans ?? []) {
+        spansByPage.set(span.pageLabel, [
+            ...(spansByPage.get(span.pageLabel) ?? []),
+            { name: span.name, from: Date.parse(span.from), to: Date.parse(span.to) },
+        ]);
+    }
     // When each colleague wrote on each page: within the shift, and in the messages shown before it.
     const colleagueAt = new Map();
     for (const chat of data.chats) {
@@ -104,33 +119,53 @@ export function shiftReviewWaits(data) {
     }
     const writingOn = (page, name, at) => (colleagueAt.get(`${page}|${name ?? ""}`) ?? [])
         .some((one) => one <= at && one >= at - norm);
+    const onSpan = (page, name, at) => (spansByPage.get(page) ?? [])
+        .some((span) => (name === null || span.name === name) && span.from <= at && at <= span.to);
+    const activeOn = (page, name, at) => writingOn(page, name, at) || onSpan(page, name, at);
+    const spanHolderAt = (page, at) => (spansByPage.get(page) ?? [])
+        .find((span) => span.from <= at && at <= span.to)?.name ?? null;
     return data.waits.map((wait) => {
         const since = Date.parse(wait.since);
-        const from = Date.parse(wait.from);
-        const to = Date.parse(wait.to);
+        const rawFrom = Date.parse(wait.from);
+        const rawTo = Date.parse(wait.to);
         const chat = chats.get(wait.chat);
         const page = chat?.pageLabel ?? "";
+        const watch = watchByPage.get(page);
+        const watchFrom = watch?.from ?? start;
+        const watchTo = watch?.to ?? end;
+        const countedFrom = Math.max(since, watchFrom);
+        const afterWatch = wait.by !== "me" && rawFrom >= watchTo;
+        const crossesWatchTo = wait.by !== "me" && rawFrom < watchTo && rawTo > watchTo;
+        const shortBeforeHandover = crossesWatchTo && watchTo - countedFrom <= norm;
+        const effectiveTo = crossesWatchTo && !shortBeforeHandover ? watchTo : rawTo;
         const timed = (chat?.messages ?? []).map((message) => ({ message, at: Date.parse(message.at) }));
         const before = timed.filter((one) => answersFan(one.message) && one.at < since).at(-1);
-        const heldByMe = before?.message.by === "me";
         const holder = before && before.at >= start - norm && before.message.by === "other" ? before.message.byName : undefined;
-        const heldBy = holder !== undefined && (wait.by === "other" || writingOn(page, holder, to)) ? holder ?? "коллега" : null;
-        const answer = wait.by === "other" ? timed.find((one) => one.at === to && one.message.by === "other") : undefined;
-        const answeredOnTheirWatch = answer !== undefined && writingOn(page, answer.message.byName, from);
-        const fanAts = timed.filter((one) => shiftReviewFansMessage(one.message) && one.at >= since && one.at <= to).map((one) => one.at);
+        const heldByColleague = holder !== undefined && (wait.by === "other" || activeOn(page, holder, effectiveTo)) ? holder ?? "коллега" : null;
+        const answer = wait.by === "other" ? timed.find((one) => one.at === rawTo && one.message.by === "other") : undefined;
+        const answeredOnTheirWatch = answer !== undefined && activeOn(page, answer.message.byName, rawFrom);
+        const his = wait.by === "me"
+            ? true
+            : afterWatch || shortBeforeHandover
+                ? false
+                : answeredOnTheirWatch
+                    ? false
+                    : heldByColleague === null;
+        const heldBy = heldByColleague ?? (afterWatch || shortBeforeHandover ? spanHolderAt(page, Math.max(rawFrom, watchTo)) ?? spanHolderAt(page, rawTo) : null);
+        const fanAts = timed.filter((one) => shiftReviewFansMessage(one.message) && one.at >= since && one.at <= effectiveTo).map((one) => one.at);
         return {
             chat: wait.chat,
             since,
-            from,
-            to,
+            from: rawFrom,
+            to: effectiveTo,
             by: wait.by,
             byName: answer?.message.byName ?? null,
             heldBy,
-            inherited: since < start,
-            fanWrote: timed.some((one) => shiftReviewFansMessage(one.message) && one.message.inShift && one.at >= since && one.at <= to),
-            fanBack: fanBackOf(fanAts, Math.max(since, start)),
-            seconds: (to - Math.max(since, start)) / 1000,
-            his: wait.by === "me" || heldByMe || (heldBy === null && !answeredOnTheirWatch),
+            inherited: since < watchFrom,
+            fanWrote: timed.some((one) => shiftReviewFansMessage(one.message) && one.message.inShift && one.at >= watchFrom && one.at <= effectiveTo),
+            fanBack: fanBackOf(fanAts, countedFrom),
+            seconds: Math.max(0, (effectiveTo - countedFrom) / 1000),
+            his,
         };
     });
 }
@@ -152,20 +187,64 @@ export function shiftReviewUnanswered(wait) {
 export function shiftReviewWaitingSilently(wait) {
     return wait.his && wait.by === null && wait.inherited && !wait.fanWrote;
 }
+/** Keys `<chat>|<to ms>` of waits that are silent tails from past shifts answered by the chatter (`inherited && !fanWrote && by === "me"`). */
+export function silentTailAnswerKeys(waits) {
+    return new Set(waits.filter((wait) => wait.inherited && !wait.fanWrote && wait.by === "me").map((wait) => `${wait.chat}|${wait.to}`));
+}
+/**
+ * True when the chatter's reply answered a silent tail from a past shift (fan began waiting before the shift and did
+ * not write in it): excluded from the shift's reply median and counted separately in `tailReplies`. Live tails (fan
+ * wrote again in the shift) stay in the median, counted from the shift's start.
+ */
+export function shiftReviewReplyTail(message, chatKey, silentTailAnswers) {
+    if (message.mine?.replyTail !== undefined)
+        return message.mine.replyTail;
+    return silentTailAnswers.has(`${chatKey}|${Date.parse(message.at)}`);
+}
 /** The shift's numbers, as «Разбор смены» shows them and «Смены» counts them. */
 export function shiftReviewCounts(data, waits) {
-    const mine = data.chats.flatMap((chat) => chat.messages.filter(shiftReviewMine));
-    const personal = mine.filter((message) => !message.mass);
-    const bought = mine.filter((message) => message.bought === true);
+    const silentTailAnswers = silentTailAnswerKeys(waits);
+    const replyDelays = [];
+    let tailReplies = 0;
+    let messages = 0;
+    let massMessages = 0;
+    let ppvSent = 0;
+    let ppvBought = 0;
+    const boughtPrices = [];
+    for (const chat of data.chats) {
+        for (const message of chat.messages) {
+            if (!shiftReviewMine(message))
+                continue;
+            if (message.priceMills !== null)
+                ppvSent += 1;
+            if (message.bought === true) {
+                ppvBought += 1;
+                if (message.priceMills !== null)
+                    boughtPrices.push(message.priceMills);
+            }
+            if (message.mass) {
+                massMessages += 1;
+                continue;
+            }
+            messages += 1;
+            if (message.mine.replySeconds === null)
+                continue;
+            if (shiftReviewReplyTail(message, chat.key, silentTailAnswers))
+                tailReplies += 1;
+            else
+                replyDelays.push(message.mine.replySeconds);
+        }
+    }
     return {
-        messages: personal.length,
-        massMessages: mine.length - personal.length,
-        replyDelays: personal.flatMap((message) => (message.mine.replySeconds === null ? [] : [message.mine.replySeconds])),
+        messages,
+        massMessages,
+        replyDelays,
+        tailReplies,
         unanswered: waits.filter(shiftReviewUnanswered).length,
         waitingSilently: waits.filter(shiftReviewWaitingSilently).length,
-        ppvSent: mine.filter((message) => message.priceMills !== null).length,
-        ppvBought: bought.length,
-        boughtPrices: bought.flatMap((message) => (message.priceMills === null ? [] : [message.priceMills])),
+        ppvSent,
+        ppvBought,
+        boughtPrices,
     };
 }
 /**

@@ -11,6 +11,10 @@ export declare const kernelOperations: {
         readonly method: "PUT";
         readonly path: "/api/v1/account/payout-details";
     };
+    readonly accountPots: {
+        readonly method: "GET";
+        readonly path: "/api/v1/account/pots";
+    };
     readonly accountReports: {
         readonly method: "GET";
         readonly path: "/api/v1/account/reports";
@@ -471,17 +475,9 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/admin/sync/runs/:runId";
     };
-    readonly adminSyncRuns: {
-        readonly method: "GET";
-        readonly path: "/api/v1/admin/sync/runs";
-    };
     readonly adminSyncTrigger: {
         readonly method: "POST";
         readonly path: "/api/v1/admin/sync/trigger";
-    };
-    readonly adminSyncTriggerAll: {
-        readonly method: "POST";
-        readonly path: "/api/v1/admin/sync/trigger-all";
     };
     readonly adminTerminateAllAccess: {
         readonly method: "POST";
@@ -523,9 +519,25 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/agent/pages/:pageLabel/cross-spenders";
     };
+    readonly agentCustomCandidates: {
+        readonly method: "GET";
+        readonly path: "/api/v1/agent/custom-candidates";
+    };
     readonly agentCustomCards: {
         readonly method: "POST";
         readonly path: "/api/v1/agent/custom-orders/cards";
+    };
+    readonly agentCustomEvents: {
+        readonly method: "GET";
+        readonly path: "/api/v1/agent/custom-orders/events";
+    };
+    readonly agentCustomFindingAct: {
+        readonly method: "POST";
+        readonly path: "/api/v1/agent/custom-findings/:findingId";
+    };
+    readonly agentCustomFindings: {
+        readonly method: "POST";
+        readonly path: "/api/v1/agent/custom-findings";
     };
     readonly agentCustomOrderCreate: {
         readonly method: "POST";
@@ -687,6 +699,10 @@ export declare const kernelOperations: {
         readonly method: "POST";
         readonly path: "/api/v1/agent/pages/:pageLabel/posts/:postRef/withdraw";
     };
+    readonly agentPotDistributionsFeed: {
+        readonly method: "GET";
+        readonly path: "/api/v1/agent/pot-distributions/feed";
+    };
     readonly agentPublicationApprove: {
         readonly method: "POST";
         readonly path: "/api/v1/agent/publications/approve";
@@ -755,6 +771,10 @@ export declare const kernelOperations: {
         readonly method: "POST";
         readonly path: "/api/v1/agent/resolve";
     };
+    readonly agentSaleAppeal: {
+        readonly method: "POST";
+        readonly path: "/api/v1/agent/sale-appeals";
+    };
     readonly agentSaleChain: {
         readonly method: "GET";
         readonly path: "/api/v1/agent/team/sale-chain";
@@ -791,6 +811,18 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/agent/sale-decisions/feed";
     };
+    readonly agentSaleDisputeOpen: {
+        readonly method: "POST";
+        readonly path: "/api/v1/agent/sale-disputes";
+    };
+    readonly agentSaleDisputes: {
+        readonly method: "GET";
+        readonly path: "/api/v1/agent/sale-disputes";
+    };
+    readonly agentSaleHomesFeed: {
+        readonly method: "GET";
+        readonly path: "/api/v1/agent/sale-homes/feed";
+    };
     readonly agentSaleQuestionAnswer: {
         readonly method: "POST";
         readonly path: "/api/v1/agent/sale-questions/answer";
@@ -806,6 +838,18 @@ export declare const kernelOperations: {
     readonly agentSaleQuestions: {
         readonly method: "GET";
         readonly path: "/api/v1/agent/sale-questions";
+    };
+    readonly agentSaleVerdict: {
+        readonly method: "POST";
+        readonly path: "/api/v1/agent/sale-disputes/:transactionId/verdict";
+    };
+    readonly agentSaleVerdictAnnounce: {
+        readonly method: "POST";
+        readonly path: "/api/v1/agent/sale-disputes/:decisionId/announce";
+    };
+    readonly agentSaleVerdictsUnannounced: {
+        readonly method: "GET";
+        readonly path: "/api/v1/agent/sale-disputes/unannounced";
     };
     readonly agentSearchMessages: {
         readonly method: "POST";
@@ -838,6 +882,10 @@ export declare const kernelOperations: {
     readonly agentShiftReportOffPlatformAdd: {
         readonly method: "POST";
         readonly path: "/api/v1/agent/shift-reports/off-platform";
+    };
+    readonly agentShiftReportReportSale: {
+        readonly method: "POST";
+        readonly path: "/api/v1/agent/shift-reports/report-sale";
     };
     readonly agentShiftReportSubmit: {
         readonly method: "POST";
@@ -887,6 +935,14 @@ export declare const kernelOperations: {
         readonly method: "POST";
         readonly path: "/api/v1/agent/pages/:pageLabel/vault-album-quote";
     };
+    readonly agentVaultAlbumRename: {
+        readonly method: "POST";
+        readonly path: "/api/v1/agent/pages/:pageLabel/vault-album-renames";
+    };
+    readonly agentVaultAlbumRenameGet: {
+        readonly method: "GET";
+        readonly path: "/api/v1/agent/pages/:pageLabel/vault-album-renames/:commandId";
+    };
     readonly aiFeatureStream: {
         readonly method: "POST";
         readonly path: "/api/v1/ai/features/:feature";
@@ -922,10 +978,6 @@ export declare const kernelOperations: {
     readonly aiRestrictedGenerations: {
         readonly method: "GET";
         readonly path: "/api/v1/ai/restricted/generations";
-    };
-    readonly archiveConversationMessages: {
-        readonly method: "GET";
-        readonly path: "/api/v1/archive/conversations/:ref/messages";
     };
     readonly archiveSearch: {
         readonly method: "GET";
@@ -1078,14 +1130,6 @@ export declare const kernelOperations: {
     readonly clientFanClaimStatus: {
         readonly method: "GET";
         readonly path: "/api/v1/client/pages/:pageLabel/fans/:fanRef/claim";
-    };
-    readonly clientFanCustomChange: {
-        readonly method: "POST";
-        readonly path: "/api/v1/client/pages/:pageLabel/fans/:fanRef/customs/:customId";
-    };
-    readonly clientFanCustomCreate: {
-        readonly method: "POST";
-        readonly path: "/api/v1/client/pages/:pageLabel/fans/:fanRef/customs";
     };
     readonly clientFanFactChange: {
         readonly method: "POST";
@@ -1263,6 +1307,14 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/transactions";
     };
+    readonly customFindingAct: {
+        readonly method: "POST";
+        readonly path: "/api/v1/custom-orders/findings/:findingId";
+    };
+    readonly customFindingsList: {
+        readonly method: "GET";
+        readonly path: "/api/v1/custom-orders/findings";
+    };
     readonly customOrder: {
         readonly method: "GET";
         readonly path: "/api/v1/custom-orders/:code";
@@ -1271,13 +1323,25 @@ export declare const kernelOperations: {
         readonly method: "POST";
         readonly path: "/api/v1/custom-orders/:code";
     };
+    readonly customOrderChanges: {
+        readonly method: "GET";
+        readonly path: "/api/v1/custom-orders/changes";
+    };
     readonly customOrderCreate: {
         readonly method: "POST";
         readonly path: "/api/v1/custom-orders";
     };
+    readonly customOrderTakers: {
+        readonly method: "GET";
+        readonly path: "/api/v1/custom-orders/takers";
+    };
     readonly customOrdersBoard: {
         readonly method: "GET";
         readonly path: "/api/v1/custom-orders";
+    };
+    readonly customOrdersDone: {
+        readonly method: "GET";
+        readonly path: "/api/v1/custom-orders/done";
     };
     readonly customSaleDismiss: {
         readonly method: "POST";
@@ -1395,6 +1459,18 @@ export declare const kernelOperations: {
         readonly method: "POST";
         readonly path: "/api/v1/admin/notifications/test";
     };
+    readonly ofLinkFansGet: {
+        readonly method: "GET";
+        readonly path: "/api/v1/admin/of-links/fans";
+    };
+    readonly ofLinkSourceGet: {
+        readonly method: "GET";
+        readonly path: "/api/v1/admin/of-links/source";
+    };
+    readonly ofLinkSourcePut: {
+        readonly method: "PUT";
+        readonly path: "/api/v1/admin/of-links/source";
+    };
     readonly ofLinksChannelsGet: {
         readonly method: "GET";
         readonly path: "/api/v1/admin/of-links/channels";
@@ -1462,10 +1538,6 @@ export declare const kernelOperations: {
     readonly ofapiCollectionPreview: {
         readonly method: "POST";
         readonly path: "/api/v1/admin/ofapi/collection/preview";
-    };
-    readonly ofapiContentEventsGet: {
-        readonly method: "GET";
-        readonly path: "/api/v1/admin/ofapi/content/events";
     };
     readonly ofapiExportInventoryGet: {
         readonly method: "GET";
@@ -1599,10 +1671,6 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/overview";
     };
-    readonly overviewGrowth: {
-        readonly method: "GET";
-        readonly path: "/api/v1/overview/growth";
-    };
     readonly overviewRevenue: {
         readonly method: "GET";
         readonly path: "/api/v1/overview/revenue";
@@ -1610,6 +1678,10 @@ export declare const kernelOperations: {
     readonly overviewRevenueDaily: {
         readonly method: "GET";
         readonly path: "/api/v1/overview/revenue/daily";
+    };
+    readonly ownerAgentCall: {
+        readonly method: "POST";
+        readonly path: "/api/v1/owner-agent/call";
     };
     readonly pageBrowserDraftDelete: {
         readonly method: "DELETE";
@@ -1707,10 +1779,6 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/page-browser/pages/:pageLabel/screen/*";
     };
-    readonly pageConversationMessages: {
-        readonly method: "GET";
-        readonly path: "/api/v1/pages/:pageLabel/conversations/:conversationId/messages";
-    };
     readonly pageConversationPreview: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/conversations/:platformConversationId/preview";
@@ -1751,25 +1819,13 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/fans/:platformUserId/worked-with";
     };
-    readonly pageFans: {
-        readonly method: "GET";
-        readonly path: "/api/v1/pages/:pageLabel/fans";
-    };
     readonly pageFollowers: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/followers";
     };
-    readonly pageFollowersDaily: {
-        readonly method: "GET";
-        readonly path: "/api/v1/pages/:pageLabel/followers/daily";
-    };
     readonly pageMassMessages: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/mass-messages";
-    };
-    readonly pageMessagesBlock: {
-        readonly method: "GET";
-        readonly path: "/api/v1/pages/:pageLabel/sync/blocks/messages";
     };
     readonly pageProfile: {
         readonly method: "GET";
@@ -1803,21 +1859,17 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/subscribers";
     };
-    readonly pageSubscribersDaily: {
-        readonly method: "GET";
-        readonly path: "/api/v1/pages/:pageLabel/subscribers/daily";
-    };
     readonly pageSyncBlocks: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/sync/blocks";
     };
-    readonly pageTransactions: {
-        readonly method: "GET";
-        readonly path: "/api/v1/pages/:pageLabel/transactions";
-    };
     readonly pages: {
         readonly method: "GET";
         readonly path: "/api/v1/pages";
+    };
+    readonly paymentReversalAck: {
+        readonly method: "POST";
+        readonly path: "/api/v1/payment-reversals/:id/ack";
     };
     readonly peopleMessagePress: {
         readonly method: "POST";
@@ -1923,6 +1975,42 @@ export declare const kernelOperations: {
         readonly method: "POST";
         readonly path: "/api/v1/person/publications/withdraw-page";
     };
+    readonly potClose: {
+        readonly method: "POST";
+        readonly path: "/api/v1/pots/:potId/close";
+    };
+    readonly potCreate: {
+        readonly method: "POST";
+        readonly path: "/api/v1/pots";
+    };
+    readonly potDetail: {
+        readonly method: "GET";
+        readonly path: "/api/v1/pots/:potId";
+    };
+    readonly potDistributionPost: {
+        readonly method: "POST";
+        readonly path: "/api/v1/pots/:potId/distributions";
+    };
+    readonly potDistributionPreview: {
+        readonly method: "POST";
+        readonly path: "/api/v1/pots/:potId/preview";
+    };
+    readonly potDistributionReverse: {
+        readonly method: "POST";
+        readonly path: "/api/v1/pots/distributions/:distributionId/reverse";
+    };
+    readonly potUpdate: {
+        readonly method: "PATCH";
+        readonly path: "/api/v1/pots/:potId";
+    };
+    readonly potsCreatePagePots: {
+        readonly method: "POST";
+        readonly path: "/api/v1/pots/create-page-pots";
+    };
+    readonly potsList: {
+        readonly method: "GET";
+        readonly path: "/api/v1/pots";
+    };
     readonly publicVaultUploadFile: {
         readonly method: "GET";
         readonly path: "/api/v1/public/vault-upload-files/:token";
@@ -1959,6 +2047,10 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/sale-decisions/unlinked";
     };
+    readonly saleDeliveryLand: {
+        readonly method: "POST";
+        readonly path: "/api/v1/sale-decisions/:decisionId/deliveries/:userId/land";
+    };
     readonly saleDispute: {
         readonly method: "GET";
         readonly path: "/api/v1/sale-disputes/:transactionId";
@@ -1975,17 +2067,21 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/sale-nobody";
     };
+    readonly saleNobodyGive: {
+        readonly method: "POST";
+        readonly path: "/api/v1/sale-nobody/give";
+    };
     readonly saleNobodyKeep: {
         readonly method: "POST";
         readonly path: "/api/v1/sale-nobody/keep";
     };
-    readonly setFanFlags: {
-        readonly method: "PATCH";
-        readonly path: "/api/v1/fans/:platform/:platformUserId/flags";
-    };
     readonly shiftReport: {
         readonly method: "GET";
         readonly path: "/api/v1/shift-reports/:shiftId";
+    };
+    readonly shiftReportAppeal: {
+        readonly method: "POST";
+        readonly path: "/api/v1/shift-reports/:shiftId/appeals";
     };
     readonly shiftReportAsk: {
         readonly method: "POST";
@@ -2011,9 +2107,21 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/shift-reports/current";
     };
+    readonly shiftReportDispute: {
+        readonly method: "POST";
+        readonly path: "/api/v1/shift-reports/:shiftId/disputes";
+    };
     readonly shiftReportLineSet: {
         readonly method: "PUT";
         readonly path: "/api/v1/shift-reports/:shiftId/lines/:transactionId";
+    };
+    readonly shiftReportMove: {
+        readonly method: "POST";
+        readonly path: "/api/v1/shift-reports/:shiftId/moves";
+    };
+    readonly shiftReportMoveWithdraw: {
+        readonly method: "DELETE";
+        readonly path: "/api/v1/shift-reports/:shiftId/moves/:transactionId";
     };
     readonly shiftReportNotes: {
         readonly method: "GET";
@@ -2042,6 +2150,10 @@ export declare const kernelOperations: {
     readonly shiftReportReopenCancel: {
         readonly method: "POST";
         readonly path: "/api/v1/shift-reports/:shiftId/reopen/cancel";
+    };
+    readonly shiftReportReportSale: {
+        readonly method: "POST";
+        readonly path: "/api/v1/shift-reports/:shiftId/report-sale";
     };
     readonly shiftReportResend: {
         readonly method: "POST";
@@ -2083,10 +2195,6 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/stats/holdings";
     };
-    readonly statsMedia: {
-        readonly method: "GET";
-        readonly path: "/api/v1/pages/:pageLabel/stats/media";
-    };
     readonly statsTags: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/stats/tags";
@@ -2126,10 +2234,6 @@ export declare const kernelOperations: {
     readonly syncPages: {
         readonly method: "GET";
         readonly path: "/api/v1/sync/pages";
-    };
-    readonly syncRequests: {
-        readonly method: "GET";
-        readonly path: "/api/v1/sync/requests";
     };
     readonly systemState: {
         readonly method: "GET";
@@ -2222,6 +2326,10 @@ export declare const kernelOperations: {
     readonly teamSalesReplies: {
         readonly method: "GET";
         readonly path: "/api/v1/team/sales/replies";
+    };
+    readonly teamShiftReports: {
+        readonly method: "GET";
+        readonly path: "/api/v1/team/shift-reports";
     };
     readonly teamShiftReview: {
         readonly method: "GET";

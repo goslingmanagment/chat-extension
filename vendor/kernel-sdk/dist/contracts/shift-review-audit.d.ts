@@ -78,7 +78,7 @@ export interface ShiftAuditReport {
     } & ShiftAuditNumbers>;
     total: ShiftAuditNumbers;
 }
-type Review = Pick<TeamShiftReviewResponse, "shift" | "chats" | "waits" | "follows" | "aiUse">;
+type Review = Pick<TeamShiftReviewResponse, "shift" | "chats" | "waits" | "colleagueSpans" | "follows" | "aiUse">;
 /** The shift audit's numbers of one shift, by page and in total. Pure. */
 export declare function shiftAuditNumbers(review: Review): ShiftAuditReport;
 export {};

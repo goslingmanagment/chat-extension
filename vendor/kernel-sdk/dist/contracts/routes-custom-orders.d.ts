@@ -1,7 +1,7 @@
 export declare const customOrderRouteSchemas: {
     readonly customOrdersBoard: {
         readonly auth: {
-            readonly kind: "any-session";
+            readonly kind: "any";
         };
         readonly tags: readonly ["admin"];
         readonly summary: "The board «Кастомы»: open custom orders by step, the given of the last week, and sales that look like a custom with no order";
@@ -49,28 +49,185 @@ export declare const customOrderRouteSchemas: {
                 viewer: import("zod").ZodObject<{
                     lead: import("zod").ZodBoolean;
                     owner: import("zod").ZodBoolean;
+                    name: import("zod").ZodNullable<import("zod").ZodString>;
+                    userId: import("zod").ZodNumber;
                 }, import("zod/v4/core").$strip>;
                 leads: import("zod").ZodArray<import("zod").ZodObject<{
                     model: import("zod").ZodString;
                     check: import("zod").ZodNullable<import("zod").ZodString>;
                     shoot: import("zod").ZodNullable<import("zod").ZodString>;
                 }, import("zod/v4/core").$strip>>;
+                factsOn: import("zod").ZodBoolean;
                 orders: import("zod").ZodArray<import("zod").ZodObject<{
                     id: import("zod").ZodNumber;
-                    code: import("zod").ZodString;
+                    reason: import("zod").ZodNullable<import("zod").ZodString>;
                     pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
                     platform: import("zod").ZodNullable<import("zod").ZodString>;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    state: import("zod").ZodEnum<{
+                        cancelled: "cancelled";
+                        paid: "paid";
+                        closed: "closed";
+                        recorded: "recorded";
+                        revision: "revision";
+                        refused: "refused";
+                        checked: "checked";
+                        at_model: "at_model";
+                        partly: "partly";
+                        shot: "shot";
+                        given: "given";
+                    }>;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    version: import("zod").ZodNumber;
+                    createdAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    code: import("zod").ZodString;
+                    updatedAt: import("zod").ZodString;
+                    facts: import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>;
+                    sentAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    origin: import("zod").ZodEnum<{
+                        agent: "agent";
+                        extension: "extension";
+                        workboard: "workboard";
+                        import: "import";
+                    }>;
+                    deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+                    overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    leader: import("zod").ZodNullable<import("zod").ZodObject<{
+                        name: import("zod").ZodNullable<import("zod").ZodString>;
+                        phase: import("zod").ZodEnum<{
+                            check: "check";
+                            give: "give";
+                            shoot: "shoot";
+                        }>;
+                        product: import("zod").ZodEnum<{
+                            workboard: "workboard";
+                            contentops: "contentops";
+                        }>;
+                    }, import("zod/v4/core").$strip>>;
+                    payments: import("zod").ZodNumber;
+                    what: import("zod").ZodString;
+                    stateAt: import("zod").ZodString;
+                    paidGrossMills: import("zod").ZodNumber;
+                    paidNetMills: import("zod").ZodNumber;
                     buyer: import("zod").ZodNullable<import("zod").ZodString>;
                     fanErased: import("zod").ZodBoolean;
-                    card: import("zod").ZodObject<{
+                    stateWord: import("zod").ZodString;
+                    stateNote: import("zod").ZodNullable<import("zod").ZodString>;
+                    stateRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
+                    telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
+                    contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    dueLeftDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    deadlineDefault: import("zod").ZodBoolean;
+                    paidWord: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    holdReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    issue: import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    fanAskedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    move: import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    burning: import("zod").ZodBoolean;
+                    timer: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodLiteral<"forwarding">;
+                        level: import("zod").ZodEnum<{
+                            amber: "amber";
+                            red: "red";
+                        }>;
+                        since: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    partsDone: import("zod").ZodArray<import("zod").ZodEnum<{
+                        video: "video";
+                        photos: "photos";
+                    }>>;
+                    openRevisions: import("zod").ZodNumber;
+                    card: import("zod").ZodOptional<import("zod").ZodObject<{
                         date: import("zod").ZodOptional<import("zod").ZodString>;
                         name: import("zod").ZodOptional<import("zod").ZodString>;
                         price: import("zod").ZodOptional<import("zod").ZodString>;
@@ -90,62 +247,8 @@ export declare const customOrderRouteSchemas: {
                         }>>;
                         wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
                         wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
-                    }, import("zod/v4/core").$strict>;
-                    what: import("zod").ZodString;
-                    deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
-                    state: import("zod").ZodEnum<{
-                        cancelled: "cancelled";
-                        paid: "paid";
-                        recorded: "recorded";
-                        revision: "revision";
-                        refused: "refused";
-                        closed: "closed";
-                        checked: "checked";
-                        at_model: "at_model";
-                        partly: "partly";
-                        shot: "shot";
-                        given: "given";
-                    }>;
-                    stateWord: import("zod").ZodString;
-                    leader: import("zod").ZodNullable<import("zod").ZodObject<{
-                        name: import("zod").ZodNullable<import("zod").ZodString>;
-                        phase: import("zod").ZodEnum<{
-                            check: "check";
-                            give: "give";
-                            shoot: "shoot";
-                        }>;
-                        product: import("zod").ZodEnum<{
-                            workboard: "workboard";
-                            contentops: "contentops";
-                        }>;
-                    }, import("zod/v4/core").$strip>>;
-                    stateAt: import("zod").ZodString;
-                    stateNote: import("zod").ZodNullable<import("zod").ZodString>;
-                    stateRef: import("zod").ZodNullable<import("zod").ZodString>;
-                    paidGrossMills: import("zod").ZodNumber;
-                    paidNetMills: import("zod").ZodNumber;
-                    payments: import("zod").ZodNumber;
-                    givenAt: import("zod").ZodNullable<import("zod").ZodString>;
-                    givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
-                    acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
-                    acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
-                    telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
-                    contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
-                    origin: import("zod").ZodEnum<{
-                        agent: "agent";
-                        workboard: "workboard";
-                        extension: "extension";
-                        import: "import";
-                    }>;
-                    overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
-                    partsDone: import("zod").ZodArray<import("zod").ZodEnum<{
-                        video: "video";
-                        photos: "photos";
-                    }>>;
-                    openRevisions: import("zod").ZodNumber;
-                    version: import("zod").ZodNumber;
-                    createdAt: import("zod").ZodString;
-                    updatedAt: import("zod").ZodString;
+                    }, import("zod/v4/core").$strict>>;
+                    volume: import("zod").ZodNullable<import("zod").ZodString>;
                 }, import("zod/v4/core").$strip>>;
                 capped: import("zod").ZodBoolean;
                 lookalikes: import("zod").ZodArray<import("zod").ZodObject<{
@@ -165,16 +268,691 @@ export declare const customOrderRouteSchemas: {
                     grossMills: import("zod").ZodNumber;
                     at: import("zod").ZodString;
                 }, import("zod/v4/core").$strip>>;
+                verified: import("zod").ZodObject<{
+                    readerAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    nightlyAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    readerStale: import("zod").ZodBoolean;
+                }, import("zod/v4/core").$strip>;
+                findings: import("zod").ZodObject<{
+                    open: import("zod").ZodNumber;
+                    amountMills: import("zod").ZodNumber;
+                    fans: import("zod").ZodArray<import("zod").ZodString>;
+                    agentDismissed: import("zod").ZodNumber;
+                }, import("zod/v4/core").$strip>;
+                changes: import("zod").ZodObject<{
+                    count: import("zod").ZodNumber;
+                    newest: import("zod").ZodNullable<import("zod").ZodObject<{
+                        id: import("zod").ZodNumber;
+                        at: import("zod").ZodString;
+                        code: import("zod").ZodString;
+                        fan: import("zod").ZodNullable<import("zod").ZodString>;
+                        event: import("zod").ZodString;
+                        door: import("zod").ZodString;
+                        actor: import("zod").ZodNullable<import("zod").ZodString>;
+                        changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
+                        undo: import("zod").ZodNullable<import("zod").ZodDiscriminatedUnion<[import("zod").ZodObject<{
+                            action: import("zod").ZodLiteral<"unpay">;
+                            transactionRef: import("zod").ZodString;
+                        }, import("zod/v4/core").$strip>, import("zod").ZodObject<{
+                            action: import("zod").ZodLiteral<"ungive">;
+                            messageRef: import("zod").ZodString;
+                        }, import("zod/v4/core").$strip>, import("zod").ZodObject<{
+                            action: import("zod").ZodLiteral<"retract">;
+                            retracts: import("zod").ZodString;
+                        }, import("zod/v4/core").$strip>, import("zod").ZodObject<{
+                            action: import("zod").ZodLiteral<"deadline">;
+                            deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>], "action">>;
+                    }, import("zod/v4/core").$strip>>;
+                }, import("zod/v4/core").$strip>;
+                done: import("zod").ZodObject<{
+                    given: import("zod").ZodNumber;
+                    closed: import("zod").ZodNumber;
+                }, import("zod/v4/core").$strip>;
+                serverNow: import("zod").ZodString;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly customOrdersDone: {
+        readonly auth: {
+            readonly kind: "any";
+        };
+        readonly tags: readonly ["admin"];
+        readonly summary: "The board «Кастомы»: the orders given and waiting for the fan's word, and the closed of the last days";
+        readonly description: string;
+        readonly querystring: import("zod").ZodObject<{
+            days: import("zod").ZodDefault<import("zod").ZodCoercedNumber<unknown>>;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                given: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    reason: import("zod").ZodNullable<import("zod").ZodString>;
+                    pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
+                    platform: import("zod").ZodNullable<import("zod").ZodString>;
+                    state: import("zod").ZodEnum<{
+                        cancelled: "cancelled";
+                        paid: "paid";
+                        closed: "closed";
+                        recorded: "recorded";
+                        revision: "revision";
+                        refused: "refused";
+                        checked: "checked";
+                        at_model: "at_model";
+                        partly: "partly";
+                        shot: "shot";
+                        given: "given";
+                    }>;
+                    fan: import("zod").ZodNullable<import("zod").ZodObject<{
+                        platform: import("zod").ZodString;
+                        fanRef: import("zod").ZodString;
+                        username: import("zod").ZodNullable<import("zod").ZodString>;
+                        displayName: import("zod").ZodNullable<import("zod").ZodString>;
+                    }, import("zod/v4/core").$strip>>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    version: import("zod").ZodNumber;
+                    createdAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    code: import("zod").ZodString;
+                    updatedAt: import("zod").ZodString;
+                    facts: import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>;
+                    sentAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    origin: import("zod").ZodEnum<{
+                        agent: "agent";
+                        extension: "extension";
+                        workboard: "workboard";
+                        import: "import";
+                    }>;
+                    deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+                    overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    leader: import("zod").ZodNullable<import("zod").ZodObject<{
+                        name: import("zod").ZodNullable<import("zod").ZodString>;
+                        phase: import("zod").ZodEnum<{
+                            check: "check";
+                            give: "give";
+                            shoot: "shoot";
+                        }>;
+                        product: import("zod").ZodEnum<{
+                            workboard: "workboard";
+                            contentops: "contentops";
+                        }>;
+                    }, import("zod/v4/core").$strip>>;
+                    payments: import("zod").ZodNumber;
+                    what: import("zod").ZodString;
+                    stateAt: import("zod").ZodString;
+                    paidGrossMills: import("zod").ZodNumber;
+                    paidNetMills: import("zod").ZodNumber;
+                    buyer: import("zod").ZodNullable<import("zod").ZodString>;
+                    fanErased: import("zod").ZodBoolean;
+                    stateWord: import("zod").ZodString;
+                    stateNote: import("zod").ZodNullable<import("zod").ZodString>;
+                    stateRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
+                    telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
+                    contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    dueLeftDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    deadlineDefault: import("zod").ZodBoolean;
+                    paidWord: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    holdReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    issue: import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    fanAskedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    move: import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    burning: import("zod").ZodBoolean;
+                    timer: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodLiteral<"forwarding">;
+                        level: import("zod").ZodEnum<{
+                            amber: "amber";
+                            red: "red";
+                        }>;
+                        since: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    partsDone: import("zod").ZodArray<import("zod").ZodEnum<{
+                        video: "video";
+                        photos: "photos";
+                    }>>;
+                    openRevisions: import("zod").ZodNumber;
+                    card: import("zod").ZodOptional<import("zod").ZodObject<{
+                        date: import("zod").ZodOptional<import("zod").ZodString>;
+                        name: import("zod").ZodOptional<import("zod").ZodString>;
+                        price: import("zod").ZodOptional<import("zod").ZodString>;
+                        duration: import("zod").ZodOptional<import("zod").ZodString>;
+                        task: import("zod").ZodOptional<import("zod").ZodString>;
+                        photos: import("zod").ZodOptional<import("zod").ZodString>;
+                        clothes: import("zod").ZodOptional<import("zod").ZodString>;
+                        face: import("zod").ZodOptional<import("zod").ZodString>;
+                        notes: import("zod").ZodOptional<import("zod").ZodString>;
+                        urgency: import("zod").ZodOptional<import("zod").ZodString>;
+                        deadlineNote: import("zod").ZodOptional<import("zod").ZodString>;
+                        attachments: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodString>>;
+                        nameInVideo: import("zod").ZodOptional<import("zod").ZodEnum<{
+                            unknown: "unknown";
+                            yes: "yes";
+                            no: "no";
+                        }>>;
+                        wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                        wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
+                    }, import("zod/v4/core").$strict>>;
+                    volume: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>;
+                closed: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    reason: import("zod").ZodNullable<import("zod").ZodString>;
+                    pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
+                    platform: import("zod").ZodNullable<import("zod").ZodString>;
+                    state: import("zod").ZodEnum<{
+                        cancelled: "cancelled";
+                        paid: "paid";
+                        closed: "closed";
+                        recorded: "recorded";
+                        revision: "revision";
+                        refused: "refused";
+                        checked: "checked";
+                        at_model: "at_model";
+                        partly: "partly";
+                        shot: "shot";
+                        given: "given";
+                    }>;
+                    fan: import("zod").ZodNullable<import("zod").ZodObject<{
+                        platform: import("zod").ZodString;
+                        fanRef: import("zod").ZodString;
+                        username: import("zod").ZodNullable<import("zod").ZodString>;
+                        displayName: import("zod").ZodNullable<import("zod").ZodString>;
+                    }, import("zod/v4/core").$strip>>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    version: import("zod").ZodNumber;
+                    createdAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    code: import("zod").ZodString;
+                    updatedAt: import("zod").ZodString;
+                    facts: import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>;
+                    sentAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    origin: import("zod").ZodEnum<{
+                        agent: "agent";
+                        extension: "extension";
+                        workboard: "workboard";
+                        import: "import";
+                    }>;
+                    deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+                    overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    leader: import("zod").ZodNullable<import("zod").ZodObject<{
+                        name: import("zod").ZodNullable<import("zod").ZodString>;
+                        phase: import("zod").ZodEnum<{
+                            check: "check";
+                            give: "give";
+                            shoot: "shoot";
+                        }>;
+                        product: import("zod").ZodEnum<{
+                            workboard: "workboard";
+                            contentops: "contentops";
+                        }>;
+                    }, import("zod/v4/core").$strip>>;
+                    payments: import("zod").ZodNumber;
+                    what: import("zod").ZodString;
+                    stateAt: import("zod").ZodString;
+                    paidGrossMills: import("zod").ZodNumber;
+                    paidNetMills: import("zod").ZodNumber;
+                    buyer: import("zod").ZodNullable<import("zod").ZodString>;
+                    fanErased: import("zod").ZodBoolean;
+                    stateWord: import("zod").ZodString;
+                    stateNote: import("zod").ZodNullable<import("zod").ZodString>;
+                    stateRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
+                    telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
+                    contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    dueLeftDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    deadlineDefault: import("zod").ZodBoolean;
+                    paidWord: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    holdReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    issue: import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    fanAskedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    move: import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    burning: import("zod").ZodBoolean;
+                    timer: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodLiteral<"forwarding">;
+                        level: import("zod").ZodEnum<{
+                            amber: "amber";
+                            red: "red";
+                        }>;
+                        since: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    partsDone: import("zod").ZodArray<import("zod").ZodEnum<{
+                        video: "video";
+                        photos: "photos";
+                    }>>;
+                    openRevisions: import("zod").ZodNumber;
+                    card: import("zod").ZodOptional<import("zod").ZodObject<{
+                        date: import("zod").ZodOptional<import("zod").ZodString>;
+                        name: import("zod").ZodOptional<import("zod").ZodString>;
+                        price: import("zod").ZodOptional<import("zod").ZodString>;
+                        duration: import("zod").ZodOptional<import("zod").ZodString>;
+                        task: import("zod").ZodOptional<import("zod").ZodString>;
+                        photos: import("zod").ZodOptional<import("zod").ZodString>;
+                        clothes: import("zod").ZodOptional<import("zod").ZodString>;
+                        face: import("zod").ZodOptional<import("zod").ZodString>;
+                        notes: import("zod").ZodOptional<import("zod").ZodString>;
+                        urgency: import("zod").ZodOptional<import("zod").ZodString>;
+                        deadlineNote: import("zod").ZodOptional<import("zod").ZodString>;
+                        attachments: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodString>>;
+                        nameInVideo: import("zod").ZodOptional<import("zod").ZodEnum<{
+                            unknown: "unknown";
+                            yes: "yes";
+                            no: "no";
+                        }>>;
+                        wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                        wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
+                    }, import("zod/v4/core").$strict>>;
+                    volume: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>;
+                capped: import("zod").ZodBoolean;
+                serverNow: import("zod").ZodString;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly customFindingsList: {
+        readonly auth: {
+            readonly kind: "any";
+        };
+        readonly tags: readonly ["admin"];
+        readonly summary: "«Найдено без заказа»: the open findings of a custom with no order the viewer resolves";
+        readonly description: string;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                findings: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    source: import("zod").ZodEnum<{
+                        sale: "sale";
+                        fan_chat: "fan_chat";
+                        work_chat: "work_chat";
+                        model_group: "model_group";
+                        shift_report: "shift_report";
+                    }>;
+                    ref: import("zod").ZodString;
+                    pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
+                    fan: import("zod").ZodNullable<import("zod").ZodObject<{
+                        platform: import("zod").ZodString;
+                        fanRef: import("zod").ZodString;
+                        username: import("zod").ZodNullable<import("zod").ZodString>;
+                        displayName: import("zod").ZodNullable<import("zod").ZodString>;
+                    }, import("zod/v4/core").$strip>>;
+                    amountMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    quote: import("zod").ZodNullable<import("zod").ZodString>;
+                    happenedAt: import("zod").ZodString;
+                    status: import("zod").ZodEnum<{
+                        linked: "linked";
+                        recorded: "recorded";
+                        open: "open";
+                        dismissed: "dismissed";
+                    }>;
+                    orderCode: import("zod").ZodNullable<import("zod").ZodString>;
+                    dismissReason: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        duplicate: "duplicate";
+                        not_custom: "not_custom";
+                        sexting: "sexting";
+                        unused: "unused";
+                        test: "test";
+                        not_asked: "not_asked";
+                    }>>;
+                    resolvedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    resolvedByAgent: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                }, import("zod/v4/core").$strip>>;
+                dismissedByAgent: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    source: import("zod").ZodEnum<{
+                        sale: "sale";
+                        fan_chat: "fan_chat";
+                        work_chat: "work_chat";
+                        model_group: "model_group";
+                        shift_report: "shift_report";
+                    }>;
+                    ref: import("zod").ZodString;
+                    pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
+                    fan: import("zod").ZodNullable<import("zod").ZodObject<{
+                        platform: import("zod").ZodString;
+                        fanRef: import("zod").ZodString;
+                        username: import("zod").ZodNullable<import("zod").ZodString>;
+                        displayName: import("zod").ZodNullable<import("zod").ZodString>;
+                    }, import("zod/v4/core").$strip>>;
+                    amountMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    quote: import("zod").ZodNullable<import("zod").ZodString>;
+                    happenedAt: import("zod").ZodString;
+                    status: import("zod").ZodEnum<{
+                        linked: "linked";
+                        recorded: "recorded";
+                        open: "open";
+                        dismissed: "dismissed";
+                    }>;
+                    orderCode: import("zod").ZodNullable<import("zod").ZodString>;
+                    dismissReason: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        duplicate: "duplicate";
+                        not_custom: "not_custom";
+                        sexting: "sexting";
+                        unused: "unused";
+                        test: "test";
+                        not_asked: "not_asked";
+                    }>>;
+                    resolvedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    resolvedByAgent: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                }, import("zod/v4/core").$strip>>;
+                serverNow: import("zod").ZodString;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly customOrderChanges: {
+        readonly auth: {
+            readonly kind: "any";
+        };
+        readonly tags: readonly ["admin"];
+        readonly summary: string;
+        readonly description: string;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                changes: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    at: import("zod").ZodString;
+                    code: import("zod").ZodString;
+                    fan: import("zod").ZodNullable<import("zod").ZodString>;
+                    event: import("zod").ZodString;
+                    door: import("zod").ZodString;
+                    actor: import("zod").ZodNullable<import("zod").ZodString>;
+                    changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
+                    undo: import("zod").ZodNullable<import("zod").ZodDiscriminatedUnion<[import("zod").ZodObject<{
+                        action: import("zod").ZodLiteral<"unpay">;
+                        transactionRef: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>, import("zod").ZodObject<{
+                        action: import("zod").ZodLiteral<"ungive">;
+                        messageRef: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>, import("zod").ZodObject<{
+                        action: import("zod").ZodLiteral<"retract">;
+                        retracts: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>, import("zod").ZodObject<{
+                        action: import("zod").ZodLiteral<"deadline">;
+                        deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+                    }, import("zod/v4/core").$strip>], "action">>;
+                }, import("zod/v4/core").$strip>>;
                 serverNow: import("zod").ZodString;
             }, import("zod/v4/core").$strip>;
         };
     };
     readonly customOrder: {
         readonly auth: {
-            readonly kind: "any-session";
+            readonly kind: "any";
         };
         readonly tags: readonly ["admin"];
         readonly summary: "One custom order: its card, payments with «Это оплата?», delivery hints, history and what the viewer may do";
+        readonly description: string;
         readonly params: import("zod").ZodObject<{
             code: import("zod").ZodString;
         }, import("zod/v4/core").$strip>;
@@ -256,10 +1034,10 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
                         refused: "refused";
-                        closed: "closed";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
@@ -287,17 +1065,116 @@ export declare const customOrderRouteSchemas: {
                     payments: import("zod").ZodNumber;
                     givenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
                     acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
                     acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
                     telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
                     contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
-                        workboard: "workboard";
                         extension: "extension";
+                        workboard: "workboard";
                         import: "import";
                     }>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    dueLeftDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    deadlineDefault: import("zod").ZodBoolean;
+                    facts: import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    paidWord: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    holdReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    issue: import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    fanAskedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    sentAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    move: import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    burning: import("zod").ZodBoolean;
+                    reason: import("zod").ZodNullable<import("zod").ZodString>;
+                    timer: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodLiteral<"forwarding">;
+                        level: import("zod").ZodEnum<{
+                            amber: "amber";
+                            red: "red";
+                        }>;
+                        since: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
                     partsDone: import("zod").ZodArray<import("zod").ZodEnum<{
                         video: "video";
                         photos: "photos";
@@ -354,6 +1231,7 @@ export declare const customOrderRouteSchemas: {
                     priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                 }, import("zod/v4/core").$strip>>;
                 history: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
                     at: import("zod").ZodString;
                     event: import("zod").ZodString;
                     actor: import("zod").ZodNullable<import("zod").ZodString>;
@@ -362,21 +1240,29 @@ export declare const customOrderRouteSchemas: {
                     changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
                 }, import("zod/v4/core").$strip>>;
                 actions: import("zod").ZodArray<import("zod").ZodEnum<{
+                    fan: "fan";
+                    card: "card";
                     cancel: "cancel";
                     revision: "revision";
                     refused: "refused";
-                    fan: "fan";
-                    edit: "edit";
-                    card: "card";
+                    hold: "hold";
                     checked: "checked";
                     at_model: "at_model";
                     partly: "partly";
                     shot: "shot";
                     given: "given";
+                    edit: "edit";
                     deadline: "deadline";
                     payment: "payment";
                     unpay: "unpay";
+                    ungive: "ungive";
+                    retract: "retract";
                     close: "close";
+                    unhold: "unhold";
+                    issue_clear: "issue_clear";
+                    paid_word: "paid_word";
+                    fan_asked_clear: "fan_asked_clear";
+                    accepted_by: "accepted_by";
                 }>>;
                 serverNow: import("zod").ZodString;
             }, import("zod/v4/core").$strip>;
@@ -394,7 +1280,7 @@ export declare const customOrderRouteSchemas: {
         }, import("zod/v4/core").$strip>;
         readonly body: import("zod").ZodDiscriminatedUnion<[import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"edit">;
-            card: import("zod").ZodObject<{
+            card: import("zod").ZodOptional<import("zod").ZodObject<{
                 date: import("zod").ZodOptional<import("zod").ZodString>;
                 name: import("zod").ZodOptional<import("zod").ZodString>;
                 price: import("zod").ZodOptional<import("zod").ZodString>;
@@ -414,10 +1300,12 @@ export declare const customOrderRouteSchemas: {
                 }>>;
                 wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
                 wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
-            }, import("zod/v4/core").$strict>;
+            }, import("zod/v4/core").$strict>>;
+            priceMills: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"deadline">;
             deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+            undoOf: import("zod").ZodOptional<import("zod").ZodNumber>;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"fan">;
             pageLabel: import("zod").ZodString;
@@ -431,6 +1319,7 @@ export declare const customOrderRouteSchemas: {
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"unpay">;
             transactionRef: import("zod").ZodString;
+            undoOf: import("zod").ZodOptional<import("zod").ZodNumber>;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"checked">;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
@@ -456,10 +1345,40 @@ export declare const customOrderRouteSchemas: {
             action: import("zod").ZodLiteral<"given">;
             messageRef: import("zod").ZodOptional<import("zod").ZodString>;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"ungive">;
+            undoOf: import("zod").ZodOptional<import("zod").ZodNumber>;
+            messageRef: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"retract">;
+            retracts: import("zod").ZodString;
+            reason: import("zod").ZodString;
+            undoOf: import("zod").ZodOptional<import("zod").ZodNumber>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"close">;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"cancel">;
             reason: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"hold">;
+            reason: import("zod").ZodString;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"unhold">;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"issue_clear">;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"paid_word">;
+            word: import("zod").ZodNullable<import("zod").ZodObject<{
+                kind: import("zod").ZodEnum<{
+                    gift: "gift";
+                    off_platform: "off_platform";
+                }>;
+                note: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"fan_asked_clear">;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"accepted_by">;
+            acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
         }, import("zod/v4/core").$strict>], "action">;
         readonly response: {
             readonly 400: import("zod").ZodObject<{
@@ -539,10 +1458,10 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
                         refused: "refused";
-                        closed: "closed";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
@@ -570,17 +1489,116 @@ export declare const customOrderRouteSchemas: {
                     payments: import("zod").ZodNumber;
                     givenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
                     acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
                     acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
                     telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
                     contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
-                        workboard: "workboard";
                         extension: "extension";
+                        workboard: "workboard";
                         import: "import";
                     }>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    dueLeftDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    deadlineDefault: import("zod").ZodBoolean;
+                    facts: import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    paidWord: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    holdReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    issue: import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    fanAskedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    sentAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    move: import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    burning: import("zod").ZodBoolean;
+                    reason: import("zod").ZodNullable<import("zod").ZodString>;
+                    timer: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodLiteral<"forwarding">;
+                        level: import("zod").ZodEnum<{
+                            amber: "amber";
+                            red: "red";
+                        }>;
+                        since: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
                     partsDone: import("zod").ZodArray<import("zod").ZodEnum<{
                         video: "video";
                         photos: "photos";
@@ -637,6 +1655,7 @@ export declare const customOrderRouteSchemas: {
                     priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                 }, import("zod/v4/core").$strip>>;
                 history: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
                     at: import("zod").ZodString;
                     event: import("zod").ZodString;
                     actor: import("zod").ZodNullable<import("zod").ZodString>;
@@ -645,23 +1664,220 @@ export declare const customOrderRouteSchemas: {
                     changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
                 }, import("zod/v4/core").$strip>>;
                 actions: import("zod").ZodArray<import("zod").ZodEnum<{
+                    fan: "fan";
+                    card: "card";
                     cancel: "cancel";
                     revision: "revision";
                     refused: "refused";
-                    fan: "fan";
-                    edit: "edit";
-                    card: "card";
+                    hold: "hold";
                     checked: "checked";
                     at_model: "at_model";
                     partly: "partly";
                     shot: "shot";
                     given: "given";
+                    edit: "edit";
                     deadline: "deadline";
                     payment: "payment";
                     unpay: "unpay";
+                    ungive: "ungive";
+                    retract: "retract";
                     close: "close";
+                    unhold: "unhold";
+                    issue_clear: "issue_clear";
+                    paid_word: "paid_word";
+                    fan_asked_clear: "fan_asked_clear";
+                    accepted_by: "accepted_by";
                 }>>;
                 serverNow: import("zod").ZodString;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly customFindingAct: {
+        readonly auth: {
+            readonly kind: "any-session";
+        };
+        readonly tags: readonly ["admin"];
+        readonly summary: "Resolve a custom with no order: record it as an order, link it to one, or dismiss it with a reason";
+        readonly description: string;
+        readonly params: import("zod").ZodObject<{
+            findingId: import("zod").ZodString;
+        }, import("zod/v4/core").$strip>;
+        readonly body: import("zod").ZodDiscriminatedUnion<[import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"record">;
+            card: import("zod").ZodObject<{
+                date: import("zod").ZodOptional<import("zod").ZodString>;
+                name: import("zod").ZodOptional<import("zod").ZodString>;
+                price: import("zod").ZodOptional<import("zod").ZodString>;
+                duration: import("zod").ZodOptional<import("zod").ZodString>;
+                task: import("zod").ZodOptional<import("zod").ZodString>;
+                photos: import("zod").ZodOptional<import("zod").ZodString>;
+                clothes: import("zod").ZodOptional<import("zod").ZodString>;
+                face: import("zod").ZodOptional<import("zod").ZodString>;
+                notes: import("zod").ZodOptional<import("zod").ZodString>;
+                urgency: import("zod").ZodOptional<import("zod").ZodString>;
+                deadlineNote: import("zod").ZodOptional<import("zod").ZodString>;
+                attachments: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodString>>;
+                nameInVideo: import("zod").ZodOptional<import("zod").ZodEnum<{
+                    unknown: "unknown";
+                    yes: "yes";
+                    no: "no";
+                }>>;
+                wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
+            }, import("zod/v4/core").$strict>;
+            pageLabel: import("zod").ZodOptional<import("zod").ZodString>;
+            fan: import("zod").ZodOptional<import("zod").ZodString>;
+            priceMills: import("zod").ZodOptional<import("zod").ZodNumber>;
+            telegramRef: import("zod").ZodOptional<import("zod").ZodString>;
+            acceptedBy: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"link">;
+            code: import("zod").ZodString;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"dismiss">;
+            reason: import("zod").ZodEnum<{
+                duplicate: "duplicate";
+                not_custom: "not_custom";
+                sexting: "sexting";
+                unused: "unused";
+                test: "test";
+                not_asked: "not_asked";
+            }>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"reopen">;
+        }, import("zod/v4/core").$strict>], "action">;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                finding: import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    source: import("zod").ZodEnum<{
+                        sale: "sale";
+                        fan_chat: "fan_chat";
+                        work_chat: "work_chat";
+                        model_group: "model_group";
+                        shift_report: "shift_report";
+                    }>;
+                    ref: import("zod").ZodString;
+                    pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
+                    fan: import("zod").ZodNullable<import("zod").ZodObject<{
+                        platform: import("zod").ZodString;
+                        fanRef: import("zod").ZodString;
+                        username: import("zod").ZodNullable<import("zod").ZodString>;
+                        displayName: import("zod").ZodNullable<import("zod").ZodString>;
+                    }, import("zod/v4/core").$strip>>;
+                    amountMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    quote: import("zod").ZodNullable<import("zod").ZodString>;
+                    happenedAt: import("zod").ZodString;
+                    status: import("zod").ZodEnum<{
+                        linked: "linked";
+                        recorded: "recorded";
+                        open: "open";
+                        dismissed: "dismissed";
+                    }>;
+                    orderCode: import("zod").ZodNullable<import("zod").ZodString>;
+                    dismissReason: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        duplicate: "duplicate";
+                        not_custom: "not_custom";
+                        sexting: "sexting";
+                        unused: "unused";
+                        test: "test";
+                        not_asked: "not_asked";
+                    }>>;
+                    resolvedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    resolvedByAgent: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                }, import("zod/v4/core").$strip>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly customOrderTakers: {
+        readonly auth: {
+            readonly kind: "any";
+        };
+        readonly tags: readonly ["admin"];
+        readonly summary: "«Принял»: who may be named a custom order's taker on a page — its chatters — and whom a record names by default";
+        readonly description: string;
+        readonly querystring: import("zod").ZodObject<{
+            pageLabel: import("zod").ZodString;
+            transactionRef: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                takers: import("zod").ZodArray<import("zod").ZodObject<{
+                    login: import("zod").ZodString;
+                    name: import("zod").ZodString;
+                }, import("zod/v4/core").$strip>>;
+                suggested: import("zod").ZodNullable<import("zod").ZodString>;
             }, import("zod/v4/core").$strip>;
         };
     };
@@ -697,7 +1913,9 @@ export declare const customOrderRouteSchemas: {
                 wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
                 wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
             }, import("zod/v4/core").$strict>;
+            priceMills: import("zod").ZodOptional<import("zod").ZodNumber>;
             telegramRef: import("zod").ZodOptional<import("zod").ZodString>;
+            acceptedBy: import("zod").ZodOptional<import("zod").ZodString>;
         }, import("zod/v4/core").$strict>;
         readonly response: {
             readonly 400: import("zod").ZodObject<{
@@ -777,10 +1995,10 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
                         refused: "refused";
-                        closed: "closed";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
@@ -808,17 +2026,116 @@ export declare const customOrderRouteSchemas: {
                     payments: import("zod").ZodNumber;
                     givenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
                     acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
                     acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
                     telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
                     contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
-                        workboard: "workboard";
                         extension: "extension";
+                        workboard: "workboard";
                         import: "import";
                     }>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    dueLeftDays: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    deadlineDefault: import("zod").ZodBoolean;
+                    facts: import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    paidWord: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    holdReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    issue: import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    fanAskedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    sentAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    move: import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    burning: import("zod").ZodBoolean;
+                    reason: import("zod").ZodNullable<import("zod").ZodString>;
+                    timer: import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodLiteral<"forwarding">;
+                        level: import("zod").ZodEnum<{
+                            amber: "amber";
+                            red: "red";
+                        }>;
+                        since: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
                     partsDone: import("zod").ZodArray<import("zod").ZodEnum<{
                         video: "video";
                         photos: "photos";
@@ -875,6 +2192,7 @@ export declare const customOrderRouteSchemas: {
                     priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                 }, import("zod/v4/core").$strip>>;
                 history: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
                     at: import("zod").ZodString;
                     event: import("zod").ZodString;
                     actor: import("zod").ZodNullable<import("zod").ZodString>;
@@ -883,21 +2201,29 @@ export declare const customOrderRouteSchemas: {
                     changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
                 }, import("zod/v4/core").$strip>>;
                 actions: import("zod").ZodArray<import("zod").ZodEnum<{
+                    fan: "fan";
+                    card: "card";
                     cancel: "cancel";
                     revision: "revision";
                     refused: "refused";
-                    fan: "fan";
-                    edit: "edit";
-                    card: "card";
+                    hold: "hold";
                     checked: "checked";
                     at_model: "at_model";
                     partly: "partly";
                     shot: "shot";
                     given: "given";
+                    edit: "edit";
                     deadline: "deadline";
                     payment: "payment";
                     unpay: "unpay";
+                    ungive: "ungive";
+                    retract: "retract";
                     close: "close";
+                    unhold: "unhold";
+                    issue_clear: "issue_clear";
+                    paid_word: "paid_word";
+                    fan_asked_clear: "fan_asked_clear";
+                    accepted_by: "accepted_by";
                 }>>;
                 serverNow: import("zod").ZodString;
             }, import("zod/v4/core").$strip>;
@@ -958,11 +2284,13 @@ export declare const customOrderRouteSchemas: {
             readonly kind: "agentKey";
         };
         readonly tags: readonly ["agent"];
-        readonly summary: "Custom orders of the key's pages and of no known page, with the card text (needs write:customs); no money";
+        readonly summary: string;
+        readonly description: "`state=live`: the open orders and the given ones not closed yet.";
         readonly querystring: import("zod").ZodObject<{
             state: import("zod").ZodDefault<import("zod").ZodEnum<{
                 all: "all";
                 open: "open";
+                live: "live";
             }>>;
             code: import("zod").ZodOptional<import("zod").ZodString>;
             telegramRef: import("zod").ZodOptional<import("zod").ZodString>;
@@ -1026,34 +2354,34 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
                         refused: "refused";
-                        closed: "closed";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
-                    createdAt: import("zod").ZodString;
-                    code: import("zod").ZodString;
-                    origin: import("zod").ZodEnum<{
-                        agent: "agent";
-                        workboard: "workboard";
-                        extension: "extension";
-                        import: "import";
-                    }>;
-                    version: import("zod").ZodNumber;
-                    updatedAt: import("zod").ZodString;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    version: import("zod").ZodNumber;
+                    createdAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    code: import("zod").ZodString;
+                    updatedAt: import("zod").ZodString;
+                    origin: import("zod").ZodEnum<{
+                        agent: "agent";
+                        extension: "extension";
+                        workboard: "workboard";
+                        import: "import";
+                    }>;
                     deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -1089,6 +2417,7 @@ export declare const customOrderRouteSchemas: {
                         wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
                         wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
                     }, import("zod/v4/core").$strict>;
+                    payments: import("zod").ZodNumber;
                     what: import("zod").ZodString;
                     stateAt: import("zod").ZodString;
                     buyer: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1096,10 +2425,11 @@ export declare const customOrderRouteSchemas: {
                     stateWord: import("zod").ZodString;
                     stateNote: import("zod").ZodNullable<import("zod").ZodString>;
                     stateRef: import("zod").ZodNullable<import("zod").ZodString>;
-                    payments: import("zod").ZodNumber;
                     givenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
                     acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
                     acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
                     telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
                     contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1108,6 +2438,94 @@ export declare const customOrderRouteSchemas: {
                         photos: "photos";
                     }>>;
                     openRevisions: import("zod").ZodNumber;
+                    priceMills: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
+                    facts: import("zod").ZodOptional<import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>>;
+                    sentAt: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    dueLeftDays: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
+                    deadlineDefault: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                    paidWord: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    holdReason: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    issue: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    fanAskedAt: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    move: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    burning: import("zod").ZodOptional<import("zod").ZodBoolean>;
                     cardText: import("zod").ZodString;
                     sourceText: import("zod").ZodNullable<import("zod").ZodString>;
                     messages: import("zod").ZodArray<import("zod").ZodObject<{
@@ -1132,6 +2550,13 @@ export declare const customOrderRouteSchemas: {
                         doneAt: import("zod").ZodNullable<import("zod").ZodString>;
                         retractedAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
+                    unlinkedSales: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
+                        saleRef: import("zod").ZodString;
+                        pageLabel: import("zod").ZodString;
+                        kind: import("zod").ZodString;
+                        grossMills: import("zod").ZodNumber;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
                 }, import("zod/v4/core").$strip>>;
                 serverNow: import("zod").ZodString;
             }, import("zod/v4/core").$strip>;
@@ -1142,9 +2567,17 @@ export declare const customOrderRouteSchemas: {
             readonly kind: "agentKey";
         };
         readonly tags: readonly ["agent"];
-        readonly summary: "Create a recorded custom order from the card's fields and the fan's link (needs write:customs)";
+        readonly summary: string;
         readonly description: string;
         readonly body: import("zod").ZodObject<{
+            sourceText: import("zod").ZodOptional<import("zod").ZodString>;
+            another: import("zod").ZodOptional<import("zod").ZodBoolean>;
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+            authorTelegramId: import("zod").ZodOptional<import("zod").ZodString>;
+            cardKind: import("zod").ZodOptional<import("zod").ZodEnum<{
+                model: "model";
+                work: "work";
+            }>>;
             pageLabel: import("zod").ZodOptional<import("zod").ZodString>;
             fan: import("zod").ZodOptional<import("zod").ZodString>;
             acceptedBy: import("zod").ZodOptional<import("zod").ZodString>;
@@ -1170,12 +2603,17 @@ export declare const customOrderRouteSchemas: {
                 wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
             }, import("zod/v4/core").$strict>;
             deadlineOn: import("zod").ZodOptional<import("zod").ZodString>;
+            priceMills: import("zod").ZodOptional<import("zod").ZodNumber>;
+            holdReason: import("zod").ZodOptional<import("zod").ZodString>;
+            sales: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodUnion<readonly [import("zod").ZodObject<{
+                saleRef: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                transactionRef: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>]>>>;
             telegramRef: import("zod").ZodOptional<import("zod").ZodString>;
             postedAt: import("zod").ZodOptional<import("zod").ZodISODateTime>;
             author: import("zod").ZodOptional<import("zod").ZodString>;
-            sourceText: import("zod").ZodOptional<import("zod").ZodString>;
-            another: import("zod").ZodOptional<import("zod").ZodBoolean>;
-            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
         }, import("zod/v4/core").$strict>;
         readonly response: {
             readonly 400: import("zod").ZodObject<{
@@ -1235,34 +2673,34 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
                         refused: "refused";
-                        closed: "closed";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
-                    createdAt: import("zod").ZodString;
-                    code: import("zod").ZodString;
-                    origin: import("zod").ZodEnum<{
-                        agent: "agent";
-                        workboard: "workboard";
-                        extension: "extension";
-                        import: "import";
-                    }>;
-                    version: import("zod").ZodNumber;
-                    updatedAt: import("zod").ZodString;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    version: import("zod").ZodNumber;
+                    createdAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    code: import("zod").ZodString;
+                    updatedAt: import("zod").ZodString;
+                    origin: import("zod").ZodEnum<{
+                        agent: "agent";
+                        extension: "extension";
+                        workboard: "workboard";
+                        import: "import";
+                    }>;
                     deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -1298,6 +2736,7 @@ export declare const customOrderRouteSchemas: {
                         wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
                         wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
                     }, import("zod/v4/core").$strict>;
+                    payments: import("zod").ZodNumber;
                     what: import("zod").ZodString;
                     stateAt: import("zod").ZodString;
                     buyer: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1305,10 +2744,11 @@ export declare const customOrderRouteSchemas: {
                     stateWord: import("zod").ZodString;
                     stateNote: import("zod").ZodNullable<import("zod").ZodString>;
                     stateRef: import("zod").ZodNullable<import("zod").ZodString>;
-                    payments: import("zod").ZodNumber;
                     givenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
                     acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
                     acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
                     telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
                     contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1317,6 +2757,94 @@ export declare const customOrderRouteSchemas: {
                         photos: "photos";
                     }>>;
                     openRevisions: import("zod").ZodNumber;
+                    priceMills: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
+                    facts: import("zod").ZodOptional<import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>>;
+                    sentAt: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    dueLeftDays: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
+                    deadlineDefault: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                    paidWord: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    holdReason: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    issue: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    fanAskedAt: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    move: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    burning: import("zod").ZodOptional<import("zod").ZodBoolean>;
                     cardText: import("zod").ZodString;
                     sourceText: import("zod").ZodNullable<import("zod").ZodString>;
                     messages: import("zod").ZodArray<import("zod").ZodObject<{
@@ -1341,11 +2869,18 @@ export declare const customOrderRouteSchemas: {
                         doneAt: import("zod").ZodNullable<import("zod").ZodString>;
                         retractedAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
+                    unlinkedSales: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
+                        saleRef: import("zod").ZodString;
+                        pageLabel: import("zod").ZodString;
+                        kind: import("zod").ZodString;
+                        grossMills: import("zod").ZodNumber;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
                 }, import("zod/v4/core").$strip>;
                 outcome: import("zod").ZodEnum<{
-                    changed: "changed";
-                    created: "created";
                     unchanged: "unchanged";
+                    created: "created";
+                    changed: "changed";
                 }>;
                 event: import("zod").ZodNullable<import("zod").ZodObject<{
                     ref: import("zod").ZodString;
@@ -1353,6 +2888,51 @@ export declare const customOrderRouteSchemas: {
                         stored: "stored";
                         already: "already";
                     }>;
+                }, import("zod/v4/core").$strip>>;
+                sales: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
+                    sale: import("zod").ZodUnion<readonly [import("zod").ZodObject<{
+                        saleRef: import("zod").ZodString;
+                    }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                        pageLabel: import("zod").ZodString;
+                        transactionRef: import("zod").ZodString;
+                    }, import("zod/v4/core").$strict>]>;
+                    saleRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    result: import("zod").ZodEnum<{
+                        linked: "linked";
+                        refused: "refused";
+                        already: "already";
+                    }>;
+                    reason: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        rejected: "rejected";
+                        taken: "taken";
+                        not_found: "not_found";
+                        capability_missing: "capability_missing";
+                        order_no_page: "order_no_page";
+                        order_no_fan: "order_no_fan";
+                        other_model: "other_model";
+                        other_fan: "other_fan";
+                        wrong_kind: "wrong_kind";
+                        reversed: "reversed";
+                        not_allowed: "not_allowed";
+                    }>>;
+                }, import("zod/v4/core").$strip>>>;
+                taker: import("zod").ZodOptional<import("zod").ZodObject<{
+                    result: import("zod").ZodEnum<{
+                        set: "set";
+                        unchanged: "unchanged";
+                    }>;
+                    source: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        agent: "agent";
+                        manual: "manual";
+                        card: "card";
+                        sale: "sale";
+                        backfill: "backfill";
+                    }>>;
+                    reason: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        taker_set: "taker_set";
+                        person_set: "person_set";
+                        taker_unknown: "taker_unknown";
+                    }>>;
                 }, import("zod/v4/core").$strip>>;
             }, import("zod/v4/core").$strip>;
         };
@@ -1363,6 +2943,7 @@ export declare const customOrderRouteSchemas: {
         };
         readonly tags: readonly ["agent"];
         readonly summary: string;
+        readonly description: string;
         readonly params: import("zod").ZodObject<{
             code: import("zod").ZodString;
         }, import("zod/v4/core").$strip>;
@@ -1373,10 +2954,51 @@ export declare const customOrderRouteSchemas: {
             sourceText: import("zod").ZodOptional<import("zod").ZodString>;
             ifVersion: import("zod").ZodOptional<import("zod").ZodNumber>;
             onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+            priceMills: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
+            holdReason: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"payment">;
+            sale: import("zod").ZodUnion<readonly [import("zod").ZodObject<{
+                saleRef: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                transactionRef: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>]>;
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"given">;
+            messageRef: import("zod").ZodString;
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"fan">;
+            pageLabel: import("zod").ZodString;
+            fanRef: import("zod").ZodString;
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"fan_asked">;
+            messageRef: import("zod").ZodString;
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"deadline">;
+            deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+            reason: import("zod").ZodString;
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"issue">;
+            text: import("zod").ZodString;
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"issue_clear">;
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+            authorTelegramId: import("zod").ZodOptional<import("zod").ZodString>;
+            cardKind: import("zod").ZodOptional<import("zod").ZodEnum<{
+                model: "model";
+                work: "work";
+            }>>;
             action: import("zod").ZodLiteral<"at_model">;
             telegramRef: import("zod").ZodOptional<import("zod").ZodString>;
-            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"delivery">;
             eventRef: import("zod").ZodOptional<import("zod").ZodString>;
@@ -1460,9 +3082,124 @@ export declare const customOrderRouteSchemas: {
             }, import("zod/v4/core").$strict>;
             onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+            authorTelegramId: import("zod").ZodOptional<import("zod").ZodString>;
+            cardKind: import("zod").ZodOptional<import("zod").ZodEnum<{
+                model: "model";
+                work: "work";
+            }>>;
             action: import("zod").ZodLiteral<"card">;
             telegramRef: import("zod").ZodString;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"accepted_by">;
+            acceptedBy: import("zod").ZodString;
             onBehalfOf: import("zod").ZodOptional<import("zod").ZodString>;
+        }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+            action: import("zod").ZodLiteral<"board">;
+            step: import("zod").ZodDiscriminatedUnion<[import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"edit">;
+                card: import("zod").ZodOptional<import("zod").ZodObject<{
+                    date: import("zod").ZodOptional<import("zod").ZodString>;
+                    name: import("zod").ZodOptional<import("zod").ZodString>;
+                    price: import("zod").ZodOptional<import("zod").ZodString>;
+                    duration: import("zod").ZodOptional<import("zod").ZodString>;
+                    task: import("zod").ZodOptional<import("zod").ZodString>;
+                    photos: import("zod").ZodOptional<import("zod").ZodString>;
+                    clothes: import("zod").ZodOptional<import("zod").ZodString>;
+                    face: import("zod").ZodOptional<import("zod").ZodString>;
+                    notes: import("zod").ZodOptional<import("zod").ZodString>;
+                    urgency: import("zod").ZodOptional<import("zod").ZodString>;
+                    deadlineNote: import("zod").ZodOptional<import("zod").ZodString>;
+                    attachments: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodString>>;
+                    nameInVideo: import("zod").ZodOptional<import("zod").ZodEnum<{
+                        unknown: "unknown";
+                        yes: "yes";
+                        no: "no";
+                    }>>;
+                    wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                    wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
+                }, import("zod/v4/core").$strict>>;
+                priceMills: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"deadline">;
+                deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+                undoOf: import("zod").ZodOptional<import("zod").ZodNumber>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"fan">;
+                pageLabel: import("zod").ZodString;
+                fan: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"card">;
+                telegramRef: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"payment">;
+                transactionRef: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"unpay">;
+                transactionRef: import("zod").ZodString;
+                undoOf: import("zod").ZodOptional<import("zod").ZodNumber>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"checked">;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"at_model">;
+                telegramRef: import("zod").ZodOptional<import("zod").ZodString>;
+                deadlineOn: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"partly">;
+                note: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"shot">;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"revision">;
+                note: import("zod").ZodOptional<import("zod").ZodString>;
+                part: import("zod").ZodOptional<import("zod").ZodEnum<{
+                    video: "video";
+                    photos: "photos";
+                }>>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"refused">;
+                reason: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"given">;
+                messageRef: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"ungive">;
+                undoOf: import("zod").ZodOptional<import("zod").ZodNumber>;
+                messageRef: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"retract">;
+                retracts: import("zod").ZodString;
+                reason: import("zod").ZodString;
+                undoOf: import("zod").ZodOptional<import("zod").ZodNumber>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"close">;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"cancel">;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"hold">;
+                reason: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"unhold">;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"issue_clear">;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"paid_word">;
+                word: import("zod").ZodNullable<import("zod").ZodObject<{
+                    kind: import("zod").ZodEnum<{
+                        gift: "gift";
+                        off_platform: "off_platform";
+                    }>;
+                    note: import("zod").ZodOptional<import("zod").ZodString>;
+                }, import("zod/v4/core").$strict>>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"fan_asked_clear">;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"accepted_by">;
+                acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>], "action">;
+            onBehalfOf: import("zod").ZodString;
+            requestRef: import("zod").ZodString;
         }, import("zod/v4/core").$strict>], "action">;
         readonly response: {
             readonly 400: import("zod").ZodObject<{
@@ -1522,34 +3259,34 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
                         refused: "refused";
-                        closed: "closed";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
-                    createdAt: import("zod").ZodString;
-                    code: import("zod").ZodString;
-                    origin: import("zod").ZodEnum<{
-                        agent: "agent";
-                        workboard: "workboard";
-                        extension: "extension";
-                        import: "import";
-                    }>;
-                    version: import("zod").ZodNumber;
-                    updatedAt: import("zod").ZodString;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    version: import("zod").ZodNumber;
+                    createdAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    code: import("zod").ZodString;
+                    updatedAt: import("zod").ZodString;
+                    origin: import("zod").ZodEnum<{
+                        agent: "agent";
+                        extension: "extension";
+                        workboard: "workboard";
+                        import: "import";
+                    }>;
                     deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -1585,6 +3322,7 @@ export declare const customOrderRouteSchemas: {
                         wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
                         wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
                     }, import("zod/v4/core").$strict>;
+                    payments: import("zod").ZodNumber;
                     what: import("zod").ZodString;
                     stateAt: import("zod").ZodString;
                     buyer: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1592,10 +3330,11 @@ export declare const customOrderRouteSchemas: {
                     stateWord: import("zod").ZodString;
                     stateNote: import("zod").ZodNullable<import("zod").ZodString>;
                     stateRef: import("zod").ZodNullable<import("zod").ZodString>;
-                    payments: import("zod").ZodNumber;
                     givenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     givenMessageRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenBy: import("zod").ZodNullable<import("zod").ZodString>;
                     acceptedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                    acceptedByUserId: import("zod").ZodNullable<import("zod").ZodNumber>;
                     acceptedByName: import("zod").ZodNullable<import("zod").ZodString>;
                     telegramRefs: import("zod").ZodArray<import("zod").ZodString>;
                     contentopsRef: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1604,6 +3343,94 @@ export declare const customOrderRouteSchemas: {
                         photos: "photos";
                     }>>;
                     openRevisions: import("zod").ZodNumber;
+                    priceMills: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
+                    facts: import("zod").ZodOptional<import("zod").ZodObject<{
+                        paid: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        atModel: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        shot: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                        given: import("zod").ZodObject<{
+                            value: import("zod").ZodEnum<{
+                                unknown: "unknown";
+                                conflict: "conflict";
+                                part: "part";
+                                yes: "yes";
+                                no: "no";
+                                wait: "wait";
+                            }>;
+                            note: import("zod").ZodOptional<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>;
+                    }, import("zod/v4/core").$strip>>;
+                    sentAt: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    dueLeftDays: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
+                    deadlineDefault: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                    paidWord: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        kind: import("zod").ZodEnum<{
+                            gift: "gift";
+                            off_platform: "off_platform";
+                        }>;
+                        note: import("zod").ZodNullable<import("zod").ZodString>;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    holdReason: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    issue: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        text: import("zod").ZodString;
+                        by: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    fanAskedAt: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    move: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
+                        who: import("zod").ZodNullable<import("zod").ZodString>;
+                        whoKind: import("zod").ZodEnum<{
+                            owner: "owner";
+                            none: "none";
+                            shift: "shift";
+                            person: "person";
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        userId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                        giver: import("zod").ZodNullable<import("zod").ZodEnum<{
+                            taker: "taker";
+                            lead: "lead";
+                        }>>;
+                        onShift: import("zod").ZodNullable<import("zod").ZodObject<{
+                            userId: import("zod").ZodNumber;
+                            name: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                        what: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
+                    burning: import("zod").ZodOptional<import("zod").ZodBoolean>;
                     cardText: import("zod").ZodString;
                     sourceText: import("zod").ZodNullable<import("zod").ZodString>;
                     messages: import("zod").ZodArray<import("zod").ZodObject<{
@@ -1628,11 +3455,18 @@ export declare const customOrderRouteSchemas: {
                         doneAt: import("zod").ZodNullable<import("zod").ZodString>;
                         retractedAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
+                    unlinkedSales: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
+                        saleRef: import("zod").ZodString;
+                        pageLabel: import("zod").ZodString;
+                        kind: import("zod").ZodString;
+                        grossMills: import("zod").ZodNumber;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
                 }, import("zod/v4/core").$strip>;
                 outcome: import("zod").ZodEnum<{
-                    changed: "changed";
-                    created: "created";
                     unchanged: "unchanged";
+                    created: "created";
+                    changed: "changed";
                 }>;
                 event: import("zod").ZodNullable<import("zod").ZodObject<{
                     ref: import("zod").ZodString;
@@ -1641,6 +3475,387 @@ export declare const customOrderRouteSchemas: {
                         already: "already";
                     }>;
                 }, import("zod/v4/core").$strip>>;
+                sales: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
+                    sale: import("zod").ZodUnion<readonly [import("zod").ZodObject<{
+                        saleRef: import("zod").ZodString;
+                    }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                        pageLabel: import("zod").ZodString;
+                        transactionRef: import("zod").ZodString;
+                    }, import("zod/v4/core").$strict>]>;
+                    saleRef: import("zod").ZodNullable<import("zod").ZodString>;
+                    result: import("zod").ZodEnum<{
+                        linked: "linked";
+                        refused: "refused";
+                        already: "already";
+                    }>;
+                    reason: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        rejected: "rejected";
+                        taken: "taken";
+                        not_found: "not_found";
+                        capability_missing: "capability_missing";
+                        order_no_page: "order_no_page";
+                        order_no_fan: "order_no_fan";
+                        other_model: "other_model";
+                        other_fan: "other_fan";
+                        wrong_kind: "wrong_kind";
+                        reversed: "reversed";
+                        not_allowed: "not_allowed";
+                    }>>;
+                }, import("zod/v4/core").$strip>>>;
+                taker: import("zod").ZodOptional<import("zod").ZodObject<{
+                    result: import("zod").ZodEnum<{
+                        set: "set";
+                        unchanged: "unchanged";
+                    }>;
+                    source: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        agent: "agent";
+                        manual: "manual";
+                        card: "card";
+                        sale: "sale";
+                        backfill: "backfill";
+                    }>>;
+                    reason: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        taker_set: "taker_set";
+                        person_set: "person_set";
+                        taker_unknown: "taker_unknown";
+                    }>>;
+                }, import("zod/v4/core").$strip>>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentCustomFindings: {
+        readonly auth: {
+            readonly kind: "agentKey";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly description: "Database only. Each once by `(source, ref)`, on the key's pages; the check's leader of the page resolves an open one.";
+        readonly body: import("zod").ZodObject<{
+            findings: import("zod").ZodArray<import("zod").ZodObject<{
+                source: import("zod").ZodEnum<{
+                    sale: "sale";
+                    fan_chat: "fan_chat";
+                    work_chat: "work_chat";
+                    model_group: "model_group";
+                    shift_report: "shift_report";
+                }>;
+                ref: import("zod").ZodString;
+                pageLabel: import("zod").ZodOptional<import("zod").ZodString>;
+                fanRef: import("zod").ZodOptional<import("zod").ZodString>;
+                amountMills: import("zod").ZodOptional<import("zod").ZodNumber>;
+                quote: import("zod").ZodOptional<import("zod").ZodString>;
+                happenedAt: import("zod").ZodISODateTime;
+                notCustom: import("zod").ZodOptional<import("zod").ZodLiteral<true>>;
+            }, import("zod/v4/core").$strict>>;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                findings: import("zod").ZodArray<import("zod").ZodObject<{
+                    source: import("zod").ZodEnum<{
+                        sale: "sale";
+                        fan_chat: "fan_chat";
+                        work_chat: "work_chat";
+                        model_group: "model_group";
+                        shift_report: "shift_report";
+                    }>;
+                    ref: import("zod").ZodString;
+                    outcome: import("zod").ZodEnum<{
+                        created: "created";
+                        dismissed: "dismissed";
+                        not_found: "not_found";
+                        already: "already";
+                    }>;
+                    id: import("zod").ZodNullable<import("zod").ZodNumber>;
+                }, import("zod/v4/core").$strip>>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentCustomFindingAct: {
+        readonly auth: {
+            readonly kind: "agentKey";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly description: string;
+        readonly params: import("zod").ZodObject<{
+            findingId: import("zod").ZodString;
+        }, import("zod/v4/core").$strip>;
+        readonly body: import("zod").ZodObject<{
+            step: import("zod").ZodDiscriminatedUnion<[import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"record">;
+                card: import("zod").ZodObject<{
+                    date: import("zod").ZodOptional<import("zod").ZodString>;
+                    name: import("zod").ZodOptional<import("zod").ZodString>;
+                    price: import("zod").ZodOptional<import("zod").ZodString>;
+                    duration: import("zod").ZodOptional<import("zod").ZodString>;
+                    task: import("zod").ZodOptional<import("zod").ZodString>;
+                    photos: import("zod").ZodOptional<import("zod").ZodString>;
+                    clothes: import("zod").ZodOptional<import("zod").ZodString>;
+                    face: import("zod").ZodOptional<import("zod").ZodString>;
+                    notes: import("zod").ZodOptional<import("zod").ZodString>;
+                    urgency: import("zod").ZodOptional<import("zod").ZodString>;
+                    deadlineNote: import("zod").ZodOptional<import("zod").ZodString>;
+                    attachments: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodString>>;
+                    nameInVideo: import("zod").ZodOptional<import("zod").ZodEnum<{
+                        unknown: "unknown";
+                        yes: "yes";
+                        no: "no";
+                    }>>;
+                    wantsVideo: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                    wantsPhotos: import("zod").ZodOptional<import("zod").ZodNumber>;
+                }, import("zod/v4/core").$strict>;
+                pageLabel: import("zod").ZodOptional<import("zod").ZodString>;
+                fan: import("zod").ZodOptional<import("zod").ZodString>;
+                priceMills: import("zod").ZodOptional<import("zod").ZodNumber>;
+                telegramRef: import("zod").ZodOptional<import("zod").ZodString>;
+                acceptedBy: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"link">;
+                code: import("zod").ZodString;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"dismiss">;
+                reason: import("zod").ZodEnum<{
+                    duplicate: "duplicate";
+                    not_custom: "not_custom";
+                    sexting: "sexting";
+                    unused: "unused";
+                    test: "test";
+                    not_asked: "not_asked";
+                }>;
+            }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
+                action: import("zod").ZodLiteral<"reopen">;
+            }, import("zod/v4/core").$strict>], "action">;
+            onBehalfOf: import("zod").ZodString;
+            requestRef: import("zod").ZodString;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                finding: import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    source: import("zod").ZodEnum<{
+                        sale: "sale";
+                        fan_chat: "fan_chat";
+                        work_chat: "work_chat";
+                        model_group: "model_group";
+                        shift_report: "shift_report";
+                    }>;
+                    ref: import("zod").ZodString;
+                    pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
+                    fan: import("zod").ZodNullable<import("zod").ZodObject<{
+                        platform: import("zod").ZodString;
+                        fanRef: import("zod").ZodString;
+                        username: import("zod").ZodNullable<import("zod").ZodString>;
+                        displayName: import("zod").ZodNullable<import("zod").ZodString>;
+                    }, import("zod/v4/core").$strip>>;
+                    amountMills: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    quote: import("zod").ZodNullable<import("zod").ZodString>;
+                    happenedAt: import("zod").ZodString;
+                    status: import("zod").ZodEnum<{
+                        linked: "linked";
+                        recorded: "recorded";
+                        open: "open";
+                        dismissed: "dismissed";
+                    }>;
+                    orderCode: import("zod").ZodNullable<import("zod").ZodString>;
+                    dismissReason: import("zod").ZodNullable<import("zod").ZodEnum<{
+                        duplicate: "duplicate";
+                        not_custom: "not_custom";
+                        sexting: "sexting";
+                        unused: "unused";
+                        test: "test";
+                        not_asked: "not_asked";
+                    }>>;
+                    resolvedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    resolvedByAgent: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                }, import("zod/v4/core").$strip>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentCustomEvents: {
+        readonly auth: {
+            readonly kind: "agentKey";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly description: string;
+        readonly querystring: import("zod").ZodObject<{
+            after: import("zod").ZodDefault<import("zod").ZodCoercedNumber<unknown>>;
+            limit: import("zod").ZodDefault<import("zod").ZodCoercedNumber<unknown>>;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                events: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    at: import("zod").ZodString;
+                    object: import("zod").ZodEnum<{
+                        custom_order: "custom_order";
+                        custom_finding: "custom_finding";
+                    }>;
+                    code: import("zod").ZodNullable<import("zod").ZodString>;
+                    findingId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                    event: import("zod").ZodString;
+                    door: import("zod").ZodString;
+                    actor: import("zod").ZodNullable<import("zod").ZodObject<{
+                        name: import("zod").ZodString;
+                        login: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    agentKey: import("zod").ZodNullable<import("zod").ZodString>;
+                    onBehalfOf: import("zod").ZodNullable<import("zod").ZodObject<{
+                        name: import("zod").ZodString;
+                        login: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>;
+                    changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
+                }, import("zod/v4/core").$strip>>;
+                next: import("zod").ZodNumber;
+                serverNow: import("zod").ZodString;
             }, import("zod/v4/core").$strip>;
         };
     };

@@ -5,8 +5,10 @@
  *
  * Phases: draft («Черновик») → «Сдать смену» records a CANDIDATE, checking («Проверка»: Hub and Gengar check it, 10
  * minutes at most) → confirm («Подтвердите»: the person signs the candidate again, Gengar's proposals that are not
- * declined applied) → counted («Учтён»: a version exists, the ledger sees it) → fixing («Правка»: the counted version
- * stands until a new one is confirmed). Only the person confirms; no agent door has a confirm.
+ * declined applied; «Вернуть в черновик» goes back) → counted («Учтён»: a version exists, the ledger sees it). A counted
+ * report is closed (the sale game, PR-H2): it changes only by one line at a time («Отдать…», «Не моя», «В общак»,
+ * «Спор»), each a quiet system version. `fixing` («Правка») is never entered any more: a report left in it is closed by
+ * the board's pass; an older client still reads the word. Only the person confirms; no agent door has a confirm.
  *
  * Everything is behind the person's right `submits_shift` (off for everyone in production).
  */
@@ -52,14 +54,18 @@ export const SHIFT_REPORT_WORDS = ["mine", "not_mine", "share", "give", "pot"];
 export const shiftReportWordEnum = z.enum(SHIFT_REPORT_WORDS);
 /** How long the check may hold the person: after this the server's timer moves `checking` to `confirm`. */
 export const SHIFT_REPORT_CHECK_MINUTES = 10;
-/** A question to a colleague unanswered this long settles for the one who asked (a pot question never does). */
-export const SHIFT_REPORT_ASK_SILENCE_HOURS = 24;
+/**
+ * A colleague's sale the person writes to themself («Моя», «Пополам с …») counts at once (owner, 2026-11-21): the
+ * colleague is told, not asked. Their notice («Ждут вас», the amber strip on their board) stays this long unanswered
+ * (a week: days off never close it unseen); «Не согласен» has no deadline.
+ */
+export const SALE_TAKE_NOTICE_DAYS = 7;
 /** A row of the person's own from this sum without a comment is pointed at («Без комментария: N продаж от $30»). */
 export const SHIFT_REPORT_BARE_NOTE_FROM_MILLS = 30_000;
 /** The quick words of a sale's comment; each one appends to the text. */
 export const SHIFT_REPORT_QUICK_WORDS = ["торг", "кастом", "голосовое", "допродажа"];
-/** A sighting still not in Hub this long after it was seen goes to the decider. */
-export const SALE_SIGHTING_UNMATCHED_HOURS = 48;
+/** The quick reasons of «Почему продажа ваша?»: one tap fills the line of why. */
+export const SHIFT_REPORT_TAKE_REASONS = ["общался я", "мой кастом", "договорились"];
 /**
  * A person's name in the cases the board's texts need: «Спросить Олега», «Пополам с Олегом», «Вопрос ушёл Олегу». A
  * plain rule for Russian first names (a name in Latin letters, or one the rule does not know, stays as it is).
@@ -108,13 +114,14 @@ const personSchema = z.object({ userId: intId, name: z.string(), forms: personNa
 /**
  * Whose a sale is, as the board says it: `me` — the shift's person («моя»); `share` — half with `userId`
  * («пополам с Севой»); `user` — a colleague's («Олега»); `pot` («общак»); `nobody` («ничья»); `waiting` — a PPV that
- * waits for its sender's shift; `decide` — the owner decides by the rule (the shift's boundary, nobody wrote).
+ * goes to its sender's next shift (`userId` the sender, «Олега»); `decide` — the owner decides by the rule (the shift's
+ * boundary, nobody wrote).
  */
 export const shiftReportOwnerSchema = z.object({
     kind: z.enum(["me", "share", "user", "pot", "nobody", "waiting", "decide"]),
     userId: intId.nullable(),
     name: z.string().nullable(),
-    /** The word itself in the board's case: «моя», «пополам с Севой», «Олега», «общак», «ничья». */
+    /** The word itself in the board's case: «моя», «пополам с Севой», «Олега» (a colleague's or a waiting PPV's sender's), «общак», «ничья». */
     words: z.string(),
 });
 /** A question asked from the draft («Почему продажа ваша?» → «Спросить Олега» / «Спросить владельца»). */
@@ -128,13 +135,14 @@ export const shiftReportAskSchema = z.object({
     /** The one line of why. */
     note: z.string(),
     /**
-     * asked — waits («ждём ответа Олега» / «ждём владельца»); agreed — the colleague agreed («Олег согласился»);
-     * disputed — they did not, the decider decides; silence — a day of silence left it with the one who asked («Олег не
-     * ответил за сутки»); decided — the decider decided (`decision` says how); withdrawn — «Отменить».
+     * asked — waits for the decider («ждём владельца»; a colleague is never asked now: their sale is written at once);
+     * agreed — the colleague agreed («Олег согласился»); disputed — they did not, the decider decides; silence — written
+     * to the person without the colleague's answer (`taken`: at once, by their word; before 2026-11-21 by a day of
+     * silence); decided — the decider decided (`decision` says how); withdrawn — «Отменить».
      */
     state: z.enum(["asked", "agreed", "disputed", "silence", "decided", "withdrawn"]),
     answerNote: z.string().nullable(),
-    /** Until when the colleague may answer before the silence settles it; null — never (a pot question). */
+    /** Null: no deadline any more (the sale is written at once); kept for an older client. */
     answerBy: isoTimestamp.nullable(),
     /** The decider's decision in plain words («владелец отдал вам», «владелец оставил в общаке»); null — none. */
     decision: z.string().nullable(),
@@ -143,20 +151,35 @@ export const shiftReportAskSchema = z.object({
      * runs («Олег сдаёт смену по-старому, решит владелец»). Absent from an older server: false.
      */
     oldWay: z.boolean().optional(),
+    /**
+     * The colleague's sale written to the person at once by their word (a take): it counts for them now, the colleague is
+     * told and may object. «Отменить» and the tick take it back until it is disputed or decided. Absent from an older
+     * server: false.
+     */
+    taken: z.boolean().optional(),
 });
-/** Someone claims a sale of the person: the amber strip under the row, answered «Согласен» / «Не согласен». */
+/**
+ * A colleague wrote a sale of the person to themself (or half): the amber strip under the row, «Понятно» / «Не
+ * согласен». Before 2026-11-21 such a word was a question answered «Согласен» / «Не согласен».
+ */
 export const shiftReportIncomingSchema = z.object({
     claimId: intId,
     from: personSchema,
-    /** mine — «считает эту продажу своей»; share — «предлагает делить пополам». */
+    /** mine — «записывает эту продажу себе»; share — «записывает эту продажу пополам с вами». */
     statement: z.enum(["mine", "share"]),
     note: z.string().nullable(),
-    /** asked — waits for the reader; disputed — the reader said «Не согласен», the decider decides; settled — over. */
+    /** asked — waits for the reader; disputed — the reader said «Не согласен», the decider decides; settled — counted as the colleague wrote it (`taken`), or over. */
     state: z.enum(["asked", "disputed", "settled"]),
-    /** The reader may answer it now. */
+    /** The reader may answer it now: «Понятно» or «Не согласен» (no deadline). */
     canAnswer: z.boolean(),
     answer: z.enum(["agree", "disagree"]).nullable(),
+    /** Null: no deadline any more; kept for an older client. */
     answerBy: isoTimestamp.nullable(),
+    /**
+     * Written by the colleague's word alone (a take): it counts for them now; the reader is told and may say «Понятно» or
+     * «Не согласен». Absent from an older server: false.
+     */
+    taken: z.boolean().optional(),
 });
 /** Gengar's proposal for a sale of the candidate: a card under the row. */
 export const shiftReportProposalSchema = z.object({
@@ -199,20 +222,29 @@ export const shiftReportRowNoteSchema = z.object({
     byName: z.string(),
 });
 /**
- * One item of a row's «чья» menu, as the server decides it: on someone else's sale only «Моя» and «Пополам с <держатель>»;
- * on one's own «Моя», «Пополам с <каждый коллега>», «<коллега>» (отдать), «Общак», «Ничья».
+ * One item of a row's «чья» menu, as the server decides it: on someone else's sale the rule's own word (back to the
+ * rule), «Моя» and «Пополам с <держатель>»; on one's own «Моя», «Пополам с <каждый коллега>», «<коллега>» (отдать),
+ * «Общак», «Ничья».
  */
 export const shiftReportChoiceSchema = z.object({
     owner: shiftReportOwnerSchema,
-    /** What choosing it does: null — applied at once; else it asks (a colleague with the board answers; anyone else — the decider). */
+    /**
+     * What choosing it does: null — applied at once; else it takes a line of why — a colleague with the board: written at
+     * once, they are told (`colleague`); anyone else, or a sale already settled or disputed by someone else: the decider.
+     */
     asks: z.object({
         to: z.enum(["colleague", "decider"]),
         user: personSchema.nullable(),
-        /** «спросим Олега», «решит владелец», «Олег сдаёт смену по-старому, решит владелец». */
+        /** «сообщим Олегу», «решит владелец», «Олег сдаёт смену по-старому, решит владелец». */
         words: z.string(),
     }).nullable(),
-    /** The menu's grey text: «по правилу», «спросим Олега», «решит владелец»; empty — none. */
+    /** The menu's grey text: «по правилу», «сообщим Олегу», «решит владелец»; empty — none. */
     hint: z.string(),
+    /**
+     * What choosing it writes: `line` — the line's word (`shiftReportLineSet`; «Моя» on a nobody's sale and a word the
+     * decider decides go with one line of why); `ask` — a question about someone else's sale (`shiftReportAsk`).
+     */
+    via: z.enum(["line", "ask"]),
     /** The current word (absent from a reader that marks it itself). */
     current: z.boolean().optional(),
 });
@@ -222,6 +254,46 @@ export const shiftReportDeciderSchema = z.object({
     user: personSchema.nullable(),
     /** The decider in the texts: «владелец», «Марта». */
     words: z.string(),
+});
+/**
+ * What the reader may do with one row of their own board in the sale game (PR-H2):
+ *  - `give` — «Отдать…» / «Поделить…»: a part of one's own share to a colleague of the page, at once (a line-1 move);
+ *  - `not_mine` — «Не моя» on a counted report (a share given by a colleague goes back to them);
+ *  - `pot` — «В общак» on a counted report (the owner decides);
+ *  - `dispute` — «Спор» («Оспорить у владельца» on a paid day): the decider's, money does not move until then;
+ *  - `take` — «Взять в текущую смену»: the way to the person's open shift (nothing is written here);
+ *  - `withdraw` — «Отменить» one's own move while the colleague has not got it yet.
+ */
+/**
+ * `mine` — «Вернуть себе»: the owner's share delivered to a draft, declined there, taken back. `appeal` — «Не согласен:
+ * владельцу» (or the lead's name) on Gengar's decision, for both of its sides (the one it gave nothing too) while the day
+ * is unpaid and no appeal is open: the decider's, the payouts of both wait (PR-H3).
+ */
+export const SHIFT_REPORT_GAME_ACTIONS = ["give", "not_mine", "pot", "dispute", "take", "withdraw", "mine", "appeal"];
+export const shiftReportGameSchema = z.object({
+    /** The active decision the sale stands by (a move is bound to it, `expectedDecisionId`); null — the rule. */
+    decisionId: intId.nullable(),
+    /** Its line: 1 the chatters, 2 Gengar's verdict, 3 the owner or the lead; null — the rule, or a decision from before the lines. */
+    line: z.number().int().min(1).max(3).nullable(),
+    /** Every share of the sale now, the reader's own first: whose, how many percent, how much. */
+    shares: z.array(z.object({
+        userId: intId,
+        name: z.string(),
+        forms: personNameFormsSchema,
+        percent: z.number().int().min(0).max(100),
+        mills,
+        /** One of the reader's own logins. */
+        mine: z.boolean(),
+    })),
+    /** Who may get a part of the reader's share: colleagues of the sale's page who hand shifts in by the board. */
+    recipients: z.array(personSchema),
+    actions: z.array(z.enum(SHIFT_REPORT_GAME_ACTIONS)),
+    /** A verdict's or a decision's why («Почему: …»); null — none. */
+    why: z.string().nullable(),
+    /** A dispute of the sale waits for the decider: nothing moves until the decision. */
+    disputed: z.boolean(),
+    /** The report's day is paid (as Hub knows it): only «Оспорить у владельца» is left. */
+    dayPaid: z.boolean(),
 });
 /** One row of a column: two lines, never more; the question, the claim, the card and the comment go under it. */
 export const shiftReportRowSchema = z.object({
@@ -242,18 +314,27 @@ export const shiftReportRowSchema = z.object({
     kind: z.string(),
     /** The site's own words before the fan: «Media Sale to», «Tip from», «Payment for message from», «Subscription from». */
     siteWords: z.string(),
-    fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable() }),
+    fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable(), alias: z.string().nullable().optional() }),
     occurredAt: isoTimestamp,
     netMills: mills,
     /** What the fan paid (OnlyFans shows both); null — the site shows only the net (Fansly). */
     grossMills: mills.nullable(),
     /** The rule's word and its reason in plain words («шёл его слот до 20:00», «тип под постом»). */
-    rule: z.object({ owner: shiftReportOwnerSchema, reason: z.string(), words: z.string() }),
+    rule: z.object({
+        owner: shiftReportOwnerSchema,
+        reason: z.string(),
+        words: z.string(),
+        /**
+         * A waiting PPV (`owner.kind` waiting): the rule's last moment for its sender's shift — no shift of theirs by then,
+         * the sale is nobody's («Если смены не будет до 28 нояб., продажа станет ничьей»). Absent — not waiting, or not known.
+         */
+        waitsUntil: isoTimestamp.optional(),
+    }),
     /** The word the board shows now: the rule's, or the person's mark over it, or an answer. */
     owner: shiftReportOwnerSchema,
     /** The person's mark; null — the rule stands. */
     statement: shiftReportWordEnum.nullable(),
-    /** The grey words after the owner on line 2, as the prototype composes them («по правилу ваша», «ждём ответа Олега», «поменял Генгар», «вам $15»). */
+    /** The grey words on line 2 («по правилу ваша», «ждём ответа Олега», «поменял Генгар»); a half's share is `amountMills`. */
     reasonWords: z.string(),
     /** The tick: in the person's report. */
     ticked: z.boolean(),
@@ -261,7 +342,7 @@ export const shiftReportRowSchema = z.object({
     amountMills: mills,
     /** Before the shift began (folded into «До 18:00: 3 продажи Олега»): whose shift it was; null — not before. */
     before: z.object({ user: personSchema.nullable() }).nullable(),
-    /** Came after the hand-in and is the person's by the rule: «после сдачи», «Досдать». */
+    /** Came after the hand-in and is the person's by the rule: «после сдачи: придёт в следующую смену» (no «Досдать» any more). */
     late: z.boolean(),
     ask: shiftReportAskSchema.nullable(),
     incoming: shiftReportIncomingSchema.nullable(),
@@ -283,6 +364,16 @@ export const shiftReportRowSchema = z.object({
      * the board's `decider`.
      */
     decider: shiftReportDeciderSchema.optional(),
+    /**
+     * The sale game (PR-H2): how the sale's shares stand now and what the reader may do with the row on their own board.
+     * Absent — no game on this row (a reader's board, a row before the shift, a «нет в Hub»).
+     */
+    game: shiftReportGameSchema.optional(),
+    /**
+     * The sale's open dispute (or appeal) as the row's people see it (PR-H3): `gengar` — on Gengar's line, he answers by
+     * `until`; `decider` — the decider has it (`appeal`: an appeal of Gengar's decision). Null or absent — none open.
+     */
+    dispute: z.object({ at: z.enum(["gengar", "decider"]), until: isoTimestamp.nullable(), appeal: z.boolean() }).nullable().optional(),
 });
 export const shiftReportColumnSchema = z.object({
     pageLabel: z.string(),
@@ -353,6 +444,25 @@ export const shiftReportCandidateSchema = z.object({
     }),
     /** A correction or a re-check made a newer one: «Подтверждаю» on this one is refused. */
     superseded: z.boolean(),
+    /**
+     * The person signed it at «Сдать смену» (what they saw equals it): a check that changes nothing counts it by itself.
+     * Absent — false (an older server).
+     */
+    signed: z.boolean().optional(),
+    /**
+     * The hand-in was signed and the check changed the report (Gengar's card, a sale Hub found, a colleague's answer): the
+     * signature is not applied, «Проверка нашла изменения: проверьте и подтвердите». Absent — false.
+     */
+    signatureDeclined: z.boolean().optional(),
+});
+/**
+ * A page of the shift Hub receives nothing from now: its browser waits for the owner's login (`login`), Fansly does not
+ * answer it (`fansly`), anything else (`other`). The owner's own reasons are never said here.
+ */
+export const shiftReportCollectionStopSchema = z.object({
+    pageLabel: z.string(),
+    since: isoTimestamp,
+    reason: z.enum(["login", "fansly", "other"]),
 });
 export const shiftReportBoardSchema = z.object({
     phase: shiftReportPhaseEnum,
@@ -387,7 +497,7 @@ export const shiftReportBoardSchema = z.object({
     decider: shiftReportDeciderSchema,
     /** The reader may press «Подтверждаю» now (own, phase confirm, the candidate not superseded). */
     canConfirm: z.boolean(),
-    /** The dot on «Отчёт»: confirm, a question to the person, a row «после сдачи», a late card of Gengar. */
+    /** The dot on «Отчёт»: confirm, a question to the person, a late card of Gengar (never a row «после сдачи»: it comes by itself). */
     needsMe: z.boolean(),
     /** When the newest candidate was handed in; null — not yet. */
     handedInAt: isoTimestamp.nullable(),
@@ -398,8 +508,40 @@ export const shiftReportBoardSchema = z.object({
      * by the rule, no ticks, no «Сдать смену»; the screen shows the old notice («Сдача смены здесь ещё не включена…»).
      */
     preview: z.boolean().optional(),
-    /** The comment of the latest shift before this one on any of its pages, as soon as it is written (a draft's too); null — none. */
+    /**
+     * The person's other shifts of the week that wait for them, oldest first (their own board only): one closed whose
+     * report is not handed in (`draft`), waits for «Подтверждаю» (`confirm`) or a fix (`fixing`) — its sales count only in
+     * its own report — and the one going now (`ongoing`, the way back to it). `count` and `mills` — the person's sales
+     * and share there by the rule (a closed one's; 0 for the going one).
+     */
+    otherShifts: z.array(z.object({
+        shiftId: intId,
+        startedAt: isoTimestamp,
+        endedAt: isoTimestamp,
+        ongoing: z.boolean(),
+        phase: shiftReportPhaseEnum,
+        count: z.number().int().nonnegative(),
+        mills,
+    })).optional(),
+    /**
+     * The comment of the latest shift before this one on any of its pages, as soon as it is written (a draft's too) and
+     * for a day after that shift's end; null — none.
+     */
     previous: z.object({ user: personSchema, comment: z.string(), at: isoTimestamp }).nullable().optional(),
+    /**
+     * Shares given to the person that wait for a shift of theirs to land in, while they have no open one (own board only):
+     * «Придёт в вашу следующую смену: 2 продажи, $40.00». Null or absent — none.
+     */
+    arriving: z.object({ count: z.number().int().positive(), mills }).nullable().optional(),
+    /**
+     * The person's own shift a sale may be taken into now (going, or closed with its report still a draft): «Взять в
+     * текущую смену» and «Не вижу свою продажу» lead there. Null or absent — none (the person has no open shift).
+     */
+    openShiftId: intId.nullable().optional(),
+    /** «Сбор по lora-1 стоит с 18:06: нужен вход владельца»: their sales come by themselves once collection is back. Empty or absent: none. */
+    collectionStops: z.array(shiftReportCollectionStopSchema).optional(),
+    /** The report's day was paid when its newest version was made (Hub's own record): its rows only take «Оспорить у владельца». */
+    dayPaid: z.boolean().optional(),
     /**
      * The post for «Отчётность»: when the person last copied it, whether the ledger has seen the post of this report's
      * day (null — not known), whether a version made since the copy changed a page sum («Пост изменился. Исправьте прежний

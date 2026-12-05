@@ -38,6 +38,12 @@ export declare const ownShiftRowSchema: z.ZodObject<{
         }, z.core.$strip>>;
         pages: z.ZodArray<z.ZodString>;
         salesNetMills: z.ZodNumber;
+        byKind: z.ZodObject<{
+            ppv: z.ZodNumber;
+            tip: z.ZodNumber;
+            subscription: z.ZodNumber;
+            post: z.ZodNumber;
+        }, z.core.$strip>;
         overlapNetMills: z.ZodNumber;
         together: z.ZodArray<z.ZodString>;
         messages: z.ZodNumber;
@@ -111,8 +117,8 @@ export declare const ownShiftRowSchema: z.ZodObject<{
         posted: "posted";
         unknown: "unknown";
         draft: "draft";
-        missing: "missing";
         ongoing: "ongoing";
+        missing: "missing";
         due: "due";
         handed: "handed";
     }>;
@@ -124,13 +130,25 @@ export declare const ownShiftRowSchema: z.ZodObject<{
         reportDate: z.ZodString;
         pages: z.ZodArray<z.ZodString>;
         state: z.ZodEnum<{
-            submitted: "submitted";
             open: "open";
+            submitted: "submitted";
         }>;
         version: z.ZodNullable<z.ZodNumber>;
         submittedAt: z.ZodNullable<z.ZodString>;
         totalMills: z.ZodNullable<z.ZodNumber>;
         draftTotalMills: z.ZodNullable<z.ZodNumber>;
+        phase: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+            draft: "draft";
+            checking: "checking";
+            confirm: "confirm";
+            counted: "counted";
+            fixing: "fixing";
+        }>>>;
+        postCopied: z.ZodOptional<z.ZodNullable<z.ZodBoolean>>;
+        posts: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            copied: z.ZodNumber;
+            total: z.ZodNumber;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>;
     preliminary: z.ZodBoolean;
 }, z.core.$strip>;
@@ -194,6 +212,12 @@ export declare const accountShiftsResponseSchema: z.ZodObject<{
             }, z.core.$strip>>;
             pages: z.ZodArray<z.ZodString>;
             salesNetMills: z.ZodNumber;
+            byKind: z.ZodObject<{
+                ppv: z.ZodNumber;
+                tip: z.ZodNumber;
+                subscription: z.ZodNumber;
+                post: z.ZodNumber;
+            }, z.core.$strip>;
             overlapNetMills: z.ZodNumber;
             together: z.ZodArray<z.ZodString>;
             messages: z.ZodNumber;
@@ -331,6 +355,12 @@ export declare const accountShiftsResponseSchema: z.ZodObject<{
             }, z.core.$strip>>;
             pages: z.ZodArray<z.ZodString>;
             salesNetMills: z.ZodNumber;
+            byKind: z.ZodObject<{
+                ppv: z.ZodNumber;
+                tip: z.ZodNumber;
+                subscription: z.ZodNumber;
+                post: z.ZodNumber;
+            }, z.core.$strip>;
             overlapNetMills: z.ZodNumber;
             together: z.ZodArray<z.ZodString>;
             messages: z.ZodNumber;
@@ -404,8 +434,8 @@ export declare const accountShiftsResponseSchema: z.ZodObject<{
             posted: "posted";
             unknown: "unknown";
             draft: "draft";
-            missing: "missing";
             ongoing: "ongoing";
+            missing: "missing";
             due: "due";
             handed: "handed";
         }>;
@@ -417,13 +447,25 @@ export declare const accountShiftsResponseSchema: z.ZodObject<{
             reportDate: z.ZodString;
             pages: z.ZodArray<z.ZodString>;
             state: z.ZodEnum<{
-                submitted: "submitted";
                 open: "open";
+                submitted: "submitted";
             }>;
             version: z.ZodNullable<z.ZodNumber>;
             submittedAt: z.ZodNullable<z.ZodString>;
             totalMills: z.ZodNullable<z.ZodNumber>;
             draftTotalMills: z.ZodNullable<z.ZodNumber>;
+            phase: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+                draft: "draft";
+                checking: "checking";
+                confirm: "confirm";
+                counted: "counted";
+                fixing: "fixing";
+            }>>>;
+            postCopied: z.ZodOptional<z.ZodNullable<z.ZodBoolean>>;
+            posts: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                copied: z.ZodNumber;
+                total: z.ZodNumber;
+            }, z.core.$strip>>>;
         }, z.core.$strip>>;
         preliminary: z.ZodBoolean;
     }, z.core.$strip>>;
@@ -463,6 +505,11 @@ export declare const workboardTodayResponseSchema: z.ZodObject<{
                 userId: z.ZodNumber;
                 name: z.ZodString;
                 startedAt: z.ZodString;
+                endedAt: z.ZodString;
+                pauses: z.ZodArray<z.ZodObject<{
+                    from: z.ZodString;
+                    to: z.ZodString;
+                }, z.core.$strip>>;
                 pages: z.ZodArray<z.ZodString>;
             }, z.core.$strip>>;
             absent: z.ZodArray<z.ZodObject<{
@@ -504,8 +551,8 @@ export declare const teamNewcomersResponseSchema: z.ZodObject<{
             signedUp: z.ZodBoolean;
             steps: z.ZodArray<z.ZodObject<{
                 step: z.ZodEnum<{
-                    pages: "pages";
                     extension: "extension";
+                    pages: "pages";
                     install: "install";
                     activity: "activity";
                     payout: "payout";
@@ -516,8 +563,8 @@ export declare const teamNewcomersResponseSchema: z.ZodObject<{
             done: z.ZodNumber;
             total: z.ZodNumber;
             current: z.ZodNullable<z.ZodEnum<{
-                pages: "pages";
                 extension: "extension";
+                pages: "pages";
                 install: "install";
                 activity: "activity";
                 payout: "payout";
@@ -647,6 +694,12 @@ export declare const workboardTodayRouteSchemas: {
                         }, z.core.$strip>>;
                         pages: z.ZodArray<z.ZodString>;
                         salesNetMills: z.ZodNumber;
+                        byKind: z.ZodObject<{
+                            ppv: z.ZodNumber;
+                            tip: z.ZodNumber;
+                            subscription: z.ZodNumber;
+                            post: z.ZodNumber;
+                        }, z.core.$strip>;
                         overlapNetMills: z.ZodNumber;
                         together: z.ZodArray<z.ZodString>;
                         messages: z.ZodNumber;
@@ -784,6 +837,12 @@ export declare const workboardTodayRouteSchemas: {
                         }, z.core.$strip>>;
                         pages: z.ZodArray<z.ZodString>;
                         salesNetMills: z.ZodNumber;
+                        byKind: z.ZodObject<{
+                            ppv: z.ZodNumber;
+                            tip: z.ZodNumber;
+                            subscription: z.ZodNumber;
+                            post: z.ZodNumber;
+                        }, z.core.$strip>;
                         overlapNetMills: z.ZodNumber;
                         together: z.ZodArray<z.ZodString>;
                         messages: z.ZodNumber;
@@ -857,8 +916,8 @@ export declare const workboardTodayRouteSchemas: {
                         posted: "posted";
                         unknown: "unknown";
                         draft: "draft";
-                        missing: "missing";
                         ongoing: "ongoing";
+                        missing: "missing";
                         due: "due";
                         handed: "handed";
                     }>;
@@ -870,13 +929,25 @@ export declare const workboardTodayRouteSchemas: {
                         reportDate: z.ZodString;
                         pages: z.ZodArray<z.ZodString>;
                         state: z.ZodEnum<{
-                            submitted: "submitted";
                             open: "open";
+                            submitted: "submitted";
                         }>;
                         version: z.ZodNullable<z.ZodNumber>;
                         submittedAt: z.ZodNullable<z.ZodString>;
                         totalMills: z.ZodNullable<z.ZodNumber>;
                         draftTotalMills: z.ZodNullable<z.ZodNumber>;
+                        phase: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+                            draft: "draft";
+                            checking: "checking";
+                            confirm: "confirm";
+                            counted: "counted";
+                            fixing: "fixing";
+                        }>>>;
+                        postCopied: z.ZodOptional<z.ZodNullable<z.ZodBoolean>>;
+                        posts: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                            copied: z.ZodNumber;
+                            total: z.ZodNumber;
+                        }, z.core.$strip>>>;
                     }, z.core.$strip>>;
                     preliminary: z.ZodBoolean;
                 }, z.core.$strip>>;
@@ -947,6 +1018,11 @@ export declare const workboardTodayRouteSchemas: {
                             userId: z.ZodNumber;
                             name: z.ZodString;
                             startedAt: z.ZodString;
+                            endedAt: z.ZodString;
+                            pauses: z.ZodArray<z.ZodObject<{
+                                from: z.ZodString;
+                                to: z.ZodString;
+                            }, z.core.$strip>>;
                             pages: z.ZodArray<z.ZodString>;
                         }, z.core.$strip>>;
                         absent: z.ZodArray<z.ZodObject<{
@@ -1012,8 +1088,8 @@ export declare const workboardTodayRouteSchemas: {
                         signedUp: z.ZodBoolean;
                         steps: z.ZodArray<z.ZodObject<{
                             step: z.ZodEnum<{
-                                pages: "pages";
                                 extension: "extension";
+                                pages: "pages";
                                 install: "install";
                                 activity: "activity";
                                 payout: "payout";
@@ -1024,8 +1100,8 @@ export declare const workboardTodayRouteSchemas: {
                         done: z.ZodNumber;
                         total: z.ZodNumber;
                         current: z.ZodNullable<z.ZodEnum<{
-                            pages: "pages";
                             extension: "extension";
+                            pages: "pages";
                             install: "install";
                             activity: "activity";
                             payout: "payout";

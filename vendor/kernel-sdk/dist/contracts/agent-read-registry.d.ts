@@ -153,7 +153,7 @@ export declare const AGENT_CLAIM_CLASSES: {
                 readonly required: readonly ["transactions"];
             };
             readonly refundState: {
-                readonly required: readonly ["transactions"];
+                readonly required: readonly ["payment_reversals"];
             };
             readonly fanEarning: {
                 readonly required: readonly ["transactions"];

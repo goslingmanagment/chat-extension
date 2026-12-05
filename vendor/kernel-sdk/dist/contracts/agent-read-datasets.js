@@ -1014,6 +1014,40 @@ export const AGENT_DATASETS = {
         defaultSort: { field: "requestedAt", dir: "desc", nullsLast: true },
         stableKey: ["payoutKey"],
     },
+    // Chargebacks and refunds as facts (0454, `payment_reversals`): one row per
+    // event a platform reported — the sale it reverses, how sure the match is,
+    // the platform's own date and every lane that saw it. Money-bearing, and NOT
+    // the ledger: the money a reversal takes back is a row of `transactions`
+    // (`reversalTransactionRef`), which this dataset never changes. Whether a
+    // window HAD no reversal is the `refundState` claim (its coverage receipts),
+    // never the emptiness of these rows.
+    chargebacks: {
+        moneyBearing: true,
+        verbatimText: false,
+        disclosesPurchase: false,
+        fields: {
+            eventId: "int",
+            pageLabel: "string",
+            platform: "string",
+            kind: "string",
+            state: "string",
+            matchTier: "string",
+            isHistorical: "bool",
+            fanRef: "string",
+            grossMills: "mills",
+            netMills: "mills",
+            currency: "string",
+            saleAt: "timestamp",
+            reversedAt: "timestamp",
+            reversedAtBasis: "string",
+            firstSeenAt: "timestamp",
+            originalTransactionRef: "string",
+            reversalTransactionRef: "string",
+            sources: "string_array",
+        },
+        defaultSort: { field: "reversedAt", dir: "desc", nullsLast: true },
+        stableKey: ["reversalKey"],
+    },
     capture_coverage: {
         ownContent: true,
         // The honesty plane as a dataset: the `(status, acquisition_mode, proof)`
@@ -1524,6 +1558,10 @@ export const AGENT_DATASETS = {
  *   name is deliberate: a caller that read the catalog a year ago and wrote
  *   `--dataset comments` now gets data instead of a 400.
  *
+ *   `chargebacks` — PROMOTED (0454) over `payment_reversals`, the one writer
+ *   of chargebacks and refunds as facts, with `refundState` answered from its
+ *   coverage receipts.
+ *
  *   `purchase_history` — SUPERSEDED by `message_media_sales`. It was never a
  *   dataset: it is a SYNC STREAM name whose canonicalization produces
  *   `message.ppv_unlocked` and which has no serving table at all. The question
@@ -1538,7 +1576,6 @@ export const AGENT_PLANNED_DATASETS = {
     stories: {},
     fan_lists: {},
     livestreams: {},
-    chargebacks: {},
     blocks: {},
 };
 /** Derived. Anything that needs "which datasets are addressable" reads THIS. */
