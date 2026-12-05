@@ -15,9 +15,10 @@ const FAN = '710000000000000001';
 const minutes = (n: number): number => n * 60_000;
 const followId = (ms: number): string => String(BigInt(ms - FANSLY_EPOCH_MS) << 22n);
 
-function setup(answer: FanslyRemindVerdict | null | (() => FanslyRemindVerdict | null) = { s: 'due', fanLabel: 'Ann' }) {
+function setup(answer: FanslyRemindVerdict | null | (() => FanslyRemindVerdict | null) = { s: 'due', fanLabel: 'Ann' }, quiet: () => number | null = () => null) {
   const verdict = typeof answer === 'function' ? answer : () => answer;
   const checks: string[] = [];
+  const settled: string[] = [];
   const toasts: { tab: string; toast: BackgroundToast }[] = [];
   const store = new Map<string, unknown>();
   let tab: string | null = 'tab-1';
@@ -28,6 +29,8 @@ function setup(answer: FanslyRemindVerdict | null | (() => FanslyRemindVerdict |
         return Promise.resolve(new Map(follows.map((follow) => [follow.fanRef, verdict()])));
       },
       target: () => (tab === null ? null : { tabSessionId: tab, pageId: 7 }),
+      quietUntil: () => quiet(),
+      settled: (creator, fanRef) => settled.push(`${creator}:${fanRef}`),
       toast: (to, toast) => {
         expect(BackgroundToastSchema.safeParse(toast).success).toBe(true);
         toasts.push({ tab: to, toast });
@@ -38,7 +41,7 @@ function setup(answer: FanslyRemindVerdict | null | (() => FanslyRemindVerdict |
     });
   const batch = (events: SoundBatch['events']): SoundBatch => ({ host: 'fansly-web', hostAccountId: C, events });
   const follow = (at = Date.now()): SoundBatch => batch([{ kind: 'subscriber', id: followId(at), accountId: C, followerId: FAN }]);
-  return { checks, toasts, store, make, batch, follow, setTab: (next: string | null) => (tab = next) };
+  return { checks, settled, toasts, store, make, batch, follow, setTab: (next: string | null) => (tab = next) };
 }
 
 beforeEach(() => {
@@ -133,4 +136,46 @@ describe('[host:fansly] the greeting reminder (2026-10-25)', () => {
     await vi.advanceTimersByTimeAsync(minutes(70));
     expect(t.checks).toEqual([]);
   });
+
+  it('2026-12-06: a fan reminded of whom the next check finds greeted, or who writes, has their toasts withdrawn — once; one never reminded of, never', async () => {
+    let answers: FanslyRemindVerdict[] = [{ s: 'due', fanLabel: 'Ann' }, { s: 'greeted' }];
+    const greeted = setup(() => answers.shift() ?? null);
+    const reminder = greeted.make();
+    reminder.heard(greeted.follow());
+    await vi.advanceTimersByTimeAsync(minutes(3));
+    expect(greeted.settled).toEqual([]);
+    await vi.advanceTimersByTimeAsync(minutes(7));
+    expect(greeted.settled).toEqual([`${C}:${FAN}`]);
+    await vi.advanceTimersByTimeAsync(minutes(10));
+    expect(greeted.settled).toHaveLength(1);
+
+    answers = [];
+    const wrote = setup();
+    const other = wrote.make();
+    other.heard(wrote.follow());
+    await vi.advanceTimersByTimeAsync(minutes(3));
+    other.heard(wrote.batch([{ kind: 'message', id: '720000000000000001', conversationRef: '730000000000000001', senderId: FAN, fromFan: true, automatic: false, tip: false, sentAt: null }]));
+    expect(wrote.settled).toEqual([`${C}:${FAN}`]);
+
+    const never = setup({ s: 'greeted' });
+    const silent = never.make();
+    silent.heard(never.follow());
+    await vi.advanceTimersByTimeAsync(minutes(15));
+    expect(never.checks).toHaveLength(1);
+    expect(never.settled).toEqual([]);
+  });
+
+  it('2026-12-06: a fan somebody pressed «Hi» for keeps quiet: not even checked until the quiet ends, then the newest reminder due', async () => {
+    let quiet: number | null = T0 + minutes(12);
+    const t = setup({ s: 'due', fanLabel: 'Ann' }, () => quiet);
+    const reminder = t.make();
+    reminder.heard(t.follow());
+    await vi.advanceTimersByTimeAsync(minutes(11));
+    expect(t.checks).toEqual([]);
+    quiet = null;
+    await vi.advanceTimersByTimeAsync(minutes(1));
+    expect(t.checks).toEqual([`${C}:${FAN}`]);
+    expect(t.toasts.map((entry) => entry.toast.greet?.urgent)).toEqual([undefined]);
+  });
 });
+

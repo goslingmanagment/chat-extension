@@ -22,6 +22,7 @@
 import type { ContainerProxy } from '@cg/core/services/container-proxy';
 import type { SettingsExtOwner } from '@cg/core/services';
 import type { SoundBatch } from '@cg/contracts/sound';
+import type { GreetCoordinator } from '@cg/core/services/greet/coordinator';
 import type { SoundStreamPolicy } from '@cg/core/services/sound';
 import type { NetworkSession } from '@cg/core/services/network-session';
 import type { PassJournal } from '@cg/core/services/logs';
@@ -30,7 +31,7 @@ import type { CgCode, CgErrorWire } from '@cg/contracts/errors';
 import type { FeatureSlice } from '@cg/contracts/features/types';
 import type { Bootstrap, HubFacade, HubRouteKey, NoteAttributionAction, NoteAttributionKind, ResolveHubError, SendAttributionComposedWith } from '@cg/contracts/hub';
 import type { PartRef } from '@cg/contracts/ids';
-import type { ChatKey, GreetFrom } from '@cg/contracts/ids';
+import type { ChatKey } from '@cg/contracts/ids';
 import type { StartOutcome, SiteOperations } from '@cg/core/services';
 import type { OpView, SiteStartOp, SiteOpView, OpState } from '@cg/contracts/ops';
 import type { FreshnessCheckpoint, SendFuseState, SendJournalEntry } from '@cg/contracts/send';
@@ -323,12 +324,13 @@ export interface BackgroundKit {
    */
   readonly containerProxy?: Pick<ContainerProxy, 'line' | 'lineNow' | 'needed' | 'tabRoute'>;
   /**
-   * 2026-12-05: «Hi» of a greeting reminder about a fan of another site's page (an OnlyFans page's, ChatSpace's) pressed
-   * in this site's tab, its click's `navigate` token already spent here: the page's tab of that site comes to the front
-   * and greets there (`greet.start`; core services/sound/greetings.ts `handover`). false — no such tab, or the page is
-   * no other site's. Absent — the core hands nothing over between sites.
+   * 2026-12-06: the greeting reminders of every site, one coordinator (core services/greet/coordinator.ts): the site's
+   * part says which of its tabs greets its page's fan, which page its tab is on and what its reminder showed (`register`;
+   * the returned function takes it away when the module stops); a fan its reminder found greeted goes from every tab
+   * (`withdraw`), and a fan somebody pressed «Hi» for keeps quiet (`quietUntil`). «Hi» handed over between tabs and
+   * «Назад» are the core's own requests (`greet.handover`, `greet.back`). Absent — the site's reminders stand alone.
    */
-  readonly greetElsewhere?: (request: { readonly pageId: number; readonly fanRef: string; readonly from?: GreetFrom }) => Promise<boolean>;
+  readonly greet?: Pick<GreetCoordinator, 'register' | 'withdraw' | 'quietUntil'>;
   readonly hub: HubPort;
   readonly storage: StoragePort;
   readonly clock: Clock;

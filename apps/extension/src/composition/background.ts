@@ -48,7 +48,7 @@ import type { SiteAccessState } from '@cg/contracts/site-access';
 // hub layer) and takes no result away.
 
 import { SPEND_REPORT_FEATURES_MAX } from '@cg/contracts/diagnostics';
-import { chatKeyOf, narrowPlatform, type ChatKey, type GreetFrom } from '@cg/contracts/ids';
+import { chatKeyOf, narrowPlatform, type ChatKey } from '@cg/contracts/ids';
 import { hostAccountKeyOf } from '@cg/contracts/settings';
 import {
   ACTIVITY_LIMITS,
@@ -74,7 +74,7 @@ import {
   type SettingsV1,
 } from '@cg/contracts';
 import { TargetSchema } from '@cg/contracts/ids';
-import { OpViewSchema, type AnyOpView } from '@cg/contracts/ops';
+import { OpViewSchema, type AnyOpView, type AnyStartOp } from '@cg/contracts/ops';
 import type { FeatureSlice } from '@cg/contracts/features/types';
 import { HOST_PLATFORM, type HostKind } from '@cg/contracts/hosts';
 import { hashOfRoute } from '@cg/core/application/pages';
@@ -119,6 +119,7 @@ import {
   type SettingsPatchRequest,
 } from '@cg/core/services';
 import { DiagnosticsService, SpendService, advancedAccountInfo, clearDebugData, type DiagnosticsFacts } from '@cg/core/services/diagnostics';
+import { createGreetCoordinator } from '@cg/core/services/greet/coordinator';
 import { createGreetReminder, soundRequestHandlers, type GreetPage } from '@cg/core/services/sound';
 import { createSiteAccess } from '@cg/core/services/site-access';
 import { createContainerProxy } from '@cg/core/services/container-proxy';
@@ -685,7 +686,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     page: (pageId, sender) => pageOf(pageId, sender),
     pageLabel: (pageId) => hubInstance?.cachedBootstrap()?.bootstrap.pages.find((page) => page.pageId === pageId)?.pageLabel ?? null,
     tokens,
-    scheduler: { start: (tab, start) => scheduler.start(tab, start), siteView: (opId, host) => scheduler.siteView(opId, host) },
+    scheduler: { start: (tab, start) => startOp(tab, start), siteView: (opId, host) => scheduler.siteView(opId, host) },
     siteActive: (tabSessionId) => siteActive(hostOfTab(tabSessionId)),
     owner: () => {
       const signedIn = hubInstance?.session() ?? null;
@@ -704,7 +705,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       const page = await pageOf(pageId, sender);
       return page.ok ? { ok: true } : { ok: false, code: page.code };
     },
-    scheduler: { start: (tab, start) => scheduler.start(tab, start), siteView: (opId, host) => scheduler.siteView(opId, host), cancel: (opId) => scheduler.cancel(opId) },
+    scheduler: { start: (tab, start) => startOp(tab, start), siteView: (opId, host) => scheduler.siteView(opId, host), cancel: (opId) => scheduler.cancel(opId) },
     hostOfTab: (tabSessionId) => hostOfTab(tabSessionId),
     siteActive: (tabSessionId) => siteActive(hostOfTab(tabSessionId)),
     view: {
@@ -793,6 +794,18 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       },
     },
   });
+  /**
+   * 2026-12-06 (the owner: «Hi» in one tab, the same fan's reminder still hung in another): every start of an operation
+   * goes through here. A «Hi» admitted for a fan — the toast's, the dock's, «Новые»'s, a site's own, a handed-over one —
+   * takes the fan's reminders from every other tab and keeps their next ones quiet a while; it blocks nothing.
+   */
+  async function startOp(tabSessionId: string, start: AnyStartOp, options?: Parameters<OpScheduler['start']>[2]): ReturnType<OpScheduler['start']> {
+    const outcome = await scheduler.start(tabSessionId, start, options);
+    if (outcome.kind === 'admission' && outcome.admission.ok && start.feature === 'hi') {
+      greetCoordinator.withdraw({ pageId: start.target.binding.pageId, fanRef: start.target.chat.platformFanId, exceptTab: tabSessionId, reason: 'hi' });
+    }
+    return outcome;
+  }
 
   let instanceId = IDS.uuid();
 
@@ -1013,7 +1026,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
   } satisfies PerHost<readonly string[]>;
   // 2026-10-24: a fan of «Новые» nobody greeted three, ten and fifteen minutes after subscribing (2026-10-29; the third
   // red) — a toast with «Hi». 2026-12-05: in every tab on screen that can greet them — ChatSpace's on any of its loaded
-  // accounts, and Fansly's, whose «Hi» hands the greeting over to the page's ChatSpace tab (`greetElsewhere` below).
+  // accounts, and Fansly's, whose «Hi» hands the greeting over to the page's ChatSpace tab (the coordinator below).
   /** 2026-12-05: a ChatSpace page whose «Новые» may greet now (signed in, the page there, its switch on); null — none. */
   const greetPageOf = (pageId: number): GreetPage | null => {
     const bootstrap = hubInstance?.session() ? (hubInstance.cachedBootstrap()?.bootstrap ?? null) : null;
@@ -1022,26 +1035,44 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     if (bootstrap === null || page === null || platform !== HOST_PLATFORM.chatspace || !flagUsable(bootstrap, page.pageId, 'newcomers')) return null;
     return { pageId: page.pageId, pageLabel: page.pageLabel, title: page.title, platform, platformAccountId: page.platformAccountId };
   };
+  // 2026-12-06 (the owner: «Hi» in one tab, the toast still hung in another; «Назад» on every site): the reminders of
+  // every site, one coordinator — a fan Hi'd, closed or greeted goes from every tab, a «Hi» handed between tabs, «Назад».
+  // Each site says its own: ChatSpace's part is below, Fansly's its module's (`kit.greet`).
+  const greetCoordinator = createGreetCoordinator({
+    events,
+    tabs: () => rpc.tabs().map((tab) => tab.tabSessionId),
+    focus: async (tabSessionId) => {
+      const tab = rpc.tabs().find((entry) => entry.tabSessionId === tabSessionId);
+      return tab !== undefined && (await tabFocus.focus(tab.tabId));
+    },
+    redeem: (tabSessionId, cause) => tokens.redeem({ tabSessionId, kind: 'navigate', surface: 'newcomers', actionToken: cause.actionToken }),
+    clock: CLOCK,
+    session: throwingStoreOf(session),
+    log: coreLog,
+  });
   const greetings = createGreetReminder({
     ids: IDS,
     presence,
     events,
     enabled: () => (hubInstance?.cachedBootstrap() ?? null) !== null,
     handsOver: (tabSessionId) => hostOfTab(tabSessionId) === OPTIONAL_HOST && siteActive(OPTIONAL_HOST),
-    focus: async (tabSessionId) => {
-      const tab = rpc.tabs().find((entry) => entry.tabSessionId === tabSessionId);
-      return tab !== undefined && (await tabFocus.focus(tab.tabId));
-    },
-    mayHandover: (pageId) => greetPageOf(pageId) !== null,
+    quietUntil: (pageId, fanRef) => greetCoordinator.quietUntil(pageId, fanRef),
+    onGreeted: (pageId, fanRef) => greetCoordinator.withdraw({ pageId, fanRef, reason: 'greeted' }),
     session: throwingStoreOf(session),
     log: coreLog,
   });
-  /** 2026-12-05: «Hi» of a reminder about an OnlyFans page's fan pressed in another site's tab: the page's ChatSpace tab greets. */
-  async function greetElsewhere(request: { readonly pageId: number; readonly fanRef: string; readonly from?: GreetFrom }): Promise<boolean> {
-    const page = greetPageOf(request.pageId);
-    if (page === null) return false;
-    return greetings.handover({ page, fanRef: request.fanRef, ...(request.from === undefined ? {} : { from: request.from }) });
-  }
+  // ChatSpace's part: an OnlyFans page's fan is greeted in the ChatSpace tab on the page's account (else one that has it
+  // loaded), while the page may greet (signed in, its «Новые» on). A ChatSpace tab hands no «Hi» over (`fromOf`): its
+  // own ChatSpace holds every account of the person, and its «Hi» moves the route there (`sameTab`).
+  greetCoordinator.register({
+    findPageTab(pageId) {
+      const page = greetPageOf(pageId);
+      const tab = page === null ? null : greetings.pageTab(page);
+      return page === null || tab === null ? null : { tabSessionId: tab, pageLabel: page.pageLabel };
+    },
+    shownFan: (pageId, fanRef) => greetings.shown(pageId, fanRef),
+    fromOf: () => null,
+  });
   // `ai-limit-v1`: «ИИ на сегодня почти закончился» at 80 % of the person's own daily limit, «исчерпан» at 100 %.
   const aiLimitAlerts = createAiLimitAlerts({ ids: IDS, events, local: throwingStoreOf(local), log: coreLog, hasTabs: () => rpc.tabs().length > 0 });
   const sound = createBackgroundSound({
@@ -1121,7 +1152,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     ids: IDS,
     log: { sink: coreLog, service: serviceLog },
     router: { events, tabs: () => rpc.tabs().map((tab) => tab.tabSessionId) },
-    ops: { start: (tab, start) => scheduler.start(tab, start), siteView: (id, host) => scheduler.siteView(id, host), siteList: (tab, host, key) => scheduler.siteList(tab, host, key), cancel: (id) => scheduler.cancel(id), forSend: (opId) => scheduler.forSend(opId), view: (opId) => scheduler.view(opId), environment },
+    ops: { start: (tab, start) => startOp(tab, start), siteView: (id, host) => scheduler.siteView(id, host), siteList: (tab, host, key) => scheduler.siteList(tab, host, key), cancel: (id) => scheduler.cancel(id), forSend: (opId) => scheduler.forSend(opId), view: (opId) => scheduler.view(opId), environment },
     tokens,
     install: { instanceId: () => instanceId, owner: () => ownerOf(hubInstance?.session() ?? null) },
     networkSession,
@@ -1142,8 +1173,8 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     // 2026-10-28: an optional address the person allowed (FBuddy's, for «Онлайн»'s gems).
     hostGranted: (origin) => hostPermissions.has(origin),
     containerProxy,
-    // 2026-12-05: a reminder about an OnlyFans page's fan shown in this site's tab: its «Hi» greets in ChatSpace's tab.
-    greetElsewhere,
+    // 2026-12-06: the reminders of every site — the site's part, a fan greeted, a fan keeping quiet.
+    greet: { register: (port) => greetCoordinator.register(port), withdraw: (request) => greetCoordinator.withdraw(request), quietUntil: (pageId, fanRef) => greetCoordinator.quietUntil(pageId, fanRef) },
     // 1.21.0 (X48): who sent a message the site's module proved — a preview's send the person clicked.
     // Chat Memory week 1: Fansly's sends of a person's click too («Новые», «Рассылка»), with their chat and button.
     attributions: {
@@ -1559,6 +1590,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
         // that is open erases its own copy of the drafts; without one the key would stay on disk.
         sound.forget();
         greetings.forget();
+        greetCoordinator.forget();
         aiLimitAlerts.forget();
         void local.remove([STORAGE_KEYS.newcomersDrafts, STORAGE_KEYS.outreachSaved, STORAGE_KEYS.queuesNudges]);
       }
@@ -1838,7 +1870,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     const shown = presence.tabs().find((tab) => tab.tabSessionId === sender.tabSessionId);
     const label = fanLabel ?? (shown !== undefined && shown.chatKey === chatKeyOf(op.target.chat) ? shown.fanLabel : null);
     const namesBefore = fanLabelsSignature();
-    const outcome = await scheduler.start(sender.tabSessionId, op, { fanLabel: label });
+    const outcome = await startOp(sender.tabSessionId, op, { fanLabel: label });
     if (fanLabelsSignature() !== namesBefore) rpc.emit('fans.changed', {});
     return outcome.kind === 'admission' ? ok(outcome.admission) : fail(outcome.code);
   });
@@ -2201,6 +2233,21 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     }
     return ok(tokens.issue(sender.tabSessionId, kind, surface));
   });
+  // 2026-12-06: the greeting reminders of every site (`greetCoordinator`): a «Hi» handed to the tab of the fan's page,
+  // «Назад в …» to the tab it came from, a reminder closed or found greeted in a tab — the other tabs' toasts go.
+  rpc.handle('greet.handover', async ({ pageId, fanRef, cause }, sender) => {
+    if (sender.kind !== 'tab') return fail('CG-UI-FAILED', 'tab only');
+    return ok({ delivered: await greetCoordinator.handover({ pageId, fanRef, tabSessionId: sender.tabSessionId, cause }) });
+  });
+  rpc.handle('greet.back', async ({ from, cause }, sender) => {
+    if (sender.kind !== 'tab') return fail('CG-UI-FAILED', 'tab only');
+    return ok({ focused: await greetCoordinator.back({ from, tabSessionId: sender.tabSessionId, cause }) });
+  });
+  rpc.handle('greet.dismiss', ({ pageId, fanRef, reason }, sender) => {
+    if (sender.kind !== 'tab') return fail('CG-UI-FAILED', 'tab only');
+    greetCoordinator.withdraw({ pageId, fanRef, exceptTab: sender.tabSessionId, reason });
+    return ok({ recorded: true });
+  });
   rpc.handle('token.redeem', ({ kind, surface, actionToken }, sender) => {
     if (sender.kind !== 'tab') return fail('CG-UI-FAILED', 'tab only');
     const refusal = tokens.check({ tabSessionId: sender.tabSessionId, kind, surface, actionToken });
@@ -2325,7 +2372,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     { name: 'send-attributions', run: () => attributions.restore() },
     { name: 'note-attributions', run: () => noteAttributions.restore() },
     { name: 'presence', run: () => presence.start() },
-    { name: 'sound', run: () => Promise.all([sound.start(), greetings.restore(), aiLimitAlerts.restore()]) },
+    { name: 'sound', run: () => Promise.all([sound.start(), greetings.restore(), greetCoordinator.restore(), aiLimitAlerts.restore()]) },
     { name: 'consent', run: () => consent.start() },
     { name: 'telemetry', run: () => Promise.all([telemetry.start(), spend.start()]) },
     { name: 'ws-tap', run: () => wsTap.fromBootstrap(hubInstance?.cachedBootstrap()?.bootstrap ?? null) },

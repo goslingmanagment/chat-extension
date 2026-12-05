@@ -94,6 +94,13 @@ export interface ChatNavigator {
    * rule of a binding over the accounts the site lists): never another creator's. The page bound here now — `open`.
    */
   openOnPage(chat: ChatRef, pageId: number, surface: Surface, boards: readonly BoardSwitch[]): Promise<NavigationReceipt>;
+  /**
+   * 2026-12-06: «Назад в model-one» of the card a reminder's «Hi» brought when it moved this very tab to another account
+   * of its ChatSpace: the route goes back under the page's own account (`pageAccountOf`, never another creator's) — to
+   * `chat`, the chat the person was in, else to the account itself. One `cause`, the click's one token, for both: the
+   * account is tried only when the chat was refused before its token was spent (or there was none).
+   */
+  backTo(pageId: number, chat: ChatRef | null, cause: HumanCause): Promise<NavigationReceipt>;
 }
 
 /** Why the chat may not be opened under the page's account now, or null: its switches, and the account the site lists for it. */
@@ -118,13 +125,13 @@ export function createChatNavigator(deps: { readonly rpc: TabRpc; readonly host:
     if (deps.host.current().contract.capabilities.navigate.state !== 'on') return { state: 'failed', code: 'CG-HOST-CONTRACT', insert: null };
     const issued = await issueCause(deps.rpc, 'navigate', surface);
     if (!issued.ok) return { state: 'failed', code: issued.code, insert: null };
-    const intent: NavigationIntent = {
-      intentId: deps.ids.uuid(),
-      cause: issued.cause,
-      target: { hostAccountId: chat.hostAccountId, platformFanId: chat.platformFanId, ...(conversationRef === undefined || conversationRef === chat.platformFanId ? {} : { conversationRef }) },
-    };
+    return navigate(issued.cause, { hostAccountId: chat.hostAccountId, platformFanId: chat.platformFanId, ...(conversationRef === undefined || conversationRef === chat.platformFanId ? {} : { conversationRef }) });
+  }
+
+  /** The site's router, by a token already issued for this click (`go` asks for it; `backTo` was handed it). */
+  async function navigate(cause: HumanCause, target: NavigationIntent['target']): Promise<NavigationReceipt> {
     try {
-      return await deps.host.navigate(intent);
+      return await deps.host.navigate({ intentId: deps.ids.uuid(), cause, target });
     } catch {
       return { state: 'failed', code: 'CG-NAV-FAILED', insert: null };
     }
@@ -147,6 +154,20 @@ export function createChatNavigator(deps: { readonly rpc: TabRpc; readonly host:
       const refusal = pageOpenRefusal(state, deps.host, chat, pageId, boards);
       if (refusal !== null) return { state: 'failed', code: refusal, insert: null };
       return go(chat, surface, undefined);
+    },
+    async backTo(pageId, chat, cause) {
+      const state = deps.context.current();
+      if (deps.host.current().contract.capabilities.navigate.state !== 'on') return { state: 'failed', code: 'CG-HOST-CONTRACT', insert: null };
+      if (state.session === null || state.bootstrap === null) return { state: 'failed', code: 'CG-BINDING-MISSING', insert: null };
+      // The one account of the site the page binds to, as the hub binds it: the person goes back under it only.
+      const account = pageAccountOf(state.bootstrap, pageId, deps.host.current().accounts);
+      if (account === null || account.host !== deps.host.kind) return { state: 'failed', code: 'CG-CONTEXT-CHANGED', insert: null };
+      if (chat !== null && chat.host === account.host && chat.hostAccountId === account.hostAccountId) {
+        const back = await navigate(cause, { hostAccountId: chat.hostAccountId, platformFanId: chat.platformFanId });
+        if (back.state === 'navigated') return back;
+      }
+      // The same token: refused before it was spent, it opens the account; spent by the chat, the site refuses it again.
+      return navigate(cause, { hostAccountId: account.hostAccountId, platformFanId: null });
     },
     async openTab(chat, surface, boards, conversationRef) {
       const state = deps.context.current();

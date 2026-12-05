@@ -556,7 +556,9 @@ export const UiActionSchema = z.discriminatedUnion('type', [
   act('HoldToast', { toastId: HandleSchema, hold: z.boolean() }),
   /**
    * 1.69.0 (a chatter, 2026-10-31): «Назад в model-two-fansly» of the card a reminder's «Hi» brought into this tab from a tab of another
-   * page: that tab to the front again (`fansly.greet.back`), nothing in it touched; the card goes.
+   * page: that tab to the front again (`greet.back`), nothing in it touched. 1.74.0: on every site, and in this very tab
+   * after a ChatSpace «Hi» moved it to another account — back to that account and its chat; one `navigate` token of the
+   * click; the card goes only once it got there.
    */
   act('GreetBack', { toastId: HandleSchema }),
 

@@ -120,6 +120,7 @@ import { featureSlice } from '@cg/core/domain/features';
 import { type LinkSource } from '@cg/core/domain/telemetry';
 import { createFanslyAccounts, type FanslyAccounts } from '@cg/core/services/hosts/fansly/accounts';
 import { createFanslyNewcomers, type FanslyNewcomers, type FanslyNewcomersApi } from '@cg/core/services/hosts/fansly/newcomers';
+import { type GreetHostPort } from '@cg/core/services/greet/coordinator';
 import { createFanslyGreetReminder, type FanslyGreetReminder } from '@cg/core/services/hosts/fansly/greet-remind';
 import { flagUsable } from '@cg/core/domain/ops';
 import { createFanslySend, type FanslySend, type FanslySendDeps, type FanslySendLive } from '@cg/core/services/hosts/fansly/send';
@@ -329,6 +330,9 @@ async function startFansly(kit: BackgroundKit): Promise<BackgroundHostHandle> {
   greeting = newcomers === null || greetings === null ? null : startGreeting(kit, newcomers, greetings);
   const reminder = newcomers === null || api === null ? null : startGreetReminder(kit, newcomers);
   void reminder?.restore();
+  // 2026-12-06: Fansly's part of the greeting reminders of every site (core services/greet/coordinator.ts): which tab
+  // greets a Fansly page's fan, which page a Fansly tab is on, what the reminder showed of the fan.
+  const unregisterGreet = kit.greet?.register(greetPort(kit, reminder)) ?? (() => undefined);
   const handle: HostSiteRegistry['handle'] = async (type, payload, sender) => {
     // The registry's rules let a page send only the settings page's types (contracts tab-messages-fansly.ts).
     if (sender.kind === 'page') return pageRequest(kit, accounts, type, payload);
@@ -523,12 +527,6 @@ async function startFansly(kit: BackgroundKit): Promise<BackgroundHostHandle> {
         const answer = await kit.settingsExt.state();
         return answer.ok ? ok(answer.state.ext.windows) : { ok: false, error: answer.error };
       }
-      // 2026-10-25: «Hi» of a greeting reminder's toast pressed in a tab of another model.
-      case 'fansly.greet.handover':
-        return ok(await handoverGreet(kit, reminder, payload as FanslyTabRequestPayload<'fansly.greet.handover'>, tab));
-      // 2026-10-31: «Назад в model-two-fansly» of the card that Hi brought into this tab.
-      case 'fansly.greet.back':
-        return ok(await backFromGreet(kit, (payload as FanslyTabRequestPayload<'fansly.greet.back'>).from));
       // 2026-10-29: «Hi» inside a greeting reminder's toast — its one fan proved alone, no window.
       case 'fansly.greet.solo':
         return newcomers === null ? unreachable('no newcomers') : ok(await greetSolo(kit, newcomers, reminder, payload as FanslyTabRequestPayload<'fansly.greet.solo'>, tab));
@@ -578,6 +576,7 @@ async function startFansly(kit: BackgroundKit): Promise<BackgroundHostHandle> {
       unplug();
       unprobe();
       greeting?.dispose();
+      unregisterGreet();
       reminder?.dispose();
       newcomers?.dispose();
       unprobeSend();
@@ -698,6 +697,11 @@ function startNewcomers(kit: BackgroundKit, session: FanslyNetworkSession | unde
  */
 function startGreetReminder(kit: BackgroundKit, newcomers: FanslyNewcomers): FanslyGreetReminder {
   const idsOf = (creator: string): readonly string[] => [creator, ...(kit.networkSession?.aliases(creator) ?? [])];
+  /** The creator's hub page (any of their ids); null — none. */
+  const pageOf = (creator: string) => {
+    const ids = idsOf(creator);
+    return kit.hub.bootstrap()?.pages.find((entry) => entry.platform === 'fansly' && entry.platformAccountId !== null && ids.includes(entry.platformAccountId)) ?? null;
+  };
   return createFanslyGreetReminder({
     check: (creator, follows) => newcomers.remind(creator, follows),
     target(creator) {
@@ -716,6 +720,16 @@ function startGreetReminder(kit: BackgroundKit, newcomers: FanslyNewcomers): Fan
       return { tabSessionId: best.tabSessionId, pageId: page.pageId, page: page.title || page.pageLabel, pageLabel: page.pageLabel, elsewhere };
     },
     sameAccount: (creator, accountId) => idsOf(creator).includes(accountId),
+    // 2026-12-06: the coordinator of every site's reminders: a fan somebody pressed «Hi» for keeps quiet; a fan greeted,
+    // who wrote or closed has their toasts taken from every tab.
+    quietUntil: (creator, fanRef) => {
+      const page = pageOf(creator);
+      return page === null ? null : (kit.greet?.quietUntil(page.pageId, fanRef) ?? null);
+    },
+    settled: (creator, fanRef) => {
+      const page = pageOf(creator);
+      if (page !== null) kit.greet?.withdraw({ pageId: page.pageId, fanRef, reason: 'greeted' });
+    },
     toast: (tab, toast) => kit.router.events.emit(tab, 'toast', { toast }),
     session: kit.storage.sessionKeys,
     clock: kit.clock,
@@ -725,56 +739,31 @@ function startGreetReminder(kit: BackgroundKit, newcomers: FanslyNewcomers): Fan
 }
 
 /**
- * «Hi» of a greeting reminder's toast pressed in a tab of another model (2026-10-25): the click's own `navigate` token is
- * spent first — nothing is handed over that no click of that tab stands behind —, then a tab of the fan's model comes to
- * the front and gets the click (`greet.start`): it greets there as the toast's Hi does in its own tab. 2026-10-31 (a chatter:
- * «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): with the page's label and the tab the click came
- * from, so the card it brings says where the person is now and leads back.
+ * Fansly's part of the greeting reminders (2026-12-06; core services/greet/coordinator.ts — it was this module's own
+ * `fansly.greet.handover` / `fansly.greet.back` since 2026-10-25): a Fansly page's fan is greeted in the creator's tab
+ * the person looks at (else the last that reported), the card a handed-over «Hi» brings shows the fan as the reminder
+ * did, and a Fansly tab is on the page of the creator its last report named. Nothing while Fansly is off.
  */
-async function handoverGreet(kit: BackgroundKit, reminder: FanslyGreetReminder | null, request: FanslyTabRequestPayload<'fansly.greet.handover'>, tab: string): Promise<{ readonly delivered: boolean }> {
-  if (kit.siteActive?.() === false || kit.siteTabs === undefined) return { delivered: false };
-  const bootstrap = kit.hub.bootstrap();
-  const registered = kit.siteTabs.registered();
-  // The page of the tab the click came from: the creator its last report named.
-  const creator = registered.find((entry) => entry.tabSessionId === tab)?.accounts[0];
-  const origin = creator === undefined ? undefined : bootstrap?.pages.find((entry) => entry.platform === 'fansly' && entry.platformAccountId !== null && creatorIds(kit, entry.platformAccountId).includes(creator));
-  const from = origin === undefined ? {} : { from: { tabSessionId: tab, pageId: origin.pageId, pageLabel: origin.pageLabel } };
-  const page = bootstrap?.pages.find((entry) => entry.pageId === request.pageId && entry.platform === 'fansly') ?? null;
-  if (page === null) {
-    // 2026-12-05 (an audit of one model's OnlyFans): a reminder about an OnlyFans page's fan stood here while the person
-    // worked in Fansly; its «Hi» brings the page's ChatSpace tab forward and greets there (the core's handover).
-    const other = bootstrap?.pages.some((entry) => entry.pageId === request.pageId) === true;
-    if (!other || kit.greetElsewhere === undefined) return { delivered: false };
-    if (!kit.tokens.redeem({ tabSessionId: tab, kind: 'navigate', surface: 'newcomers', actionToken: request.cause.actionToken })) return { delivered: false };
-    const delivered = await kit.greetElsewhere({ pageId: request.pageId, fanRef: request.fanRef, ...from });
-    kit.log.service({ level: 'info', scope: 'bg.fansly.greet', msg: 'greeting handed over to another site', fields: { pageId: request.pageId, from: origin?.pageId ?? null, delivered } });
-    return { delivered };
-  }
-  if (page.platformAccountId === null) return { delivered: false };
-  if (!kit.tokens.redeem({ tabSessionId: tab, kind: 'navigate', surface: 'newcomers', actionToken: request.cause.actionToken })) return { delivered: false };
-  const ids = creatorIds(kit, page.platformAccountId);
-  const best = creatorTab(registered, ids);
-  if (best === null || best.tabSessionId === tab || !(await kit.siteTabs.focus(best.tabId))) return { delivered: false };
-  // The fan as the reminder the person pressed showed them: the card that Hi brings is the same card.
-  const shown = reminder?.shown(ids, request.fanRef) ?? null;
-  const fan = shown === null ? {} : { fan: shown };
-  kit.router.events.emit(best.tabSessionId, 'greet.start', { pageId: page.pageId, fanRef: request.fanRef, pageLabel: page.pageLabel, ...from, ...fan });
-  kit.log.service({ level: 'info', scope: 'bg.fansly.greet', msg: 'greeting handed over to the model tab', fields: { pageId: page.pageId, from: origin?.pageId ?? null } });
-  return { delivered: true };
-}
-
-/**
- * «Назад в model-two-fansly» of the card a handed-over «Hi» brought into a tab (2026-10-31): the tab the click came from to the front
- * again — that document, else a tab of its page (the person reloaded it) —, by the person's click; nothing is sent to it.
- */
-async function backFromGreet(kit: BackgroundKit, from: FanslyTabRequestPayload<'fansly.greet.back'>['from']): Promise<{ readonly focused: boolean }> {
-  if (kit.siteTabs === undefined) return { focused: false };
-  const registered = kit.siteTabs.registered();
-  const same = registered.find((entry) => entry.tabSessionId === from.tabSessionId);
-  if (same !== undefined && (await kit.siteTabs.focus(same.tabId))) return { focused: true };
-  const page = kit.hub.bootstrap()?.pages.find((entry) => entry.pageId === from.pageId && entry.platform === 'fansly') ?? null;
-  const best = page === null || page.platformAccountId === null ? null : creatorTab(registered, creatorIds(kit, page.platformAccountId));
-  return { focused: best !== null && (await kit.siteTabs.focus(best.tabId)) };
+function greetPort(kit: BackgroundKit, reminder: FanslyGreetReminder | null): GreetHostPort {
+  const fanslyPage = (pageId: number) => kit.hub.bootstrap()?.pages.find((entry) => entry.pageId === pageId && entry.platform === 'fansly' && entry.platformAccountId !== null) ?? null;
+  return {
+    findPageTab(pageId) {
+      const page = fanslyPage(pageId);
+      if (kit.siteActive?.() === false || kit.siteTabs === undefined || page === null || page.platformAccountId === null) return null;
+      const best = creatorTab(kit.siteTabs.registered(), creatorIds(kit, page.platformAccountId));
+      return best === null ? null : { tabSessionId: best.tabSessionId, pageLabel: page.pageLabel };
+    },
+    shownFan(pageId, fanRef) {
+      const page = fanslyPage(pageId);
+      return page === null || page.platformAccountId === null ? null : (reminder?.shown(creatorIds(kit, page.platformAccountId), fanRef) ?? null);
+    },
+    fromOf(tabSessionId) {
+      // The page of the tab the click came from: the creator its last report named.
+      const creator = kit.siteTabs?.registered().find((entry) => entry.tabSessionId === tabSessionId)?.accounts[0];
+      const origin = creator === undefined ? undefined : kit.hub.bootstrap()?.pages.find((entry) => entry.platform === 'fansly' && entry.platformAccountId !== null && creatorIds(kit, entry.platformAccountId).includes(creator));
+      return origin === undefined ? null : { tabSessionId, pageId: origin.pageId, pageLabel: origin.pageLabel };
+    },
+  };
 }
 
 /** A creator's ids: the one the hub binds and the aliases its sessions proved. */

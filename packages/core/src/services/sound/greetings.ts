@@ -21,19 +21,25 @@
 //   (`sameTab`);
 // - a tab of another site whose «Hi» hands it over (Fansly's): the toast wears
 //   the label, and its «Hi» brings the page's ChatSpace tab forward and greets
-//   there (`handover`, `greet.start`), as Fansly's reminder does between its tabs.
+//   there (the coordinator's `handover`, `greet.start`; `pageTab` picks the tab).
 // A reminder counts as shown only once a tab on screen got it: with none on
 // screen it is not sent anywhere, and the next answer (a minute on) tries again.
 // And only while a ChatSpace tab with the page's account is open at all: without
 // one no «Hi» could greet the fan, so no tab of another site is told of them.
+//
+// 2026-12-06 (the owner: «Hi» in one tab, the toast still hung in another): a fan
+// reminded of whom an answer says is greeted, wrote or is gone has their toasts
+// taken from every tab (`onGreeted`, the coordinator's `withdraw`) — never while
+// somebody's greeting is still on its way (`sending-other` may yet fail); a fan
+// somebody pressed «Hi» for keeps quiet a while (`quietUntil`).
 
 import { type AudienceNewPage } from '@cg/contracts/hub';
-import { type GreetFrom } from '@cg/contracts/ids';
 import { hostAccountKeyOf, type HostAccountKey } from '@cg/contracts/settings';
 import { type BackgroundToast } from '@cg/contracts/tab-messages';
 
 import { greetToastScope } from '../../domain/newcomers/greet-scope';
-import { GREET_REMINDED_MAX, GREET_REMIND_STEPS_MS, dueGreetings, greetRemindUrgent } from '../../domain/newcomers/remind';
+import { GREET_REMINDED_MAX, GREET_REMIND_STEPS_MS, dueGreetings, greetingEnded, greetRemindUrgent } from '../../domain/newcomers/remind';
+import { type GreetShownFan } from '../greet/coordinator';
 import { NO_LOG, type IdSource, type KeyValueStore, type LogSink, type TabEventSink } from '../ports';
 import { type PresenceService, type TabPresence } from '../presence';
 import { type SubscriberPage } from './subscribers';
@@ -47,14 +53,6 @@ const SHOWN_KEPT = 50;
 /** The page a reminder is about: its hub label (and the model's name) say it in a tab of another page. */
 export type GreetPage = Pick<SubscriberPage, 'pageId' | 'pageLabel' | 'title' | 'platform' | 'platformAccountId'>;
 
-/** 2026-12-05: «Hi» of a reminder about a ChatSpace page's fan, pressed in a tab of another site. */
-export interface GreetHandover {
-  readonly page: GreetPage;
-  readonly fanRef: string;
-  /** The tab the click came from and its page: the card the Hi brings into ChatSpace says where the person was. */
-  readonly from?: GreetFrom;
-}
-
 export interface GreetReminderDeps {
   readonly ids: Pick<IdSource, 'uuid'>;
   readonly presence: Pick<PresenceService, 'tabs' | 'seenAccounts'>;
@@ -66,13 +64,13 @@ export interface GreetReminderDeps {
    * screen there sees the reminder too. Absent — no such tab.
    */
   readonly handsOver?: (tabSessionId: string) => boolean;
-  /** 2026-12-05: brings the tab to the front of its window (a handed-over «Hi»); false — it could not. Absent — none. */
-  readonly focus?: (tabSessionId: string) => Promise<boolean>;
+  /** 2026-12-06: until when the fan's reminders keep quiet (somebody pressed «Hi», the fan was greeted); null — not. */
+  readonly quietUntil?: (pageId: number, fanRef: string) => number | null;
   /**
-   * 2026-12-05: the page's «Hi» may still go on now — signed in, the page there and its «Новые» on. Asked again once its
-   * tab came forward: a sign-out or a switch turned off meanwhile hands nothing over. Absent — always.
+   * 2026-12-06: a fan this browser reminded of is greeted, wrote, or their subscription is over: their toasts go from
+   * every tab (the coordinator's `withdraw`, `greeted`). Once per subscription event.
    */
-  readonly mayHandover?: (pageId: number) => boolean;
+  readonly onGreeted?: (pageId: number, fanRef: string) => void;
   readonly session?: KeyValueStore;
   readonly log?: LogSink;
 }
@@ -84,10 +82,12 @@ export interface GreetReminder {
   /** One answer of a page's «Новые», newest rows first. */
   handle(page: GreetPage, answer: AudienceNewPage): void;
   /**
-   * 2026-12-05: «Hi» of a reminder about this page's fan pressed in a tab of another site (its click's token already
-   * spent there): the page's ChatSpace tab comes to the front and gets the click (`greet.start`). false — no such tab.
+   * 2026-12-05: the tab that greets the page's fan — the one on the page's account first, else one whose ChatSpace has
+   * it loaded (its «Hi» moves the route there); null — none open. A «Hi» handed over goes to it.
    */
-  handover(request: GreetHandover): Promise<boolean>;
+  pageTab(page: GreetPage): string | null;
+  /** The fan as the last reminder showed them (a handed-over «Hi» brings the same card); null — not remembered. */
+  shown(pageId: number, fanRef: string): GreetShownFan | null;
   /** Sign-out, another person. */
   forget(): void;
 }
@@ -111,8 +111,8 @@ export function createGreetReminder(deps: GreetReminderDeps): GreetReminder {
   const log = deps.log ?? NO_LOG;
   /** Event ids already reminded of, oldest first, and the reminders they had (1…3). */
   let reminded = new Map<string, number>();
-  /** Grows with every `forget` (sign-out, another person): a handover begun before it delivers nothing after it. */
-  let generation = 0;
+  /** 2026-12-06: reminded events found greeted, wrote or gone — their toasts already withdrawn (in memory: a repeat is harmless). */
+  const settled = new Set<string>();
   /** The fan as the last reminder showed them, by `pageId:fanRef`, oldest first: the card a handed-over Hi brings. */
   const shown = new Map<string, { readonly label: string | null; readonly username: string | null; readonly since: string }>();
 
@@ -173,7 +173,17 @@ export function createGreetReminder(deps: GreetReminderDeps): GreetReminder {
     enabled: deps.enabled,
     handle(page, answer) {
       if (!deps.enabled()) return;
-      const due = dueGreetings(answer.items, answer.serverNow).filter(({ item, step }) => step > (reminded.get(item.eventRef) ?? 0));
+      // A fan reminded of who is greeted, wrote or is gone: their toasts go from every tab. Asked before anything is due.
+      for (const item of answer.items) {
+        if (!reminded.has(item.eventRef) || settled.has(item.eventRef) || !greetingEnded(item)) continue;
+        settled.add(item.eventRef);
+        for (const old of settled) {
+          if (settled.size <= GREET_REMINDED_MAX) break;
+          settled.delete(old);
+        }
+        deps.onGreeted?.(page.pageId, item.fanRef);
+      }
+      const due = dueGreetings(answer.items, answer.serverNow).filter(({ item, step }) => step > (reminded.get(item.eventRef) ?? 0) && (deps.quietUntil?.(page.pageId, item.fanRef) ?? null) === null);
       if (due.length === 0) return;
       // Nobody on screen to see it: not shown, so not spent — the next answer tries again.
       const targets = targetsOf(page);
@@ -215,33 +225,20 @@ export function createGreetReminder(deps: GreetReminderDeps): GreetReminder {
       persist();
       log.write({ level: 'debug', scope: 'bg.newcomers', msg: 'greeting reminded', fields: { pageId: page.pageId, fans: due.length, tabs: targets.length, away: targets.filter((target) => target.reach !== 'home').length } });
     },
-    async handover({ page, fanRef, from }) {
-      const mine = generation;
-      // Still the same person, the page still there with its «Новые» on: asked before and again after the tab came forward.
-      const holds = (): boolean => mine === generation && deps.enabled() && (deps.mayHandover?.(page.pageId) ?? true);
-      if (deps.focus === undefined || !holds()) return false;
+    pageTab(page) {
       const keys = keysOf(page);
-      if (keys.size === 0) return false;
+      if (keys.size === 0) return null;
       // The tab on the page's account first, else one whose ChatSpace has it loaded (its Hi moves the route there).
       const tabs = greetingTabs(keys);
-      const tab = best(tabs.filter((entry) => entry.reach === 'home').map((entry) => entry.tab)) ?? best(tabs.map((entry) => entry.tab));
-      if (tab === null || !(await deps.focus(tab.tabSessionId)) || !holds()) return false;
-      // Absent after the event page restarted: the card then reads the fan from the chat it opens.
-      const fan = shown.get(`${page.pageId}:${fanRef}`);
-      const pageLabel = page.pageLabel.trim().slice(0, 64);
-      deps.events.emit(tab.tabSessionId, 'greet.start', {
-        pageId: page.pageId,
-        fanRef,
-        ...(pageLabel === '' ? {} : { pageLabel }),
-        ...(from === undefined ? {} : { from }),
-        ...(fan === undefined ? {} : { fan: { label: fan.label, username: fan.username, avatarUrl: null, since: fan.since } }),
-      });
-      log.write({ level: 'info', scope: 'bg.newcomers', msg: 'greeting handed over to the ChatSpace tab', fields: { pageId: page.pageId, from: from?.pageId ?? null } });
-      return true;
+      return (best(tabs.filter((entry) => entry.reach === 'home').map((entry) => entry.tab)) ?? best(tabs.map((entry) => entry.tab)))?.tabSessionId ?? null;
+    },
+    shown(pageId, fanRef) {
+      const fan = shown.get(`${String(pageId)}:${fanRef}`);
+      return fan === undefined ? null : { label: fan.label, username: fan.username, avatarUrl: null, since: fan.since };
     },
     forget() {
-      generation += 1;
       reminded = new Map();
+      settled.clear();
       shown.clear();
       persist();
     },

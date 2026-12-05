@@ -216,6 +216,9 @@ export const GRANTED_KINDS: Readonly<Partial<Record<UiAction['type'], readonly A
   // 2026-10-24: «Hi» of a greeting reminder's toast; 2026-10-26 — opens the fan's chat, starts the dock's Hi there and
   // puts its greeting into the field, or hands the click to the fan's model's tab (its deferred greet grant, `afterGreet`).
   GreetNewcomer: ['generate'],
+  // 2026-12-06: «Назад в …» of the card a reminder's «Hi» brought: the tab it came from to the front, or this tab back to
+  // its account and chat — one navigation, by this click.
+  GreetBack: ['navigate'],
   // 1.47.0: Voice. The chip writes the script when the studio opens over a draft; a preset, «Переписать» and «Новый
   // войс» write one; «Озвучить» and «Проверить» are the paid create (the same request again for «Проверить»); only
   // «Прикрепить» hands the MP3 to the site's field, and «Убрать текст» / «Вернуть текст» write the field's draft.

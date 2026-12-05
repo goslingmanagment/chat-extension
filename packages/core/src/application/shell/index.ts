@@ -37,6 +37,16 @@
 // click came from forward again. It goes with «Назад», ×, a while after the
 // fan got a message from this chat, or once the person opens another chat.
 //
+// 2026-12-06 (the owner: «Hi» in one tab, the toast still hung in another;
+// «Назад» on every site): a reminder Hi'd, closed or found greeted in another
+// tab goes from this one too (`greet.withdraw`) — but never the card of a
+// handed-over «Hi» nor a greeting «Hi» writes into this tab's own toast: they
+// follow this tab's own work. Closing a reminder here tells the other tabs
+// (`greetDismiss`). A ChatSpace «Hi» that moved this very tab to another
+// account of its page brings the same card — «Вы в аккаунте model-one-vip» —
+// and its «Назад в model-one» takes the tab back to that account and the chat
+// it was in. The card goes only once «Назад» got there; otherwise it stays.
+//
 // A toast the UI or a controller raises by itself (a key's reason, a render
 // failure) goes through ToastPort and is the overlay host's own queue; the
 // two queues are drawn together by the toasts surface. The rules are the
@@ -84,8 +94,13 @@ export interface ShellTab {
   copyText?(text: string): Promise<boolean>;
   /** 2026-10-21 «Скачать лог»: the log files of the last 24 hours, saved by the tab; false — they were not. Absent — this tab cannot. */
   downloadLog?(): Promise<boolean>;
-  /** 2026-10-31: «Назад в model-two-fansly» — the tab a handed-over «Hi» came from, to the front; false — it is not there. Absent — none. */
+  /**
+   * 2026-10-31: «Назад в model-two-fansly» — the tab a handed-over «Hi» came from, to the front; 2026-12-06: this very tab
+   * (`from` is its own), back to that account and its chat. false — it could not. Absent — none.
+   */
   greetBack?(from: GreetFrom): Promise<boolean>;
+  /** 2026-12-06: a reminder of the fan was closed here (`dismissed`) or found greeted (`greeted`): the other tabs hear it. */
+  greetDismiss?(greet: { readonly pageId: number; readonly fanRef: string }, reason: 'dismissed' | 'greeted'): void;
 }
 
 /**
@@ -105,8 +120,10 @@ export interface GreetArrival {
   /** The hub's label of this tab's page. */
   readonly pageLabel: string;
   readonly from: GreetFrom;
-  /** The fan as the reminder pressed in that tab showed them; absent — not known there. */
+  /** The fan as the reminder pressed in that tab showed them; absent — not known there (this tab's own pressed toast, if any). */
   readonly fan?: { readonly label: string | null; readonly username: string | null; readonly avatarUrl: string | null; readonly since: string | null };
+  /** 2026-12-06: the «Hi» moved THIS tab to another account of its ChatSpace: «Вы в аккаунте …». */
+  readonly sameTab?: boolean;
 }
 
 export interface ShellPorts {
@@ -151,6 +168,8 @@ export interface ShellPorts {
    * a key), and none comes while it is. Absent — they stay until closed.
    */
   readonly overlays?: { isOpen(overlay: 'newcomers'): boolean; subscribe(listener: () => void): () => void };
+  /** 2026-12-06: a fan's reminder Hi'd, closed or greeted in another tab (`greet.withdraw`). Absent — none is heard. */
+  readonly withdrawals?: { subscribe(listener: (greet: { readonly pageId: number; readonly fanRef: string }) => void): () => void };
 }
 
 export interface ShellController {
@@ -160,6 +179,8 @@ export interface ShellController {
   dispatch(action: UiAction): Promise<ActionReceipt> | null;
   /** 2026-10-31: a reminder's «Hi» from a tab of another page goes on here: its card says so (before the Hi is dispatched). */
   arrive(arrival: GreetArrival): void;
+  /** 2026-12-06: the card of a handed-over «Hi» of this fan is up here (it says how the Hi goes, nothing else need). */
+  arrived(pageId: number, fanRef: string): boolean;
   /** Toasts on screen now (diagnostics, tests). */
   count(): number;
   dispose(): void;
@@ -175,7 +196,7 @@ interface Entry {
   /** A hold stopped its timer: letting go arms it again. A toast that stays until closed has no timer to hold. */
   held?: boolean;
   /** 2026-10-31: the card of a handed-over «Hi»; `seen` — the fan's chat was on screen, `sent` — the fan got a message from it. */
-  arrived?: { readonly page: string; readonly from: GreetFrom; seen: boolean; sent: boolean };
+  arrived?: { readonly page: string; readonly from: GreetFrom; readonly sameTab: boolean; seen: boolean; sent: boolean };
 }
 
 /** A held toast that is let go lives at least this long: the pointer only passed over it. */
@@ -186,6 +207,9 @@ export const GREET_SENT_SHOWN_MS = 4000;
 export const GREET_GREETED_SHOWN_MS = 8000;
 /** The card of a handed-over «Hi» keeps «Назад в model-two-fansly» this long after the fan got a message from this chat (2026-10-31). */
 export const GREET_ARRIVED_SENT_SHOWN_MS = 15_000;
+
+/** Reminders whose «Hi» was pressed here, remembered for the card that click may bring into this very tab (2026-12-06). */
+const PRESSED_KEPT = 8;
 
 /** «Открыть» of the toast of a check of «Новые» (2026-11-04): the window, on the same pass. */
 const OPEN_NEWCOMERS: UiAction = { type: 'Navigate', to: { kind: 'surface', surface: 'newcomers', open: true } };
@@ -198,6 +222,8 @@ const done = (type: UiActionType, outcome: Extract<ActionReceipt, { ok: true }>[
 export function createShellController(ports: ShellPorts): ShellController {
   const { clock, i18n, tab } = ports;
   let entries: Entry[] = [];
+  /** The reminders whose «Hi» was pressed here, by the fan's handle, oldest first: the fan as they showed them. */
+  const pressed = new Map<string, BackgroundToast>();
   let cached: ToastsVM | null = null;
   const listeners = new Set<(view: ToastsVM) => void>();
 
@@ -244,7 +270,7 @@ export function createShellController(ports: ShellPorts): ShellController {
       id: toast.toastId,
       kind: toast.kind,
       code: null,
-      title: i18n.t('toast.greetArrived', { page: arrived.page }),
+      title: i18n.t(arrived.sameTab ? 'toast.greetArrivedAccount' : 'toast.greetArrived', { page: arrived.page }),
       body: null,
       actions: tab.greetBack === undefined ? [] : [back],
       copyCode: false,
@@ -417,7 +443,18 @@ export function createShellController(ports: ShellPorts): ShellController {
       if (ports.overlays?.isOpen('newcomers') !== true) return;
       for (const entry of entries.filter((item) => item.toast.newcomers !== undefined)) remove(entry.toast.toastId);
     }) ?? (() => undefined),
+    ports.withdrawals?.subscribe(({ pageId, fanRef }) => withdraw(pageId, fanRef)) ?? (() => undefined),
   ];
+
+  /**
+   * 2026-12-06: the fan's reminder was Hi'd, closed or greeted in another tab: its passive toast goes. The card of a
+   * handed-over «Hi» (either order: it came before or after) and a greeting «Hi» writes into this tab's toast stay.
+   */
+  function withdraw(pageId: number, fanRef: string): void {
+    const handle = fanHandle('newcomers', pageId, fanRef);
+    if ((ports.greetHere?.state(handle) ?? null) !== null) return;
+    for (const entry of entries.filter((item) => item.arrived === undefined && item.toast.greet?.pageId === pageId && item.toast.greet.fanRef === fanRef)) remove(entry.toast.toastId);
+  }
 
   /**
    * The cards of handed-over «Hi»s follow the fan's chat: on screen once — `seen`; another chat after that — the card goes;
@@ -446,7 +483,7 @@ export function createShellController(ports: ShellPorts): ShellController {
 
   function arrive(arrival: GreetArrival): void {
     const handle = fanHandle('newcomers', arrival.pageId, arrival.fanRef);
-    const arrived = { page: arrival.pageLabel, from: arrival.from, seen: false, sent: false };
+    const arrived = { page: arrival.pageLabel, from: arrival.from, sameTab: arrival.sameTab === true, seen: false, sent: false };
     // The fan's own reminder in this tab becomes the card; with none here, a card of its own.
     const own = entries.find((entry) => entry.toast.greet !== undefined && fanHandle('newcomers', entry.toast.greet.pageId, entry.toast.greet.fanRef) === handle);
     if (own !== undefined) {
@@ -454,22 +491,27 @@ export function createShellController(ports: ShellPorts): ShellController {
       own.expiresAt = null;
       own.arrived = arrived;
       entries = [own, ...entries.filter((entry) => entry !== own)];
-      changed();
-      return;
+    } else {
+      // The fan as the reminder showed them: the other tab's, else the one pressed here (2026-12-06: a «Hi» that moved
+      // this very tab to the fan's account).
+      const shown = pressed.get(handle);
+      const fan = arrival.fan ?? (shown?.greet === undefined ? undefined : { label: shown.fanLabel, username: shown.greet.username ?? null, avatarUrl: shown.greet.avatarUrl ?? null, since: shown.greet.since ?? null });
+      const toast: BackgroundToast = {
+        toastId: ports.uuid?.() ?? `greet-${arrival.fanRef}`,
+        kind: 'info',
+        scope: greetToastScope(arrival.pageId, arrival.fanRef),
+        fanLabel: fan?.label ?? null,
+        greet: { pageId: arrival.pageId, fanRef: arrival.fanRef, ...(fan === undefined ? {} : { username: fan.username, avatarUrl: fan.avatarUrl, ...(fan.since === null ? {} : { since: fan.since }) }) },
+      };
+      const entry: Entry = { toast, expiresAt: null, left: 0, timer: null, arrived };
+      const kept = [entry, ...entries];
+      for (const extra of kept.slice(TOAST_TIMING.maxVisible)) stop(extra);
+      entries = kept.slice(0, TOAST_TIMING.maxVisible);
     }
-    const fan = arrival.fan;
-    const toast: BackgroundToast = {
-      toastId: ports.uuid?.() ?? `greet-${arrival.fanRef}`,
-      kind: 'info',
-      scope: greetToastScope(arrival.pageId, arrival.fanRef),
-      fanLabel: fan?.label ?? null,
-      greet: { pageId: arrival.pageId, fanRef: arrival.fanRef, ...(fan === undefined ? {} : { username: fan.username, avatarUrl: fan.avatarUrl, ...(fan.since === null ? {} : { since: fan.since }) }) },
-    };
-    const entry: Entry = { toast, expiresAt: null, left: 0, timer: null, arrived };
-    const kept = [entry, ...entries];
-    for (const extra of kept.slice(TOAST_TIMING.maxVisible)) stop(extra);
-    entries = kept.slice(0, TOAST_TIMING.maxVisible);
-    changed();
+    // 2026-12-06: called once the route is on the fan's chat (this tab's own account switch): `seen` at once, so the next
+    // chat the person opens takes the card away.
+    if (ports.arrival === undefined) changed();
+    else arrivals(null);
   }
 
   return {
@@ -484,7 +526,12 @@ export function createShellController(ports: ShellPorts): ShellController {
     dispatch(action) {
       if (action.type === 'DismissToast') {
         // A toast of the overlay host's own queue is not ours to dismiss.
-        return entries.some((entry) => entry.toast.toastId === action.toastId) ? Promise.resolve(done(action.type, remove(action.toastId) ? 'done' : 'noop')) : null;
+        const entry = entries.find((item) => item.toast.toastId === action.toastId);
+        if (entry === undefined) return null;
+        // 2026-12-06: a reminder closed here («Позже», ×) goes from the other tabs too; its fan's next reminder still comes.
+        const greet = entry.toast.greet;
+        if (greet !== undefined && entry.arrived === undefined) tab.greetDismiss?.({ pageId: greet.pageId, fanRef: greet.fanRef }, 'dismissed');
+        return Promise.resolve(done(action.type, remove(action.toastId) ? 'done' : 'noop'));
       }
       if (action.type === 'HoldToast') {
         const entry = entries.find((item) => item.toast.toastId === action.toastId);
@@ -511,17 +558,29 @@ export function createShellController(ports: ShellPorts): ShellController {
       if (action.type === 'GreetNewcomer') {
         if (action.here === true) return null;
         // The card of a handed-over «Hi» stays: it follows that very Hi.
-        for (const entry of entries.filter((item) => item.arrived === undefined && item.toast.greet !== undefined && fanHandle('newcomers', item.toast.greet.pageId, item.toast.greet.fanRef) === action.targetHandle)) remove(entry.toast.toastId);
+        for (const entry of entries.filter((item) => item.arrived === undefined && item.toast.greet !== undefined && fanHandle('newcomers', item.toast.greet.pageId, item.toast.greet.fanRef) === action.targetHandle)) {
+          // The fan as this reminder showed them: the card this click may bring into this very tab (2026-12-06).
+          pressed.delete(action.targetHandle);
+          pressed.set(action.targetHandle, entry.toast);
+          for (const old of pressed.keys()) {
+            if (pressed.size <= PRESSED_KEPT) break;
+            pressed.delete(old);
+          }
+          remove(entry.toast.toastId);
+        }
         return null;
       }
-      // «Назад в model-two-fansly»: the tab the Hi came from, to the front; the card goes (the tab says when that tab is not there).
+      // «Назад в model-two-fansly»: the tab the Hi came from, to the front (or this tab back to its account). The card goes
+      // only once it got there (2026-12-06): a refusal keeps it and its «Назад» (the tab says why).
       if (action.type === 'GreetBack') {
         const entry = entries.find((item) => item.toast.toastId === action.toastId);
         const from = entry?.arrived?.from;
         if (entry === undefined || from === undefined || tab.greetBack === undefined) return null;
-        remove(entry.toast.toastId);
         return tab.greetBack(from).then(
-          (focused) => done(action.type, focused ? 'opened' : 'noop'),
+          (back) => {
+            if (back) remove(entry.toast.toastId);
+            return done(action.type, back ? 'opened' : 'noop');
+          },
           () => done(action.type, 'noop'),
         );
       }
@@ -579,6 +638,7 @@ export function createShellController(ports: ShellPorts): ShellController {
       return null;
     },
     arrive,
+    arrived: (pageId, fanRef) => entries.some((entry) => entry.arrived !== undefined && entry.toast.greet?.pageId === pageId && entry.toast.greet.fanRef === fanRef),
     count: () => entries.length,
     dispose() {
       for (const off of offs.splice(0)) off();

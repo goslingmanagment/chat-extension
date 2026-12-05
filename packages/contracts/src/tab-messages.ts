@@ -1221,6 +1221,37 @@ export const TAB_REQUESTS = {
     res: z.strictObject({ opened: z.boolean() }),
     from: TAB,
   },
+  /**
+   * 1.74.0 (was Fansly's own since 1.62.0): «Hi» of a greeting reminder's toast about a fan of a page another tab greets —
+   * another model's Fansly tab, the page's ChatSpace tab. The background spends the click's `navigate` token, brings that
+   * tab to the front and hands it the click (`greet.start`); the toasts of the fan in the other tabs go (`greet.withdraw`).
+   * `delivered: false` — no tab of that page, or the token was refused.
+   */
+  'greet.handover': {
+    req: z.strictObject({ pageId: HubIntIdSchema, fanRef: NativeIdSchema, cause: HumanCauseSchema }),
+    res: z.strictObject({ delivered: z.boolean() }),
+    from: TAB,
+  },
+  /**
+   * 1.74.0 (was Fansly's own since 1.69.0): «Назад в model-two-fansly» of the card a handed-over «Hi» brought into this
+   * tab: the tab it came from to the front again — that document, else the page's tab —, by the click's `navigate` token;
+   * nothing in it touched. `focused: false` — no such tab now, or the token was refused.
+   */
+  'greet.back': {
+    req: z.strictObject({ from: GreetFromSchema, cause: HumanCauseSchema }),
+    res: z.strictObject({ focused: z.boolean() }),
+    from: TAB,
+  },
+  /**
+   * 1.74.0 (2026-12-06, the owner: a reminder Hi'd, closed or greeted in one tab goes from every other): `dismissed` —
+   * the person closed a reminder («Позже», ×): its toasts in the other tabs go, the fan's next reminder still comes;
+   * `greeted` — the tab found the fan greeted already: the toasts go and no more reminders come. Nothing is sent.
+   */
+  'greet.dismiss': {
+    req: z.strictObject({ pageId: HubIntIdSchema, fanRef: NativeIdSchema, reason: z.enum(['dismissed', 'greeted']) }),
+    res: z.strictObject({ recorded: z.boolean() }),
+    from: TAB,
+  },
 } as const satisfies Record<string, TabRequestSpec>;
 
 export type TabRequestType = keyof typeof TAB_REQUESTS;
@@ -1324,6 +1355,15 @@ export const TAB_EVENTS = {
         }),
       ),
     }),
+    to: TAB,
+  },
+  /**
+   * 1.74.0 (2026-12-06, the owner: «Hi» in one tab, the toast still hangs in the other): the fan's greeting reminder was
+   * Hi'd, closed or found greeted elsewhere — its passive toast goes from this tab. The card of a handed-over «Hi» and a
+   * greeting «Hi» writes into this tab's own toast stay: they follow this tab's own work.
+   */
+  'greet.withdraw': {
+    payload: z.strictObject({ pageId: HubIntIdSchema, fanRef: NativeIdSchema }),
     to: TAB,
   },
 } as const satisfies Record<string, TabEventSpec>;

@@ -59,3 +59,16 @@ export function dueGreetings(items: readonly AudienceNewItem[], serverNow: strin
   }
   return due.sort((a, b) => b.age - a.age).map(({ item, step }) => ({ item, step }));
 }
+
+/**
+ * 2026-12-06: the fan's greeting is over for good — greeted (by us, by hand, by a colleague), the fan wrote, or the
+ * subscription ended: a reminder shown of them may go from every tab. Never while somebody's greeting is only on its
+ * way (`sending-other`): it may yet fail, and the reminder is then still the person's to act on.
+ */
+export function greetingEnded(item: AudienceNewItem): boolean {
+  const row = newcomerRow(item);
+  if (row.subscription.state === 'expired') return true;
+  const fanWrote = (row.thread?.lastFanMessageAt ?? null) !== null;
+  const status = greetingStatus(row.claim, undefined, null, fanWrote, row.personalSendAt).s;
+  return status === 'greeted' || status === 'replied';
+}

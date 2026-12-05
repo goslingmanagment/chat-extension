@@ -16,14 +16,14 @@ import type { Tone } from '@cg/contracts/features';
 import { CG_REGISTRY } from '@cg/contracts/errors/registry';
 import type { CgCode } from '@cg/contracts/errors';
 import type { FeatureSlice } from '@cg/contracts/features/types';
-import { FAN_QUEUES_CAPABILITY, ONLINE_CAPABILITY, type ChatRef } from '@cg/contracts/ids';
+import { FAN_QUEUES_CAPABILITY, ONLINE_CAPABILITY, type ChatRef, type GreetFrom, type HumanCause } from '@cg/contracts/ids';
 import type { AiHostPolicy, OpState } from '@cg/contracts/ops';
 import type { SendAttemptView } from '@cg/contracts/send';
 import type { HostEvent, HostPort, NavigationReceipt, RouteState } from '@cg/contracts/host';
 import type { ActionCatalog, ActionReceipt, AppClient, ClipboardPort, DockVM, FanPanelVM, I18n, PreviewSource, QueueWalkVM, TargetHandle, ToastPort, UiAction } from '@cg/contracts/vm';
 import type { AppRouter } from '@cg/core/application';
 import type { GreetHereState } from '@cg/core/application/newcomers';
-import type { GreetRun } from '@cg/core/application/shell';
+import type { GreetArrival, GreetRun } from '@cg/core/application/shell';
 import type { HotkeySink } from '@cg/core/application/hotkeys';
 import type { WorkboardFormsPort } from '@cg/core/application/fanpanel';
 import { toastKindOf } from '@cg/core/domain/errors';
@@ -110,6 +110,15 @@ export interface TabWorld {
    * 2026-10-31 ChatSpace's own); absent — the hub knows by itself.
    */
   readonly online?: OnlineSiteSource;
+  /**
+   * 2026-12-06: the shell's cards of a reminder's «Hi» — the one a move of this very tab to the fan's account brings, whether
+   * one is up, and the word to the other tabs that the fan is greeted. Absent — none (a world of tests).
+   */
+  readonly greet?: {
+    arrive(arrival: GreetArrival): void;
+    arrived(pageId: number, fanRef: string): boolean;
+    dismiss(pageId: number, fanRef: string, reason: 'greeted'): void;
+  };
 }
 
 const done = (type: UiAction['type'], outcome: Extract<ActionReceipt, { ok: true }>['outcome'] = 'done'): ActionReceipt => ({ ok: true, type, outcome });
@@ -409,6 +418,11 @@ export interface TabBoards {
    * every page of a creator: the id alone is not the page's fan.
    */
   isPageFan(chat: ChatRef, pageId: number, fanRef: string): boolean;
+  /**
+   * 2026-12-06: «Назад в model-one» of the card a reminder's «Hi» brought when it moved this tab to another account: back
+   * to that page's account and the chat the person was in, by the click's one token; false — the route did not move.
+   */
+  greetBack(from: GreetFrom, cause: HumanCause): Promise<boolean>;
   dispose(): void;
 }
 
@@ -707,6 +721,8 @@ export async function startBoards(
     closeList: () => surfaces.setList('newcomers', false),
     ran,
     notify,
+    ...(world.greet === undefined ? {} : { greet: world.greet }),
+    tabSessionId: () => rpc.tabSessionId(),
   });
 
   /**
@@ -782,6 +798,10 @@ export async function startBoards(
       const account = state.bootstrap === null ? null : pageAccountOf(state.bootstrap, pageId, host.current().accounts);
       if (account !== null) return account.host === chat.host && account.hostAccountId === chat.hostAccountId;
       return state.binding !== null && state.binding.pageId === pageId && state.binding.host === chat.host && state.binding.hostAccountId === chat.hostAccountId;
+    },
+    async greetBack(from, cause) {
+      const back = await navigator.backTo(from.pageId, from.chat ?? null, cause);
+      return back.state === 'navigated';
     },
     dispose() {
       greetSteps.dispose();

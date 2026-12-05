@@ -1730,6 +1730,7 @@ export const EN: I18nCatalog<'en'> = {
   'toast.greetAway': 'Switches to the {page} tab',
   'toast.greetAwayAccount': 'Switches the account to {page}',
   'toast.greetArrived': 'You are in the {page} tab',
+  'toast.greetArrivedAccount': 'You are on the {page} account',
   'toast.greetInField': 'Hi is in the field: check it and send',
   'toast.greetBack': 'Back to {page}',
   'toast.greetBackGone': 'The {page} tab is gone',

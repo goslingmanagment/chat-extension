@@ -17,8 +17,12 @@
 // Where the toast stands (the owner, 2026-10-25: «может приходит только в одно окно активное? … у Егора приходят не
 // всегда»): in the creator's tab the person looks at (else their last), and also in every other tab on screen — a
 // chatter on another model's tab sees it there, with the model's name, and its «Hi» brings the model's tab forward and
-// greets there (`fansly.greet.handover`). 2026-10-31 (a chatter: «иногда hi в уведомлении переключает на вторую вкладку
+// greets there (`greet.handover`). 2026-10-31 (a chatter: «иногда hi в уведомлении переключает на вторую вкладку
 // … я теряюсь»): with the page's hub label too, since three pages of one model share her name.
+//
+// 2026-12-06 (the owner: «Hi» in one tab, the toast still hung in another): a fan reminded of whom a check says greeted,
+// wrote or closed — or who wrote on the socket — has their toasts taken from every tab (`settled`, the coordinator's
+// `withdraw`); a fan somebody pressed «Hi» for keeps quiet a while (`quietUntil`): not even checked meanwhile.
 
 import { type SoundBatch } from '@cg/contracts/sound';
 import { type BackgroundToast } from '@cg/contracts/tab-messages';
@@ -69,6 +73,10 @@ export interface FanslyGreetReminderDeps {
   } | null;
   /** The followed account is the creator (or an alias of theirs): a follow of another account is nobody's here. */
   readonly sameAccount?: (creator: string, accountId: string) => boolean;
+  /** 2026-12-06: until when the creator's fan's reminders keep quiet (somebody pressed «Hi», the fan was greeted); null — not. */
+  readonly quietUntil?: (creator: string, fanRef: string) => number | null;
+  /** 2026-12-06: a fan a reminder was shown of is greeted, wrote or closed: their toasts go from every tab. Once per follow. */
+  readonly settled?: (creator: string, fanRef: string) => void;
   readonly toast: (tabSessionId: string, toast: BackgroundToast) => void;
   readonly session?: KeyValueStore;
   readonly clock: Clock;
@@ -159,7 +167,14 @@ export function createFanslyGreetReminder(deps: FanslyGreetReminderDeps): Fansly
       for (;;) {
         const now = deps.clock.now();
         prune(now);
-        const due = follows.filter((follow) => !follow.d && dueAt(follow, now) && (follow.n ?? 0) <= now);
+        const due: Follow[] = [];
+        for (const follow of follows) {
+          if (follow.d || !dueAt(follow, now) || (follow.n ?? 0) > now) continue;
+          // Somebody pressed «Hi» for the fan, or they were greeted: not looked at before the quiet ends.
+          const quiet = deps.quietUntil?.(follow.c, follow.f) ?? null;
+          if (quiet !== null && quiet > now) follow.n = quiet;
+          else due.push(follow);
+        }
         let creator: string | null = null;
         for (const follow of due) {
           if (creator === follow.c) continue;
@@ -186,8 +201,9 @@ export function createFanslyGreetReminder(deps: FanslyGreetReminderDeps): Fansly
             follow.n = later;
             continue;
           }
-          // Greeted, wrote, nobody may write: no more reminders.
+          // Greeted, wrote, nobody may write: no more reminders, and a toast shown of the fan goes from every tab.
           if (verdict.s !== 'due' || target === null) {
+            if (verdict.s !== 'due' && follow.s !== undefined) deps.settled?.(creator, follow.f);
             follow.d = true;
             continue;
           }
@@ -255,9 +271,10 @@ export function createFanslyGreetReminder(deps: FanslyGreetReminderDeps): Fansly
           follows.push({ c: creator, f: event.followerId, e: event.id, at, d: false });
           changed = true;
         } else if (event.fromFan) {
-          // A fan who wrote needs no greeting reminder.
+          // A fan who wrote needs no greeting reminder; a toast shown of them goes from every tab.
           for (const follow of follows) {
             if (follow.c !== creator || follow.f !== event.senderId || follow.w === true) continue;
+            if (follow.s !== undefined) deps.settled?.(creator, follow.f);
             follow.d = true;
             follow.w = true;
             changed = true;

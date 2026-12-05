@@ -630,8 +630,9 @@ export function createPassNewcomersController(deps: PassNewcomersDeps): Newcomer
 
   /**
    * «Hi» of a reminder about another model's fan, pressed in this tab (2026-10-25): the click's `navigate` token goes to
-   * the site, which brings a tab of that model forward and greets there. null — the fan is this tab's page. `grant` —
-   * the click's grant of that one navigation, opened right before its token is asked for.
+   * the background, which brings the tab of the fan's page forward and greets there (`greet.handover`, 1.74.0: one
+   * request for every site's page). null — the fan is this tab's page. `grant` — the click's grant of that one
+   * navigation, opened right before its token is asked for.
    */
   async function greetElsewhere(handle: TargetHandle, grant: () => void): Promise<boolean | null> {
     const fan = parseFanHandle(handle);
@@ -640,11 +641,12 @@ export function createPassNewcomersController(deps: PassNewcomersDeps): Newcomer
     // 2026-12-05: another page's fan needs none of this tab's boards — only a sign-in to hand the click over with.
     if (ctx.session === null) return false;
     const rpc = deps.greeting?.rpc;
-    if (rpc === undefined || source.handover === undefined) return false;
+    if (rpc === undefined) return false;
     grant();
     const issued = await issueCause(rpc, 'navigate', 'newcomers');
     if (!issued.ok) return false;
-    return source.handover(fan.pageId, fan.fanRef, issued.cause).catch(() => false);
+    const answer = await rpc.request('greet.handover', { pageId: fan.pageId, fanRef: fan.fanRef, cause: issued.cause }).catch(() => null);
+    return answer !== null && answer.ok && answer.payload.delivered;
   }
 
   /**

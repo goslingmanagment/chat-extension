@@ -321,6 +321,7 @@ describe('the action tokens of a tab', () => {
       SendOnline: ['send'],
       RewriteOnline: ['generate'],
       GreetNewcomer: ['generate'],
+      GreetBack: ['navigate'],
       ShowVoice: ['generate'],
       WriteVoiceScript: ['generate'],
       NewVoice: ['generate'],

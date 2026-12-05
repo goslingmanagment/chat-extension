@@ -263,9 +263,10 @@ export type HumanCause = z.infer<typeof HumanCauseSchema>;
 /**
  * 1.69.0 (a chatter, 2026-10-31): the tab a greeting reminder's «Hi» was pressed in, when the click went on in a tab of
  * another page (`greet.start`): its document, its page and that page's hub label. The card the click brings says where
- * the person is now, and its «Назад в model-two-fansly» brings that tab forward again (`fansly.greet.back`).
+ * the person is now, and its «Назад в model-two-fansly» brings that tab forward again (`greet.back`). 1.74.0: `chat` — the
+ * chat that tab was in when the «Hi» moved it to another account of the same ChatSpace (`sameTab`): «Назад» opens it again.
  */
-export const GreetFromSchema = z.strictObject({ tabSessionId: UuidSchema, pageId: HubIntIdSchema, pageLabel: displayText(64) });
+export const GreetFromSchema = z.strictObject({ tabSessionId: UuidSchema, pageId: HubIntIdSchema, pageLabel: displayText(64), chat: z.optional(ChatRefSchema) });
 export type GreetFrom = z.infer<typeof GreetFromSchema>;
 
 /** One part of one result: `variant` for Hi (PART_LIMITS), `index` for Split parts. */

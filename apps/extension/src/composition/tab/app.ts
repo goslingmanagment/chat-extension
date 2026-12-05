@@ -413,6 +413,12 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
   // «Онлайн»: the site's own word of who is online, one per tab — the bar's count and the window share it.
   const online = site.online?.({ rpc, host, win, clock });
   const world: TabWorld = {
+    // 2026-12-06: the shell's cards of a reminder's «Hi» (the shell is made below; the boards ask only after a click).
+    greet: {
+      arrive: (arrival) => shell.arrive(arrival),
+      arrived: (pageId, fanRef) => shell.arrived(pageId, fanRef),
+      dismiss: (pageId, fanRef, reason) => greetDismiss({ pageId, fanRef }, reason),
+    },
     win,
     rpc: controllerRpc(rpc, tokens, (type, payload) => {
       // `insertMs` is the host's own number, taken as the controller reports an applied insert.
@@ -560,6 +566,8 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
       },
     },
     uuid: () => win.crypto.randomUUID(),
+    // 2026-12-06: a fan's reminder Hi'd, closed or greeted in another tab: its passive toast goes from this one.
+    withdrawals: { subscribe: (listener) => rpc.onEvent('greet.withdraw', listener) },
     // 2026-10-31: the card of a «Hi» handed over from another page's tab follows that Hi, the chat on screen and what
     // the page sends to the fan.
     arrival: {
@@ -589,18 +597,33 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
       openPrompt: (token) => rpc.request('debug.open', { token }).then((answer) => answer.ok && answer.payload.opened),
       copyText: (text) => clipboard.writeText(text).then((result) => result.ok),
       downloadLog: () => downloadLog(),
-      // «Назад в model-two-fansly» (2026-10-31): the site brings that tab forward; one that is gone is said here.
-      ...(site.greetBack === undefined
-        ? {}
-        : {
-            greetBack: (from: GreetFrom) =>
-              (site.greetBack?.(rpc, from) ?? Promise.resolve(false)).then((focused) => {
-                if (!focused) toasts.show({ kind: 'warning', code: null, scope: 'greet.back', title: { key: 'toast.greetBackGone', params: { page: from.pageLabel } }, body: null });
-                return focused;
-              }),
-          }),
+      // «Назад в model-two-fansly» (2026-10-31; 2026-12-06 on every site, and in this very tab after an account switch).
+      greetBack: (from) => greetBack(from),
+      greetDismiss: (greet, reason) => greetDismiss(greet, reason),
     },
   });
+
+  /** 2026-12-06: a reminder closed here or its fan found greeted: the background takes the fan's toasts from the other tabs. */
+  function greetDismiss(greet: { readonly pageId: number; readonly fanRef: string }, reason: 'dismissed' | 'greeted'): void {
+    void rpc.request('greet.dismiss', { pageId: greet.pageId, fanRef: greet.fanRef, reason }).catch(() => undefined);
+  }
+
+  /**
+   * «Назад в model-two-fansly» of the card a reminder's «Hi» brought (2026-10-31; 2026-12-06, the owner: in ChatSpace too):
+   * one `navigate` token of the click. The card's `from` is this very tab — the Hi moved it to another account of its
+   * ChatSpace —: the boards take it back to that account and the chat it was in. Another tab: the background brings it
+   * forward; one that is gone is said here. false — nothing moved, and the card stays with its «Назад».
+   */
+  async function greetBack(from: GreetFrom): Promise<boolean> {
+    const issued = await world.rpc.request('token.issue', { kind: 'navigate', surface: 'newcomers' });
+    if (!issued.ok) return false;
+    const cause = { kind: 'click', actionToken: issued.payload.actionToken } as const;
+    if (from.tabSessionId === rpc.tabSessionId()) return (await boardsReady?.greetBack(from, cause).catch(() => false)) ?? false;
+    const answer = await rpc.request('greet.back', { from, cause }).catch(() => null);
+    const focused = answer !== null && answer.ok && answer.payload.focused;
+    if (!focused) toasts.show({ kind: 'warning', code: null, scope: 'greet.back', title: { key: 'toast.greetBackGone', params: { page: from.pageLabel } }, body: null });
+    return focused;
+  }
   offs.push(router.register(adopt(shell)), () => shell.dispose());
 
   // ── the surfaces: the dock and the toasts now, every overlay with its first show ──

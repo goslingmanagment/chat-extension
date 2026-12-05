@@ -50,7 +50,7 @@ import { HiFanAccountSchema, HiFanAvatarUrlSchema, StartProofV1Schema } from './
 import { SEND_ATTRIBUTION_COMPOSED_WITH } from './hub/attribution';
 import { CHARGEBACK_RISK_COUNT_MAX } from './hub/wire';
 import { ChatLengthSchema } from './chat-length';
-import { ChatKeySchema, GreetFromSchema, HumanCauseSchema } from './ids';
+import { ChatKeySchema, HumanCauseSchema } from './ids';
 import { ChatReadStateSchema, FanslyPhotoRefSchema, LiveTextMessageSchema } from './host';
 import { LIVE_IMAGE_LIMITS, LIVE_PPV_LIMITS, LIVE_TEXT_LIMITS, SEND_LIMITS, STORAGE_LIMITS } from './limits';
 import { type HostKind } from './hosts';
@@ -638,28 +638,6 @@ export const FANSLY_TAB_REQUESTS = {
   'fansly.followers.recheck': {
     req: z.strictObject({ ...PassRef, fanRef: NativeIdSchema }),
     res: z.discriminatedUnion('ok', [z.strictObject({ ok: z.literal(true), historyRevision: UuidSchema }), Failure]),
-    from: TAB,
-    hosts: FANSLY,
-  },
-  /**
-   * 1.62.0: «Hi» of a greeting reminder's toast pressed in a tab of another model: the background redeems the click's
-   * `navigate` token, brings a tab of the fan's model to the front and hands it the click (`greet.start`). `delivered:
-   * false` — no tab of that model, or the token was refused.
-   */
-  'fansly.greet.handover': {
-    req: z.strictObject({ pageId: HubIntIdSchema, fanRef: NativeIdSchema, cause: HumanCauseSchema }),
-    res: z.strictObject({ delivered: z.boolean() }),
-    from: TAB,
-    hosts: FANSLY,
-  },
-  /**
-   * 1.69.0 (a chatter, 2026-10-31: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): «Назад в model-two-fansly»
-   * of the card a reminder's «Hi» brought into this tab from a tab of another page: that tab to the front again — the
-   * same document, else a tab of its page —, nothing in it touched. `focused: false` — no such tab now.
-   */
-  'fansly.greet.back': {
-    req: z.strictObject({ from: GreetFromSchema }),
-    res: z.strictObject({ focused: z.boolean() }),
     from: TAB,
     hosts: FANSLY,
   },

@@ -135,6 +135,7 @@ function recordingNavigator(): ChatNavigator & { readonly opened: { readonly cha
       return Promise.resolve({ state: 'navigated', routeEpoch: 2, insert: null });
     },
     openTab: () => Promise.resolve(null),
+    backTo: () => Promise.resolve({ state: 'navigated', routeEpoch: 2, insert: null }),
     openOnPage(chat, _pageId, surface, switches) {
       opened.push({ chat, surface, boards: switches, conversationRef: undefined });
       return Promise.resolve({ state: 'navigated', routeEpoch: 2, insert: null });
