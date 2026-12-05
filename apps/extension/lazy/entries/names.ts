@@ -47,7 +47,7 @@ export const LAZY_ENTRIES = {
   // 2026-10-28: «Заметки» (OnlyMonster's fan notes), with the first open chat; Fansly's build has its own `notes`.
   notes: 'chatspace/notes.ts',
   // 2026-11-11: the chat's length after «Заметки» in the chat header, with the first open chat (Fansly's rides in its
-  // `registration`).
+  // `registration`); since 2026-12-05 «Регистрация» after it, from the same read of the open chat.
   'chat-length': 'chatspace/chat-length.ts',
   // 2026-11-15: the launcher at the bottom of the account rail, plain DOM, once the host port is up; Fansly's build has
   // its own `launcher` (its corner card).

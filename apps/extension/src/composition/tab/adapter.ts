@@ -270,7 +270,12 @@ export interface HostAppAdapter<P extends HostPort = HostPort, C = unknown> {
   /** The dock shows only on an account bound to a page granted to the person (Telegram spec §2). Absent — always, saying why it is off. */
   readonly dockOnlyWhenBound?: true;
   /** Local account metadata for the shared fan panel; absent on hosts without it. */
-  readonly registrationOf?: (fanId: string, i18n: I18n) => FanPanelVM['registration'];
+  readonly registrationOf?: (fanId: string, i18n: I18n, now: number) => FanPanelVM['registration'];
+  /**
+   * 2026-12-05: what `registrationOf` knows changed, so the fan panel reads it again (ChatSpace: the open chat's read
+   * answered, hub #1562). Absent — it never changes by itself (Fansly's comes from the fan's id).
+   */
+  readonly registrationChanged?: (listener: () => void) => () => void;
   /**
    * 1.20.0 (decision X47): the site shows a fan panel of its own next to the chat, so the shared one shows only what
    * that one lacks (`FanPanelVM.besideHostPanel`). Absent — the whole panel.

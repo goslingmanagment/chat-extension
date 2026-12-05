@@ -112,12 +112,15 @@ function FanTab({ vm }: { readonly vm: FanPanelVM }): JSX.Element {
         <div class="cg-fp__sec">
           <div class="cg-fp__cap">{i18n.t('fanPanel.subscription')}</div>
           <dl class="cg-fp__kv cg-fp__kv--flush">
-            {/* Fansly's account date (R20 P11a, FS-REG-4), when the site's adapter knows it: a fact of the fan's
-                account, so it stands with the subscription's dates, before them, not above the money. */}
+            {/* The account's date (R20 P11a, FS-REG-4; OnlyFans' day since 2026-12-05), when the site's adapter knows it:
+                a fact of the fan's account, so it stands with the subscription's dates, before them, not above the
+                money. The site words it (an OnlyFans day by UTC, never shifted by the tab's zone). */}
             {vm.registration === undefined ? null : (
               <>
                 <dt>{vm.registration.label}</dt>
-                <dd class="cg-num" data-registration-date={vm.registration.at}>{i18n.formatTime(vm.registration.at, 'date')}</dd>
+                <dd class="cg-num" data-registration-date={vm.registration.at} data-registration-kind={vm.registration.kind} title={vm.registration.title ?? undefined}>
+                  {vm.registration.text}
+                </dd>
               </>
             )}
             {subscribed === null ? null : <Kv label={i18n.t('fanPanel.subscribedLabel')} value={subscribed} />}

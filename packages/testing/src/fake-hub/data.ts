@@ -42,6 +42,7 @@ import {
   type RecapStatus,
   type MessageAuthors,
   type DeletedMessages,
+  type HubAccountRegistration,
   type SendAttributionsRequest,
   type SendAttributionsResult,
   type FanNoteAttributions,
@@ -366,6 +367,8 @@ export class DataModel {
   /** The fans' messages the pages' sockets saw deleted (`deletedMessage`), by page and message id. */
   private readonly deleted = new Map<string, FakeDeletedMessage>();
   private readonly chatLengths = new Map<string, FakeChatLength>();
+  /** 2026-12-05 (hub #1562): fans' OnlyFans registrations a scenario seeded, by the fan's id; null — the hub cannot tell. */
+  private readonly registrations = new Map<string, HubAccountRegistration | null>();
   /** Who wrote each Fansly note, by `page|event`; the first report wins (hub client_note_attributions). */
   private readonly noteWrites = new Map<string, FakeNoteAttribution>();
   /** Chat Memory week 1: every beat, in order (tests read them; ids and idle only). */
@@ -1370,6 +1373,19 @@ export class DataModel {
     this.chatLengths.set(`${row.pageLabel}|${row.groupId}`, row);
   }
 
+  /** 2026-12-05 (hub #1562): a fan's OnlyFans registration as the hub answers it; null — it cannot tell. */
+  seedRegistration(fanRef: string, registration: HubAccountRegistration | null): void {
+    this.registrations.set(fanRef, registration);
+  }
+
+  /**
+   * As the hub's `registration` of `clientDeletedMessages` (hub #1562, services/onlyfans-registration.ts): a seeded one,
+   * else the stand's own by the fan's id (standRegistration), for a fan the hub has no row of too.
+   */
+  registrationOf(fanRef: string, now: number): HubAccountRegistration | null {
+    return this.registrations.has(fanRef) ? (this.registrations.get(fanRef) ?? null) : standRegistration(fanRef, now);
+  }
+
   /**
    * As the hub's `clientDeletedMessages` (2026-11-03): the fan's deleted messages on the page, the latest deleted first,
    * at most 50; with `conversationRef` (2026-11-08) also `chat`, the seeded length of that chat of this fan, else null.
@@ -1377,7 +1393,7 @@ export class DataModel {
    * person's (`me`) by their id; the fan's and the unattributed counts null while the chat's count is. `approximate`
    * (the same day, an OnlyFans page: the conversation is the fan) only when seeded.
    */
-  deletedMessages(page: FakePage, fanRef: string, me: number, now: number, conversationRef?: string): DeletedMessages {
+  deletedMessages(page: FakePage, fanRef: string, me: number, now: number, conversationRef?: string, withRegistration = false): DeletedMessages {
     const rows = [...this.deleted.values()]
       .filter((row) => row.pageLabel === page.pageLabel && row.fanRef === fanRef)
       .sort((a, b) => Date.parse(b.deletedAt) - Date.parse(a.deletedAt) || (b.messageId > a.messageId ? 1 : -1));
@@ -1413,7 +1429,9 @@ export class DataModel {
                     ...(length.approximate === undefined ? {} : { approximate: length.approximate }),
                   },
           };
-    return { pageLabel: page.pageLabel, fanRef, total: rows.length, messages, ...chat, serverNow: iso(now) };
+    // hub #1562: on an OnlyFans page whose `registration` is on, with the conversation named (the caller weighs it).
+    const registration = withRegistration && conversationRef !== undefined ? { registration: this.registrationOf(fanRef, now) } : {};
+    return { pageLabel: page.pageLabel, fanRef, total: rows.length, messages, ...chat, ...registration, serverNow: iso(now) };
   }
 
   /** A scenario's record of a send made before the run (another chatter's, or the person's own), as if reported then. */
@@ -1911,6 +1929,30 @@ export interface FakeSendAttribution {
 }
 
 /** A fan's message the page's socket saw deleted (`deletedMessage`). */
+const dayOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+
+/**
+ * The stand's OnlyFans registrations by the fan id's last digit (hub #1562's four answers and its «cannot tell»), so
+ * every stand fan has one without a seed. On the stand's account a: `a1` exact, `a2` a fresh account estimated within
+ * a day either side, `a3` and `a8` an older one estimated within weeks (its month), `a4` an early account below every
+ * known one, `a5` none the hub can tell.
+ */
+export function standRegistration(fanRef: string, now: number): HubAccountRegistration | null {
+  const today = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
+  switch (Number(fanRef.slice(-1)) % 5) {
+    case 1:
+      return { kind: 'exact', on: '2023-03-14' };
+    case 2:
+      return { kind: 'estimate', on: dayOf(today - 3 * DAY_MS), notEarlier: dayOf(today - 4 * DAY_MS), notLater: dayOf(today - 2 * DAY_MS) };
+    case 3:
+      return { kind: 'estimate', on: '2017-03-14', notEarlier: '2017-03-02', notLater: '2017-03-25' };
+    case 4:
+      return { kind: 'upper_bound', notEarlier: null, notLater: '2016-09-02' };
+    default:
+      return null;
+  }
+}
+
 export interface FakeChatLength {
   readonly pageLabel: string;
   readonly fanRef: string;

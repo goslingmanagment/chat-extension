@@ -23,7 +23,7 @@ import type { Requirement } from './types';
 export const CHATSPACE_FEATURE_FLAGS = [
   'insertion', 'freshText', 'newcomers', 'spenders', 'stats', 'preview', 'previewSend',
   'previewSendMarkAiGenerated', 'fanPanel', 'navigation', 'wsTap', 'sound', 'coach',
-  'recap', 'review', 'splitAll', 'voice', 'notes', 'notesFill', 'onlineProbe', 'ofFeed', 'ofPoll',
+  'recap', 'review', 'splitAll', 'voice', 'notes', 'notesFill', 'onlineProbe', 'ofFeed', 'ofPoll', 'registration',
 ] as const satisfies readonly ClientFeatureFlag[];
 export type ChatSpaceFeatureFlag = (typeof CHATSPACE_FEATURE_FLAGS)[number];
 
@@ -108,6 +108,11 @@ const FEATURES = {
   // fan as the conversation, `deleted-messages-v1`), once per opened chat; nothing asked of ChatSpace or OnlyFans. No
   // owner switch, as on Fansly: a hub that does not serve it shows nothing.
   'chat-length': { kind: 'panel', base: { flags: [], hostCapabilities: ['chatHeader'], clientNeeds: ['deleted-messages-v1'] }, actions: {}, surfaces: ['header-slot'], source: 'hub' },
+  // 2026-12-05 (hub #1562; the owner: «Регистрация» as on Fansly): the fan's OnlyFans registration day, a button in the
+  // chat's header after the length that shows it at a click, and the row of the fan panel at once. The page's
+  // `registration` (the owner's switch); the hub answers it in the same read as the length (`clientDeletedMessages`,
+  // `deleted-messages-v1`) once it serves `onlyfans-registration-v1`. One read per opened chat for both.
+  registration: { kind: 'panel', base: { flags: ['registration'], hostCapabilities: [], clientNeeds: ['deleted-messages-v1', 'onlyfans-registration-v1'] }, actions: {}, surfaces: ['header-slot', 'fan-panel'], source: 'hub' },
   // 2026-11-01 (hub #953): the OnlyFans feed — what the page's ChatSpace already received (its socket's frames, the
   // answers of its own reads) passed on to the hub, which has no OnlyFansAPI any more. Heard by the tap (`wsTap`), the
   // owner's `ofFeed` per page; the hub must take it (`onlyfans-feed-v1`). No request of ours is ever made for it.

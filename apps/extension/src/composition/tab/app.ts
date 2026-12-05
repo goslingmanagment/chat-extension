@@ -425,6 +425,7 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     ...(site.tones === undefined ? {} : { tones: site.tones }),
     ...(site.dockOnlyWhenBound === true ? { dockOnlyWhenBound: true as const } : {}),
     ...(site.registrationOf === undefined ? {} : { registrationOf: site.registrationOf }),
+    ...(site.registrationChanged === undefined ? {} : { registrationChanged: site.registrationChanged }),
     ...(site.fanPanelBesideHost === true ? { fanPanelBesideHost: true as const } : {}),
     aiPolicy,
     i18n,

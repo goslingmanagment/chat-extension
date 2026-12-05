@@ -636,7 +636,7 @@ function makeSee(parts: Parts): See<SeeSite> {
     },
     async leaveField() {
       notOnFansly('leaveField');
-      await $(site === 'telegram' ? '.messages-layout > .MiddleHeader > .Transition > .Transition_slide-active .fullName' : '[data-stand-conversation-header]').click();
+      await $(site === 'telegram' ? '.messages-layout > .MiddleHeader > .Transition > .Transition_slide-active .fullName' : '[data-stand-conversation-header] .conversation-header__text strong').click();
     },
     async openChat(fanId, newTab = false) {
       if (site === 'telegram') {

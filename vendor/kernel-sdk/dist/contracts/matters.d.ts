@@ -57,6 +57,15 @@ export declare function isMatterPersonStartKind(kind: string): kind is MatterPer
 export declare const REVERSAL_MATTER_KINDS: readonly ["chargeback.review"];
 export type ReversalMatterKind = (typeof REVERSAL_MATTER_KINDS)[number];
 export declare function isReversalMatterKind(kind: string): kind is ReversalMatterKind;
+/**
+ * «Регистрация» on OnlyFans (services/onlyfans-registration-watch.ts), the owner's, its pass their one writer: the
+ * known registration days do not grow with the account numbers (the estimate is off until they do: exact days only),
+ * or no new one arrived for three weeks (the newest accounts' estimate falls back to «not later than»). Apart from
+ * MATTER_SERVER_KINDS: «Состояние» closes every open matter of that list its own pass did not find.
+ */
+export declare const ONLYFANS_REGISTRATION_MATTER_KINDS: readonly ["registration.of_order", "registration.of_stale"];
+export type OnlyfansRegistrationMatterKind = (typeof ONLYFANS_REGISTRATION_MATTER_KINDS)[number];
+export declare function isOnlyfansRegistrationMatterKind(kind: string): kind is OnlyfansRegistrationMatterKind;
 export declare const MATTER_STATES: readonly ["open", "closed"];
 export declare const MATTER_CLOSED_HOWS: readonly ["resolved", "withdrawn", "cause_gone"];
 export declare const MATTER_SOURCE_NAMES: readonly ["server", "agent", "ledger", "contentops", "person"];
