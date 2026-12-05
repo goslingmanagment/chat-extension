@@ -1,13 +1,13 @@
 import { z } from "zod";
 /**
- * The team's sale facts for the agency ledger (ledger release 2,
- * docs/plans/2026-11-09-release-2.md in the ledger repo): every piece of the
- * team's work and every sale on the key's pages in a window, with the facts the
- * ledger's split rules read — who held the page, who sent the bought PPV, a tip
+ * The team's work and sale facts (`agentTeamSales`): every piece of the team's
+ * work and every sale on the key's pages in a window, with the facts whose a
+ * sale is computed from — who held the page, who sent the bought PPV, a tip
  * under a post or to a Campaign, who wrote to the fan last, and the owner's
- * decision of the sale (`marks`, the chatters' own of Hub's old shift report, is
- * always empty now). Facts only: whose a sale is, and what anyone is paid, is
- * the ledger's (owner, 2026-11-08). Needs `read:team` and `read:money`.
+ * decision of the sale (`marks`, the chatters' own of Hub's old shift report,
+ * is always empty now and kept for backwards compatibility). Hub computes whose
+ * a sale is in `sale_homes` and serves it on `GET /api/v1/agent/sale-homes/feed`;
+ * what anyone is paid stays the ledger's. Needs `read:team` and `read:money`.
  */
 /** The longest window of one read, days. */
 export declare const AGENT_TEAM_SALES_MAX_DAYS = 31;
@@ -28,6 +28,8 @@ declare const agentTeamWorkSchema: z.ZodObject<{
         team_lead: "team_lead";
         chatter: "chatter";
     }>;
+    personCode: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    reportDate: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     kind: z.ZodEnum<{
         shift: "shift";
         visit: "visit";
@@ -92,9 +94,9 @@ declare const agentTeamSaleSchema: z.ZodObject<{
     }, z.core.$strip>>>;
     decision: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         kind: z.ZodEnum<{
-            split: "split";
             pot: "pot";
             nobody: "nobody";
+            split: "split";
         }>;
         pot: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>>;
@@ -114,6 +116,8 @@ export declare const agentTeamSalesResponseSchema: z.ZodObject<{
             team_lead: "team_lead";
             chatter: "chatter";
         }>;
+        personCode: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        reportDate: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         kind: z.ZodEnum<{
             shift: "shift";
             visit: "visit";
@@ -178,9 +182,9 @@ export declare const agentTeamSalesResponseSchema: z.ZodObject<{
         }, z.core.$strip>>>;
         decision: z.ZodDefault<z.ZodNullable<z.ZodObject<{
             kind: z.ZodEnum<{
-                split: "split";
                 pot: "pot";
                 nobody: "nobody";
+                split: "split";
             }>;
             pot: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>>;
@@ -253,6 +257,8 @@ export declare const agentTeamRouteSchemas: {
                         team_lead: "team_lead";
                         chatter: "chatter";
                     }>;
+                    personCode: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    reportDate: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     kind: z.ZodEnum<{
                         shift: "shift";
                         visit: "visit";
@@ -317,9 +323,9 @@ export declare const agentTeamRouteSchemas: {
                     }, z.core.$strip>>>;
                     decision: z.ZodDefault<z.ZodNullable<z.ZodObject<{
                         kind: z.ZodEnum<{
-                            split: "split";
                             pot: "pot";
                             nobody: "nobody";
+                            split: "split";
                         }>;
                         pot: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>>>;

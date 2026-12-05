@@ -32,7 +32,17 @@ export function parsePeriod(value) {
     }
     throw new Error(`Unsupported period "${value}". Valid options: ${PERIOD_OPTIONS.join(", ")}.`);
 }
-function getDateParts(date, timeZone) {
+// Building an Intl formatter costs 10–30 µs, formatting with a built one ~1 µs:
+// one formatter per zone. A caller may pass a client-supplied (validated) zone,
+// so the cache is capped. An invalid zone throws from the constructor before
+// anything is stored, exactly as without the cache.
+const DATE_PARTS_FORMATTERS = new Map();
+const DATE_PARTS_FORMATTERS_CAP = 64;
+function datePartsFormatter(timeZone) {
+    const cached = DATE_PARTS_FORMATTERS.get(timeZone);
+    if (cached !== undefined) {
+        return cached;
+    }
     const formatter = new Intl.DateTimeFormat("en-CA", {
         timeZone,
         year: "numeric",
@@ -43,6 +53,14 @@ function getDateParts(date, timeZone) {
         second: "2-digit",
         hour12: false,
     });
+    if (DATE_PARTS_FORMATTERS.size >= DATE_PARTS_FORMATTERS_CAP) {
+        DATE_PARTS_FORMATTERS.clear();
+    }
+    DATE_PARTS_FORMATTERS.set(timeZone, formatter);
+    return formatter;
+}
+function getDateParts(date, timeZone) {
+    const formatter = datePartsFormatter(timeZone);
     const parts = formatter.formatToParts(date);
     const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
     return {
@@ -84,6 +102,16 @@ export function toBusinessDate(date, timeZone = MOSCOW_TIME_ZONE) {
     const month = String(parts.month).padStart(2, "0");
     const day = String(parts.day).padStart(2, "0");
     return `${parts.year}-${month}-${day}`;
+}
+/** Moscow keeps UTC+3 all year: no clock change since 2014-10-26, and Hub holds no data older than that. */
+export const MOSCOW_UTC_OFFSET_MS = 3 * 3_600_000;
+/**
+ * The agency's day of an instant (epoch ms): the Moscow `YYYY-MM-DD`, without a formatter. The one home of this
+ * arithmetic: look's `moscowDayOf`, the shifts' `moscowDayOf` (chatter-shifts.ts) and the rules call it. An invalid
+ * instant throws `RangeError`, as the Intl form does.
+ */
+export function moscowDayOfMs(at) {
+    return new Date(at + MOSCOW_UTC_OFFSET_MS).toISOString().slice(0, 10);
 }
 function readBusinessDate(value) {
     if (!BUSINESS_DATE_PATTERN.test(value)) {

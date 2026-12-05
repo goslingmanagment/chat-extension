@@ -91,6 +91,12 @@ export declare const chatterStatsRouteSchemas: {
                     }, import("zod/v4/core").$strip>>;
                     pages: import("zod").ZodArray<import("zod").ZodString>;
                     salesNetMills: import("zod").ZodNumber;
+                    byKind: import("zod").ZodObject<{
+                        ppv: import("zod").ZodNumber;
+                        tip: import("zod").ZodNumber;
+                        subscription: import("zod").ZodNumber;
+                        post: import("zod").ZodNumber;
+                    }, import("zod/v4/core").$strip>;
                     overlapNetMills: import("zod").ZodNumber;
                     together: import("zod").ZodArray<import("zod").ZodString>;
                     messages: import("zod").ZodNumber;
@@ -306,6 +312,12 @@ export declare const chatterStatsRouteSchemas: {
                         }, import("zod/v4/core").$strip>>;
                         pages: import("zod").ZodArray<import("zod").ZodString>;
                         salesNetMills: import("zod").ZodNumber;
+                        byKind: import("zod").ZodObject<{
+                            ppv: import("zod").ZodNumber;
+                            tip: import("zod").ZodNumber;
+                            subscription: import("zod").ZodNumber;
+                            post: import("zod").ZodNumber;
+                        }, import("zod/v4/core").$strip>;
                         overlapNetMills: import("zod").ZodNumber;
                         together: import("zod").ZodArray<import("zod").ZodString>;
                         messages: import("zod").ZodNumber;
@@ -569,11 +581,11 @@ export declare const chatterStatsRouteSchemas: {
                         netMills: import("zod").ZodNumber;
                         visitBy: import("zod").ZodNullable<import("zod").ZodString>;
                         home: import("zod").ZodOptional<import("zod").ZodEnum<{
-                            person: "person";
                             pot: "pot";
                             nobody: "nobody";
                             waiting: "waiting";
                             decide: "decide";
+                            person: "person";
                             visit: "visit";
                         }>>;
                     }, import("zod/v4/core").$strip>>;

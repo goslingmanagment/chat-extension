@@ -2,10 +2,10 @@ import type { MountSurfaceKind } from '@cg/contracts/vm';
 import { createPageContext } from '@cg/core/application/boards';
 import { createRegistration } from '@cg/core/application/hosts/fansly/registration';
 import { admittedOn } from '@cg/core/domain/features';
-import { REGISTRATION_TEXTS, REGISTRATION_I18N } from '@cg/core/domain/hosts/fansly/i18n';
+import { REGISTRATION_TEXTS, REGISTRATION_FORMAT } from '@cg/core/domain/hosts/fansly/i18n';
 import type { FanslyPort } from '@cg/host-fansly/isolated';
 import { mountKitSurface, type KitMount } from '@cg/ui/kit';
-import { registrationSurface } from '@cg/ui/hosts/fansly/registration';
+import { registrationSurface } from '@cg/ui/registration';
 import type { SiteAppEnv } from '../../adapter';
 import { HEADER_ITEMS } from './header-items';
 import { fanslyRequest } from './requests';
@@ -40,7 +40,7 @@ export function startFanslyRegistration(env: SiteAppEnv<FanslyPort>): () => void
     if (env.life.aborted) return;
     if (allowed() && slot === null) {
       slot = host.header.mount(HEADER_ITEMS.registration.order, HEADER_ITEMS.registration.fit);
-      mount = mountKitSurface('header-slot' as MountSurfaceKind, slot.root, env.deps, registrationSurface(client, REGISTRATION_TEXTS, REGISTRATION_I18N), { report: env.report });
+      mount = mountKitSurface('header-slot' as MountSurfaceKind, slot.root, env.deps, registrationSurface(client, REGISTRATION_TEXTS, REGISTRATION_FORMAT, 'row'), { report: env.report });
     } else if (!allowed() && slot !== null) {
       mount?.unmount(); mount = null; slot.remove(); slot = null;
     }

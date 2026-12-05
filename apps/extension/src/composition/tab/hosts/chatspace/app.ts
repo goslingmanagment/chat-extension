@@ -25,7 +25,9 @@ import type { ChatSpaceHostPort, ChatSpaceLiveConfig } from '@cg/host-chatspace/
 import { CHATSPACE_UI } from '@cg/host-chatspace/isolated/profile';
 import { ONLYFANS_SALE_LOOK, findTransactionRow, transactionsWindow } from '@cg/host-chatspace/isolated/transactions-finder';
 import { startChatSpaceFeedPoll } from '@cg/core/application/hosts/chatspace/feed-poll';
+import { registrationRow } from '@cg/core/domain/hosts/chatspace/i18n/registration';
 
+import type { AccountRegistration } from '@cg/contracts/registration';
 import type { MountSurfaceKind } from '@cg/contracts/vm';
 
 import type * as ChatLengthChunk from '../../../../../lazy/chatspace/chat-length';
@@ -58,6 +60,36 @@ export function liveConfigOf(bootstrap: Bootstrap | null, fuse: SendFuseState | 
     ...(fuse === null || (fuse.fuse === null && fuse.resetAt === null) ? {} : { fuse }),
   };
 }
+
+/**
+ * 2026-12-05 (hub #1562; the owner: «Регистрация» as on Fansly, and its row in the fan panel at once): the open chat's
+ * registration as the chat-length chunk's one read of the chat answered it, for the shared fan panel. One per tab: the
+ * application starts once per document; the chunk fills it and empties it when it stops.
+ */
+function fanRegistrations(): {
+  set(next: { readonly fanId: string; readonly registration: AccountRegistration } | null): void;
+  of(fanId: string): AccountRegistration | null;
+  subscribe(listener: () => void): () => void;
+} {
+  let current: { readonly fanId: string; readonly registration: AccountRegistration } | null = null;
+  const listeners = new Set<() => void>();
+  return {
+    set(next) {
+      if (current === next || (current !== null && next !== null && current.fanId === next.fanId && current.registration === next.registration)) return;
+      current = next;
+      for (const listener of [...listeners]) listener();
+    },
+    of: (fanId) => (current !== null && current.fanId === fanId ? current.registration : null),
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+
+const FAN_REGISTRATIONS = fanRegistrations();
 
 /**
  * ChatSpace's own surfaces (2026-10-28): «Заметки», and since 2026-11-11 the chat's length after it in the chat header
@@ -100,7 +132,7 @@ export function startChatSpaceSurfaces(env: SiteAppEnv<ChatSpaceHostPort>): () =
       },
     );
     chatLength ??= env.lazy<typeof ChatLengthChunk>('chat-length').then(
-      (chunk) => (env.life.aborted ? null : chunk.startChatSpaceChatLength(env)),
+      (chunk) => (env.life.aborted ? null : chunk.startChatSpaceChatLength(env, FAN_REGISTRATIONS)),
       () => {
         chatLength = null;
         env.report({ kind: 'render', surface: 'header-slot' as MountSurfaceKind, code: 'CG-UI-FAILED', name: 'ChatLengthChunk' });
@@ -148,6 +180,13 @@ export const CHATSPACE_APP: HostAppAdapter<ChatSpaceHostPort, ChatSpaceLiveConfi
   // ChatSpace 0.195 shows its own fan panel next to the chat (spend, subscription, scores, lists, profile): ours shows
   // only what it lacks (decision X47).
   fanPanelBesideHost: true,
+  // 2026-12-05 (hub #1562): the fan's OnlyFans registration day, from the open chat's read (the chat-length chunk), at
+  // once in the panel: «14.03.2023 · 3 года», «≈ март 2017 · 9 лет». None known: no row.
+  registrationOf: (fanId, i18n, now) => {
+    const registration = FAN_REGISTRATIONS.of(fanId);
+    return registration === null ? undefined : registrationRow(registration, i18n.language, now);
+  },
+  registrationChanged: (listener) => FAN_REGISTRATIONS.subscribe(listener),
   start: (env) => startChatSpaceSurfaces(env),
   // «Show on the site» (hub package R): the sale's row in ChatSpace's transactions window (host-chatspace
   // isolated/transactions-finder.ts, built from the documents: ChatSpace live is closed to agents).

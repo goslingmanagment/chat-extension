@@ -8,11 +8,13 @@ import { ofapiReadCollectionsRouteSchemas } from "./routes-ofapi-read-collection
 import { ofapiExportRouteSchemas } from "./routes-ofapi-exports";
 import { ofapiCollectionRouteSchemas } from "./routes-ofapi-collection";
 import { ofLinksRouteSchemas } from "./routes-of-links";
+import { ofLinkFansRouteSchemas } from "./routes-of-link-fans";
 import { pageBrowserRouteSchemas } from "./routes-page-browser";
 import { publicationRouteSchemas } from "./routes-publications";
 import { agentPublicationTargetsResponseSchema, personPublicationApproveResponseSchema, personPublicationDetailSchema, personPublicationListResponseSchema, personPublicationSettingsListResponseSchema, personPublicationWithdrawResponseSchema, publicationApproveBodySchema, publicationListQuerySchema, publicationQueueListResponseSchema, publicationQueueRefreshResponseSchema, publicationResolveBodySchema, publicationResolveResponseSchema, publicationSchema, publicationSettingsSchema, publicationSettingsUpdateBodySchema, } from "./publications";
 import { mediaLookRouteSchemas } from "./routes-media-looks";
 import { agentDoorRouteSchemas } from "./agent-doors";
+import { ownerAgentRouteSchemas } from "./owner-agent";
 import { agentTeamRouteSchemas } from "./agent-team";
 import { fanQueueRouteSchemas } from "./routes-fan-queues";
 import { outreachRouteSchemas } from "./routes-outreach";
@@ -28,6 +30,7 @@ import { matterRouteSchemas } from "./routes-matters";
 import { agentReportRouteSchemas } from "./routes-agent-reports";
 import { accountPayRouteSchemas } from "./routes-account-pay";
 import { customOrderRouteSchemas } from "./routes-custom-orders";
+import { customCandidateRouteSchemas } from "./routes-custom-candidates";
 import { agentCustomOrderResponseSchema, agentCustomOrdersResponseSchema, customOrderCodeSchema } from "./custom-orders";
 import { accountReportsRouteSchemas } from "./routes-account-reports";
 import { peopleRouteSchemas } from "./routes-people";
@@ -37,11 +40,14 @@ import { teamQuestionRouteSchemas } from "./routes-team-questions";
 import { learnRouteSchemas } from "./routes-learn";
 import { fanRouteSchemas } from "./routes-fans";
 import { shiftHandinRouteSchemas } from "./routes-shift-handins";
+import { saleArbiterRouteSchemas } from "./routes-sale-arbiter";
 import { saleClaimRouteSchemas } from "./routes-sale-claims";
 import { saleChainRouteSchemas } from "./routes-sale-chain";
 import { shiftReportNoteRouteSchemas } from "./routes-shift-report-notes";
 import { erasureRouteSchemas } from "./routes-erasures";
 import { saleDecisionRouteSchemas } from "./routes-sale-decisions";
+import { saleHomesRouteSchemas } from "./routes-sale-homes";
+import { potsRouteSchemas } from "./routes-pots";
 // One sign-in across the names Hub serves: the one-time code between names (ecosystem plan §3.2).
 import { signinRouteSchemas } from "./routes-signin";
 // Система → «Состояние»: every routine and copy, from the owner's place (ecosystem plan, package P).
@@ -472,10 +478,6 @@ export const pageRevenueQuerySchema = z.union([
     standardRevenueQuerySchema,
     customPageRevenueQuerySchema,
 ]);
-export const transactionListQuerySchema = paginationQuerySchema.extend({
-    type: transactionTypeEnum.optional(),
-    state: transactionStateEnum.optional(),
-});
 export const fanListQuerySchema = paginationQuerySchema.extend({
     query: z.string().min(1).optional(),
 });
@@ -625,12 +627,6 @@ export const pageConversationPreviewParamsSchema = pageParamsSchema.extend({
 });
 export const pageConversationPreviewQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(25).default(10),
-});
-export const pageConversationMessagesParamsSchema = pageParamsSchema.extend({
-    conversationId: z.string().min(1),
-});
-export const pageConversationMessagesQuerySchema = z.object({
-    limit: z.coerce.number().int().min(1).default(25),
 });
 // ── Voice notes (Task 6) ──────────────────────────────────────────────────────
 // Three page-scoped routes on the chatter lane. The status/create views share
@@ -815,13 +811,6 @@ export const overviewRevenueResponseSchema = revenueWindowSchema.extend({
     models: z.array(modelRevenueItemSchema),
     pages: z.array(pageRevenueItemSchema),
 });
-export const overviewGrowthResponseSchema = z.object({
-    pages: z.array(z.object({
-        pageId: intId,
-        newFollowers: z.number().int(),
-        newSubscribers: z.number().int(),
-    })),
-});
 export const modelRevenueResponseSchema = revenueWindowSchema.extend({
     model: modelListItemSchema,
     pages: z.array(pageRevenueItemSchema),
@@ -834,34 +823,6 @@ export const transactionFanSchema = z.object({
     username: z.string().nullable(),
     displayName: z.string().nullable(),
 }).nullable();
-const pageTransactionFanSchema = z.object({
-    platformUserId: z.string(),
-    pageAlias: z.string().nullable(),
-    username: z.string().nullable(),
-    displayName: z.string().nullable(),
-}).nullable();
-export const transactionItemSchema = z.object({
-    transactionId: z.string(),
-    rawType: z.union([z.number().int(), z.string()]),
-    canonicalType: transactionTypeEnum,
-    transactionState: transactionStateEnum,
-    amountMills: mills,
-    destinationAmountMills: mills,
-    netAmountMills: mills,
-    walletId: z.string().nullable(),
-    correlationId: z.string().nullable(),
-    correlationAccountId: z.string().nullable(),
-    occurredAt: isoTimestamp,
-    sourceUpdatedAt: isoTimestamp.nullable(),
-    fan: pageTransactionFanSchema,
-});
-export const transactionListResponseSchema = z.object({
-    page: assignedPageSchema,
-    items: z.array(transactionItemSchema),
-    limit: z.number().int(),
-    offset: z.number().int(),
-    total: z.number().int(),
-});
 export const subscriberItemSchema = z.object({
     platformSubscriptionId: z.string(),
     platformUserId: z.string(),
@@ -876,21 +837,12 @@ export const subscriberItemSchema = z.object({
     totalSpentCents: z.number().int(),
     lastTransactionAt: isoTimestamp.nullable(),
 });
-export const subscriberDailyItemSchema = z.object({
-    businessDate: businessDate,
-    newSubscribers: z.number().int(),
-    activeSubscribers: z.number().int(),
-});
 export const subscriberListResponseSchema = z.object({
     page: assignedPageSchema,
     items: z.array(subscriberItemSchema),
     limit: z.number().int(),
     offset: z.number().int(),
     total: z.number().int(),
-});
-export const subscriberDailyResponseSchema = z.object({
-    page: assignedPageSchema,
-    items: z.array(subscriberDailyItemSchema),
 });
 export const followerItemSchema = z.object({
     platformUserId: z.string(),
@@ -920,41 +872,9 @@ export const followerItemSchema = z.object({
         observedAt: isoTimestamp.nullable(),
     }),
 });
-export const followerDailyItemSchema = z.object({
-    businessDate: businessDate,
-    newFollowers: z.number().int(),
-    knownTotalFollowers: z.number().int().nullable(),
-});
 export const followerListResponseSchema = z.object({
     page: assignedPageSchema,
     items: z.array(followerItemSchema),
-    limit: z.number().int(),
-    offset: z.number().int(),
-    total: z.number().int(),
-});
-export const followerDailyResponseSchema = z.object({
-    page: assignedPageSchema,
-    items: z.array(followerDailyItemSchema),
-});
-export const fanListItemSchema = z.object({
-    platformUserId: z.string(),
-    pageAlias: z.string().nullable(),
-    username: z.string().nullable(),
-    displayName: z.string().nullable(),
-    totalCreatorNetMills: mills,
-    currency: z.literal("USD"),
-    isFollower: z.boolean(),
-    followerSince: isoTimestamp.nullable(),
-    isSubscriber: z.boolean(),
-    subscriberSince: isoTimestamp.nullable(),
-    subscriptionExpiresAt: isoTimestamp.nullable(),
-    autoRenew: z.boolean().nullable(),
-    autoRenewOffDetectedAt: isoTimestamp.nullable(),
-    lastTransactionAt: isoTimestamp.nullable(),
-});
-export const fanListResponseSchema = z.object({
-    page: assignedPageSchema,
-    items: z.array(fanListItemSchema),
     limit: z.number().int(),
     offset: z.number().int(),
     total: z.number().int(),
@@ -1362,21 +1282,6 @@ export const pageConversationPreviewResponseSchema = z.object({
     messageSyncUx: syncUxSummarySchema,
     messages: z.array(pageConversationPreviewMessageSchema),
 });
-export const pageConversationMessageItemSchema = z.object({
-    messageId: z.string(),
-    senderRole: z.enum(["fan", "model", "system", "unknown"]),
-    content: z.string(),
-    createdAt: isoTimestamp,
-    tipAmountCents: z.number().int(),
-    source: conversationMessageSourceSchema.optional(),
-    apiUnavailable: conversationMessageApiUnavailableSchema.optional(),
-});
-export const pageConversationMessagesResponseSchema = z.object({
-    page: assignedPageSchema,
-    conversationId: z.string(),
-    conversation: pageConversationStateSchema,
-    messages: z.array(pageConversationMessageItemSchema),
-});
 const fanProfileSourceEnum = z.enum(["chatmuse"]);
 export const fanProfileDocumentSchema = z.object({
     version: z.number().int().positive(),
@@ -1605,12 +1510,6 @@ export const fanNoteResponseSchema = z.object({
     authorUserId: intId,
     body: z.string(),
     createdAt: isoTimestamp,
-});
-export const setFanFlagsBodySchema = z.object({
-    flags: z.array(fanFlagEnum),
-});
-export const fanFlagsResponseSchema = z.object({
-    flags: z.array(fanFlagSchema),
 });
 // Client-capture lane. The desktop uploads spool-backed batches of
 // device-held facts; each event becomes one observation (source
@@ -2779,30 +2678,6 @@ const extendedSyncStreamEnum = z.enum([
     // WP-F4.
     "media_stats",
 ]);
-export const syncRequestsQuerySchema = z.object({
-    since: z.string().optional(),
-    limit: z.coerce.number().int().min(1).default(100),
-});
-export const syncRequestItemSchema = z.object({
-    timestamp: isoTimestamp,
-    pageLabel: z.string(),
-    platform: platformEnum,
-    stream: extendedSyncStreamEnum,
-    operation: z.string(),
-    endpoint: z.string(),
-    method: z.string(),
-    attemptNumber: z.number().int(),
-    status: z.enum(["started", "success", "retry", "failed"]),
-    httpStatusCode: z.number().int().nullable(),
-    durationMs: z.number().int().nullable(),
-    rateLimitWaitMs: z.number().int().nullable(),
-    groupId: z.string().nullable(),
-    partnerUsername: z.string().nullable(),
-    returnedItems: z.number().int().nullable(),
-    syncDone: z.boolean().nullable(),
-    proxyGapMs: z.number().int().nullable(),
-});
-export const syncRequestsResponseSchema = z.array(syncRequestItemSchema);
 const syncBlockKeyEnum = z.enum([
     "connection",
     "financials",
@@ -3002,20 +2877,6 @@ export const pageSyncBlocksResponseSchema = z.object({
     generatedAt: isoTimestamp,
     page: syncBlocksPageSchema,
 });
-export const pageMessagesBlockResponseSchema = z.object({
-    generatedAt: isoTimestamp,
-    page: z.object({
-        pageId: z.number().int(),
-        pageLabel: z.string(),
-        platform: platformEnum,
-        modelSlug: z.string(),
-        modelName: z.string(),
-        username: z.string().nullable(),
-        displayName: z.string().nullable(),
-        diagnosis: syncDiagnosisSchema.nullable(),
-    }),
-    block: syncBlockStatusSchema,
-});
 export const adminSyncBlockBodySchema = z.object({
     pageLabel: z.string().min(1),
     block: syncBlockKeyEnum,
@@ -3100,15 +2961,6 @@ export const syncTriggerResponseSchema = z.object({
     accepted: z.literal(true),
     pageLabel: z.string(),
     scope: syncTriggerScopeEnum,
-});
-export const syncTriggerAllResponseSchema = z.object({
-    accepted: z.literal(true),
-    pagesQueued: z.number().int(),
-});
-export const syncRunsQuerySchema = z.object({
-    pageLabel: z.string().min(1).optional(),
-    limit: z.coerce.number().int().min(1).max(200).default(20),
-    since: z.string().optional(),
 });
 export const adminLogsQuerySchema = z.object({
     severity: z.string().min(1).optional(),
@@ -4392,6 +4244,9 @@ export const ofapiDmColdArchiveStatusResponseSchema = z.object({
 //   device-token   device-token bearer only (current-device self-service)
 //   agentKey       Agent Read Plane machine key only — there is no human behind
 //                  this principal (agent-read slice 0b; no route declares it yet)
+//   ownerAgentKey  the owner's agent door's `act:owner` key only (payouts plan
+//                  2026-11-24, §1.8): no other principal is admitted, and the
+//                  key is admitted by no other kind
 //   any            any authenticated principal that predates the agent plane;
 //                  finer scoping stays in the service. NOT a wildcard: an agent
 //                  key is refused here exactly as it is on every kind but agentKey
@@ -4402,7 +4257,7 @@ export const ofapiDmColdArchiveStatusResponseSchema = z.object({
 // admits an agent: it names human roles.
 export const routeAuthPolicySchema = z
     .object({
-    kind: z.enum(["public", "hmac", "monitoring", "session", "any-session", "owner-session", "apiKey", "device-token", "agentKey", "any"]),
+    kind: z.enum(["public", "hmac", "monitoring", "session", "any-session", "owner-session", "apiKey", "device-token", "agentKey", "ownerAgentKey", "any"]),
     roles: z.array(userRoleEnum).nonempty().optional(),
     scope: z.enum(["page", "none"]).optional(),
 })
@@ -4432,6 +4287,9 @@ export function routeSecurityFromAuth(auth) {
         // which is precisely what the middleware refuses.
         case "agentKey":
             return [{ agentKeyAuth: [] }];
+        // The owner's agent door: its own scheme, for the same reason — no other bearer reaches it, and it reaches nothing else.
+        case "ownerAgentKey":
+            return [{ ownerAgentKeyAuth: [] }];
         case "any":
             return [{ cookieAuth: [] }, { bearerAuth: [] }];
         default:
@@ -4644,38 +4502,6 @@ function insightsDerived(value) {
         basis: z.string(),
     });
 }
-const insightsTrafficRowSchema = z.object({
-    subjectKind: z.string(),
-    subjectRef: z.string(),
-    periodMs: z.number().int(),
-    bucketStart: isoTimestamp,
-    /** RAW, as text — the integer the platform sent. */
-    sourceCode: z.string(),
-    /** THIS BUILD'S reading of the code. `unknown:<code>` when it has none. */
-    sourceLabel: z.string(),
-    mappingVersion: z.number().int(),
-    /** `type - (type % 10)` as text for a profile row; null for a media row,
-     *  whose 0/1 codes are not a family/member structure at all. */
-    family: z.string().nullable(),
-    familyLabel: z.string().nullable(),
-    /** Member 1 is the creator widget's visit counter; every other member is the
-     *  dwell-bearing series. Null for media rows, for the same reason. */
-    measure: z.enum(["visits", "dwell"]).nullable(),
-    /** Metrics: NULL means the platform did not serve it. Never 0. */
-    views: z.number().int().nullable(),
-    previewViews: z.number().int().nullable(),
-    uniqueViewers: z.number().int().nullable(),
-    previewUniqueViewers: z.number().int().nullable(),
-    videoViews: z.number().int().nullable(),
-    previewVideoViews: z.number().int().nullable(),
-    interactionTimeMs: z.number().int().nullable(),
-    previewInteractionTimeMs: z.number().int().nullable(),
-    /** A SUM over views on the wire; divided at read time or not at all. */
-    videoPercentWatchedSum: z.string().nullable(),
-    previewVideoPercentWatchedSum: z.string().nullable(),
-    revisionCount: z.number().int(),
-    lastObservedAt: isoTimestamp,
-});
 /** Fansly's 2026-10 statistics (`/creator/stats/*`, 0292): one page's
  *  account plane over the last `days` UTC days ending on `to` (default:
  *  today). The window's totals are Fansly's own, from the summary of exactly
@@ -5069,86 +4895,6 @@ export const creatorStatsAudienceResponseSchema = z.object({
         })),
     }).nullable(),
     mediaShown: z.array(z.object({ hour: isoTimestamp, source: z.number().int(), mediaShown: creatorStatsCount })),
-});
-const insightsMediaRowSchema = z.object({
-    mediaOfferRef: z.string(),
-    mediaRef: z.string().nullable(),
-    bundleRefs: z.array(z.string()),
-    mediaType: z.number().int().nullable(),
-    mimeType: z.string().nullable(),
-    width: z.number().int().nullable(),
-    height: z.number().int().nullable(),
-    durationMs: z.number().int().nullable(),
-    priceMills: mills.nullable(),
-    likeCount: z.number().int().nullable(),
-    sales: insightsMediaSalesSchema,
-    createdAtPlatform: isoTimestamp.nullable(),
-    deletedAtPlatform: isoTimestamp.nullable(),
-    firstObservedAt: isoTimestamp,
-    lastObservedAt: isoTimestamp,
-    /** Raw rows, one per bucket AND source code, under the response-wide
-     *  `bucketLimit` — a page of rows, not a window. */
-    buckets: z.array(insightsTrafficRowSchema),
-    /** The media's views over the WHOLE window, summed across buckets and
-     *  source codes; never cut by a budget. Null when no row carried it. */
-    windowViews: z.number().int().nullable(),
-    windowPreviewViews: z.number().int().nullable(),
-    /** One point per bucket (source codes summed), newest-first budget shared
-     *  with the other media; `dailyTruncated` says when it ran out. */
-    daily: z.array(z.object({
-        bucketStart: isoTimestamp,
-        views: z.number().int().nullable(),
-        previewViews: z.number().int().nullable(),
-    })),
-});
-const insightsTopMediaRowSchema = z.object({
-    plane: z.string(),
-    rank: z.number().int(),
-    mediaOfferRef: z.string(),
-    bundleRef: z.string().nullable(),
-    periodMs: z.number().int(),
-    requestedStart: isoTimestamp,
-    requestedEnd: isoTimestamp,
-    views: z.number().int().nullable(),
-    previewViews: z.number().int().nullable(),
-    interactionTimeMs: z.number().int().nullable(),
-    previewInteractionTimeMs: z.number().int().nullable(),
-    observedAt: isoTimestamp,
-});
-export const statsMediaQuerySchema = z.object({
-    from: insightsInstant,
-    to: insightsInstant,
-    periodMs: z.coerce.number().int().min(1).default(86_400_000),
-    mediaOfferRef: z.string().max(64).optional(),
-    limit: insightsLimitSchema.default(50),
-    /** Total bucket rows across the whole response, not per media. */
-    bucketLimit: insightsLimitSchema.default(200),
-    cursor: insightsCursorSchema.optional(),
-});
-export const statsMediaResponseSchema = z.object({
-    page: insightsPageSchema,
-    window: z.object({
-        from: isoTimestamp,
-        to: isoTimestamp,
-        periodMs: z.number().int(),
-    }),
-    media: z.array(insightsMediaRowSchema),
-    /** `stats_top_media` for the freshest window the page holds. Window identity
-     *  is part of a row: rank 2 of one window is not rank 2 of the next. */
-    top: z.array(insightsTopMediaRowSchema),
-    /** [E5]: the per-media statistics route serves SEVEN stat keys and no video
-     *  fields at all, even for a video asset. Watch metrics are therefore not
-     *  claimable per media — stated here so a caller cannot read their absence as
-     *  zero watch time. The account-level media datapoints DO carry them, and
-     *  those rows arrive under `subjectKind: "account_media"`. */
-    watchMetrics: z.object({
-        perMediaAvailable: z.literal(false),
-        reason: z.literal("not_served_per_media_e5"),
-    }),
-    coverage: z.array(insightsCoverageRowSchema),
-    bucketsTruncated: z.boolean(),
-    dailyTruncated: z.boolean(),
-    nextCursor: z.string().nullable(),
 });
 export const statsTagsQuerySchema = z.object({
     from: insightsInstant,
@@ -5586,6 +5332,7 @@ const baseRouteSchemas = {
     ...ofapiMediaRouteSchemas,
     ...ofapiCollectionRouteSchemas,
     ...ofLinksRouteSchemas,
+    ...ofLinkFansRouteSchemas,
     ...pageBrowserRouteSchemas,
     ...publicationRouteSchemas,
     ...mediaLookRouteSchemas,
@@ -6236,17 +5983,6 @@ const baseRouteSchemas = {
             403: errorResponseSchema,
         },
     },
-    overviewGrowth: {
-        auth: { kind: "session" },
-        tags: ["dashboard"],
-        summary: "Get period-aware follower and subscriber growth",
-        querystring: revenueQuerySchema,
-        response: {
-            200: overviewGrowthResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-        },
-    },
     pageRevenue: {
         auth: { kind: "session", scope: "page" },
         tags: ["revenue"],
@@ -6255,19 +5991,6 @@ const baseRouteSchemas = {
         querystring: pageRevenueQuerySchema,
         response: {
             200: pageRevenueResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-        },
-    },
-    pageTransactions: {
-        auth: { kind: "session", scope: "page" },
-        tags: ["transactions"],
-        summary: "List transactions for one page",
-        params: pageParamsSchema,
-        querystring: transactionListQuerySchema,
-        response: {
-            200: transactionListResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
             404: errorResponseSchema,
@@ -6286,19 +6009,6 @@ const baseRouteSchemas = {
             404: errorResponseSchema,
         },
     },
-    pageSubscribersDaily: {
-        auth: { kind: "any", scope: "page" },
-        tags: ["subscribers"],
-        summary: "List daily subscriber rollups for one page",
-        params: pageParamsSchema,
-        querystring: revenueQuerySchema,
-        response: {
-            200: subscriberDailyResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-        },
-    },
     pageFollowers: {
         auth: { kind: "any", scope: "page" },
         tags: ["followers"],
@@ -6307,32 +6017,6 @@ const baseRouteSchemas = {
         querystring: followerListQuerySchema,
         response: {
             200: followerListResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-        },
-    },
-    pageFollowersDaily: {
-        auth: { kind: "any", scope: "page" },
-        tags: ["followers"],
-        summary: "List daily follower rollups for one page",
-        params: pageParamsSchema,
-        querystring: revenueQuerySchema,
-        response: {
-            200: followerDailyResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-        },
-    },
-    pageFans: {
-        auth: { kind: "any", scope: "page" },
-        tags: ["fans"],
-        summary: "List fans for one page",
-        params: pageParamsSchema,
-        querystring: fanListQuerySchema,
-        response: {
-            200: fanListResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
             404: errorResponseSchema,
@@ -6546,20 +6230,6 @@ const baseRouteSchemas = {
             404: errorResponseSchema,
         },
     },
-    pageConversationMessages: {
-        auth: { kind: "session", scope: "page" },
-        tags: ["conversations"],
-        summary: "Return cached DM messages for one conversation",
-        params: pageConversationMessagesParamsSchema,
-        querystring: pageConversationMessagesQuerySchema,
-        response: {
-            200: pageConversationMessagesResponseSchema,
-            400: errorResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-        },
-    },
     // --- Phase 4: Dashboard routes ---
     overview: {
         auth: { kind: "session" },
@@ -6567,18 +6237,6 @@ const baseRouteSchemas = {
         summary: "Get agency overview dashboard data",
         response: {
             200: overviewResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-        },
-    },
-    syncRequests: {
-        auth: { kind: "session" },
-        tags: ["dashboard"],
-        summary: "Get recent visible sync worker HTTP requests",
-        querystring: syncRequestsQuerySchema,
-        response: {
-            200: syncRequestsResponseSchema,
-            400: errorResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
         },
@@ -6600,18 +6258,6 @@ const baseRouteSchemas = {
         params: pageSyncBlocksParamsSchema,
         response: {
             200: pageSyncBlocksResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-        },
-    },
-    pageMessagesBlock: {
-        auth: { kind: "any", scope: "page" },
-        tags: ["dashboard"],
-        summary: "Get the combined Messages sync block for one visible page",
-        params: pageSyncBlocksParamsSchema,
-        response: {
-            200: pageMessagesBlockResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
             404: errorResponseSchema,
@@ -6699,19 +6345,6 @@ const baseRouteSchemas = {
         body: createFanNoteBodySchema,
         response: {
             200: fanNoteResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-        },
-    },
-    setFanFlags: {
-        auth: { kind: "owner-session" },
-        tags: ["fans"],
-        summary: "Set flags on a fan",
-        params: fanLookupParamsSchema,
-        body: setFanFlagsBodySchema,
-        response: {
-            200: fanFlagsResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
             404: errorResponseSchema,
@@ -7238,21 +6871,6 @@ const baseRouteSchemas = {
             403: errorResponseSchema,
         },
     },
-    archiveConversationMessages: {
-        auth: { kind: "session" },
-        tags: ["archive"],
-        summary: "List archived messages for one conversation (paged, before-cursor)",
-        params: z.object({ ref: z.string().min(1).max(200) }),
-        querystring: z.object({
-            before: z.coerce.number().int().positive().optional(),
-            limit: z.coerce.number().int().min(1).max(500).optional(),
-        }),
-        response: {
-            200: z.array(archiveMessageItemSchema),
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-        },
-    },
     archiveSearch: {
         auth: { kind: "session" },
         tags: ["archive"],
@@ -7264,17 +6882,6 @@ const baseRouteSchemas = {
         }),
         response: {
             200: z.array(archiveMessageItemSchema),
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-        },
-    },
-    adminSyncRuns: {
-        auth: { kind: "owner-session" },
-        tags: ["admin"],
-        summary: "List recent sync runs",
-        querystring: syncRunsQuerySchema,
-        response: {
-            200: z.array(syncRunItemSchema),
             401: errorResponseSchema,
             403: errorResponseSchema,
         },
@@ -7415,16 +7022,6 @@ const baseRouteSchemas = {
             404: errorResponseSchema,
             // legacy_sync_retired: a Fansly page the engine does not own (step 4 S4-17)
             409: errorResponseSchema,
-        },
-    },
-    adminSyncTriggerAll: {
-        auth: { kind: "owner-session" },
-        tags: ["admin"],
-        summary: "Trigger sync for all pages",
-        response: {
-            202: syncTriggerAllResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
         },
     },
     adminConnections: {
@@ -7754,20 +7351,6 @@ const baseRouteSchemas = {
     // `read:money` capability exists on the AGENT plane, whose datasets carry the
     // same data behind it). `tests/contracts-auth-declarations.test.ts` pins both
     // halves so a later widening cannot happen quietly.
-    statsMedia: {
-        auth: { kind: "owner-session", scope: "page" },
-        tags: ["insights"],
-        summary: "Per-media traffic buckets, catalog head and top-media rankings",
-        params: pageParamsSchema,
-        querystring: statsMediaQuerySchema,
-        response: {
-            200: statsMediaResponseSchema,
-            400: errorResponseSchema,
-            401: errorResponseSchema,
-            403: errorResponseSchema,
-            404: errorResponseSchema,
-        },
-    },
     statsTags: {
         auth: { kind: "owner-session", scope: "page" },
         tags: ["insights"],
@@ -7959,13 +7542,18 @@ export const routeSchemas = {
     ...signinRouteSchemas,
     ...systemStateRouteSchemas,
     ...customOrderRouteSchemas,
+    ...customCandidateRouteSchemas,
     ...shiftHandinRouteSchemas,
     ...peopleMessageRouteSchemas,
+    ...saleArbiterRouteSchemas,
     ...saleClaimRouteSchemas,
     ...saleChainRouteSchemas,
     ...shiftReportNoteRouteSchemas,
     ...erasureRouteSchemas,
     ...saleDecisionRouteSchemas,
+    ...saleHomesRouteSchemas,
+    ...potsRouteSchemas,
     ...workboardTodayRouteSchemas,
     ...personDoorRouteSchemas,
+    ...ownerAgentRouteSchemas,
 };

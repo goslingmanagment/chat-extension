@@ -97,6 +97,8 @@ const shiftReviewMineSchema = z.object({
     fixExpanded: z.boolean().optional(),
     /** Seconds the fan had waited (from the shift's start at most) when this message answered them; null — no one waited. */
     replySeconds: count.nullable(),
+    /** True when this reply answered a silent tail from a past shift (fan began waiting before the shift and did not write in it): excluded from the shift's reply median. */
+    replyTail: z.boolean().optional(),
     /** Other chats the chatter sent the same text to in this shift; a Hi greeting (the page's A/B set) repeats nothing. */
     repeats: count,
     /** `dash` — a long dash (an AI tell), `cyrillic` — Russian letters to a fan who writes none, `leak` — the AI's service text. */
@@ -225,11 +227,31 @@ export const teamShiftReviewResponseSchema = z.object({
         kind: z.enum(["shift", "visit"]),
         startedAt: isoTimestamp,
         endedAt: isoTimestamp,
-        /** As «Смены»: under CHATTER_SHIFT_END_IDLE_MINUTES since its last action, a break included. */
+        /** As «Смены»: under CHATTER_SHIFT_END_IDLE_MINUTES since its last action, or to the end of its slot, a break included. */
         ongoing: z.boolean(),
         workedMinutes: count,
         /** A break going on now is one too, up to the hub's now. */
         pauses: z.array(z.object({ from: isoTimestamp, to: isoTimestamp })),
+        /**
+         * Shift break classification by no-send gaps (`SHIFT_PAUSE_POLICY`: 10 / 60 / 3): longest gap >= 10 min without
+         * authored sends is `rest` (norm <= 60 min), remaining gaps are `away` (#1..#3) and `away_excess` (#4+). Absent on visits.
+         */
+        pausePolicy: z.object({
+            breaks: z.array(z.object({
+                from: isoTimestamp,
+                to: isoTimestamp,
+                minutes: count,
+                kind: z.enum(["rest", "away", "away_excess"]),
+                overrunMinutes: count,
+                awayIndex: z.number().int().positive().nullable(),
+            })),
+            restMinutes: count,
+            restOverrunMinutes: count,
+            awayCount: count,
+            awayExcessCount: count,
+            awayMinutes: count,
+            preliminary: z.boolean(),
+        }).optional(),
         /** The start of the shift's last minute with an action. */
         lastInputAt: isoTimestamp,
         /** The start of its last minute the extension beat in: older than CLIENT_ACTIVITY_LOST_MINUTES — closed or offline. */
@@ -243,6 +265,9 @@ export const teamShiftReviewResponseSchema = z.object({
          */
         pages: z.array(z.object({
             pageLabel: z.string(), platform: z.string(), messages: count, worked: z.boolean(), allFans: z.boolean().optional(),
+            /** When the chatter's watch on this page began and ended (cut earlier than `endedAt` on scheduled handover to a colleague). Absent — the whole shift. */
+            watchFrom: isoTimestamp.optional(),
+            watchTo: isoTimestamp.optional(),
             /**
              * Every sale on the page within the shift, whoever's (the page's money, as the shift audit counts it), net, and by
              * kind. Whose each is — `sales`; the shift's — `salesNetMills`. Absent — not read.
@@ -301,6 +326,16 @@ export const teamShiftReviewResponseSchema = z.object({
         by: z.enum(["me", "other", "none"]).nullable(),
         pending: z.boolean().optional(),
     })),
+    /**
+     * Colleagues' shift holding spans on this shift's pages, clamped to `[startedAt - 10 min, endedAt]`. Used by
+     * `shiftReviewWaits` to tell co-working and page handover apart from unanswered waits. Absent — not read.
+     */
+    colleagueSpans: z.array(z.object({
+        pageLabel: z.string(),
+        name: z.string(),
+        from: isoTimestamp,
+        to: isoTimestamp,
+    })).optional(),
     /** The new followers of the shift's pages within it, oldest first. Absent — not read. */
     follows: z.array(shiftReviewFollowSchema).optional(),
     /** The chatter's AI events on the shift's pages within it, by page and feature (`ai_usage_events`). Absent — not read. */

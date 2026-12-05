@@ -89,8 +89,8 @@ export declare const teamQuestionSchema: z.ZodObject<{
         name: z.ZodString;
     }, z.core.$strip>;
     door: z.ZodEnum<{
-        workboard: "workboard";
         extension: "extension";
+        workboard: "workboard";
     }>;
     askedAt: z.ZodString;
     state: z.ZodEnum<{
@@ -160,8 +160,8 @@ export declare const teamQuestionsResponseSchema: z.ZodObject<{
             name: z.ZodString;
         }, z.core.$strip>;
         door: z.ZodEnum<{
-            workboard: "workboard";
             extension: "extension";
+            workboard: "workboard";
         }>;
         askedAt: z.ZodString;
         state: z.ZodEnum<{
@@ -215,8 +215,8 @@ export declare const teamQuestionAskBodySchema: z.ZodObject<{
     fanRef: z.ZodOptional<z.ZodString>;
     fanName: z.ZodOptional<z.ZodString>;
     door: z.ZodDefault<z.ZodEnum<{
-        workboard: "workboard";
         extension: "extension";
+        workboard: "workboard";
     }>>;
     swap: z.ZodOptional<z.ZodObject<{
         date: z.ZodString;
@@ -276,8 +276,8 @@ export declare const teamQuestionWriteResponseSchema: z.ZodObject<{
             name: z.ZodString;
         }, z.core.$strip>;
         door: z.ZodEnum<{
-            workboard: "workboard";
             extension: "extension";
+            workboard: "workboard";
         }>;
         askedAt: z.ZodString;
         state: z.ZodEnum<{
@@ -416,8 +416,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        workboard: "workboard";
                         extension: "extension";
+                        workboard: "workboard";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{
@@ -479,8 +479,8 @@ export declare const teamQuestionRouteSchemas: {
             fanRef: z.ZodOptional<z.ZodString>;
             fanName: z.ZodOptional<z.ZodString>;
             door: z.ZodDefault<z.ZodEnum<{
-                workboard: "workboard";
                 extension: "extension";
+                workboard: "workboard";
             }>>;
             swap: z.ZodOptional<z.ZodObject<{
                 date: z.ZodString;
@@ -557,8 +557,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        workboard: "workboard";
                         extension: "extension";
+                        workboard: "workboard";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{
@@ -681,8 +681,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        workboard: "workboard";
                         extension: "extension";
+                        workboard: "workboard";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{
@@ -804,8 +804,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        workboard: "workboard";
                         extension: "extension";
+                        workboard: "workboard";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{
@@ -987,8 +987,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        workboard: "workboard";
                         extension: "extension";
+                        workboard: "workboard";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{

@@ -47,6 +47,8 @@ const saleSchema = z.object({
 /** One person of a dispute: what they said, what their report counts, what each answer gives them. */
 export const saleDisputePartySchema = z.object({
     userId: intId,
+    /** The person of the login (one person may sign in by several); null — the login is no person's. */
+    personId: intId.nullable().optional(),
     name: z.string(),
     /** first — the one whose statement opened it; second — the other side. */
     role: z.enum(["first", "second"]),
@@ -65,16 +67,31 @@ export const saleDisputeResponseSchema = z.object({
     home: z.object({ kind: z.string(), reason: z.string(), words: z.string(), shares: z.array(z.object({ userId: intId, name: z.string(), mills })) }).nullable(),
     parties: z.array(saleDisputePartySchema),
     claims: z.array(saleClaimSchema),
+    /** Gengar's cards a side said «Не согласен» to: what the card wanted, in words, and Gengar's why (review round 2, N5). */
+    cards: z.array(z.object({ words: z.string(), why: z.string() })).default([]),
     /** The facts the rule read (the claimant's draft facts): sender, holders, whose slot, who wrote last. Null — not read. */
     facts: shiftReportLineFactsSchema.nullable(),
     /** The answers the owner may give, each with what it gives every party. */
     outcomes: z.array(z.object({
         outcome: z.enum(SALE_DISPUTE_OUTCOMES_WITH_DISMISS),
+        /** Unique within the window (two «целиком» buttons share an outcome). */
+        key: z.string().default(""),
         label: z.string(),
         gives: z.array(z.object({ userId: intId, mills })),
+        /** Whom it gives the sale to (`give`, `split`): sent back as it is when pressed. */
+        shares: z.array(z.object({ userId: intId, percent: z.number().int().min(1).max(100) })).default([]),
     })),
-    /** The owner's decision already standing; null — none. */
-    decision: z.object({ outcome: z.string(), note: z.string().nullable(), decidedAt: isoTimestamp, by: z.string().nullable() }).nullable(),
+    /**
+     * The decision already standing; null — none. Its line (1 the chatters, 2 Gengar's, 3 the owner or the lead; null — one
+     * from before the lines) and its shares: over Gengar's decision the window offers «Как решил Генгар» with the same.
+     */
+    decision: z.object({
+        outcome: z.string(), note: z.string().nullable(), decidedAt: isoTimestamp, by: z.string().nullable(),
+        decisionId: intId.optional(),
+        line: z.number().int().min(1).max(3).nullable().optional(),
+        /** `personId` — the person of the share's login: a side signed in by another login is the same side. */
+        shares: z.array(z.object({ userId: intId, personId: intId.nullable().optional(), percent: z.number().int().min(1).max(100) })).optional(),
+    }).nullable(),
     /**
      * The reports handed in Hub that hold the sale (review R2b-3d): each gets a new version with the decision. A report
      * that is a post in «Отчётность» is recomputed by nobody: the decision is read by the next report.
@@ -93,6 +110,18 @@ export const saleDisputeDecideBodySchema = z.object({
     /** …or a question carried over from the ledger that names no sale. */
     claimId: intId.optional(),
     outcome: z.enum(SALE_DISPUTE_OUTCOMES_WITH_DISMISS),
+    /** With `give` / `split`: the people the button named, as the window gave them. */
+    shares: z.array(z.object({ userId: intId, percent: z.number().int().min(1).max(100) })).max(3).optional(),
+    /** With `pot`: explicit target pot code (Workboard pot on days >= pots_from, or ledger pot slug before it). */
+    pot: z.string().trim().min(1).max(64).optional(),
+    /** The sides the window showed (its `parties`): when they are no longer the sides now, 409 `sides_changed`. */
+    seenSides: z.array(intId).max(20).optional(),
+    /**
+     * The active decision the window showed and the press is about («Как решил Генгар»): another standing now — 409
+     * `decision_exists`, none — 409 `not_active`. Null — the window showed no decision: one made meanwhile is 409
+     * `decision_exists`. Absent — not asked.
+     */
+    expectedDecisionId: intId.nullable().optional(),
     /** Why: kept with the decision. */
     note: z.string().trim().max(1000).nullable().optional(),
 }).refine((body) => (body.transactionId === undefined) !== (body.claimId === undefined), "name the sale or the claim");
@@ -134,26 +163,78 @@ export const offPlatformPendingResponseSchema = z.object({
     })),
     serverNow: isoTimestamp,
 });
-// ── The week's sales nobody claimed ─────────────────────────────────────────
+// ── Open sales nobody claimed (owner view, live solo-page suggestion) ───────
+export const saleNobodySuggestionSchema = z.object({
+    personId: intId,
+    userId: intId,
+    code: z.string(),
+    name: z.string(),
+});
+export const saleNobodyCandidateSchema = z.object({
+    userId: intId,
+    code: z.string(),
+    name: z.string(),
+    workingPageLabels: z.array(z.string()),
+});
+export const saleNobodyWaitingDecisionSchema = z.object({
+    decisionId: intId,
+    transactionId: intId,
+    pageLabel: z.string(),
+    platform: z.string(),
+    kind: z.string(),
+    occurredAt: isoTimestamp,
+    netMills: mills,
+    fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable() }),
+    recipients: z.array(z.object({
+        userId: intId,
+        name: z.string(),
+        code: z.string().nullable(),
+        isLeft: z.boolean(),
+        percent: z.number().int(),
+    })),
+    decidedAt: isoTimestamp,
+    note: z.string().nullable(),
+});
 export const saleNobodyQuerySchema = z.object({
-    /** The Monday of the week (Moscow). */
-    week: businessDate,
+    /** Legacy week filter; optional — the owner sees all open nobody sales regardless of week close. */
+    week: businessDate.optional(),
 });
 export const saleNobodyResponseSchema = z.object({
     from: businessDate,
     to: businessDate,
-    /** The days of the week all of whose shifts are handed in: only their sales are here. */
     days: z.array(businessDate),
-    sales: z.array(saleSchema.extend({ home: z.string(), words: z.string() })),
+    sales: z.array(saleSchema.extend({
+        home: z.string(),
+        words: z.string(),
+        /** Live single-chatter suggestion for open `no_holder` sales; null when 0 or >=2 candidates. */
+        suggestion: saleNobodySuggestionSchema.nullable().default(null),
+    })),
+    /** Active chatters/team leads of the owner's realm to give a nobody sale to. */
+    candidates: z.array(saleNobodyCandidateSchema).default([]),
+    /** Active split decisions waiting for a recipient's shift report («ждёт отчёта»). */
+    waitingDecisions: z.array(saleNobodyWaitingDecisionSchema).default([]),
     totalMills: mills,
     serverNow: isoTimestamp,
 });
+/** Maximum number of nobody sales accepted in a single `saleNobodyKeep` batch. */
+export const SALE_NOBODY_KEEP_MAX = 500;
 export const saleNobodyKeepBodySchema = z.object({
-    week: businessDate,
-    /** The sales the owner leaves nobody's; absent — every one of the week's list. */
-    transactionIds: z.array(intId).max(500).optional(),
+    week: businessDate.optional(),
+    /** The exact sales shown to the owner. */
+    transactionIds: z.array(intId).min(1).max(SALE_NOBODY_KEEP_MAX),
 });
 export const saleNobodyKeepResponseSchema = z.object({ kept: z.number().int().nonnegative(), savedAt: isoTimestamp });
+export const saleNobodyGiveBodySchema = z.object({
+    transactionId: intId,
+    userId: intId,
+    note: z.string().trim().max(1000).nullable().optional(),
+});
+export const saleNobodyGiveResponseSchema = z.object({
+    decisionId: intId,
+    status: z.enum(["delivered", "draft", "waiting_report"]),
+    versions: z.array(z.object({ shiftId: intId, version: z.number().int().positive() })),
+    savedAt: isoTimestamp,
+});
 // ── Decisions carried over from the ledger and tied to no sale ──────────────
 export const saleDecisionsUnlinkedResponseSchema = z.object({
     decisions: z.array(z.object({
@@ -172,6 +253,19 @@ export const saleDecisionsUnlinkedResponseSchema = z.object({
 export const saleDecisionLinkParamsSchema = z.object({ decisionId: idParam });
 export const saleDecisionLinkBodySchema = z.object({ transactionId: intId });
 export const saleDecisionLinkResponseSchema = z.object({ linked: z.boolean(), savedAt: isoTimestamp });
+/** «Зачесть в последний отчёт»: a share that waits, landed by the owner in a real handed-in report of its person. */
+export const saleDeliveryLandParamsSchema = z.object({ decisionId: idParam, userId: idParam });
+export const saleDeliveryLandBodySchema = z.object({
+    /** The report's shift to land it in; absent — the person's latest handed-in report of the sale's model. */
+    shiftId: intId.optional(),
+});
+export const saleDeliveryLandResponseSchema = z.object({
+    landed: z.boolean(),
+    shiftId: intId,
+    /** The report's new version; null — its line already said it. */
+    version: z.number().int().positive().nullable(),
+    savedAt: isoTimestamp,
+});
 // ── The agent's door ────────────────────────────────────────────────────────
 export const agentSaleClaimsQuerySchema = z.object({
     /** A person by the registry's code… */
@@ -180,7 +274,10 @@ export const agentSaleClaimsQuerySchema = z.object({
     telegramUserId: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
     /** …or a sale. */
     transactionId: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
-    /** Only what is not over: open claims and standing decisions (the default); `all` — the history too. */
+    /**
+     * Only what is not over: claims waiting for the decider, takes the side has not answered, standing decisions (the
+     * default); `all` — the history too.
+     */
     scope: z.enum(["open", "all"]).default("open"),
 }).refine((query) => query.person !== undefined || query.telegramUserId !== undefined || query.transactionId !== undefined, "name a person or a sale");
 export const agentSaleClaimsResponseSchema = z.object({
@@ -269,17 +366,24 @@ export const saleClaimRouteSchemas = {
     },
     saleNobody: {
         auth: { kind: "owner-session" }, tags: ["admin"],
-        summary: "The week's sales nobody claimed, of the days all of whose shifts are handed in",
-        description: "Owner only. Database only.",
+        summary: "All open sales nobody claimed, with live single-chatter suggestions and waiting deliveries",
+        description: "Owner only. Shows all open nobody/decide sales regardless of week close, with live suggestion for single-chatter pages and active decisions waiting for a next shift report. Database only.",
         querystring: saleNobodyQuerySchema,
         response: { 200: saleNobodyResponseSchema, ...personErrors },
     },
     saleNobodyKeep: {
         auth: { kind: "owner-session" }, tags: ["admin"],
-        summary: "The owner leaves the week's unclaimed sales nobody's («никому»)",
+        summary: "The owner leaves open unclaimed sales nobody's («никому»)",
         description: "Owner only. Each is the owner's decision «никому». Database only.",
         body: saleNobodyKeepBodySchema,
         response: { 200: saleNobodyKeepResponseSchema, ...personErrors },
+    },
+    saleNobodyGive: {
+        auth: { kind: "owner-session" }, tags: ["admin"],
+        summary: "The owner gives an open nobody sale to a person («Отдать <имя>»)",
+        description: "Owner only. Writes the decision under lockSaleSettlements (409 on stale/already decided) and delivers into the recipient's open draft, submitted report (system version), or next shift.",
+        body: saleNobodyGiveBodySchema,
+        response: { 200: saleNobodyGiveResponseSchema, ...personErrors },
     },
     saleDecisionsUnlinked: {
         auth: { kind: "owner-session" }, tags: ["admin"],
@@ -294,6 +398,14 @@ export const saleClaimRouteSchemas = {
         params: saleDecisionLinkParamsSchema,
         body: saleDecisionLinkBodySchema,
         response: { 200: saleDecisionLinkResponseSchema, ...personErrors },
+    },
+    saleDeliveryLand: {
+        auth: { kind: "owner-session" }, tags: ["admin"],
+        summary: "Land a waiting share in the person's handed-in report of the sale's model («Зачесть в последний отчёт»)",
+        description: "Owner only (line 3). For a share whose person left or that waited over a week: a system version of a real handed-in report adds it (a paid day opens «после выплаты»); never a report made up for it (409 `no_report`). Database only.",
+        params: saleDeliveryLandParamsSchema,
+        body: saleDeliveryLandBodySchema,
+        response: { 200: saleDeliveryLandResponseSchema, ...personErrors },
     },
     agentSaleClaims: {
         auth: { kind: "agentKey" }, tags: ["agent"],

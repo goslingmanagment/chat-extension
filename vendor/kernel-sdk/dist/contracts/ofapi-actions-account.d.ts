@@ -29,8 +29,8 @@ export declare const ofapiAccountActionOptions: readonly [z.ZodObject<{
     action: z.ZodLiteral<"payout_frequency_update">;
     pageId: z.ZodNumber;
     frequency: z.ZodEnum<{
-        monthly: "monthly";
         manual: "manual";
+        monthly: "monthly";
         weekly: "weekly";
     }>;
 }, z.core.$strict>, z.ZodObject<{
@@ -204,8 +204,8 @@ export declare const ofapiAccountActionSchema: z.ZodUnion<readonly [z.ZodObject<
     action: z.ZodLiteral<"payout_frequency_update">;
     pageId: z.ZodNumber;
     frequency: z.ZodEnum<{
-        monthly: "monthly";
         manual: "manual";
+        monthly: "monthly";
         weekly: "weekly";
     }>;
 }, z.core.$strict>, z.ZodObject<{

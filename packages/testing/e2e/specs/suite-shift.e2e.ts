@@ -158,7 +158,7 @@ describe('§12 п. 4 on the wired extension — a whole shift, and the network�
   it('the next chat by a key: ChatSpace’s own router opens it', async () => {
     const before = (await callStand('route')).chatId;
     // The focus leaves ChatSpace's message field (a click on the chat's header): J is a key now, not a letter.
-    await $('[data-stand-conversation-header]').click();
+    await $('[data-stand-conversation-header] .conversation-header__text strong').click();
     await browser.keys(['j']);
     await browser.waitUntil(async () => (await callStand('route')).chatId !== before, { timeout: 5000, timeoutMsg: 'J did not open another chat' });
     const next = (await callStand('route')).chatId ?? '';

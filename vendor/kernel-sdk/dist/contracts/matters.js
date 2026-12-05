@@ -114,6 +114,17 @@ const PERSON_START_KIND_SET = new Set(MATTER_PERSON_START_KINDS);
 export function isMatterPersonStartKind(kind) {
     return PERSON_START_KIND_SET.has(kind);
 }
+/**
+ * «Регистрация» on OnlyFans (services/onlyfans-registration-watch.ts), the owner's, its pass their one writer: the
+ * known registration days do not grow with the account numbers (the estimate is off until they do: exact days only),
+ * or no new one arrived for three weeks (the newest accounts' estimate falls back to «not later than»). Apart from
+ * MATTER_SERVER_KINDS: «Состояние» closes every open matter of that list its own pass did not find.
+ */
+export const ONLYFANS_REGISTRATION_MATTER_KINDS = ["registration.of_order", "registration.of_stale"];
+const ONLYFANS_REGISTRATION_KIND_SET = new Set(ONLYFANS_REGISTRATION_MATTER_KINDS);
+export function isOnlyfansRegistrationMatterKind(kind) {
+    return ONLYFANS_REGISTRATION_KIND_SET.has(kind);
+}
 export const MATTER_STATES = ["open", "closed"];
 export const MATTER_CLOSED_HOWS = ["resolved", "withdrawn", "cause_gone"];
 export const MATTER_SOURCE_NAMES = ["server", "agent", "ledger", "contentops", "person"];

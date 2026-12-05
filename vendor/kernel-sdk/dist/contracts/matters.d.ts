@@ -47,6 +47,15 @@ export declare function isShiftReportMatterKind(kind: string): boolean;
 export declare const MATTER_PERSON_START_KINDS: readonly ["person.no_pages", "person.onboarding_stuck"];
 export type MatterPersonStartKind = (typeof MATTER_PERSON_START_KINDS)[number];
 export declare function isMatterPersonStartKind(kind: string): kind is MatterPersonStartKind;
+/**
+ * «Регистрация» on OnlyFans (services/onlyfans-registration-watch.ts), the owner's, its pass their one writer: the
+ * known registration days do not grow with the account numbers (the estimate is off until they do: exact days only),
+ * or no new one arrived for three weeks (the newest accounts' estimate falls back to «not later than»). Apart from
+ * MATTER_SERVER_KINDS: «Состояние» closes every open matter of that list its own pass did not find.
+ */
+export declare const ONLYFANS_REGISTRATION_MATTER_KINDS: readonly ["registration.of_order", "registration.of_stale"];
+export type OnlyfansRegistrationMatterKind = (typeof ONLYFANS_REGISTRATION_MATTER_KINDS)[number];
+export declare function isOnlyfansRegistrationMatterKind(kind: string): kind is OnlyfansRegistrationMatterKind;
 export declare const MATTER_STATES: readonly ["open", "closed"];
 export declare const MATTER_CLOSED_HOWS: readonly ["resolved", "withdrawn", "cause_gone"];
 export declare const MATTER_SOURCE_NAMES: readonly ["server", "agent", "ledger", "contentops", "person"];
@@ -70,14 +79,14 @@ export declare const matterSchema: z.ZodObject<{
     kind: z.ZodString;
     source: z.ZodEnum<{
         agent: "agent";
-        contentops: "contentops";
         person: "person";
         ledger: "ledger";
+        contentops: "contentops";
         server: "server";
     }>;
     state: z.ZodEnum<{
-        open: "open";
         closed: "closed";
+        open: "open";
     }>;
     closedHow: z.ZodNullable<z.ZodEnum<{
         withdrawn: "withdrawn";
@@ -120,8 +129,8 @@ export declare const matterKindCheckedSchema: z.ZodEnum<{
 }>;
 export declare const mattersListQuerySchema: z.ZodObject<{
     state: z.ZodDefault<z.ZodEnum<{
-        open: "open";
         closed: "closed";
+        open: "open";
     }>>;
     kind: z.ZodOptional<z.ZodString>;
     pageLabel: z.ZodOptional<z.ZodString>;
@@ -134,14 +143,14 @@ export declare const mattersListResponseSchema: z.ZodObject<{
         kind: z.ZodString;
         source: z.ZodEnum<{
             agent: "agent";
-            contentops: "contentops";
             person: "person";
             ledger: "ledger";
+            contentops: "contentops";
             server: "server";
         }>;
         state: z.ZodEnum<{
-            open: "open";
             closed: "closed";
+            open: "open";
         }>;
         closedHow: z.ZodNullable<z.ZodEnum<{
             withdrawn: "withdrawn";
@@ -198,14 +207,15 @@ export declare const mattersWaitingResponseSchema: z.ZodObject<{
             info: "info";
             reports: "reports";
             customs: "customs";
-            content: "content";
-            system: "system";
-            publications: "publications";
             asks: "asks";
             people: "people";
             newcomers: "newcomers";
+            system: "system";
             held: "held";
             ledger: "ledger";
+            content: "content";
+            traffic: "traffic";
+            publications: "publications";
             questions: "questions";
         }>;
         title: z.ZodString;
@@ -247,14 +257,15 @@ export declare const mattersWaitingResponseSchema: z.ZodObject<{
         info: "info";
         reports: "reports";
         customs: "customs";
-        content: "content";
-        system: "system";
-        publications: "publications";
         asks: "asks";
         people: "people";
         newcomers: "newcomers";
+        system: "system";
         held: "held";
         ledger: "ledger";
+        content: "content";
+        traffic: "traffic";
+        publications: "publications";
         questions: "questions";
     }>>;
     customOrders: z.ZodNumber;
@@ -319,8 +330,8 @@ export declare const agentMatterStateSchema: z.ZodObject<{
     key: z.ZodString;
     kind: z.ZodString;
     state: z.ZodEnum<{
-        open: "open";
         closed: "closed";
+        open: "open";
     }>;
     closedHow: z.ZodNullable<z.ZodEnum<{
         withdrawn: "withdrawn";
@@ -334,8 +345,8 @@ export declare const agentMatterResponseSchema: z.ZodObject<{
         key: z.ZodString;
         kind: z.ZodString;
         state: z.ZodEnum<{
-            open: "open";
             closed: "closed";
+            open: "open";
         }>;
         closedHow: z.ZodNullable<z.ZodEnum<{
             withdrawn: "withdrawn";
@@ -344,11 +355,11 @@ export declare const agentMatterResponseSchema: z.ZodObject<{
         }>>;
     }, z.core.$strip>;
     transition: z.ZodEnum<{
-        updated: "updated";
         closed: "closed";
         unchanged: "unchanged";
         opened: "opened";
         reopened: "reopened";
+        updated: "updated";
     }>;
 }, z.core.$strip>;
 export declare const agentMatterCommentResponseSchema: z.ZodObject<{
@@ -357,8 +368,8 @@ export declare const agentMatterCommentResponseSchema: z.ZodObject<{
         key: z.ZodString;
         kind: z.ZodString;
         state: z.ZodEnum<{
-            open: "open";
             closed: "closed";
+            open: "open";
         }>;
         closedHow: z.ZodNullable<z.ZodEnum<{
             withdrawn: "withdrawn";

@@ -42,6 +42,7 @@ export const NARROW_WEB_SESSION_OPERATIONS = [
     "shiftReportsList",
     "shiftReportClaimable",
     "shiftReportLineSet",
+    "shiftReportReportSale",
     "shiftReportCommentSet",
     "shiftReportOffPlatformAdd",
     "shiftReportOffPlatformWithdraw",
@@ -57,12 +58,19 @@ export const NARROW_WEB_SESSION_OPERATIONS = [
     "shiftReportProposalAnswer",
     "shiftReportSightingAdd",
     "shiftReportPostCopied",
+    // The sale game (PR-H2): a move of one's own share, its «Отменить», «Спор» on a sale.
+    "shiftReportMove",
+    "shiftReportMoveWithdraw",
+    "shiftReportDispute",
+    "shiftReportAppeal",
     // Заявки (ecosystem package G): the other side answers a claim on their shift report.
     "saleClaimAnswer",
     // Цепочка продажи (package T): from a sale of the shift screen, whose it is down to its payout, as the person may see it.
     "saleChain",
     // «Мои деньги» on «Мои смены» (ecosystem package H1): the person's own sums, behind their switch.
     "accountPay",
+    // «Из общака» on «Сегодня»: the person's own share of the pots (base, never pay), for every person, no switch.
+    "accountPots",
     // «Мои смены»: what stands between the person's own shifts and their reports; a narrow session reads as a chatter.
     "shiftReportNotes",
     // «Кастомы» (package I): the board, an order and the steps a chatter takes on their pages' orders (the lead all of
@@ -72,6 +80,13 @@ export const NARROW_WEB_SESSION_OPERATIONS = [
     "customOrderCreate",
     "customOrderAct",
     "customSaleDismiss",
+    // The facts screen's blocks (customs facts spec §13), read: the given and the closed, the findings the person resolves
+    // (resolving one needs the password, below), what the system and the agents changed by themselves and its undo.
+    "customOrdersDone",
+    "customFindingsList",
+    "customOrderChanges",
+    // «Принял»: the page's chatters a taker is chosen among.
+    "customOrderTakers",
     // The page filter of «Кастомы»: the pages the person reaches.
     "pages",
     // «Начало» (package J): a newcomer's way, read. Of where payouts go it carries only whether it is written and when:
@@ -82,6 +97,8 @@ export const NARROW_WEB_SESSION_OPERATIONS = [
     "teamPeople",
     "teamShifts",
     "teamShiftSales",
+    // «Смены → Отчёты»: the reports of the teams' shifts, each cut to the reader's pages on the server.
+    "teamShiftReports",
     "teamChatterStats",
     "teamChatterNumbers",
     "teamAuthorship",
@@ -152,6 +169,8 @@ export const NARROW_WEB_SESSION_PASSWORD_ONLY = [
     "teamQuestionAnswer",
     // «Обучение»: the owner's approval of a page for the team.
     "learnPageApprove",
+    // «Кастомы»: a custom with no order recorded, linked or dismissed is the check leader's decision (customs facts spec §8).
+    "customFindingAct",
 ];
 /** Whether a narrow web session may call the route with this key. */
 export function narrowWebSessionAllows(operationKey) {

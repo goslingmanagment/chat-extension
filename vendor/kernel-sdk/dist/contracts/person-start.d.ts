@@ -25,16 +25,16 @@ export declare const PERSON_START_STUCK_HOURS = 48;
 /** Where payouts go: one free text, at most this long. */
 export declare const PAYOUT_DETAILS_MAX_LENGTH = 500;
 export declare const personStartStepEnum: z.ZodEnum<{
-    pages: "pages";
     extension: "extension";
+    pages: "pages";
     install: "install";
     activity: "activity";
     payout: "payout";
 }>;
 export declare const personStartStepSchema: z.ZodObject<{
     step: z.ZodEnum<{
-        pages: "pages";
         extension: "extension";
+        pages: "pages";
         install: "install";
         activity: "activity";
         payout: "payout";
@@ -47,8 +47,8 @@ export declare const personStartSchema: z.ZodObject<{
     signedUp: z.ZodBoolean;
     steps: z.ZodArray<z.ZodObject<{
         step: z.ZodEnum<{
-            pages: "pages";
             extension: "extension";
+            pages: "pages";
             install: "install";
             activity: "activity";
             payout: "payout";
@@ -59,8 +59,8 @@ export declare const personStartSchema: z.ZodObject<{
     done: z.ZodNumber;
     total: z.ZodNumber;
     current: z.ZodNullable<z.ZodEnum<{
-        pages: "pages";
         extension: "extension";
+        pages: "pages";
         install: "install";
         activity: "activity";
         payout: "payout";
@@ -111,8 +111,8 @@ export declare const accountStartResponseSchema: z.ZodObject<{
         signedUp: z.ZodBoolean;
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
-                pages: "pages";
                 extension: "extension";
+                pages: "pages";
                 install: "install";
                 activity: "activity";
                 payout: "payout";
@@ -123,8 +123,8 @@ export declare const accountStartResponseSchema: z.ZodObject<{
         done: z.ZodNumber;
         total: z.ZodNumber;
         current: z.ZodNullable<z.ZodEnum<{
-            pages: "pages";
             extension: "extension";
+            pages: "pages";
             install: "install";
             activity: "activity";
             payout: "payout";

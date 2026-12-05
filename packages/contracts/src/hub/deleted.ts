@@ -11,6 +11,10 @@
 // 2026-11-11, the owner of ChatSpace: «и с хуя ли на чатспейсе его нет? там же все то же самое нужно»: the same read
 // for an OnlyFans page, with the fan as the conversation (the chat is the fan there). The hub then says its numbers are
 // what its archive holds (`chat.approximate`).
+//
+// 2026-12-05 (hub #1562, `onlyfans-registration-v1`; the owner: «Регистрация» as on Fansly, revealed at a click, so read
+// with the chat): on an OnlyFans page whose `registration` is on, the same read with `conversationRef` also answers the
+// fan's OnlyFans registration day (`registration`).
 
 import * as z from 'zod/mini';
 
@@ -81,6 +85,24 @@ export const DeletedMessagesSchema = z.object({
       }),
     ),
   ),
+  /**
+   * 2026-12-05 (hub #1562): only on an OnlyFans page whose `registration` is on, for a request with `conversationRef`:
+   * the fan's OnlyFans registration as a calendar day by UTC (`YYYY-MM-DD`). `exact` — the day OnlyFans itself told the
+   * hub; `estimate` — computed from the account's number between the nearest accounts whose day the hub knows: `on` the
+   * likeliest day, the account made not earlier than `notEarlier` (null: no known account below it) and not later than
+   * `notLater`. null — the hub cannot tell (not an account number it can place, or its estimate is off). Absent
+   * everywhere else, and from a hub before it.
+   */
+  registration: z.optional(
+    z.nullable(
+      z.discriminatedUnion('kind', [
+        z.object({ kind: z.literal('exact'), on: z.string() }),
+        z.object({ kind: z.literal('estimate'), on: z.string(), notEarlier: z.nullable(z.string()), notLater: z.string() }),
+      ]),
+    ),
+  ),
   serverNow: z.string(),
 });
 export type DeletedMessages = z.infer<typeof DeletedMessagesSchema>;
+/** The fan's OnlyFans registration as the hub answers it (`DeletedMessages.registration`), before a tab bounds it. */
+export type HubAccountRegistration = NonNullable<DeletedMessages['registration']>;

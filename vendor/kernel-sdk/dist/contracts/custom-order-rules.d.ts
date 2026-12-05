@@ -1,10 +1,10 @@
-import { type CustomOrderAction, type CustomOrderCard, type CustomOrderState } from "./custom-orders";
+import { type CustomOrderAction, type CustomOrderCard, type CustomOrderFacts, type CustomOrderIssue, type CustomOrderState, type CustomPaidWord, type CustomPaidWordKind, type CustomUndo } from "./custom-orders";
 /**
  * The board's steps, and the readers' own: a delivery message, a revision fixed, another message, a delivery taken
- * back; and the server's own `settle` — the order put where its kept messages say (an import stores messages
- * without a step).
+ * back, the fan's «where is it», a disagreement of the sources; and the server's own `settle` — the order put where
+ * its kept messages say (an import stores messages without a step).
  */
-export type CustomStepName = CustomOrderAction | "delivery" | "revision_done" | "message" | "retract" | "settle";
+export type CustomStepName = CustomOrderAction | "delivery" | "revision_done" | "message" | "retract" | "settle" | "fan_asked" | "issue";
 export declare function isBoardAction(step: CustomStepName): step is CustomOrderAction;
 /** The states a delivery moves the order from (to «сдан частично», «снят» or back to «правка»). */
 export declare const DELIVERY_MOVES_FROM: readonly CustomOrderState[];
@@ -75,18 +75,19 @@ export declare function leadsPhase(viewer: CustomViewer, order: {
  * order's step they lead. An order of no known page: the lead's steps' holders.
  */
 export declare function worksOnPage(viewer: CustomViewer, pageId: number | null): boolean;
+/** An order as the rights read it; a hold, an issue and the fan's ask, when given, say whether there is one to take off. */
+export interface CustomRightsOrder {
+    pageId: number | null;
+    state: CustomOrderState;
+    acceptedByUserId: number | null;
+    holdReason?: string | null;
+    issue?: unknown;
+    fanAskedAt?: unknown;
+}
 /** Whether the viewer may take `step` on the order now (its state included). */
-export declare function mayTakeStep(viewer: CustomViewer, order: {
-    pageId: number | null;
-    state: CustomOrderState;
-    acceptedByUserId: number | null;
-}, step: CustomOrderAction): boolean;
+export declare function mayTakeStep(viewer: CustomViewer, order: CustomRightsOrder, step: CustomOrderAction): boolean;
 /** The steps the viewer may take on the order now, in the board's order. */
-export declare function stepsFor(viewer: CustomViewer, order: {
-    pageId: number | null;
-    state: CustomOrderState;
-    acceptedByUserId: number | null;
-}): CustomOrderAction[];
+export declare function stepsFor(viewer: CustomViewer, order: CustomRightsOrder): CustomOrderAction[];
 /** The parts the card orders: a video unless it says none, and photos when it names how many. */
 export declare function wantedParts(card: CustomOrderCard): Array<"video" | "photos">;
 /** The parts the order still waits for: the card orders them and they are not ready in the current round. */
@@ -99,6 +100,146 @@ export declare function overdueDaysOf(order: {
     state: CustomOrderState;
     deadlineOn: string | null;
 }, now: Date): number | null;
+/**
+ * Moscow days from today to the deadline in every state before «отдан» (0 — today, negative — past it): a shot order
+ * still counts until the fan has it, where `overdueDaysOf` stops at «снят». Null — no deadline, or given or ended.
+ */
+export declare function dueLeftDaysOf(order: {
+    state: CustomOrderState;
+    deadlineOn: string | null;
+}, now: Date): number | null;
+/** What an order's four facts are read from: its row and the aggregate of the sales that pay it. */
+export interface CustomFactsInput {
+    state: CustomOrderState;
+    /** The agreed total, gross; null — not named. */
+    priceMills: number | null;
+    /** How many sales pay the order, and their gross sum (a Fansly sale still pending counts). */
+    payments: number;
+    paidGrossMills: number;
+    /**
+     * One of those sales was taken back: OnlyFans wrote its reversal or chargeback as a row of its own. A sale merely
+     * missing from a sync window is not taken back; Fansly reports no refund per sale, so on Fansly this is never true.
+     */
+    paymentReversed: boolean;
+    /** The owner's word on the payment (a gift, paid outside the platform); null — none. */
+    paidWord: {
+        kind: CustomPaidWordKind;
+    } | null;
+    /** Every file was sent to the fan and a priced one is not bought yet (the pass's mark, `sent_at`); null — not so. */
+    sentAt: Date | string | null;
+}
+/**
+ * The four facts of an order (paid, at the model, shot, given), derived from its row and its payments at read time
+ * and never stored: the server's board and the order's page read them, and so does the screen. «Given» is «yes» only
+ * in the states «отдан» and «закрыт»; «paid» is «yes» only by the price reached or the owner's word.
+ */
+export declare function customOrderFactsOf(input: CustomFactsInput): CustomOrderFacts;
+/** A paid card not at the model: the timer is amber after this long, red after that, and the owner hears of it then. */
+export declare const CUSTOM_FORWARD_AMBER_HOURS = 24;
+export declare const CUSTOM_FORWARD_RED_HOURS = 48;
+/** Shot and nothing sent this long: it burns. */
+export declare const CUSTOM_SHOT_UNSENT_HOURS = 12;
+/** What an order's urgency is read from: its row, its four facts and the first sale that pays it. */
+export interface CustomUrgencyInput {
+    state: CustomOrderState;
+    deadlineOn: string | null;
+    deadlineDefault: boolean;
+    stateAt: Date | string;
+    stateNote: string | null;
+    createdAt: Date | string;
+    /** The first sale that pays it, its own time; null — none. */
+    firstPaidAt: Date | string | null;
+    payments: number;
+    paidWord: {
+        at: string;
+    } | null;
+    holdReason: string | null;
+    issue: {
+        text: string;
+    } | null;
+    fanAskedAt: Date | string | null;
+    sentAt: Date | string | null;
+    facts: CustomOrderFacts;
+}
+export interface CustomUrgency {
+    burning: boolean;
+    reason: string | null;
+    timer: {
+        kind: "forwarding";
+        level: "amber" | "red";
+        since: string;
+    } | null;
+}
+/**
+ * The forwarding timer (C3): money linked or the owner's word, the card not at the model yet (recorded, paid, checked),
+ * not on hold and no payment taken back — counted from the later of the record and the first sale (or the word): amber
+ * from 24 h, red from 48 h; null under 24 h and otherwise. The checks' matters read the same timer (`custom.not_at_model`, the owner's line).
+ */
+export declare function customForwardTimerOf(input: Omit<CustomUrgencyInput, "issue" | "fanAskedAt" | "sentAt" | "stateNote" | "deadlineOn" | "deadlineDefault" | "stateAt" | "facts"> & {
+    facts: Pick<CustomOrderFacts, "paid">;
+}, now: Date): CustomUrgency["timer"];
+/** What makes an order burn (customs facts spec §7), each with its words. */
+export type CustomBurnKind = "issue" | "fan_asked" | "paid_conflict" | "refused" | "overdue" | "shot_unsent";
+export interface CustomBurn {
+    kind: CustomBurnKind;
+    text: string;
+}
+/**
+ * Everything an order burns by, the first being its reason (customs facts spec §7), derived at read time — the board
+ * (`customOrderUrgencyOf`) and the checks' matters read the same list, so they never disagree. An open order: an issue
+ * (its sentence), the fan asked where it is, a reversed payment, the model's refusal, more than one full day past the
+ * deadline, shot and nothing sent for 12 h. A given order, until it closes: an issue, a reversed payment — the owner
+ * settles them first. An order on hold never burns.
+ */
+export declare function customOrderBurnsOf(input: CustomUrgencyInput, now: Date): CustomBurn[];
+/**
+ * Whether an order burns and why, or what it waits for, in one line (customs facts spec §7), derived at read time:
+ * the first of `customOrderBurnsOf`, else what it waits for. An order on hold never burns.
+ */
+export declare function customOrderUrgencyOf(input: CustomUrgencyInput, now: Date): CustomUrgency;
+/**
+ * The reader's routines in «Система → Состояние», as the reader reports them (`PUT /api/v1/agent/system/routines`): the
+ * pass every 30 minutes and the nightly reconciliation. A pass that could not read one of its sources reports a failure,
+ * not a success, so the last success is what the board calls «Сверено». The keys are the reader's and the board's both.
+ */
+export declare const CUSTOMS_ROUTINES: {
+    readonly reader: {
+        readonly key: "customs-reader";
+        readonly title: "Кастомы: читатель (каждые 30 минут)";
+        readonly periodSeconds: 1800;
+    };
+    readonly nightly: {
+        readonly key: "customs-nightly";
+        readonly title: "Кастомы: ночная сверка";
+        readonly periodSeconds: 86400;
+    };
+};
+/** The reader is stale: never succeeded, or its last success is older than twice its period and ten minutes. */
+export declare function customsReaderStale(readerAt: Date | string | null, now: Date): boolean;
+/** The doors whose steps are «изменилось само»: Hub itself, and an agent key. */
+export declare const SELF_CHANGE_DOORS: readonly string[];
+/**
+ * How the viewer takes back one step of an order's history that the system or an agent took — the board's «Отменить»
+ * in «За сутки изменилось само» and on the order's facts: a sale linked (`unpay`), «отдан» by a message (`ungive`), a
+ * delivery (`retract`), a deadline moved (back to what it was). Null — not such a step, its evidence is off the order
+ * already (`applied` false: the sale unlinked, the delivery taken back), the order moved on, or the step is not the
+ * viewer's (`may`). The same rule on the server (the changes' list) and on the screen (the order's history).
+ */
+export declare function customUndoOf(step: {
+    event: string;
+    door: string;
+    changes: Record<string, unknown>;
+}, order: {
+    state: CustomOrderState;
+    deadlineOn: string | null;
+    givenMessageRef: string | null;
+}, 
+/** The step's evidence is still on the order: its sale linked, its delivery not taken back; null — not asked. */
+applied: boolean | null, may: (action: CustomOrderAction) => boolean): CustomUndo | null;
+/** The stored owner's word on the payment, as the wire carries it; null — none, or a shape the contract does not know. */
+export declare function paidWordOf(stored: unknown): CustomPaidWord | null;
+/** The stored issue of an order, as the wire carries it; null — none, or a shape the contract does not know. */
+export declare function issueOf(stored: unknown): CustomOrderIssue | null;
 /** The stored card, its known fields only (a field the contract no longer knows is dropped, never served). */
 export declare function cardOf(stored: Record<string, unknown>): CustomOrderCard;
 /** What the order is, in one line: the task's first line without its number. */

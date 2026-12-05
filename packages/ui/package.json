@@ -5,7 +5,6 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./hosts/fansly/registration": "./src/hosts/fansly/Registration.tsx",
     "./hosts/fansly/fan-marks": "./src/hosts/fansly/FanMarks.tsx",
     "./hosts/fansly/deleted": "./src/hosts/fansly/DeletedMessages.tsx",
     "./hosts/fansly/pins": "./src/hosts/fansly/pins/index.ts",
@@ -39,6 +38,7 @@
     "./hosts/fansly/newcomers": "./src/hosts/fansly/newcomers/index.tsx",
     "./notes": "./src/notes/index.tsx",
     "./chat-length": "./src/chat-length/index.tsx",
+    "./registration": "./src/registration/index.tsx",
     "./hosts/fansly/pages": "./src/hosts/fansly/pages/index.tsx"
   },
   "dependencies": {

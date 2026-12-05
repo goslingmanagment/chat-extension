@@ -344,6 +344,12 @@ export const CLIENT_HUB_CAPABILITY_NAMES = [
    * «Мои смены». A hub without it is never asked; the popup opens Workboard's plain address instead.
    */
   'web-link-v1',
+  /**
+   * 2026-12-05 (hub #1562): «Регистрация» on OnlyFans. `clientDeletedMessages` with `conversationRef` on an OnlyFans page
+   * whose `registration` is on also answers `registration`: the fan's OnlyFans registration day, the one OnlyFans told
+   * the hub (`exact`) or estimated from the account's number (`estimate`). A hub without it says nothing of it.
+   */
+  'onlyfans-registration-v1',
 ] as const;
 export type ClientHubCapability = (typeof CLIENT_HUB_CAPABILITY_NAMES)[number];
 

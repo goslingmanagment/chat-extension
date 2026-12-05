@@ -127,7 +127,8 @@ export const HUB_FEATURE_REQUIREMENTS: Readonly<Record<ClientFeatureFlag, Readon
   notesFill: { onlyfans: NOTHING, fansly: NOTHING },
   notes: { onlyfans: NOTHING, fansly: NOTHING },
   vault: { fansly: NOTHING },
-  registration: { fansly: NOTHING },
+  // hub #1562 (2026-12-05): «Регистрация» on OnlyFans too, the hub's answer in `clientDeletedMessages`.
+  registration: { fansly: NOTHING, onlyfans: { capabilities: ['onlyfans-registration-v1'] } },
   // hub #952: «Онлайн»'s probe of who of the page's spenders is online, OnlyFans only.
   onlineProbe: { onlyfans: { capabilities: ['online-v1'] } },
   // hub #953: the OnlyFans feed from ChatSpace, OnlyFans only.

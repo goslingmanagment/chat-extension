@@ -122,8 +122,8 @@ export declare const ofLinksRouteSchemas: {
                     }, z.core.$strip>;
                     hubMoney: z.ZodObject<{
                         state: z.ZodEnum<{
-                            no_data: "no_data";
                             available: "available";
+                            no_data: "no_data";
                         }>;
                         reason: z.ZodNullable<z.ZodEnum<{
                             not_computed: "not_computed";
@@ -304,6 +304,7 @@ export declare const ofLinksRouteSchemas: {
                     claims: z.ZodNullable<z.ZodNumber>;
                     subscribers: z.ZodNullable<z.ZodNumber>;
                     fans: z.ZodNullable<z.ZodNumber>;
+                    spenders: z.ZodNullable<z.ZodNumber>;
                     vendorNetMills: z.ZodNullable<z.ZodNumber>;
                     missedWindows: z.ZodNullable<z.ZodNumber>;
                     flags: z.ZodArray<z.ZodEnum<{
@@ -323,8 +324,8 @@ export declare const ofLinksRouteSchemas: {
                 }, z.core.$strip>>;
                 hubMoney: z.ZodObject<{
                     state: z.ZodEnum<{
-                        no_data: "no_data";
                         available: "available";
+                        no_data: "no_data";
                     }>;
                     reason: z.ZodNullable<z.ZodEnum<{
                         not_computed: "not_computed";
@@ -356,6 +357,10 @@ export declare const ofLinksRouteSchemas: {
             from: z.ZodOptional<z.ZodString>;
             to: z.ZodOptional<z.ZodString>;
             pageId: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            days: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
+            paid: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
+            payments: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
+            channelKey: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>;
         readonly response: {
             readonly 400: z.ZodObject<{
@@ -396,6 +401,7 @@ export declare const ofLinksRouteSchemas: {
                 channels: z.ZodArray<z.ZodObject<{
                     channelKey: z.ZodNullable<z.ZodString>;
                     channelTitle: z.ZodNullable<z.ZodString>;
+                    note: z.ZodNullable<z.ZodString>;
                     contractors: z.ZodArray<z.ZodObject<{
                         contractorKey: z.ZodString;
                         contractorTitle: z.ZodString;
@@ -405,6 +411,54 @@ export declare const ofLinksRouteSchemas: {
                             confirmed: "confirmed";
                             assumed_link_created: "assumed_link_created";
                         }>;
+                        note: z.ZodNullable<z.ZodString>;
+                        totals: z.ZodObject<{
+                            linkCount: z.ZodNumber;
+                            clicks: z.ZodNumber;
+                            claims: z.ZodNumber;
+                            subscribers: z.ZodNumber;
+                            fans: z.ZodNumber;
+                            vendorNetMills: z.ZodNumber;
+                            hubMoney: z.ZodObject<{
+                                state: z.ZodEnum<{
+                                    partial: "partial";
+                                    available: "available";
+                                    no_data: "no_data";
+                                }>;
+                                reason: z.ZodNullable<z.ZodEnum<{
+                                    not_computed: "not_computed";
+                                    no_completed_walk: "no_completed_walk";
+                                    before_floor: "before_floor";
+                                }>>;
+                                revenueBasis: z.ZodLiteral<"creator_net_after_platform_fee">;
+                                attributionRule: z.ZodLiteral<"ofapi_subscription_period_equal_split.v1">;
+                                netMills: z.ZodNullable<z.ZodNumber>;
+                                pendingMills: z.ZodNullable<z.ZodNumber>;
+                            }, z.core.$strip>;
+                        }, z.core.$strip>;
+                        flags: z.ZodArray<z.ZodEnum<{
+                            no_baseline: "no_baseline";
+                            vendor_recalculated: "vendor_recalculated";
+                            binding_changed: "binding_changed";
+                            money_unknown: "money_unknown";
+                            assumed_binding_start: "assumed_binding_start";
+                            assumed_contractor_start: "assumed_contractor_start";
+                        }>>;
+                        paid: z.ZodNullable<z.ZodObject<{
+                            status: z.ZodEnum<{
+                                unknown: "unknown";
+                                known: "known";
+                            }>;
+                            reason: z.ZodNullable<z.ZodEnum<{
+                                no_ledger_names: "no_ledger_names";
+                                ledger_unavailable: "ledger_unavailable";
+                            }>>;
+                            paidMills: z.ZodNullable<z.ZodNumber>;
+                            paymentCount: z.ZodNullable<z.ZodNumber>;
+                            lastPaymentDate: z.ZodNullable<z.ZodString>;
+                            shared: z.ZodBoolean;
+                            otherCurrency: z.ZodBoolean;
+                        }, z.core.$strip>>;
                     }, z.core.$strip>>;
                     totals: z.ZodObject<{
                         linkCount: z.ZodNumber;
@@ -416,8 +470,8 @@ export declare const ofLinksRouteSchemas: {
                         hubMoney: z.ZodObject<{
                             state: z.ZodEnum<{
                                 partial: "partial";
-                                no_data: "no_data";
                                 available: "available";
+                                no_data: "no_data";
                             }>;
                             reason: z.ZodNullable<z.ZodEnum<{
                                 not_computed: "not_computed";
@@ -447,6 +501,7 @@ export declare const ofLinksRouteSchemas: {
                         }>;
                         linkRef: z.ZodString;
                         name: z.ZodNullable<z.ZodString>;
+                        linkCreatedAt: z.ZodNullable<z.ZodString>;
                         channelKey: z.ZodNullable<z.ZodString>;
                         contractorKey: z.ZodNullable<z.ZodString>;
                         startAt: z.ZodString;
@@ -466,7 +521,49 @@ export declare const ofLinksRouteSchemas: {
                             assumed_binding_start: "assumed_binding_start";
                             assumed_contractor_start: "assumed_contractor_start";
                         }>>;
+                        days: z.ZodNullable<z.ZodArray<z.ZodObject<{
+                            businessDate: z.ZodString;
+                            clicks: z.ZodNullable<z.ZodNumber>;
+                            fans: z.ZodNullable<z.ZodNumber>;
+                            spenders: z.ZodNullable<z.ZodNumber>;
+                            vendorNetMills: z.ZodNullable<z.ZodNumber>;
+                            flags: z.ZodArray<z.ZodEnum<{
+                                no_baseline: "no_baseline";
+                                vendor_recalculated: "vendor_recalculated";
+                                binding_changed: "binding_changed";
+                                money_unknown: "money_unknown";
+                                assumed_binding_start: "assumed_binding_start";
+                                assumed_contractor_start: "assumed_contractor_start";
+                            }>>;
+                        }, z.core.$strip>>>;
                     }, z.core.$strip>>;
+                    counterPage: z.ZodNullable<z.ZodObject<{
+                        pageId: z.ZodNumber;
+                        label: z.ZodString;
+                    }, z.core.$strip>>;
+                    counterDays: z.ZodNullable<z.ZodArray<z.ZodObject<{
+                        businessDate: z.ZodString;
+                        newSubscribers: z.ZodNullable<z.ZodNumber>;
+                        partial: z.ZodNullable<z.ZodNumber>;
+                    }, z.core.$strip>>>;
+                    payments: z.ZodNullable<z.ZodArray<z.ZodObject<{
+                        contractorKey: z.ZodString;
+                        contractorTitle: z.ZodString;
+                        num: z.ZodString;
+                        date: z.ZodString;
+                        type: z.ZodEnum<{
+                            expense: "expense";
+                            income: "income";
+                        }>;
+                        status: z.ZodEnum<{
+                            pending: "pending";
+                            paid: "paid";
+                        }>;
+                        currency: z.ZodString;
+                        amountMills: z.ZodNumber;
+                        summed: z.ZodBoolean;
+                        note: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strip>>>;
                 }, z.core.$strip>>;
                 contractors: z.ZodArray<z.ZodObject<{
                     contractorKey: z.ZodNullable<z.ZodString>;
@@ -482,8 +579,8 @@ export declare const ofLinksRouteSchemas: {
                         hubMoney: z.ZodObject<{
                             state: z.ZodEnum<{
                                 partial: "partial";
-                                no_data: "no_data";
                                 available: "available";
+                                no_data: "no_data";
                             }>;
                             reason: z.ZodNullable<z.ZodEnum<{
                                 not_computed: "not_computed";
@@ -513,6 +610,7 @@ export declare const ofLinksRouteSchemas: {
                         }>;
                         linkRef: z.ZodString;
                         name: z.ZodNullable<z.ZodString>;
+                        linkCreatedAt: z.ZodNullable<z.ZodString>;
                         channelKey: z.ZodNullable<z.ZodString>;
                         contractorKey: z.ZodNullable<z.ZodString>;
                         startAt: z.ZodString;
@@ -532,6 +630,21 @@ export declare const ofLinksRouteSchemas: {
                             assumed_binding_start: "assumed_binding_start";
                             assumed_contractor_start: "assumed_contractor_start";
                         }>>;
+                        days: z.ZodNullable<z.ZodArray<z.ZodObject<{
+                            businessDate: z.ZodString;
+                            clicks: z.ZodNullable<z.ZodNumber>;
+                            fans: z.ZodNullable<z.ZodNumber>;
+                            spenders: z.ZodNullable<z.ZodNumber>;
+                            vendorNetMills: z.ZodNullable<z.ZodNumber>;
+                            flags: z.ZodArray<z.ZodEnum<{
+                                no_baseline: "no_baseline";
+                                vendor_recalculated: "vendor_recalculated";
+                                binding_changed: "binding_changed";
+                                money_unknown: "money_unknown";
+                                assumed_binding_start: "assumed_binding_start";
+                                assumed_contractor_start: "assumed_contractor_start";
+                            }>>;
+                        }, z.core.$strip>>>;
                     }, z.core.$strip>>;
                 }, z.core.$strip>>;
                 generatedAt: z.ZodString;

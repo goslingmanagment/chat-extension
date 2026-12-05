@@ -141,8 +141,8 @@ export declare const ofapiPublishingActionOptions: readonly [z.ZodObject<{
         bgColor: z.ZodOptional<z.ZodString>;
         textAlign: z.ZodOptional<z.ZodEnum<{
             left: "left";
-            center: "center";
             right: "right";
+            center: "center";
         }>>;
         left: z.ZodOptional<z.ZodNumber>;
         top: z.ZodOptional<z.ZodNumber>;
@@ -432,8 +432,8 @@ export declare const ofapiPublishingActionSchema: z.ZodUnion<readonly [z.ZodObje
         bgColor: z.ZodOptional<z.ZodString>;
         textAlign: z.ZodOptional<z.ZodEnum<{
             left: "left";
-            center: "center";
             right: "right";
+            center: "center";
         }>>;
         left: z.ZodOptional<z.ZodNumber>;
         top: z.ZodOptional<z.ZodNumber>;

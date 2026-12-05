@@ -506,6 +506,9 @@ export class FakeHub {
       case 'otherPages':
         s.data.useOtherPages(command.fans);
         return { ok: true, fans: Object.keys(command.fans).length };
+      case 'registration':
+        s.data.seedRegistration(command.fanRef, command.registration);
+        return { ok: true };
       case 'chatLength':
         this.page(command.pageLabel);
         s.data.seedChatLength({
@@ -1416,8 +1419,11 @@ export class FakeHub {
             ...(s.config.capabilities.includes('fan-account-state-v1') ? { accountState: s.data.fanAccountState((request as FanMarksQuery).fanRef, now) } : {}),
           },
         };
-      case 'clientDeletedMessages':
-        return { kind: 'json', status: 200, body: s.data.deletedMessages(need(page), (request as DeletedMessagesQuery).fanRef, need(principal).user.userId, now, (request as DeletedMessagesQuery).conversationRef) };
+      case 'clientDeletedMessages': {
+        // hub #1562: an OnlyFans page whose `registration` is on also answers the fan's registration day.
+        const withRegistration = need(page).platform === 'onlyfans' && featureVerdict(s.config, need(page), 'registration').available;
+        return { kind: 'json', status: 200, body: s.data.deletedMessages(need(page), (request as DeletedMessagesQuery).fanRef, need(principal).user.userId, now, (request as DeletedMessagesQuery).conversationRef, withRegistration) };
+      }
       case 'clientOtherPages':
         return { kind: 'json', status: 200, body: s.data.otherPagesOf(need(page), (request as OtherPagesRequest).fanRefs) };
       case 'clientFanLinkDecide':

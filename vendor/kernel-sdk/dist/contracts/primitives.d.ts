@@ -79,6 +79,8 @@ export declare const errorResponseSchema: z.ZodObject<{
     reason: z.ZodOptional<z.ZodString>;
     statusUrl: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
+/** The largest `limit` a paginated read takes. */
+export declare const PAGINATION_LIMIT_MAX = 200;
 export declare const paginationQuerySchema: z.ZodObject<{
     limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
     offset: z.ZodDefault<z.ZodCoercedNumber<unknown>>;

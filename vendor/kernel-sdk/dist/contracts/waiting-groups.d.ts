@@ -1,4 +1,4 @@
-export declare const WAITING_GROUP_IDS: readonly ["questions", "asks", "reports", "customs", "newcomers", "held", "publications", "content", "people", "ledger", "system", "other", "info"];
+export declare const WAITING_GROUP_IDS: readonly ["questions", "asks", "reports", "customs", "newcomers", "held", "publications", "content", "people", "traffic", "ledger", "system", "other", "info"];
 export type WaitingGroupId = (typeof WAITING_GROUP_IDS)[number];
 /**
  * The product a matter is decided in (products plan §4.4): Hub (the owner's: people and access, the ledger's checks,
