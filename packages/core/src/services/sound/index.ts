@@ -45,4 +45,4 @@ export {
 } from './arbiter';
 export { SUBSCRIBER_POLL_BACKOFF_MAX, SUBSCRIBER_POLL_JITTER, createSubscriberPoller, type SubscriberPage, type SubscriberPoller, type SubscriberPollerDeps } from './subscribers';
 export { soundRequestHandlers } from './handlers';
-export { GREET_SESSION_KEY, createGreetReminder, type GreetReminder, type GreetReminderDeps } from './greetings';
+export { GREET_SESSION_KEY, createGreetReminder, type GreetHandover, type GreetPage, type GreetReminder, type GreetReminderDeps } from './greetings';

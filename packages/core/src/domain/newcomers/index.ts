@@ -7,6 +7,7 @@
 export * from './claim';
 export * from './drafts';
 export * from './greeting';
+export * from './greet-scope';
 export * from './poll';
 export * from './remind';
 export * from './rows';

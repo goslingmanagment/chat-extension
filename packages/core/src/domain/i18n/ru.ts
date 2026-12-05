@@ -1815,7 +1815,7 @@ export const RU: I18nCatalog<'ru'> = {
   'toast.greetedAlready': 'Кто-то уже поприветствовал {fan}',
   'toast.greetedAlreadyOpened': 'Открыли его чат: посмотрите, что ему написали.',
   'toast.greetNoTab': 'Не нашли вкладку этой модели',
-  'toast.greetNoTabBody': 'Откройте Fansly этой модели, Hi сработает там.',
+  'toast.greetNoTabBody': 'Откройте вкладку этой модели (Fansly или ChatSpace), Hi сработает там.',
   'toast.greetWriting': 'Пишу приветствие…',
   'toast.greetAgain': 'Ещё вариант',
   'toast.greetSending': 'Отправляю…',
@@ -1826,6 +1826,7 @@ export const RU: I18nCatalog<'ru'> = {
   // 2026-10-31 (Grisha: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): a fan of another page's tab.
   'toast.greetHiAt': 'Hi в {page}',
   'toast.greetAway': 'Переключу на вкладку {page}',
+  'toast.greetAwayAccount': 'Переключу аккаунт на {page}',
   'toast.greetArrived': 'Вы во вкладке {page}',
   'toast.greetInField': 'Hi в поле: проверьте и отправьте',
   'toast.greetBack': 'Назад в {page}',

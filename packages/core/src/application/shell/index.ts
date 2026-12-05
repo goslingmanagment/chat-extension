@@ -55,6 +55,7 @@ import { type ActionButtonVM, type ActionReceipt, type GreetArrivedState, type G
 import { formatAiMoney } from '../../domain/ai-limit';
 import { TOAST_TIMING, errorView, settingsRouteOf, toastKey, toastLifetimeMs, viewOfCode } from '../../domain/errors';
 import { translatorOf } from '../../domain/i18n/live';
+import { greetToastScope } from '../../domain/newcomers/greet-scope';
 import { fanHandle } from '../boards/handles';
 import { type GreetHereState } from '../newcomers/controller';
 
@@ -135,8 +136,15 @@ export interface ShellPorts {
    */
   readonly arrival?: {
     run(handle: string): GreetRun | null;
-    fanOnScreen(): string | null;
-    subscribe(listener: (sentTo: string | null) => void): () => void;
+    /** The chat on screen; null — none. */
+    chatOnScreen(): ChatRef | null;
+    /**
+     * 2026-12-05: the chat is the page's fan — the fan under that page's own account. One fan of OnlyFans has one id on
+     * every page of a creator, and one ChatSpace tab shows them all: the id alone is not the page's fan.
+     */
+    isPageFan(chat: ChatRef, pageId: number, fanRef: string): boolean;
+    /** `sentTo` — the chat the page sent a message to; null — another change. */
+    subscribe(listener: (sentTo: ChatRef | null) => void): () => void;
   };
   /**
    * 2026-11-04: our open windows — the toasts of a check of «Новые» go once its window is open (their «Открыть», the chip,
@@ -296,6 +304,8 @@ export function createShellController(ports: ShellPorts): ShellController {
         avatarUrl: toast.greet.avatarUrl ?? null,
         since: toast.greet.since ?? null,
         ...(away === null ? {} : { away }),
+        // 2026-12-05: another account of this very tab (ChatSpace): its Hi moves this tab there, no tab comes forward.
+        ...(away !== null && toast.greet.sameTab === true ? { sameTab: true } : {}),
         ...(toast.greet.urgent === true ? { urgent: true } : {}),
         ...(here === null ? {} : { card: cardOf(here) }),
       };
@@ -413,21 +423,23 @@ export function createShellController(ports: ShellPorts): ShellController {
    * The cards of handed-over «Hi»s follow the fan's chat: on screen once — `seen`; another chat after that — the card goes;
    * a message the page sent to the fan — `sent`, and the card goes a while later; somebody greeted the fan — the same.
    */
-  function arrivals(sentTo: string | null): void {
-    const onScreen = ports.arrival?.fanOnScreen() ?? null;
+  function arrivals(sentTo: ChatRef | null): void {
+    const arrival = ports.arrival;
+    if (arrival === undefined) return;
+    const onScreen = arrival.chatOnScreen();
     for (const entry of [...entries]) {
       const greet = entry.toast.greet;
       const arrived = entry.arrived;
       if (greet === undefined || arrived === undefined) continue;
-      if (onScreen === greet.fanRef) arrived.seen = true;
+      if (onScreen !== null && arrival.isPageFan(onScreen, greet.pageId, greet.fanRef)) arrived.seen = true;
       else if (arrived.seen) {
         remove(entry.toast.toastId);
         continue;
       }
-      if (sentTo === greet.fanRef && arrived.seen) arrived.sent = true;
+      if (sentTo !== null && arrived.seen && arrival.isPageFan(sentTo, greet.pageId, greet.fanRef)) arrived.sent = true;
       if (entry.timer !== null) continue;
       if (arrived.sent) arm(entry, GREET_ARRIVED_SENT_SHOWN_MS);
-      else if (ports.arrival?.run(fanHandle('newcomers', greet.pageId, greet.fanRef))?.s === 'greeted') arm(entry, GREET_GREETED_SHOWN_MS);
+      else if (arrival.run(fanHandle('newcomers', greet.pageId, greet.fanRef))?.s === 'greeted') arm(entry, GREET_GREETED_SHOWN_MS);
     }
     changed();
   }
@@ -449,7 +461,7 @@ export function createShellController(ports: ShellPorts): ShellController {
     const toast: BackgroundToast = {
       toastId: ports.uuid?.() ?? `greet-${arrival.fanRef}`,
       kind: 'info',
-      scope: `greet.${arrival.fanRef}`,
+      scope: greetToastScope(arrival.pageId, arrival.fanRef),
       fanLabel: fan?.label ?? null,
       greet: { pageId: arrival.pageId, fanRef: arrival.fanRef, ...(fan === undefined ? {} : { username: fan.username, avatarUrl: fan.avatarUrl, ...(fan.since === null ? {} : { since: fan.since }) }) },
     };

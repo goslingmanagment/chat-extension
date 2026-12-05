@@ -734,17 +734,27 @@ function startGreetReminder(kit: BackgroundKit, newcomers: FanslyNewcomers): Fan
 async function handoverGreet(kit: BackgroundKit, reminder: FanslyGreetReminder | null, request: FanslyTabRequestPayload<'fansly.greet.handover'>, tab: string): Promise<{ readonly delivered: boolean }> {
   if (kit.siteActive?.() === false || kit.siteTabs === undefined) return { delivered: false };
   const bootstrap = kit.hub.bootstrap();
-  const page = bootstrap?.pages.find((entry) => entry.pageId === request.pageId && entry.platform === 'fansly') ?? null;
-  if (page === null || page.platformAccountId === null) return { delivered: false };
-  if (!kit.tokens.redeem({ tabSessionId: tab, kind: 'navigate', surface: 'newcomers', actionToken: request.cause.actionToken })) return { delivered: false };
   const registered = kit.siteTabs.registered();
-  const ids = creatorIds(kit, page.platformAccountId);
-  const best = creatorTab(registered, ids);
-  if (best === null || best.tabSessionId === tab || !(await kit.siteTabs.focus(best.tabId))) return { delivered: false };
   // The page of the tab the click came from: the creator its last report named.
   const creator = registered.find((entry) => entry.tabSessionId === tab)?.accounts[0];
   const origin = creator === undefined ? undefined : bootstrap?.pages.find((entry) => entry.platform === 'fansly' && entry.platformAccountId !== null && creatorIds(kit, entry.platformAccountId).includes(creator));
   const from = origin === undefined ? {} : { from: { tabSessionId: tab, pageId: origin.pageId, pageLabel: origin.pageLabel } };
+  const page = bootstrap?.pages.find((entry) => entry.pageId === request.pageId && entry.platform === 'fansly') ?? null;
+  if (page === null) {
+    // 2026-12-05 (an audit of one model's OnlyFans): a reminder about an OnlyFans page's fan stood here while the person
+    // worked in Fansly; its «Hi» brings the page's ChatSpace tab forward and greets there (the core's handover).
+    const other = bootstrap?.pages.some((entry) => entry.pageId === request.pageId) === true;
+    if (!other || kit.greetElsewhere === undefined) return { delivered: false };
+    if (!kit.tokens.redeem({ tabSessionId: tab, kind: 'navigate', surface: 'newcomers', actionToken: request.cause.actionToken })) return { delivered: false };
+    const delivered = await kit.greetElsewhere({ pageId: request.pageId, fanRef: request.fanRef, ...from });
+    kit.log.service({ level: 'info', scope: 'bg.fansly.greet', msg: 'greeting handed over to another site', fields: { pageId: request.pageId, from: origin?.pageId ?? null, delivered } });
+    return { delivered };
+  }
+  if (page.platformAccountId === null) return { delivered: false };
+  if (!kit.tokens.redeem({ tabSessionId: tab, kind: 'navigate', surface: 'newcomers', actionToken: request.cause.actionToken })) return { delivered: false };
+  const ids = creatorIds(kit, page.platformAccountId);
+  const best = creatorTab(registered, ids);
+  if (best === null || best.tabSessionId === tab || !(await kit.siteTabs.focus(best.tabId))) return { delivered: false };
   // The fan as the reminder the person pressed showed them: the card that Hi brings is the same card.
   const shown = reminder?.shown(ids, request.fanRef) ?? null;
   const fan = shown === null ? {} : { fan: shown };

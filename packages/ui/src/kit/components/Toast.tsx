@@ -238,7 +238,7 @@ export function ToastItem({ toast, onDismiss, onHold }: ToastItemProps): JSX.Ele
           {copyCode === null ? null : <CopyCodeButton code={copyCode} />}
         </div>
       ) : null}
-      {away === null ? null : <div class="cg-toast__away">{i18n.t('toast.greetAway', { page: away })}</div>}
+      {away === null ? null : <div class="cg-toast__away">{i18n.t(greet?.sameTab === true ? 'toast.greetAwayAccount' : 'toast.greetAway', { page: away })}</div>}
     </div>
   );
 }

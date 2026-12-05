@@ -17,17 +17,17 @@ import { CG_REGISTRY } from '@cg/contracts/errors/registry';
 import type { CgCode } from '@cg/contracts/errors';
 import type { FeatureSlice } from '@cg/contracts/features/types';
 import { FAN_QUEUES_CAPABILITY, ONLINE_CAPABILITY, type ChatRef } from '@cg/contracts/ids';
-import { OP_TIMEOUTS } from '@cg/contracts/limits';
 import type { AiHostPolicy, OpState } from '@cg/contracts/ops';
 import type { SendAttemptView } from '@cg/contracts/send';
 import type { HostEvent, HostPort, NavigationReceipt, RouteState } from '@cg/contracts/host';
 import type { ActionCatalog, ActionReceipt, AppClient, ClipboardPort, DockVM, FanPanelVM, I18n, PreviewSource, QueueWalkVM, TargetHandle, ToastPort, UiAction } from '@cg/contracts/vm';
 import type { AppRouter } from '@cg/core/application';
-import type { GreetHereState, GreetedChat } from '@cg/core/application/newcomers';
+import type { GreetHereState } from '@cg/core/application/newcomers';
 import type { GreetRun } from '@cg/core/application/shell';
 import type { HotkeySink } from '@cg/core/application/hotkeys';
 import type { WorkboardFormsPort } from '@cg/core/application/fanpanel';
 import { toastKindOf } from '@cg/core/domain/errors';
+import { pageAccountOf } from '@cg/core/domain/host';
 import type { OnlineSiteSource } from '@cg/core/application/online/source';
 import type { Logger } from '@cg/core/domain/logging';
 
@@ -39,6 +39,7 @@ import type * as PreviewChunk from '../../../lazy/entries/boards-preview';
 import type * as NavigationChunk from '../../../lazy/entries/navigation';
 import type { GestureGate } from './action-gate';
 import { adopt, chatOnScreen, type ControllerRpc, type LooseController } from './client';
+import { createGreetSteps, type GreetRunNow } from './greet-steps';
 import { boardsHostOver, type HostFacts } from './host-facts';
 import type { PinState } from './surfaces';
 import type { TabKeys } from './keys';
@@ -400,6 +401,12 @@ export interface TabBoards {
   greetRun(handle: TargetHandle): GreetRun | null;
   /** A run `greetRun` tells of changed. */
   onGreetRun(listener: () => void): () => void;
+  /**
+   * 2026-12-05: the chat is the page's fan — the fan under the account the page is bound to (by the site's accounts, as
+   * the hub binds them), else the account the boards are bound to for their own page. A fan of OnlyFans has one id on
+   * every page of a creator: the id alone is not the page's fan.
+   */
+  isPageFan(chat: ChatRef, pageId: number, fanRef: string): boolean;
   dispose(): void;
 }
 
@@ -456,19 +463,9 @@ function fanStandInHost(host: HostPort, standIn: () => string | null): HostPort 
 
 /** The overlays R12's `Surfaces` opens and closes, mirrored into R17's one state. */
 const PREVIEW_SOURCES: readonly PreviewSource[] = ['spenders', 'newcomers', 'palette', 'outreach', 'online', 'queue'];
-/** A greeting reminder's «Hi» (2026-10-26): the fan's chat it opened becomes the dock's within this long, or Hi is the person's. */
-export const GREET_CHAT_READY_MS = 15_000;
-/** …and its greeting is written within this long, or it stays in the dock for the person to put in. */
-const GREET_RESULT_WAIT_MS = OP_TIMEOUTS.hi.maxMs + 15_000;
 /** The old-way «Hi» runs a tab remembers for the cards of handed-over ones (2026-10-31). */
 const GREET_RUNS_KEPT = 20;
 
-/** An old-way «Hi» as it goes: how it ends, the fan's name and chat once known. */
-interface GreetRunNow {
-  s: GreetRun['s'];
-  name: string | null;
-  chat: ChatRef | null;
-}
 
 /**
  * Resolves once the boards know whose they are. They are made with the first
@@ -686,64 +683,29 @@ export async function startBoards(
     const run: GreetRunNow = { s: 'idle', name: null, chat: null };
     ran(handle, { s: 'writing', name: null });
     try {
-      return await greetSteps(handle, run);
+      return await greetSteps.steps(handle, run);
     } finally {
       // The dock knows the fan's name once Fansly drew the chat's header.
       ran(handle, { s: run.s, name: run.name ?? (run.chat === null ? null : dock.fanName(run.chat)) });
     }
   }
 
-  async function greetSteps(handle: string, run: GreetRunNow): Promise<ActionReceipt> {
-    const as = (receipt: ActionReceipt): ActionReceipt => ({ ...receipt, type: 'GreetNewcomer' });
-    // Said by a toast of its own: the reminder's toast is gone with the click.
-    const failed = (code: CgCode): ActionReceipt => {
-      notify(code, 'greet.open');
-      return { ok: true, type: 'GreetNewcomer', outcome: 'noop' };
-    };
-    const away = (await newcomers.greetElsewhere?.(handle, () => void world.gate.afterGreet('Navigate'))) ?? null;
-    if (away !== null) {
-      if (!away) toasts.show({ kind: 'warning', code: null, scope: 'greet.handover', title: { key: 'toast.greetNoTab' }, body: { key: 'toast.greetNoTabBody' } });
-      return { ok: true, type: 'GreetNewcomer', outcome: away ? 'opened' : 'noop' };
-    }
-    const target = (await newcomers.greetChat?.(handle)) ?? null;
-    // No way to the fan's chat now (Fansly could not find or make it): «Новые» open, the fan is there for the person.
-    if (target === null) return as(await router.dispatch({ type: 'Navigate', to: { kind: 'surface', surface: 'newcomers', open: true } }));
-    run.name = target.name;
-    run.chat = target.chat;
-    ran(handle, { s: 'writing', name: run.name });
-    surfaces.setList('newcomers', false);
-    world.gate.afterGreet('Navigate');
-    const opened = await navigator.open(target.chat, 'newcomers', ['newcomers'], target.conversationRef ?? undefined);
-    if (opened.state !== 'navigated') return failed(opened.code);
-    const dockHandle = await dock.readyFor(target.chat, GREET_CHAT_READY_MS);
-    // The chat did not become the dock's in time (the person went on, the page is slow): the chat is open, Hi is theirs.
-    if (dockHandle === null) return { ok: true, type: 'GreetNewcomer', outcome: 'opened' };
-    run.name ??= dock.fanName(target.chat);
-    world.gate.afterGreet('Generate');
-    const started = await router.dispatch({ type: 'Generate', targetHandle: dockHandle, feature: 'hi', options: { variants: 1 } });
-    // A refused start is the dock's to show (its sheet says why); a Hi already running there is the person's own.
-    const opId = started.ok && started.outcome === 'started' ? started.opId : undefined;
-    if (opId === undefined) return as(started);
-    // Whether somebody wrote to the fan is asked while Hi writes: a «yes» stops it at once.
-    const early = (newcomers.greetedNow?.(handle, target) ?? Promise.resolve(null)).catch(() => null);
-    const first = await Promise.race([dock.ended(opId, GREET_RESULT_WAIT_MS), early.then((found) => found ?? new Promise<never>(() => undefined))]);
-    if (first !== null && typeof first === 'object') {
-      run.s = 'greeted';
-      return greetedAlready(first, opId);
-    }
-    if (first !== 'done') return as(started);
-    // Asked again once it is written: the page has loaded the chat by now (Fansly), a colleague may have just written.
-    const greeted = (await early) ?? (await newcomers.greetedNow?.(handle, target).catch(() => null)) ?? null;
-    if (greeted !== null) {
-      run.s = 'greeted';
-      return greetedAlready(greeted, opId);
-    }
-    if (!chatOnScreen(host.current().route, target.chat) || world.gate.afterGreet('InsertPart') !== null) return as(started);
-    const inserted = await router.dispatch({ type: 'InsertPart', operationId: opId, variant: 0, part: 0 });
-    // Б2 («в поле уже есть ваш текст») asks first: the greeting is not in the field until the person answers.
-    if (inserted.ok && inserted.outcome === 'done') run.s = 'inserted';
-    return as(inserted);
-  }
+  const greetSteps = createGreetSteps({
+    newcomers,
+    navigator,
+    context,
+    parseFanHandle: chunk.parseFanHandle,
+    dock,
+    router,
+    gate: world.gate,
+    host,
+    clock,
+    toasts,
+    i18n,
+    closeList: () => surfaces.setList('newcomers', false),
+    ran,
+    notify,
+  });
 
   /**
    * 2026-10-29 (the owner chose «Hi прямо в напоминании»): «Hi» of a reminder's toast writes the fan's greeting without
@@ -766,23 +728,6 @@ export async function startBoards(
     void toasts.show({ kind: toastKindOf(code), code, scope, title: { key: CG_REGISTRY[code].title }, body: { key: CG_REGISTRY[code].body } });
   }
 
-  /**
-   * Somebody wrote to the reminder's fan already: the Hi stops and its sheet goes — nothing to put into the field —, the
-   * chat is open with what they were sent, and the toast says why.
-   */
-  async function greetedAlready(greeted: GreetedChat, opId: string): Promise<ActionReceipt> {
-    await router.dispatch({ type: 'CancelGeneration', operationId: opId });
-    await router.dispatch({ type: 'HideResult', operationId: opId });
-    toasts.show({
-      kind: 'warning',
-      code: null,
-      scope: `greet.${greeted.chat.platformFanId}`,
-      // The dock's name of the fan, read now: the site draws its header a moment after the chat opens.
-      title: { key: 'toast.greetedAlready', params: { fan: greeted.name ?? dock.fanName(greeted.chat) ?? i18n.t('newcomers.col.fan') } },
-      body: { key: 'toast.greetedAlreadyOpened' },
-    });
-    return { ok: true, type: 'GreetNewcomer', outcome: 'opened' };
-  }
   offs.push(
     router.register(
       adopt({
@@ -829,7 +774,15 @@ export async function startBoards(
         runListeners.delete(listener);
       };
     },
+    isPageFan(chat, pageId, fanRef) {
+      if (chat.platformFanId !== fanRef) return false;
+      const state = context.current();
+      const account = state.bootstrap === null ? null : pageAccountOf(state.bootstrap, pageId, host.current().accounts);
+      if (account !== null) return account.host === chat.host && account.hostAccountId === chat.hostAccountId;
+      return state.binding !== null && state.binding.pageId === pageId && state.binding.host === chat.host && state.binding.hostAccountId === chat.hostAccountId;
+    },
     dispose() {
+      greetSteps.dispose();
       dock.bind(null);
       win.removeEventListener('online', onOnline);
       win.removeEventListener('offline', onOnline);

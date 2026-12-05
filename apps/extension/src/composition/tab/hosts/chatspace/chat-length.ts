@@ -42,8 +42,11 @@ export function startChatSpaceChatLength(env: SiteAppEnv<ChatSpaceHostPort>): ()
     target() {
       const { route, identity } = host.current();
       const chat = route.chat;
-      const pageId = context.current().page?.pageId;
-      if (!allowed() || pageId === undefined || !host.header.available() || identity === null || route.name !== 'chat' || chat === null || chat.hostAccountId !== identity.hostAccountId) return null;
+      const ctx = context.current();
+      const pageId = ctx.page?.pageId;
+      // 2026-12-05: right after the route moved to another account the page here is still the old one's: nothing is read
+      // for the new account's fan under it — the read comes once the page follows the route.
+      if (!allowed() || pageId === undefined || !host.header.available() || identity === null || route.name !== 'chat' || chat === null || chat.hostAccountId !== identity.hostAccountId || ctx.binding?.hostAccountId !== chat.hostAccountId) return null;
       // On OnlyFans the chat is the fan.
       return { pageId, accountId: chat.hostAccountId, fanId: chat.platformFanId };
     },

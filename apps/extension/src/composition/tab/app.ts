@@ -114,6 +114,11 @@ export interface TabApp {
   greet(start: TabEventPayload<'greet.start'>): void;
   /** 2026-11-15 (hub package R): «show on the site» handed here from a tab of another page (`report.find`). */
   reportFind(start: TabEventPayload<'report.find'>): void;
+  /**
+   * 2026-12-05: a background toast that came while the application was not in yet (a tab off the composer: Fansly's feed,
+   * ChatSpace's overview): the runtime woke it for the toast and hands it over here, as the shell would have heard it.
+   */
+  toast(payload: TabEventPayload<'toast'>): void;
   dispose(): void;
 }
 
@@ -132,6 +137,8 @@ const UNKNOWN_SETTINGS: UiSettings = { locale: DEFAULT_LOCALE, theme: 'host', te
 const TOAST_NAME_ROWS = 200;
 /** A greeting reminder's «Hi» looks this often whether the fan's chat is the dock's yet and its greeting written. */
 const GREET_LOOK_MS = 200;
+/** Toast ids remembered as heard (2026-12-05): one handed over by the runtime is never shown twice. */
+const HEARD_TOASTS_KEPT = 50;
 
 /**
  * The host contract in one word, for the e2e report: every capability is on, some are not, some broke — but for the
@@ -350,7 +357,7 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
   /** 2026-10-29: the reminders' toasts follow what their «Hi» wrote; the boards tell once they started. */
   const greetHereListeners = new Set<() => void>();
   /** 2026-10-31: the card of a handed-over «Hi» follows how it goes here; the boards tell once they started. */
-  const greetRunListeners = new Set<(sentTo: string | null) => void>();
+  const greetRunListeners = new Set<(sentTo: ChatRef | null) => void>();
   /**
    * The boards are the Spenders family's chunk: a site whose slice has no Spenders (Telegram) has no boards in its lazy
    * build, so nothing asks for them there (a board's action falls to the router's refusal, not to «Сбой интерфейса»).
@@ -511,14 +518,31 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     inPreview: (opId) => (router.serves('preview') && PREVIEW_SOURCES.some((from) => router.getSnapshot({ of: 'preview', from }).result?.opId === opId)) || (boardsReady?.inCard(opId) ?? false),
     fromBatch: (opId) => boardsReady?.fromBatch(opId) ?? false,
   };
+  /** The shell's listeners of background toasts: a toast that came before the application (`TabApp.toast`) goes to them too. */
+  const toastListeners = new Set<(payload: TabEventPayload<'toast'>) => void>();
+  /** The last toasts the shell heard, by id: one the port delivered while the application was coming is not shown twice. */
+  const heardToasts: string[] = [];
+  const hear = (toastId: string): void => {
+    if (heardToasts.includes(toastId)) return;
+    heardToasts.push(toastId);
+    if (heardToasts.length > HEARD_TOASTS_KEPT) heardToasts.shift();
+  };
   const shell = createShellController({
     rpc: {
-      onEvent: (type, listener) =>
-        rpc.onEvent(type, ({ toast }) => {
+      onEvent: (type, listener) => {
+        const take = ({ toast }: TabEventPayload<'toast'>): void => {
+          hear(toast.toastId);
           const shown = toastOfTab(toast, toastFacts);
           journal?.backgroundToast(toast, shown !== null);
           if (shown !== null) listener({ toast: shown });
-        }),
+        };
+        toastListeners.add(take);
+        const off = rpc.onEvent(type, take);
+        return () => {
+          toastListeners.delete(take);
+          off();
+        };
+      },
     },
     i18n,
     clock,
@@ -539,13 +563,15 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     // the page sends to the fan.
     arrival: {
       run: (handle) => boardsReady?.greetRun(handle) ?? null,
-      fanOnScreen: () => host.current().route.chat?.platformFanId ?? null,
+      chatOnScreen: () => host.current().route.chat,
+      // The boards know which account is the page's; before they are in, no chat is any page's fan.
+      isPageFan: (chat, pageId, fanRef) => boardsReady?.isPageFan(chat, pageId, fanRef) ?? false,
       subscribe(listener) {
         greetRunListeners.add(listener);
         const offHost = host.subscribe((event) => {
           if (event.type === 'route') listener(null);
-          else if (event.type === 'pageSent') listener(event.fact.chat.platformFanId);
-          else if (event.type === 'humanSend' && event.fact.platformMessageId !== null) listener(event.fact.chat.platformFanId);
+          else if (event.type === 'pageSent') listener(event.fact.chat);
+          else if (event.type === 'humanSend' && event.fact.platformMessageId !== null) listener(event.fact.chat);
         });
         return () => {
           greetRunListeners.delete(listener);
@@ -1209,6 +1235,11 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
    */
   const greet = ({ pageId, fanRef, pageLabel, from, fan }: TabEventPayload<'greet.start'>): void => {
     if (disposed) return;
+    // 2026-12-05: signed out (or another person) while the background brought this tab forward: no card, nothing vouched.
+    if (ai.workspace.env.session === null) {
+      logger.warn('greet.start', 'a handed-over greeting came to a signed-out tab');
+      return;
+    }
     const action = greetNewcomer(pageId, fanRef);
     // 2026-10-31 (Grisha: «иногда hi … переключает на вторую вкладку … я теряюсь»): the card in the corner where the
     // person's eye already is — «Вы во вкладке lora-2», how this Hi goes, «Назад в lora-1».
@@ -1227,5 +1258,10 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     if (!disposed) frames.find(sale);
   };
 
-  return { redeem, tokens, command, greet, reportFind, dispose };
+  const toast = (payload: TabEventPayload<'toast'>): void => {
+    if (disposed || heardToasts.includes(payload.toast.toastId)) return;
+    for (const take of [...toastListeners]) take(payload);
+  };
+
+  return { redeem, tokens, command, greet, reportFind, toast, dispose };
 }

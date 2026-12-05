@@ -31,6 +31,7 @@ import {
   type VmView,
 } from '@cg/contracts/vm';
 
+import { pageAccountOf } from '../../domain/host/page-account';
 import { RENEW_RETRY_MS, RowLocks, claimRefusal, leaseNow, leaseOfClaim, leasePolicy, shouldRenew, type LeasePolicy, type LeaseView } from '../../domain/newcomers/claim';
 import { draftStale } from '../../domain/newcomers/greeting';
 import { NO_SEEN_EVENTS, nextPollDelay, observeEvents, pollMode, resumeDelay, unprime, type SeenEvents } from '../../domain/newcomers/poll';
@@ -168,6 +169,12 @@ export interface GreetChat {
   /** The conversation when it is not the fan (Fansly's group). */
   readonly conversationRef: string | null;
   readonly name: string | null;
+  /**
+   * 2026-12-05: the fan's page when it is not the one bound here — another account this tab's ChatSpace has loaded
+   * (`chat` names that account): opening the chat moves the route there (ChatNavigator `openOnPage`). Absent — this
+   * tab's page.
+   */
+  readonly pageId?: number;
 }
 
 /** Somebody wrote to the reminder's fan already: their chat, and their name for the toast. */
@@ -1025,12 +1032,19 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     directory,
     greeting,
     refresh,
-    // 2026-10-26: the reminder's fan's chat is the fan on ChatSpace — nothing to find or make.
+    // 2026-10-26: the reminder's fan's chat is the fan on ChatSpace — nothing to find or make. 2026-12-05 (an audit of one
+    // model's OnlyFans: both of its pages worked in one tab, parked on the VIP page): a fan of another page whose account
+    // this ChatSpace has loaded — the fan's chat under the account that page binds to (`pageAccountOf`), never another's.
     greetChat(handle) {
       const fanRef = own(handle);
       const binding = context.current().binding;
-      if (fanRef === null || binding === null) return Promise.resolve(null);
-      return Promise.resolve({ chat: { host: binding.host, hostAccountId: binding.hostAccountId, platformFanId: fanRef }, conversationRef: null, name: rowOf(fanRef)?.name ?? null });
+      if (fanRef !== null && binding !== null) return Promise.resolve({ chat: { host: binding.host, hostAccountId: binding.hostAccountId, platformFanId: fanRef }, conversationRef: null, name: rowOf(fanRef)?.name ?? null });
+      const fan = parseFanHandle(handle);
+      if (fan === null || fan.source !== 'newcomers') return Promise.resolve(null);
+      const bootstrap = context.current().bootstrap;
+      const account = bootstrap === null ? null : pageAccountOf(bootstrap, fan.pageId, host.current().accounts);
+      if (account === null) return Promise.resolve(null);
+      return Promise.resolve({ chat: { host: account.host, hostAccountId: account.hostAccountId, platformFanId: fan.fanRef }, conversationRef: null, name: null, pageId: fan.pageId });
     },
     // 2026-10-25: the reminder's fan as the hub's list says once read again — greeted by a colleague, by hand or through us.
     async greetedNow(handle, chat) {

@@ -30,7 +30,7 @@ import type { CgCode, CgErrorWire } from '@cg/contracts/errors';
 import type { FeatureSlice } from '@cg/contracts/features/types';
 import type { Bootstrap, HubFacade, HubRouteKey, NoteAttributionAction, NoteAttributionKind, ResolveHubError, SendAttributionComposedWith } from '@cg/contracts/hub';
 import type { PartRef } from '@cg/contracts/ids';
-import type { ChatKey } from '@cg/contracts/ids';
+import type { ChatKey, GreetFrom } from '@cg/contracts/ids';
 import type { StartOutcome, SiteOperations } from '@cg/core/services';
 import type { OpView, SiteStartOp, SiteOpView, OpState } from '@cg/contracts/ops';
 import type { FreshnessCheckpoint, SendFuseState, SendJournalEntry } from '@cg/contracts/send';
@@ -322,6 +322,13 @@ export interface BackgroundKit {
    * the vault's upload of a set then never starts (`tabRoute`).
    */
   readonly containerProxy?: Pick<ContainerProxy, 'line' | 'lineNow' | 'needed' | 'tabRoute'>;
+  /**
+   * 2026-12-05: «Hi» of a greeting reminder about a fan of another site's page (an OnlyFans page's, ChatSpace's) pressed
+   * in this site's tab, its click's `navigate` token already spent here: the page's tab of that site comes to the front
+   * and greets there (`greet.start`; core services/sound/greetings.ts `handover`). false — no such tab, or the page is
+   * no other site's. Absent — the core hands nothing over between sites.
+   */
+  readonly greetElsewhere?: (request: { readonly pageId: number; readonly fanRef: string; readonly from?: GreetFrom }) => Promise<boolean>;
   readonly hub: HubPort;
   readonly storage: StoragePort;
   readonly clock: Clock;

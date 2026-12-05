@@ -30,7 +30,7 @@
 
 import { type FanBadges } from '@cg/contracts/fan-badges';
 import { isCgCode, type CgCode, type CgErrorView } from '@cg/contracts/errors';
-import { type ChatRef } from '@cg/contracts/ids';
+import { narrowPlatform, type ChatRef } from '@cg/contracts/ids';
 import {
   NEWCOMER_CHECK_FILTERS,
   type ActionReceipt,
@@ -636,13 +636,25 @@ export function createPassNewcomersController(deps: PassNewcomersDeps): Newcomer
   async function greetElsewhere(handle: TargetHandle, grant: () => void): Promise<boolean | null> {
     const fan = parseFanHandle(handle);
     const ctx = context.current();
-    if (fan === null || fan.source !== 'newcomers' || ctx.phase !== 'ready' || ctx.binding?.pageId === fan.pageId) return null;
+    if (fan === null || fan.source !== 'newcomers' || !elsewhere(ctx, fan.pageId)) return null;
+    // 2026-12-05: another page's fan needs none of this tab's boards — only a sign-in to hand the click over with.
+    if (ctx.session === null) return false;
     const rpc = deps.greeting?.rpc;
     if (rpc === undefined || source.handover === undefined) return false;
     grant();
     const issued = await issueCause(rpc, 'navigate', 'newcomers');
     if (!issued.ok) return false;
     return source.handover(fan.pageId, fan.fanRef, issued.cause).catch(() => false);
+  }
+
+  /**
+   * The fan's page is not this tab's: another page than the one bound here, or — while the boards are not bound (an
+   * unbound page, a read again) — a page of another site (an OnlyFans page's reminder in a Fansly tab).
+   */
+  function elsewhere(ctx: PageContextState, pageId: number): boolean {
+    if (ctx.binding !== null) return ctx.binding.pageId !== pageId;
+    const page = ctx.bootstrap?.pages.find((entry) => entry.pageId === pageId) ?? null;
+    return page !== null && ctx.account !== null && narrowPlatform(page.platform) !== ctx.account.platform;
   }
 
   // ── «Hi» inside a greeting reminder (2026-10-29) ──

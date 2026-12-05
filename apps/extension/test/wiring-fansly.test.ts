@@ -11,9 +11,10 @@
 
 import { CONTRACTS_VERSION, type HubBinding, type StartOp } from '@cg/contracts';
 import { FanslyGreetingClaimOpSchema } from '@cg/contracts/send-fansly';
+import type { FanslyTabRequestPayload, FanslyTabResponsePayload } from '@cg/contracts/tab-messages-fansly';
 import type { ChatRef, HostAccount } from '@cg/contracts/ids';
 import type { NetworkSession } from '@cg/core/services/network-session';
-import { createTabRpcClient } from '@cg/platform';
+import { createTabRpcClient, type TabRpcClient } from '@cg/platform';
 import { callsTo, fanslyPageFlags } from '@cg/testing/fake-hub';
 import { WORLD } from '@cg/testing/hub';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -222,5 +223,79 @@ describe('[host:fansly] a Fansly tab and the background (R20 P7i)', () => {
     expect(await started).toMatchObject({ ok: false, error: { code: 'CG-CONTEXT-CHANGED' } });
     expect(await insert).toMatchObject({ ok: false, error: { code: 'CG-CONTEXT-CHANGED' } });
     expect(callsTo(w.hub.read().entries, 'aiFeatureStream')).toHaveLength(0);
+  });
+});
+
+describe('[host:fansly] a greeting reminder about an OnlyFans fan, pressed in a Fansly tab (2026-12-05)', () => {
+  const ONE = WORLD.pages.one;
+  const VIP = WORLD.pages.vip;
+  const ofAccount = (page: typeof ONE | typeof VIP): HostAccount => ({ host: 'chatspace', hostAccountId: page.hostAccountId, platform: 'onlyfans', platformAccountId: page.platformAccountId, username: null, displayName: null });
+  const NEW_FAN = WORLD.newFan;
+
+  /** A ChatSpace tab with both OnlyFans pages loaded, parked on the VIP one, out of sight (the person is in Fansly). */
+  async function chatSpaceOnVip(w: World, tabId = 7) {
+    const { client } = w.tabClient(tabId);
+    await until(() => client.state() === 'ready', 'the ChatSpace tab registered');
+    const reported = await client.request('tab.presence', { chat: null, routeEpoch: 1, visible: false, focused: false, accounts: [ofAccount(ONE), ofAccount(VIP)], routeAccount: ofAccount(VIP) });
+    if (!reported.ok) throw new Error(`tab.presence: ${reported.error.code}`);
+    return client;
+  }
+
+  /** Fansly's own request through the tab's port (its protocol checks it; the common client types only the shared ones). */
+  const handover = (client: TabRpcClient, payload: FanslyTabRequestPayload<'fansly.greet.handover'>) =>
+    (client.request as unknown as (type: string, body: unknown) => Promise<unknown>)('fansly.greet.handover', payload) as Promise<{ readonly ok: true; readonly payload: FanslyTabResponsePayload<'fansly.greet.handover'> } | { readonly ok: false }>;
+
+  it('its «Hi» spends the Fansly tab’s click, brings the ChatSpace tab forward and hands it the click: the page’s label and the tab it came from', async () => {
+    const w = world();
+    w.start();
+    await switchFanslyOn(w);
+    await signIn(w);
+    const chatSpace = await chatSpaceOnVip(w);
+    const started: unknown[] = [];
+    chatSpace.onEvent('greet.start', (payload) => started.push(payload));
+    const fansly = await fanslyTab(w);
+    await fanslyBinding(fansly);
+    const token = await fansly.client.request('token.issue', { kind: 'navigate', surface: 'newcomers' });
+    if (!token.ok) throw new Error(`token.issue: ${token.error.code}`);
+    const cause = { kind: 'click', actionToken: token.payload.actionToken } as const;
+    expect(await handover(fansly.client, { pageId: ONE.pageId, fanRef: NEW_FAN, cause })).toEqual({ ok: true, payload: { delivered: true } });
+    await until(() => started.length === 1, 'the ChatSpace tab got the click');
+    expect(started).toEqual([{ pageId: ONE.pageId, fanRef: NEW_FAN, pageLabel: ONE.pageLabel, from: { tabSessionId: fansly.tabSessionId(), pageId: PAGE.pageId, pageLabel: PAGE.pageLabel } }]);
+    expect(w.fake.tabCalls).toContain('update 7');
+    // The click is spent: the same token hands nothing over twice.
+    expect(await handover(fansly.client, { pageId: ONE.pageId, fanRef: NEW_FAN, cause })).toEqual({ ok: true, payload: { delivered: false } });
+    expect(started).toHaveLength(1);
+  });
+
+  it('a page whose «Новые» the owner switched off: nothing is handed over, no tab comes forward', async () => {
+    const w = world();
+    w.start();
+    await switchFanslyOn(w);
+    await signIn(w);
+    w.hub.control({ op: 'config', patch: { pageFlags: { [ONE.pageLabel]: { newcomers: false } } } });
+    expect(await w.page().request('bootstrap.get', { force: true })).toMatchObject({ ok: true });
+    const chatSpace = await chatSpaceOnVip(w);
+    const started: unknown[] = [];
+    chatSpace.onEvent('greet.start', (payload) => started.push(payload));
+    const fansly = await fanslyTab(w);
+    await fanslyBinding(fansly);
+    const token = await fansly.client.request('token.issue', { kind: 'navigate', surface: 'newcomers' });
+    if (!token.ok) throw new Error(`token.issue: ${token.error.code}`);
+    expect(await handover(fansly.client, { pageId: ONE.pageId, fanRef: NEW_FAN, cause: { kind: 'click', actionToken: token.payload.actionToken } })).toEqual({ ok: true, payload: { delivered: false } });
+    expect(w.fake.tabCalls.filter((call) => call.startsWith('update'))).toEqual([]);
+    expect(started).toEqual([]);
+  });
+
+  it('with no ChatSpace tab of the page, nothing is handed over', async () => {
+    const w = world();
+    w.start();
+    await switchFanslyOn(w);
+    await signIn(w);
+    const fansly = await fanslyTab(w);
+    await fanslyBinding(fansly);
+    const token = await fansly.client.request('token.issue', { kind: 'navigate', surface: 'newcomers' });
+    if (!token.ok) throw new Error(`token.issue: ${token.error.code}`);
+    expect(await handover(fansly.client, { pageId: ONE.pageId, fanRef: NEW_FAN, cause: { kind: 'click', actionToken: token.payload.actionToken } })).toEqual({ ok: true, payload: { delivered: false } });
+    expect(w.fake.tabCalls.filter((call) => call.startsWith('update'))).toEqual([]);
   });
 });

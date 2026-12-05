@@ -79,7 +79,7 @@ export interface BackgroundSound {
   /** Readiness step: what the previous instance of the event page knew (seen events, the throttle, the baselines). */
   start(): Promise<void>;
   /** The first page of «Новые» a tab read for itself: the same rows the poll would bring. */
-  fed(page: { readonly pageId: number; readonly platform: string; readonly platformAccountId: string | null }, answer: AudienceNewPage, tabSessionId: string): void;
+  fed(page: { readonly pageId: number; readonly pageLabel: string; readonly title?: string; readonly platform: string; readonly platformAccountId: string | null }, answer: AudienceNewPage, tabSessionId: string): void;
   /** A tab came or went, the sign-in changed: the poll runs only while a ChatSpace tab lives. */
   sync(): void;
   /** Sign-out, another person: the baselines belong to the previous sign-in. */
@@ -136,7 +136,7 @@ export function createBackgroundSound(deps: BackgroundSoundDeps): BackgroundSoun
       // A page with its `sound` switch off is still read for the greeting reminder; the arbiter then rings nothing for it.
       if (platform !== HOST_PLATFORM.chatspace || !deps.newcomersUsable(page.pageLabel) || !(flagUsable(bootstrap, page.pageId, 'sound') || deps.greetings?.enabled() === true)) continue;
       if (now - (tabFed.get(page.pageId) ?? Number.NEGATIVE_INFINITY) < TAB_FED_FRESH_MS) continue;
-      out.push({ pageId: page.pageId, pageLabel: page.pageLabel, platform, platformAccountId: page.platformAccountId });
+      out.push({ pageId: page.pageId, pageLabel: page.pageLabel, title: page.title, platform, platformAccountId: page.platformAccountId });
     }
     return out;
   };
@@ -161,7 +161,7 @@ export function createBackgroundSound(deps: BackgroundSoundDeps): BackgroundSoun
       const platform = narrowPlatform(page.platform);
       if (platform !== HOST_PLATFORM.chatspace) return;
       tabFed.set(page.pageId, deps.clock.now());
-      deps.greetings?.handle({ pageId: page.pageId, platform, platformAccountId: page.platformAccountId }, answer);
+      deps.greetings?.handle({ pageId: page.pageId, pageLabel: page.pageLabel, ...(page.title === undefined ? {} : { title: page.title }), platform, platformAccountId: page.platformAccountId }, answer);
       void hear(
         {
           pageKey: String(page.pageId),

@@ -20,6 +20,8 @@ import { type SubscriberBatch } from './arbiter';
 export interface SubscriberPage {
   readonly pageId: number;
   readonly pageLabel: string;
+  /** The model's name as the hub titles the page (2026-12-05: a reminder in a tab of another page names it); absent — unknown. */
+  readonly title?: string;
   readonly platform: Platform;
   readonly platformAccountId: string | null;
 }

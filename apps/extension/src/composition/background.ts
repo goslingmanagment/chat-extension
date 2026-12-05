@@ -48,7 +48,7 @@ import type { SiteAccessState } from '@cg/contracts/site-access';
 // hub layer) and takes no result away.
 
 import { SPEND_REPORT_FEATURES_MAX } from '@cg/contracts/diagnostics';
-import { chatKeyOf, type ChatKey } from '@cg/contracts/ids';
+import { chatKeyOf, narrowPlatform, type ChatKey, type GreetFrom } from '@cg/contracts/ids';
 import { hostAccountKeyOf } from '@cg/contracts/settings';
 import {
   ACTIVITY_LIMITS,
@@ -82,7 +82,7 @@ import { LOCAL_KEYS, SESSION_KEYS, SYSTEM_LOCALE_REWRITE, resolveHubError, rewri
 import { AI_FEATURE_DRIVERS, featurePresent } from '@cg/core/domain/features';
 import { resolveLocale } from '@cg/core/domain/i18n/live';
 import { logEvent, logStart } from '@cg/core/domain/logging';
-import { currentPersona, flagsOnSomePage, followedPersonas, type OpsEnvironment, type PersonaChoice } from '@cg/core/domain/ops';
+import { currentPersona, flagUsable, flagsOnSomePage, followedPersonas, type OpsEnvironment, type PersonaChoice } from '@cg/core/domain/ops';
 import { profileRequestOf, recapSaveAnswer } from '@cg/core/domain/recap';
 import { composedWithOf, composedWithOfFeature } from '@cg/core/domain/send';
 import {
@@ -119,7 +119,7 @@ import {
   type SettingsPatchRequest,
 } from '@cg/core/services';
 import { DiagnosticsService, SpendService, advancedAccountInfo, clearDebugData, type DiagnosticsFacts } from '@cg/core/services/diagnostics';
-import { createGreetReminder, soundRequestHandlers } from '@cg/core/services/sound';
+import { createGreetReminder, soundRequestHandlers, type GreetPage } from '@cg/core/services/sound';
 import { createSiteAccess } from '@cg/core/services/site-access';
 import { createContainerProxy } from '@cg/core/services/container-proxy';
 import { createNetworkSession, legacyAccount } from '@cg/core/services/network-session';
@@ -880,14 +880,15 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
   // «Ждут вас» (hub #1232; core/services/waiting.ts): the beat's answer and the popup's read set the icon's number.
   const actionBadge = createActionBadge(api);
   const waitingBadge = new WaitingBadge({ show: (text) => actionBadge.show(text), log: coreLog });
+  // One way to bring a tab to the front of its window: Workboard's frame, a greeting's handover, a page command.
+  const tabFocus = createTabFocus(api);
   // Workboard's screens in the frame over the site (hub package R, 2026-11-15; background/report-board.ts).
-  const reportFocus = createTabFocus(api);
   const reportBoard = createReportBoardBackground({
     hub: () => (hubInstance?.session() ? hubInstance : null),
     tabs: () => presence.tabs(),
     ports: () => rpc.tabs().map((tab) => ({ tabSessionId: tab.tabSessionId, tabId: tab.tabId })),
     pageOf: (key) => pageLabelOfAccount(key),
-    focus: (tabId) => reportFocus.focus(tabId),
+    focus: (tabId) => tabFocus.focus(tabId),
     // An open token of the bootstrap (contracts report-board.ts): no SDK of an older hub knows it, none needs to.
     servesCustoms: () => (hubInstance?.session() ? (hubInstance.cachedBootstrap()?.bootstrap.capabilities ?? []).includes(CUSTOMS_FRAME_CAPABILITY) : false),
     emit: (type, payload, tabSessionId) => (rpc.emit as (type: string, payload: unknown, target?: { readonly tabSessionId: string }) => number)(type, payload, tabSessionId === undefined ? undefined : { tabSessionId }),
@@ -1011,15 +1012,36 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     'telegram-web': telegramMatches().map((pattern) => new URL(pattern.replace(/\*$/, '')).origin),
   } satisfies PerHost<readonly string[]>;
   // 2026-10-24: a fan of «Новые» nobody greeted three, ten and fifteen minutes after subscribing (2026-10-29; the third
-  // red) — a toast with «Hi» in the tab of their creator.
+  // red) — a toast with «Hi». 2026-12-05: in every tab on screen that can greet them — ChatSpace's on any of its loaded
+  // accounts, and Fansly's, whose «Hi» hands the greeting over to the page's ChatSpace tab (`greetElsewhere` below).
+  /** 2026-12-05: a ChatSpace page whose «Новые» may greet now (signed in, the page there, its switch on); null — none. */
+  const greetPageOf = (pageId: number): GreetPage | null => {
+    const bootstrap = hubInstance?.session() ? (hubInstance.cachedBootstrap()?.bootstrap ?? null) : null;
+    const page = bootstrap?.pages.find((entry) => entry.pageId === pageId) ?? null;
+    const platform = page === null ? null : narrowPlatform(page.platform);
+    if (bootstrap === null || page === null || platform !== HOST_PLATFORM.chatspace || !flagUsable(bootstrap, page.pageId, 'newcomers')) return null;
+    return { pageId: page.pageId, pageLabel: page.pageLabel, title: page.title, platform, platformAccountId: page.platformAccountId };
+  };
   const greetings = createGreetReminder({
     ids: IDS,
     presence,
     events,
     enabled: () => (hubInstance?.cachedBootstrap() ?? null) !== null,
+    handsOver: (tabSessionId) => hostOfTab(tabSessionId) === OPTIONAL_HOST && siteActive(OPTIONAL_HOST),
+    focus: async (tabSessionId) => {
+      const tab = rpc.tabs().find((entry) => entry.tabSessionId === tabSessionId);
+      return tab !== undefined && (await tabFocus.focus(tab.tabId));
+    },
+    mayHandover: (pageId) => greetPageOf(pageId) !== null,
     session: throwingStoreOf(session),
     log: coreLog,
   });
+  /** 2026-12-05: «Hi» of a reminder about an OnlyFans page's fan pressed in another site's tab: the page's ChatSpace tab greets. */
+  async function greetElsewhere(request: { readonly pageId: number; readonly fanRef: string; readonly from?: GreetFrom }): Promise<boolean> {
+    const page = greetPageOf(request.pageId);
+    if (page === null) return false;
+    return greetings.handover({ page, fanRef: request.fanRef, ...(request.from === undefined ? {} : { from: request.from }) });
+  }
   // `ai-limit-v1`: «ИИ на сегодня почти закончился» at 80 % of the person's own daily limit, «исчерпан» at 100 %.
   const aiLimitAlerts = createAiLimitAlerts({ ids: IDS, events, local: throwingStoreOf(local), log: coreLog, hasTabs: () => rpc.tabs().length > 0 });
   const sound = createBackgroundSound({
@@ -1120,6 +1142,8 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     // 2026-10-28: an optional address the person allowed (FBuddy's, for «Онлайн»'s gems).
     hostGranted: (origin) => hostPermissions.has(origin),
     containerProxy,
+    // 2026-12-05: a reminder about an OnlyFans page's fan shown in this site's tab: its «Hi» greets in ChatSpace's tab.
+    greetElsewhere,
     // 1.21.0 (X48): who sent a message the site's module proved — a preview's send the person clicked.
     // Chat Memory week 1: Fansly's sends of a person's click too («Новые», «Рассылка»), with their chat and button.
     attributions: {
@@ -1502,7 +1526,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       return;
     }
     const chatspace = rpc.tabs().find((tab) => tab.request.host === 'chatspace');
-    if (chatspace !== undefined) await createTabFocus(api).focus(chatspace.tabId);
+    if (chatspace !== undefined) await tabFocus.focus(chatspace.tabId);
   }
   void barrier.ready.then(async () => {
     if ((hubInstance?.session() ?? null) === null) await serverSignInPage(false);
@@ -2126,7 +2150,6 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
   rpc.handle('sound.preview', soundHandlers['sound.preview']);
 
   // a click on an extension page that acts in ChatSpace (§9.9; PU-017, ST-076)
-  const tabFocus = createTabFocus(api);
   rpc.handle('tab.command', async ({ command }) => {
     // A board goes only to a tab whose site has it (Telegram has neither Spenders nor «Новые»); a tab whose site's
     // slice is not known yet (its module still starting) stays a candidate, so a Fansly tab is never passed over.

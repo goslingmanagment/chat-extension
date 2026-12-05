@@ -59,7 +59,7 @@ describe('[host:fansly] the greeting reminder (2026-10-25)', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(t.checks).toEqual([`${C}:${FAN}`]);
     const greet = { pageId: 7, fanRef: FAN, username: null, avatarUrl: null, since: new Date(T0).toISOString() };
-    expect(t.toasts).toEqual([{ tab: 'tab-1', toast: expect.objectContaining({ scope: `greet.${FAN}`, fanLabel: 'Ann', greet }) }]);
+    expect(t.toasts).toEqual([{ tab: 'tab-1', toast: expect.objectContaining({ scope: `greet.7.${FAN}`, fanLabel: 'Ann', greet }) }]);
     await vi.advanceTimersByTimeAsync(minutes(7) - 1);
     expect(t.checks).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
