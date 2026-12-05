@@ -89,7 +89,7 @@ export class FakeOnlyfansFeed {
   /** When each page's poll may be lent again. */
   private readonly polls = new Map<string, number>();
   /** The holders' reports of their passes (hub #961), in order. */
-  readonly passes: { readonly pageLabel: string; readonly at: string; readonly subscribers: boolean; readonly ledger: boolean }[] = [];
+  readonly passes: { readonly pageLabel: string; readonly at: string; readonly subscribers: boolean; readonly ledger: boolean; readonly deep?: OnlyfansPollPass['deep'] }[] = [];
   private asked = 0;
 
   report(userId: number, request: OnlyfansFeedRequest, now: number, archive: FeedArchive): OnlyfansFeedResult {
