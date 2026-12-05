@@ -45,8 +45,6 @@ export type FanslyFollowersRequest =
   // R20 P10c: the card's greeting.
   | 'fansly.followers.proof'
   | 'fansly.followers.recheck'
-  // 2026-10-25: a reminder's Hi pressed in a tab of another model.
-  | 'fansly.greet.handover'
   // 2026-10-29: a reminder's Hi proves its one fan alone.
   | 'fansly.greet.solo'
   | 'fansly.followers.draft'
@@ -119,10 +117,6 @@ export function createFanslyNewcomersSource(port: FanslyFollowersPort, origin: s
     onChange: (listener) => port.onChanged((change) => listener(passChangeOf(change))),
     onReconnect: (listener) => port.onReconnect(listener),
     chatHref: (conversationRef) => `${origin}${fanslyChatPath(conversationRef)}`,
-    async handover(pageId, fanRef, cause) {
-      const answer = await port.request('fansly.greet.handover', { pageId, fanRef, cause });
-      return answer.ok && answer.payload.delivered;
-    },
     async solo(hostAccountId, fanRef, options) {
       const answer = await port.request('fansly.greet.solo', { hostAccountId, fanRef, ...(options.followedAt === undefined ? {} : { followedAt: options.followedAt }), ...(options.create === true ? { create: true as const } : {}) });
       if (!answer.ok) return { ok: false, failure: envelope(answer.error) };

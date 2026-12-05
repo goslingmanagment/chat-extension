@@ -98,3 +98,47 @@ describe('«Hi» of a reminder about a fan of another account of this ChatSpace 
     alone.dispose();
   });
 });
+
+describe('«Назад» of the card a «Hi» brought when it moved this ChatSpace tab to another account (2026-12-06)', () => {
+  const cause = { kind: 'click', actionToken: 'tok_0000000000000077' } as const;
+  const oneChat: ChatRef = { host: 'chatspace', hostAccountId: ONE.hostAccountId, platformFanId: FAN };
+
+  it('back to the chat the tab was in, under that page’s own account, by the click’s token (none asked for)', async () => {
+    const host = hostWith([hostAccount, vipAccount]);
+    const asked: string[] = [];
+    const counting = { ...rpc, request: ((type: TabRequestType, payload: unknown) => (asked.push(type), rpc.request(type as never, payload as never))) as TabRpc['request'] } as TabRpc;
+    const navigator = createChatNavigator({ rpc: counting, host, ids: sequentialIds(0x9000), context: contextOf(bootstrapWith(true)) });
+    expect(await navigator.backTo(ONE.pageId, oneChat, cause)).toMatchObject({ state: 'navigated' });
+    expect(host.calls.navigations.map((intent) => [intent.target, intent.cause])).toEqual([[{ hostAccountId: ONE.hostAccountId, platformFanId: FAN }, cause]]);
+    expect(asked).toEqual([]);
+  });
+
+  it('no chat then, or one of another account: the page’s account itself', async () => {
+    const host = hostWith([hostAccount, vipAccount]);
+    const navigator = createChatNavigator({ rpc, host, ids: sequentialIds(0x9000), context: contextOf(bootstrapWith(true)) });
+    expect(await navigator.backTo(ONE.pageId, null, cause)).toMatchObject({ state: 'navigated' });
+    expect(await navigator.backTo(ONE.pageId, vipChat, cause)).toMatchObject({ state: 'navigated' });
+    expect(host.calls.navigations.map((intent) => intent.target)).toEqual([
+      { hostAccountId: ONE.hostAccountId, platformFanId: null },
+      { hostAccountId: ONE.hostAccountId, platformFanId: null },
+    ]);
+  });
+
+  it('the chat refused: the account, with the same token (one click, one token — never a second one asked)', async () => {
+    const host = new FakeHostPort({ start: { ...startSnapshot, accounts: [hostAccount, vipAccount] }, memory, checkpoint: null, answers: { navigate: [{ state: 'failed', code: 'CG-NAV-FAILED', insert: null }] }, timeline: [] }, NOW_MS);
+    const navigator = createChatNavigator({ rpc, host, ids: sequentialIds(0x9000), context: contextOf(bootstrapWith(true)) });
+    expect(await navigator.backTo(ONE.pageId, oneChat, cause)).toMatchObject({ state: 'navigated' });
+    expect(host.calls.navigations.map((intent) => [intent.target.platformFanId, intent.cause.actionToken])).toEqual([
+      [FAN, cause.actionToken],
+      [null, cause.actionToken],
+    ]);
+  });
+
+  it('a page whose account this tab does not list: nothing moves', async () => {
+    const host = hostWith([vipAccount]);
+    const navigator = createChatNavigator({ rpc, host, ids: sequentialIds(0x9000), context: contextOf(bootstrapWith(true)) });
+    expect(await navigator.backTo(ONE.pageId, oneChat, cause)).toMatchObject({ state: 'failed', code: 'CG-CONTEXT-CHANGED' });
+    expect(host.calls.navigations).toEqual([]);
+  });
+});
+

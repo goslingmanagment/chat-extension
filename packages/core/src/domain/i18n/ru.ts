@@ -1834,6 +1834,7 @@ export const RU: I18nCatalog<'ru'> = {
   'toast.greetAway': 'Переключу на вкладку {page}',
   'toast.greetAwayAccount': 'Переключу аккаунт на {page}',
   'toast.greetArrived': 'Вы во вкладке {page}',
+  'toast.greetArrivedAccount': 'Вы в аккаунте {page}',
   'toast.greetInField': 'Hi в поле: проверьте и отправьте',
   'toast.greetBack': 'Назад в {page}',
   'toast.greetBackGone': 'Вкладка {page} закрыта',

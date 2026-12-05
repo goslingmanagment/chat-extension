@@ -1,7 +1,9 @@
 // The greeting reminder of «Новые» (2026-10-24) and where it stands (2026-12-05, an audit of one model's OnlyFans): both
 // pages are worked in one ChatSpace tab, so a reminder about a `model-one` fan reaches the tab parked on `model-one-vip`
 // named by its page; a tab out of sight neither shows nor spends a reminder; a Fansly tab on screen shows it too and
-// its «Hi» hands the greeting over to the page's ChatSpace tab.
+// its «Hi» hands the greeting over to the page's ChatSpace tab (`pageTab`; the handover itself is the coordinator's,
+// services/greet/coordinator.test.ts). 2026-12-06: a fan reminded of who is greeted, wrote or is gone has their toasts
+// withdrawn (`onGreeted`), never while a colleague's greeting is only on its way; a fan kept quiet gets no reminder.
 
 import { type AudienceNewItem, type AudienceNewPage } from '@cg/contracts/hub';
 import { type HostAccount } from '@cg/contracts/ids';
@@ -81,11 +83,11 @@ function answer(items: readonly AudienceNewItem[], now = NOW): AudienceNewPage {
   };
 }
 
-function setup(options: { readonly handsOver?: readonly string[]; readonly focus?: boolean | (() => Promise<boolean>); readonly mayHandover?: () => boolean } = {}) {
+function setup(options: { readonly handsOver?: readonly string[]; readonly quiet?: (pageId: number, fanRef: string) => number | null } = {}) {
   let tabs: TabPresence[] = [];
   const accounts = [FREE_ACC, VIP_ACC, FANSLY_ACC].map(seen);
   const events: { readonly to: string | null; readonly type: TabEventType; readonly payload: unknown }[] = [];
-  const focused: string[] = [];
+  const greeted: string[] = [];
   const store = new Map<string, unknown>();
   let id = 0;
   const reminder = createGreetReminder({
@@ -100,18 +102,13 @@ function setup(options: { readonly handsOver?: readonly string[]; readonly focus
     },
     enabled: () => true,
     handsOver: (tabSessionId) => options.handsOver?.includes(tabSessionId) === true,
-    focus: (tabSessionId) => {
-      focused.push(tabSessionId);
-      return typeof options.focus === 'function' ? options.focus() : Promise.resolve(options.focus ?? true);
-    },
-    ...(options.mayHandover === undefined ? {} : { mayHandover: options.mayHandover }),
+    ...(options.quiet === undefined ? {} : { quietUntil: options.quiet }),
+    onGreeted: (pageId, fanRef) => greeted.push(`${String(pageId)}:${fanRef}`),
     session: { get: (key) => Promise.resolve(store.get(key)), set: (key, value) => Promise.resolve(void store.set(key, structuredClone(value))) },
   });
   const toasts = (): { readonly to: string | null; readonly toast: BackgroundToast }[] =>
     events.filter((event) => event.type === 'toast').map((event) => ({ to: event.to, toast: (event.payload as TabEventPayload<'toast'>).toast }));
-  const starts = (): { readonly to: string | null; readonly start: TabEventPayload<'greet.start'> }[] =>
-    events.filter((event) => event.type === 'greet.start').map((event) => ({ to: event.to, start: event.payload as TabEventPayload<'greet.start'> }));
-  return { reminder, events, toasts, starts, focused, store, setTabs: (next: TabPresence[]) => (tabs = next) };
+  return { reminder, events, toasts, greeted, store, setTabs: (next: TabPresence[]) => (tabs = next) };
 }
 
 const GREET = { pageId: FREE.pageId, fanRef: FAN, username: 'ann_new', since: iso(NOW - minutes(4)) };
@@ -219,59 +216,72 @@ describe('the greeting reminder of «Новые»: where it stands (2026-12-05)'
   });
 });
 
-describe('«Hi» of a reminder in a Fansly tab handed over to ChatSpace (2026-12-05)', () => {
-  const FROM = { tabSessionId: '00000000-0000-4000-8000-0000000000f1', pageId: 13, pageLabel: 'sofia-2' };
-
-  it('the page’s ChatSpace tab on its account comes forward and gets the click with the page’s label, the tab it came from and the fan as the reminder showed them', async () => {
+describe('the tab a «Hi» handed over to ChatSpace goes to (2026-12-05), and the fan as the reminder showed them', () => {
+  it('the page’s ChatSpace tab on its account first, out of sight or not; else the one that has it loaded; none — null', () => {
     const t = setup({ handsOver: ['fy-1'] });
     t.setTabs([tab('cs-vip', VIP_ACC, [FREE_ACC, VIP_ACC], { visible: false, focused: false }), tab('cs-home', FREE_ACC, [FREE_ACC, VIP_ACC], { visible: false, focused: false, updatedAt: NOW - 1 }), tab('fy-1', FANSLY_ACC, [FANSLY_ACC])]);
-    t.reminder.handle(FREE, answer([item(minutes(4))]));
-    expect(await t.reminder.handover({ page: FREE, fanRef: FAN, from: FROM })).toBe(true);
-    expect(t.focused).toEqual(['cs-home']);
-    expect(t.starts()).toEqual([{ to: 'cs-home', start: { pageId: FREE.pageId, fanRef: FAN, pageLabel: 'model-one', from: FROM, fan: { label: 'Ann', username: 'ann_new', avatarUrl: null, since: iso(NOW - minutes(4)) } } }]);
-  });
-
-  it('with no tab on the page’s account, the ChatSpace tab that has it loaded gets the click (its Hi moves the route there)', async () => {
-    const t = setup();
+    expect(t.reminder.pageTab(FREE)).toBe('cs-home');
     t.setTabs([tab('cs-vip', VIP_ACC, [FREE_ACC, VIP_ACC], { visible: false, focused: false })]);
-    expect(await t.reminder.handover({ page: FREE, fanRef: FAN })).toBe(true);
-    expect(t.focused).toEqual(['cs-vip']);
-    expect(t.starts()).toEqual([{ to: 'cs-vip', start: { pageId: FREE.pageId, fanRef: FAN, pageLabel: 'model-one' } }]);
+    expect(t.reminder.pageTab(FREE)).toBe('cs-vip');
+    t.setTabs([tab('cs-x', VIP_ACC, [VIP_ACC])]);
+    expect(t.reminder.pageTab(FREE)).toBeNull();
   });
 
-  it('after the event page restarted (no reminder remembered as shown) the click still goes over, without the fan’s card', async () => {
+  it('the fan as the last reminder showed them, until a sign-out', () => {
     const t = setup();
-    t.setTabs([tab('cs-home', FREE_ACC, [FREE_ACC, VIP_ACC], { visible: false, focused: false })]);
-    expect(await t.reminder.handover({ page: FREE, fanRef: FAN, from: FROM })).toBe(true);
-    expect(t.starts()).toEqual([{ to: 'cs-home', start: { pageId: FREE.pageId, fanRef: FAN, pageLabel: 'model-one', from: FROM } }]);
+    t.setTabs([tab('cs-home', FREE_ACC, [FREE_ACC])]);
+    expect(t.reminder.shown(FREE.pageId, FAN)).toBeNull();
+    t.reminder.handle(FREE, answer([item(minutes(4))]));
+    expect(t.reminder.shown(FREE.pageId, FAN)).toEqual({ label: 'Ann', username: 'ann_new', avatarUrl: null, since: iso(NOW - minutes(4)) });
+    t.reminder.forget();
+    expect(t.reminder.shown(FREE.pageId, FAN)).toBeNull();
+  });
+});
+
+describe('a fan reminded of is greeted elsewhere: the toasts go from every tab (2026-12-06)', () => {
+  /** The fan as the hub's list says once the reminder was shown. */
+  const later = (patch: Partial<AudienceNewItem>): AudienceNewItem => ({ ...item(minutes(4)), ...patch });
+
+  it.each([
+    ['greeted by a colleague (the hub confirmed the greeting)', { claim: { greeting: 'confirmed', lease: 'none', heldBy: null, custody: null } }],
+    ['greeted by hand (a personal send after the subscription)', { lastPersonalSendAt: iso(NOW - minutes(1)) }],
+    ['the fan wrote', { thread: { lastMessageAt: iso(NOW - minutes(1)), lastFanMessageAt: iso(NOW - minutes(1)), lastModelMessageAt: null, storedMessageCount: 1, coverage: 'full', backfillComplete: true } }],
+    ['the subscription is over', { status: { isSubscriber: false, subscriptionStatus: 'expired', endsAt: iso(NOW - minutes(1)), asOf: null, source: 'webhook' } }],
+  ] as const)('%s: withdrawn once, before anything else is due', (_why, patch) => {
+    const t = setup();
+    t.setTabs([tab('cs-home', FREE_ACC, [FREE_ACC])]);
+    t.reminder.handle(FREE, answer([item(minutes(4))]));
+    expect(t.greeted).toEqual([]);
+    t.reminder.handle(FREE, answer([later(patch as Partial<AudienceNewItem>)]));
+    expect(t.greeted).toEqual([`${String(FREE.pageId)}:${FAN}`]);
+    // The next answer says the same: nothing withdrawn twice.
+    t.reminder.handle(FREE, answer([later(patch as Partial<AudienceNewItem>)]));
+    expect(t.greeted).toHaveLength(1);
   });
 
-  it('a sign-out, or the page’s «Новые» switched off, while the tab was coming forward: nothing is handed over', async () => {
-    let release: (focused: boolean) => void = () => undefined;
-    const held = setup({ focus: () => new Promise<boolean>((resolve) => (release = resolve)) });
-    held.setTabs([tab('cs-home', FREE_ACC, [FREE_ACC, VIP_ACC])]);
-    const going = held.reminder.handover({ page: FREE, fanRef: FAN });
-    held.reminder.forget();
-    release(true);
-    expect(await going).toBe(false);
-    expect(held.starts()).toEqual([]);
-    // The switch: on when the click came, off once the tab is in front.
-    let on = true;
-    const off = setup({ focus: () => Promise.resolve().then(() => ((on = false), true)), mayHandover: () => on });
-    off.setTabs([tab('cs-home', FREE_ACC, [FREE_ACC, VIP_ACC])]);
-    expect(await off.reminder.handover({ page: FREE, fanRef: FAN })).toBe(false);
-    expect(off.focused).toEqual(['cs-home']);
-    expect(off.starts()).toEqual([]);
+  it('never while a colleague’s greeting is only on its way (sending-other: it may yet fail)', () => {
+    const t = setup();
+    t.setTabs([tab('cs-home', FREE_ACC, [FREE_ACC])]);
+    t.reminder.handle(FREE, answer([item(minutes(4))]));
+    t.reminder.handle(FREE, answer([later({ claim: { greeting: 'none', lease: 'held', heldBy: 'someone-else', custody: 'dispatching' } })]));
+    expect(t.greeted).toEqual([]);
   });
 
-  it('no ChatSpace tab of the page, or one the browser could not bring forward: nothing is handed over', async () => {
-    const none = setup();
-    none.setTabs([tab('cs-x', VIP_ACC, [VIP_ACC])]);
-    expect(await none.reminder.handover({ page: FREE, fanRef: FAN })).toBe(false);
-    expect(none.focused).toEqual([]);
-    const stuck = setup({ focus: false });
-    stuck.setTabs([tab('cs-1', FREE_ACC, [FREE_ACC])]);
-    expect(await stuck.reminder.handover({ page: FREE, fanRef: FAN })).toBe(false);
-    expect(stuck.starts()).toEqual([]);
+  it('a fan never reminded of here is nobody’s to withdraw', () => {
+    const t = setup();
+    t.setTabs([tab('cs-home', FREE_ACC, [FREE_ACC])]);
+    t.reminder.handle(FREE, answer([later({ claim: { greeting: 'confirmed', lease: 'none', heldBy: null, custody: null } })]));
+    expect(t.greeted).toEqual([]);
+  });
+
+  it('a fan kept quiet (somebody pressed «Hi») gets no reminder, and the step is not spent: it comes once the quiet ends', () => {
+    let quiet: number | null = NOW + minutes(30);
+    const t = setup({ quiet: () => quiet });
+    t.setTabs([tab('cs-home', FREE_ACC, [FREE_ACC])]);
+    t.reminder.handle(FREE, answer([item(minutes(4))]));
+    expect(t.toasts()).toEqual([]);
+    quiet = null;
+    t.reminder.handle(FREE, answer([item(minutes(4))]));
+    expect(t.toasts().map(({ to }) => to)).toEqual(['cs-home']);
   });
 });

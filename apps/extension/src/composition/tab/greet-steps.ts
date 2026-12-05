@@ -9,18 +9,21 @@
 //
 // 2026-12-05 (one ChatSpace tab works two pages of a model): a fan of the other page this tab's ChatSpace has loaded —
 // the route moves to that page's account, and nothing is written for the fan before the boards are bound to that page.
+// 2026-12-06 (the owner: «Назад» in ChatSpace too): that move brings the card a handed-over «Hi» brings — «Вы в аккаунте
+// model-one-vip», how the Hi goes, «Назад в model-one» to the account and the chat the person was in (taken before the
+// move, the card shown once the route is there). A fan found greeted already ends their reminders in every tab.
 // Its own module so the steps can be checked without the whole of the boards (controllers.ts `startBoards`).
 
 import type { CgCode } from '@cg/contracts/errors';
 import type { HostPort } from '@cg/contracts/host';
-import type { ChatRef } from '@cg/contracts/ids';
+import type { ChatRef, GreetFrom } from '@cg/contracts/ids';
 import { OP_TIMEOUTS } from '@cg/contracts/limits';
 import type { OpState } from '@cg/contracts/ops';
 import type { ActionReceipt, I18n, TargetHandle, ToastPort, UiAction } from '@cg/contracts/vm';
 import type { AppRouter } from '@cg/core/application';
 import { greetToastScope, type ChatNavigator, type FanHandle, type PageContextPort } from '@cg/core/application/boards';
 import type { GreetChat, GreetedChat, NewcomersController } from '@cg/core/application/newcomers';
-import type { GreetRun } from '@cg/core/application/shell';
+import type { GreetArrival, GreetRun } from '@cg/core/application/shell';
 
 import type { GestureGate } from './action-gate';
 import { chatOnScreen } from './client';
@@ -59,6 +62,17 @@ export interface GreetStepsDeps {
   readonly ran: (handle: string, run: GreetRun) => void;
   /** A refusal said by a toast of its own. */
   readonly notify: (code: CgCode, scope: string) => void;
+  /**
+   * 2026-12-06: the shell's cards of a «Hi» — `arrive` shows one (this tab moved to the fan's account), `arrived` says one
+   * is up for the fan, `dismiss` tells the other tabs the fan is greeted. Absent — none (a test of the steps alone).
+   */
+  readonly greet?: {
+    arrive(arrival: GreetArrival): void;
+    arrived(pageId: number, fanRef: string): boolean;
+    dismiss(pageId: number, fanRef: string, reason: 'greeted'): void;
+  };
+  /** 2026-12-06: this tab's session, for the card's «Назад» to know it is its own; null — not registered. */
+  readonly tabSessionId?: () => string | null;
 }
 
 export interface GreetSteps {
@@ -123,6 +137,9 @@ export function createGreetSteps(deps: GreetStepsDeps): GreetSteps {
     await router.dispatch({ type: 'CancelGeneration', operationId: opId });
     await router.dispatch({ type: 'HideResult', operationId: opId });
     const fan = deps.parseFanHandle(handle);
+    // 2026-12-06: the fan's reminders end in every tab; the card of this Hi, if one is up, says «уже поприветствовали» itself.
+    if (fan !== null) deps.greet?.dismiss(fan.pageId, fan.fanRef, 'greeted');
+    if (fan !== null && deps.greet?.arrived(fan.pageId, fan.fanRef) === true) return opened;
     toasts.show({
       kind: 'warning',
       code: null,
@@ -138,6 +155,23 @@ export function createGreetSteps(deps: GreetStepsDeps): GreetSteps {
   const open = (target: GreetChat): ReturnType<ChatNavigator['open']> =>
     target.pageId === undefined ? navigator.open(target.chat, 'newcomers', ['newcomers'], target.conversationRef ?? undefined) : navigator.openOnPage(target.chat, target.pageId, 'newcomers', ['newcomers']);
 
+  /** A page's hub label as the bootstrap names it; null — not there. */
+  const labelOf = (pageId: number): string | null => context.current().bootstrap?.pages.find((page) => page.pageId === pageId)?.pageLabel.trim().slice(0, 64) || null;
+
+  /**
+   * 2026-12-06: where this tab is before the «Hi» moves it to another account: its page and the chat on screen under that
+   * page's account. null — no page bound, or no session to come back to.
+   */
+  function hereNow(): GreetFrom | null {
+    const tabSessionId = deps.tabSessionId?.() ?? null;
+    const binding = context.current().binding;
+    const pageLabel = binding === null ? null : labelOf(binding.pageId);
+    if (tabSessionId === null || binding === null || pageLabel === null) return null;
+    const chat = host.current().route.chat;
+    const own = chat !== null && chat.host === binding.host && chat.hostAccountId === binding.hostAccountId;
+    return { tabSessionId, pageId: binding.pageId, pageLabel, ...(own ? { chat } : {}) };
+  }
+
   async function steps(handle: string, run: GreetRunNow): Promise<ActionReceipt> {
     const away = (await newcomers.greetElsewhere?.(handle, () => void gate.afterGreet('Navigate'))) ?? null;
     if (away !== null) return away ? opened : noTab();
@@ -150,9 +184,15 @@ export function createGreetSteps(deps: GreetStepsDeps): GreetSteps {
     run.chat = target.chat;
     deps.ran(handle, { s: 'writing', name: run.name });
     deps.closeList();
+    // The account and the chat the person is in, before the route leaves them (another account of this tab's ChatSpace).
+    const from = target.pageId === undefined ? null : hereNow();
     gate.afterGreet('Navigate');
     const navigated = await open(target);
     if (navigated.state !== 'navigated') return failed(navigated.code);
+    // The route is on the fan's chat: the card says where the person is now and leads back.
+    const fan = from === null ? null : deps.parseFanHandle(handle);
+    const arrivedLabel = target.pageId === undefined ? null : labelOf(target.pageId);
+    if (from !== null && fan !== null && fan.pageId === target.pageId && arrivedLabel !== null) deps.greet?.arrive({ pageId: fan.pageId, fanRef: fan.fanRef, pageLabel: arrivedLabel, from, sameTab: true });
     const until = clock.now() + GREET_CHAT_READY_MS;
     const dockHandle = await dock.readyFor(target.chat, GREET_CHAT_READY_MS);
     // The chat did not become the dock's in time (the person went on, the page is slow): the chat is open, Hi is theirs.

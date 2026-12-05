@@ -182,7 +182,8 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
     // A page command may come before the registry is loaded (the tab shows no chat yet): it is kept as it came
     // and checked against its schema once the application — and the registry with it — is in (below).
     // 2026-12-05: a background toast too (a greeting reminder to a tab off the composer): it wakes the application (below).
-    if (kind === 'evt' && (type === 'tab.command' || type === 'greet.start' || type === 'report.find' || type === 'report.statement' || type === 'toast')) return { ok: true, payload };
+    // 2026-12-06: and the withdrawal of a reminder, which drops a toast still waiting for the application (below).
+    if (kind === 'evt' && (type === 'tab.command' || type === 'greet.start' || type === 'report.find' || type === 'report.statement' || type === 'toast' || type === 'greet.withdraw')) return { ok: true, payload };
     // The pulse's board for the launcher's fifth row (hub package R): its light form is checked here, as the ack's.
     if (type === 'report.changed' && kind === 'evt') return reportOf(payload) === undefined ? { ok: false } : { ok: true, payload };
     if (type === 'report.state' && kind === 'res') return reportOf(payload) === undefined ? { ok: false } : { ok: true, payload };
@@ -453,14 +454,35 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
   life.addEventListener('abort', offGreet);
   // 2026-12-05: a background toast to a tab whose application is not in yet — a greeting reminder in a tab off the
   // composer (Fansly's feed or notifications, ChatSpace's overview): the reminder counts as shown there, so the
-  // application comes for it and shows it once it is in, never dropped.
+  // application comes for it and shows it once it is in, never dropped. 2026-12-06: unless the reminder was withdrawn
+  // meanwhile (`greet.withdraw`: Hi'd, closed or greeted in another tab) — a handed-over Hi (`greet.start`) never is.
+  /** Toasts heard before the application, counted; a withdrawal keeps the count it came at, by `pageId:fanRef`. */
+  let early = 0;
+  const withdrawn = new Map<string, number>();
+  const greetKeyOf = (value: unknown): string | null => {
+    if (typeof value !== 'object' || value === null) return null;
+    const { pageId, fanRef } = value as { pageId?: unknown; fanRef?: unknown };
+    return typeof pageId === 'number' && typeof fanRef === 'string' ? `${String(pageId)}:${fanRef}` : null;
+  };
+  const offWithdraw = rpc.onEvent('greet.withdraw', (raw) => {
+    if (life.aborted || appIn) return;
+    const key = greetKeyOf(raw);
+    if (key !== null) withdrawn.set(key, early);
+  });
+  life.addEventListener('abort', offWithdraw);
   const offToast = rpc.onEvent('toast', (raw) => {
     if (life.aborted || appIn) return;
+    const heard = (early += 1);
     ensureApp().then(
       (ready) => {
         if (life.aborted) return;
         const checked = registry?.('evt', 'toast', raw) ?? { ok: false as const };
-        if (checked.ok) ready.toast(checked.payload as Parameters<TabApp['toast']>[0]);
+        if (!checked.ok) return;
+        const payload = checked.payload as Parameters<TabApp['toast']>[0];
+        const key = payload.toast.greet === undefined ? null : greetKeyOf(payload.toast.greet);
+        // Withdrawn after it came: the fan's reminder is over in this tab before it was ever drawn.
+        if (key !== null && (withdrawn.get(key) ?? 0) >= heard) return;
+        ready.toast(payload);
       },
       (error: unknown) => {
         app = null;

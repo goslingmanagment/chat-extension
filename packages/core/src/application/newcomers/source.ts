@@ -63,11 +63,6 @@ export interface NewcomersPassSource {
   /** «Открыть … ↗» (NF-011): the address of the fan's chat on the site, opened by the person in a new tab; null — none. */
   chatHref(conversationRef: string): string | null;
   /**
-   * 2026-10-25: «Hi» of a greeting reminder's toast pressed in a tab of another model — `cause` is that click's
-   * `navigate` token: the site brings a tab of the fan's model forward and greets there. True — handed over.
-   */
-  handover?(pageId: number, fanRef: string, cause: HumanCause): Promise<boolean>;
-  /**
    * 2026-10-29 (the owner: «Hi прямо в напоминании»): «Hi» of a greeting reminder's toast proves its one fan alone — no
    * window, no other fan: the fan's row in a pass of its own (`passId`), which the card's greeting takes as a window's.
    * `create` — the person's click itself: a fan with no chat to be found gets one made (once, never repeated);

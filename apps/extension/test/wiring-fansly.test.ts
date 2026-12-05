@@ -11,7 +11,7 @@
 
 import { CONTRACTS_VERSION, type HubBinding, type StartOp } from '@cg/contracts';
 import { FanslyGreetingClaimOpSchema } from '@cg/contracts/send-fansly';
-import type { FanslyTabRequestPayload, FanslyTabResponsePayload } from '@cg/contracts/tab-messages-fansly';
+import type { TabRequestPayload } from '@cg/contracts/tab-messages';
 import type { ChatRef, HostAccount } from '@cg/contracts/ids';
 import type { NetworkSession } from '@cg/core/services/network-session';
 import { createTabRpcClient, type TabRpcClient } from '@cg/platform';
@@ -241,9 +241,8 @@ describe('[host:fansly] a greeting reminder about an OnlyFans fan, pressed in a 
     return client;
   }
 
-  /** Fansly's own request through the tab's port (its protocol checks it; the common client types only the shared ones). */
-  const handover = (client: TabRpcClient, payload: FanslyTabRequestPayload<'fansly.greet.handover'>) =>
-    (client.request as unknown as (type: string, body: unknown) => Promise<unknown>)('fansly.greet.handover', payload) as Promise<{ readonly ok: true; readonly payload: FanslyTabResponsePayload<'fansly.greet.handover'> } | { readonly ok: false }>;
+  /** 2026-12-06: the core's request of every site (it was Fansly's own `fansly.greet.handover`). */
+  const handover = (client: TabRpcClient, payload: TabRequestPayload<'greet.handover'>) => client.request('greet.handover', payload);
 
   it('its «Hi» spends the Fansly tab’s click, brings the ChatSpace tab forward and hands it the click: the page’s label and the tab it came from', async () => {
     const w = world();
@@ -255,6 +254,9 @@ describe('[host:fansly] a greeting reminder about an OnlyFans fan, pressed in a 
     chatSpace.onEvent('greet.start', (payload) => started.push(payload));
     const fansly = await fanslyTab(w);
     await fanslyBinding(fansly);
+    const withdrawn: { readonly tab: string; readonly payload: unknown }[] = [];
+    fansly.client.onEvent('greet.withdraw', (payload) => withdrawn.push({ tab: 'fansly', payload }));
+    chatSpace.onEvent('greet.withdraw', (payload) => withdrawn.push({ tab: 'chatspace', payload }));
     const token = await fansly.client.request('token.issue', { kind: 'navigate', surface: 'newcomers' });
     if (!token.ok) throw new Error(`token.issue: ${token.error.code}`);
     const cause = { kind: 'click', actionToken: token.payload.actionToken } as const;
@@ -262,6 +264,9 @@ describe('[host:fansly] a greeting reminder about an OnlyFans fan, pressed in a 
     await until(() => started.length === 1, 'the ChatSpace tab got the click');
     expect(started).toEqual([{ pageId: ONE.pageId, fanRef: NEW_FAN, pageLabel: ONE.pageLabel, from: { tabSessionId: fansly.tabSessionId(), pageId: PAGE.pageId, pageLabel: PAGE.pageLabel } }]);
     expect(w.fake.tabCalls).toContain('update 7');
+    // 2026-12-06: the fan's toast goes from every other tab — never from the one that greets now.
+    await until(() => withdrawn.length === 1, 'the Fansly tab heard the withdrawal');
+    expect(withdrawn).toEqual([{ tab: 'fansly', payload: { pageId: ONE.pageId, fanRef: NEW_FAN } }]);
     // The click is spent: the same token hands nothing over twice.
     expect(await handover(fansly.client, { pageId: ONE.pageId, fanRef: NEW_FAN, cause })).toEqual({ ok: true, payload: { delivered: false } });
     expect(started).toHaveLength(1);
@@ -284,6 +289,22 @@ describe('[host:fansly] a greeting reminder about an OnlyFans fan, pressed in a 
     expect(await handover(fansly.client, { pageId: ONE.pageId, fanRef: NEW_FAN, cause: { kind: 'click', actionToken: token.payload.actionToken } })).toEqual({ ok: true, payload: { delivered: false } });
     expect(w.fake.tabCalls.filter((call) => call.startsWith('update'))).toEqual([]);
     expect(started).toEqual([]);
+  });
+
+  it('2026-12-06: a reminder closed in one tab goes from the others (never the tab that closed it)', async () => {
+    const w = world();
+    w.start();
+    await switchFanslyOn(w);
+    await signIn(w);
+    const chatSpace = await chatSpaceOnVip(w);
+    const fansly = await fanslyTab(w);
+    await fanslyBinding(fansly);
+    const withdrawn: string[] = [];
+    fansly.client.onEvent('greet.withdraw', () => withdrawn.push('fansly'));
+    chatSpace.onEvent('greet.withdraw', () => withdrawn.push('chatspace'));
+    expect(await chatSpace.request('greet.dismiss', { pageId: ONE.pageId, fanRef: NEW_FAN, reason: 'dismissed' })).toEqual({ ok: true, payload: { recorded: true } });
+    await until(() => withdrawn.length === 1, 'the Fansly tab heard the withdrawal');
+    expect(withdrawn).toEqual(['fansly']);
   });
 
   it('with no ChatSpace tab of the page, nothing is handed over', async () => {

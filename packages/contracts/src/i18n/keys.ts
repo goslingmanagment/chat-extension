@@ -332,7 +332,7 @@ export const UI_TEXT_KEYS = [
   'cheatsheet.row.reply', 'cheatsheet.row.fix', 'cheatsheet.row.hi', 'cheatsheet.row.ping', 'cheatsheet.row.review', 'cheatsheet.row.recap',
   'cheatsheet.row.coach', 'cheatsheet.row.spendersBoard', 'cheatsheet.row.newcomers', 'cheatsheet.row.splitSeries',
   'toast.aiReady', 'toast.greetDue', 'toast.greetWaiting', 'toast.later', 'toast.greetedAlready', 'toast.greetedAlreadyOpened',
-  'toast.greetNoTab', 'toast.greetNoTabBody', 'toast.greetWriting', 'toast.greetAgain', 'toast.greetSending', 'toast.greetSent', 'toast.greetGreetedHere', 'toast.greetUncertain', 'toast.greetFailed', 'toast.greetHiAt', 'toast.greetAway', 'toast.greetAwayAccount', 'toast.greetArrived', 'toast.greetInField', 'toast.greetBack', 'toast.greetBackGone', 'toast.closeAria', 'toast.hubSettingsUpdating', 'toast.splitOn', 'toast.splitOff', 'toast.noUnread',
+  'toast.greetNoTab', 'toast.greetNoTabBody', 'toast.greetWriting', 'toast.greetAgain', 'toast.greetSending', 'toast.greetSent', 'toast.greetGreetedHere', 'toast.greetUncertain', 'toast.greetFailed', 'toast.greetHiAt', 'toast.greetAway', 'toast.greetAwayAccount', 'toast.greetArrived', 'toast.greetArrivedAccount', 'toast.greetInField', 'toast.greetBack', 'toast.greetBackGone', 'toast.closeAria', 'toast.hubSettingsUpdating', 'toast.splitOn', 'toast.splitOff', 'toast.noUnread',
   'popup.pill.chatspace.closed', 'popup.persona', 'popup.personaFor',
   'popup.personaNone', 'popup.notConnected', 'popup.account', 'popup.signOut', 'popup.dialog', 'popup.dialogAccount', 'popup.copiedId', 'popup.copyChatId',
   'popup.quota', 'popup.quotaLeft', 'popup.quotaReset', 'popup.btn.spenders', 'popup.btn.newcomers',

@@ -292,12 +292,6 @@ export function fanslyApp(): HostAppAdapter<FanslyPort, null> {
         await port.request('fansly.online.seen', { pageId, hostAccountId }, { timeoutMs: 30_000 }).catch(() => undefined);
       },
     }),
-    // 2026-10-31: «Назад в model-two-fansly» — the background brings the tab the handed-over Hi came from forward again.
-    greetBack: async (rpc, from) => {
-      const port = rpc as unknown as { request(type: string, payload: unknown): Promise<{ readonly ok: boolean; readonly payload?: unknown }> };
-      const answer = await port.request('fansly.greet.back', { from }).catch(() => null);
-      return answer !== null && answer.ok && (answer.payload as { readonly focused?: unknown } | undefined)?.focused === true;
-    },
     start: (env) => startFanslySurfaces(env),
     // «Show on the site» (hub package R): the sale's row in Wallet history (host-fansly isolated/wallet-finder.ts).
     findSale: (win, sale) => findWalletRow(win, sale),

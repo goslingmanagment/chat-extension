@@ -993,6 +993,32 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
     },
     res: { valid: [{ opened: true }], invalid: [{ opened: 'yes' }] },
   },
+  // 1.74.0: a reminder's Hi handed to the tab of the fan's page, «Назад» to the tab it came from, a reminder closed or found greeted.
+  'greet.handover': {
+    req: {
+      valid: [{ pageId: 11, fanRef: IDS.fan, cause: { kind: 'click', actionToken: ACTION_TOKEN } }],
+      invalid: [{ pageId: 11, fanRef: IDS.fan }, { pageId: '11', fanRef: IDS.fan, cause: { kind: 'click', actionToken: ACTION_TOKEN } }, { pageId: 11, fanRef: IDS.fan, cause: { kind: 'timer', actionToken: ACTION_TOKEN } }],
+    },
+    res: { valid: [{ delivered: true }, { delivered: false }], invalid: [{ delivered: 'yes' }, {}] },
+  },
+  'greet.back': {
+    req: {
+      valid: [
+        { from: { tabSessionId: uuid(302), pageId: 11, pageLabel: 'model-two-fansly' }, cause: { kind: 'click', actionToken: ACTION_TOKEN } },
+        { from: { tabSessionId: uuid(302), pageId: 11, pageLabel: 'model-one', chat: { host: 'chatspace', hostAccountId: IDS.acc, platformFanId: IDS.fan } }, cause: { kind: 'click', actionToken: ACTION_TOKEN } },
+      ],
+      invalid: [
+        { from: { tabSessionId: uuid(302), pageId: 11, pageLabel: 'model-two-fansly' } },
+        { from: { tabSessionId: 'tab', pageId: 11, pageLabel: 'model-two-fansly' }, cause: { kind: 'click', actionToken: ACTION_TOKEN } },
+        { from: { tabSessionId: uuid(302), pageId: 11, pageLabel: 'model-one', chat: { hostAccountId: IDS.acc, platformFanId: IDS.fan } }, cause: { kind: 'click', actionToken: ACTION_TOKEN } },
+      ],
+    },
+    res: { valid: [{ focused: true }, { focused: false }], invalid: [{ focused: 'yes' }, {}] },
+  },
+  'greet.dismiss': {
+    req: { valid: [{ pageId: 11, fanRef: IDS.fan, reason: 'dismissed' }, { pageId: 11, fanRef: IDS.fan, reason: 'greeted' }], invalid: [{ pageId: 11, fanRef: IDS.fan }, { pageId: 11, fanRef: IDS.fan, reason: 'hi' }] },
+    res: { valid: [{ recorded: true }, { recorded: false }], invalid: [{ recorded: 'yes' }, {}] },
+  },
   'token.redeem': {
     req: {
       valid: [{ kind: 'insert', surface: 'dock', actionToken: ACTION_TOKEN, intentId: uuid(1) }, { kind: 'navigate', surface: 'preview', actionToken: ACTION_TOKEN, intentId: uuid(9) }],
@@ -1072,6 +1098,7 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
   'report.find': { valid: [{ sale: SALE }, { sale: { ...SALE, transactionId: null } }, { sale: SALE_OF }], invalid: [{ sale: null }] },
   'report.statement': { valid: [{ pages: ['model-one'] }], invalid: [{ pages: 'model-one' }] },
   'greet.start': { valid: [{ pageId: 11, fanRef: IDS.fan }], invalid: [{ pageId: 11 }, { pageId: 11, fanRef: IDS.fan, actionToken: 'x'.repeat(32) }] },
+  'greet.withdraw': { valid: [{ pageId: 11, fanRef: IDS.fan }], invalid: [{ pageId: 11 }, { pageId: 11, fanRef: IDS.fan, reason: 'hi' }] },
 };
 
 export interface BridgeRequestFixtures {
