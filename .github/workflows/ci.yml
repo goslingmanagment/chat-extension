@@ -233,7 +233,10 @@ jobs:
 
   # The privacy gate (tools/privacy/check.ts, `pnpm privacy`): every tracked
   # file's path and text against the hashed dictionary of real names, ids and
-  # addresses. Unlike the check parts it never skips a PR of prose — docs are
+  # addresses; every tracked picture and sound is a shot of `pnpm see` on the
+  # stand (PNG chunk cg-world=synthetic) or one a person looked at
+  # (tools/privacy/images-reviewed.json), and a cg-world=live shot never
+  # passes. Unlike the check parts it never skips a PR of prose — docs are
   # where real names land — and it needs no `pnpm install`. It prints where and
   # which entry, never the text: this log is public.
   privacy:

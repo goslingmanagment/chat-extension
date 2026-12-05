@@ -89,6 +89,14 @@ cp .cache/see/latest/02-spenders.png changes/spenders-all-payers.png
 PNG или JPG до 800 КБ (большой: `sips -Z 1600 changes/<файл>.png`). Снимок со стенда, никаких
 данных живых фанов.
 
+Снимок `pnpm see` несёт в PNG метку `cg-world=synthetic` (со стенда или витрины), снимок `--live` несёт
+`cg-world=live`. Гейт `privacy` в CI пропускает картинку или звук в репозитории только с меткой
+`synthetic` или с SHA-256 из `tools/privacy/images-reviewed.json`, а `live` не пропускает никогда.
+`sips` и редакторы метку стирают: верни её с исходного снимка
+(`node tools/privacy/png.ts carry .cache/see/latest/02-spenders.png changes/spenders-all-payers.png`).
+Картинку не из `pnpm see` сначала просмотри глазами (имена, id, лица, адреса), потом
+`pnpm privacy --review changes/<файл>.png`.
+
 ## Проверить
 
 ```sh
