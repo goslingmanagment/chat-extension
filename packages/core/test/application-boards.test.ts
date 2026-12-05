@@ -36,7 +36,7 @@ const settings: SettingsV1 = {
   generation: { ...DEFAULT_SETTINGS.generation, split: true },
   personas: { scope: { hubOrigin: WORLD.hubOrigin, userId: WORLD.user.userId }, byPageId: { [String(PAGE.pageId)]: { key: WORLD.persona.key, definitionId: WORLD.persona.definitionId } } },
 };
-const catalog: PersonaCatalog = { personas: [{ key: WORLD.persona.key, displayName: 'Лора · VIP', version: 3, definitionId: WORLD.persona.definitionId, status: 'active' }] };
+const catalog: PersonaCatalog = { personas: [{ key: WORLD.persona.key, displayName: 'Мия · VIP', version: 3, definitionId: WORLD.persona.definitionId, status: 'active' }] };
 
 /** The owner switched X8 on for the page and approved a receipt profile. */
 const X8: FakeHubConfigPatch = {
@@ -639,9 +639,9 @@ describe('[SP-054] [X8-01] [X8-08] «Отправить» is a button of one par
   });
 
   it('Chat Memory week 1: another chatter is talking to the fan — «Отправить» warns with their name; «Отправить всё равно» passes it and sends, never a block', async () => {
-    const talking = new Map([[`chatspace:${HOST_IDS.acc}:5000`, { names: ['Nikita'], lastSentAt: iso(NOW_MS - 4 * 60_000) }]]);
+    const talking = new Map([[`chatspace:${HOST_IDS.acc}:5000`, { names: ['Egor'], lastSentAt: iso(NOW_MS - 4 * 60_000) }]]);
     const { h, opId } = await withReply({ talking });
-    expect(partsOf(h, 'spenders')[0]?.send).toEqual({ s: 'held-talking', names: ['Nikita'], at: iso(NOW_MS - 4 * 60_000) });
+    expect(partsOf(h, 'spenders')[0]?.send).toEqual({ s: 'held-talking', names: ['Egor'], at: iso(NOW_MS - 4 * 60_000) });
     // A plain click does not send through the warning.
     expect(await h.dispatch({ type: 'SendPart', operationId: opId, part: 0 })).toMatchObject({ ok: false });
     expect(h.host.calls.commits).toHaveLength(0);
@@ -1913,11 +1913,11 @@ describe('Chat Memory week 2: «Память» of the fan panel', () => {
       fanRef: '5000',
       known: true,
       accounts: [{ platform: 'onlyfans', fanRef: '5000', username: 'kai38', displayName: 'Kai', gone: false, linkedBy: null }],
-      pages: [MEMORY_PAGE(page.pageLabel, true, '💵Rowan/Norway/52', 120_000), MEMORY_PAGE('lora-1', false, '❌ПОКА НЕТ ДЕНЕГ❌ kai', 300_000)],
-      suggestions: [{ platform: 'onlyfans', fanRef: '5001', username: 'kai_new', displayName: 'Kai', gone: false, reason: 'same_alias', shared: 'Rowan/Norway/52', sharedOn: 'lora-2', pages: [MEMORY_PAGE('lora-2', false, '💵Rowan/Norway/52', 40_000, '5001')] }],
+      pages: [MEMORY_PAGE(page.pageLabel, true, '💵Rowan/Norway/52', 120_000), MEMORY_PAGE('model-two-fansly', false, '❌ПОКА НЕТ ДЕНЕГ❌ kai', 300_000)],
+      suggestions: [{ platform: 'onlyfans', fanRef: '5001', username: 'kai_new', displayName: 'Kai', gone: false, reason: 'same_alias', shared: 'Rowan/Norway/52', sharedOn: 'model-two-fansly-2', pages: [MEMORY_PAGE('model-two-fansly-2', false, '💵Rowan/Norway/52', 40_000, '5001')] }],
       facts: [
         { id: 7, kind: 'about', text: 'Lives in Toronto', pageLabel: page.pageLabel, granted: true, conversationRef: '5000', messageRef: '9001', messageAt: iso(NOW_MS - 3_600_000), source: 'ai', author: null, createdAt: iso(NOW_MS), quote: { text: 'toronto, near the lake', from: 'fan', at: iso(NOW_MS - 3_600_000), media: false } },
-        { id: 8, kind: 'promise', text: 'A custom video on Friday', pageLabel: 'lora-1', granted: false, conversationRef: '5000', messageRef: '9002', messageAt: null, source: 'ai', author: null, createdAt: iso(NOW_MS) },
+        { id: 8, kind: 'promise', text: 'A custom video on Friday', pageLabel: 'model-two-fansly', granted: false, conversationRef: '5000', messageRef: '9002', messageAt: null, source: 'ai', author: null, createdAt: iso(NOW_MS) },
       ],
       serverNow: iso(NOW_MS),
     };
@@ -1936,10 +1936,10 @@ describe('Chat Memory week 2: «Память» of the fan panel', () => {
     expect(memory.view.s).toBe('ready');
     // Most paid first, the other page «не ваша» with the team's alias as it is.
     expect(memory.pages.map((row) => [row.pageLabel, row.mine, row.alias, row.spent, row.last30])).toEqual([
-      ['lora-1', false, '❌ПОКА НЕТ ДЕНЕГ❌ kai', 300_000, 15_000],
+      ['model-two-fansly', false, '❌ПОКА НЕТ ДЕНЕГ❌ kai', 300_000, 15_000],
       [page.pageLabel, true, '💵Rowan/Norway/52', 120_000, 15_000],
     ]);
-    expect(memory.suggestions[0]?.why).toEqual({ key: 'fanPanel.memory.why.alias', params: { shared: 'Rowan/Norway/52', on: 'lora-2' } });
+    expect(memory.suggestions[0]?.why).toEqual({ key: 'fanPanel.memory.why.alias', params: { shared: 'Rowan/Norway/52', on: 'model-two-fansly-2' } });
     // «не знаю» is the UI's: an empty kind is there, with no items.
     expect(memory.facts.map((group) => [group.kind, group.items.map((fact) => [fact.id, fact.mine, fact.remove !== null, fact.correctable])])).toEqual([
       ['about', [[7, true, true, true]]],
@@ -1960,7 +1960,7 @@ describe('Chat Memory week 2: «Память» of the fan panel', () => {
       ['onlyfans:5000', null],
       ['onlyfans:5001', WORLD.user.username],
     ]);
-    expect(memory.pages.map((row) => row.pageLabel)).toEqual(['lora-1', page.pageLabel, 'lora-2']);
+    expect(memory.pages.map((row) => row.pageLabel)).toEqual(['model-two-fansly', page.pageLabel, 'model-two-fansly-2']);
     // The same decision again: the pair is no longer suggested — said, and the card stays.
     expect((await h.dispatch({ type: 'DecideFanLink', otherPlatform: 'onlyfans', otherFanRef: '5001', decision: 'same' })).ok).toBe(false);
     await h.flush();
@@ -1999,7 +1999,7 @@ describe('Chat Memory week 2: «Память» of the fan panel', () => {
       paidAt: null,
       deliveredMessageRef: null,
       deliveredAt: null,
-      createdBy: 'Nikita',
+      createdBy: 'Egor',
       createdAt: iso(NOW_MS - 3 * 86_400_000),
       deliveryCandidates: [],
       code: `K-${String(id)}`,
@@ -2015,7 +2015,7 @@ describe('Chat Memory week 2: «Память» of the fan panel', () => {
       card: card([
         custom(1, 'paid', { stepLabel: 'Снят', orderState: 'shot', deadlineOn: today, overdueDays: null, leader: { name: 'Mira', product: 'workboard' }, mayGive: true }),
         // Hub lets «Отдан» from any open state; the panel offers it only at «Снят», as Workboard does (round 2, N7).
-        custom(2, 'paid', { stepLabel: 'У модели', orderState: 'at_model', deadlineOn: '2020-01-01', overdueDays: 3, leader: { name: 'Lora', product: 'contentops' }, mayGive: true }),
+        custom(2, 'paid', { stepLabel: 'У модели', orderState: 'at_model', deadlineOn: '2020-01-01', overdueDays: 3, leader: { name: 'Mia', product: 'contentops' }, mayGive: true }),
         // An older hub: no code, no step — the four states' words, nothing to press.
         { ...custom(3, 'ordered', {}), code: undefined, stepAt: undefined },
       ]),
@@ -2027,7 +2027,7 @@ describe('Chat Memory week 2: «Память» of the fan panel', () => {
     let customs = h.boards.fanPanel.getSnapshot(PANEL).memory!.customs!;
     expect(customs.items.map((item) => [item.code, item.step?.label ?? null, item.leader, item.deadline?.late ?? null, item.give !== null, item.open])).toEqual([
       ['K-1', 'Снят', 'Mira', false, true, { type: 'OpenWorkboardCustom', code: 'K-1' }],
-      ['K-2', 'У модели', 'Lora, в ContentOps', true, false, { type: 'OpenWorkboardCustom', code: 'K-2' }],
+      ['K-2', 'У модели', 'Mia, в ContentOps', true, false, { type: 'OpenWorkboardCustom', code: 'K-2' }],
       [null, null, null, null, false, null],
     ]);
     // Shot already: the deadline is said as it was (Workboard's words), not counted down.

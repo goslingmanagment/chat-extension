@@ -20,8 +20,8 @@ describe('[host:fansly] «✨ Дополнить из чата»: the hub’s an
   });
 
   it('a Unicode line separator inside a value reads as a space', () => {
-    expect(parseNoteFillAnswer('Имя: Алекс Саша\nРабота: =', asked)?.fields).toEqual([
-      { label: 'Имя', value: 'Алекс Саша' },
+    expect(parseNoteFillAnswer('Имя: Алекс Вика\nРабота: =', asked)?.fields).toEqual([
+      { label: 'Имя', value: 'Алекс Вика' },
       { label: 'Другое', value: '' },
       { label: 'Работа', value: '' },
     ]);

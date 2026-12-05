@@ -18,9 +18,9 @@ const exportOf = (mappings: Record<string, unknown>, aliases: Record<string, unk
 
 describe('the old Fansly extension persona export', () => {
   it('reads the current mappings, never the preserved local snapshot', () => {
-    const legacy = readLegacyPersonas(exportOf({ [CREATOR]: 'lora-vip' }));
+    const legacy = readLegacyPersonas(exportOf({ [CREATOR]: 'model-one-vip' }));
     expect(legacy).not.toBeNull();
-    expect(legacyPersonaOf(legacy!, CREATOR)).toBe('lora-vip');
+    expect(legacyPersonaOf(legacy!, CREATOR)).toBe('model-one-vip');
   });
 
   it('finds a mapping kept under an alias of the creator, and the creator of an alias', () => {
@@ -31,18 +31,18 @@ describe('the old Fansly extension persona export', () => {
   });
 
   it('takes the old storage shape too (top-level accountMappings), with surrounding blanks', () => {
-    const legacy = readLegacyPersonas(`\n  ${JSON.stringify({ accountMappings: { [CREATOR]: 'lora' }, accountAliases: {} })}  \n`);
-    expect(legacy === null ? null : legacyPersonaOf(legacy, CREATOR)).toBe('lora');
+    const legacy = readLegacyPersonas(`\n  ${JSON.stringify({ accountMappings: { [CREATOR]: 'mia' }, accountAliases: {} })}  \n`);
+    expect(legacy === null ? null : legacyPersonaOf(legacy, CREATOR)).toBe('mia');
   });
 
   it('is no export: not JSON, not an object, no mappings', () => {
-    expect(readLegacyPersonas('lora-vip')).toBeNull();
+    expect(readLegacyPersonas('model-one-vip')).toBeNull();
     expect(readLegacyPersonas('[1,2]')).toBeNull();
     expect(readLegacyPersonas(JSON.stringify({ settings: {} }))).toBeNull();
   });
 
   it('drops what cannot be an account or a persona key, and answers null for an unmapped creator', () => {
-    const legacy = readLegacyPersonas(exportOf({ [CREATOR]: 42, 'not an id': 'lora', [ALIAS]: 'x'.repeat(121) }))!;
+    const legacy = readLegacyPersonas(exportOf({ [CREATOR]: 42, 'not an id': 'mia', [ALIAS]: 'x'.repeat(121) }))!;
     expect(legacy.mappings.size).toBe(0);
     expect(legacyPersonaOf(legacy, CREATOR)).toBeNull();
   });

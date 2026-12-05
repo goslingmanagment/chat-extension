@@ -15,9 +15,9 @@ export function fanslyPageState(profile: 'fansly' | 'mixed' | 'chatspace' = 'mix
     capabilities: hostReport(PAGES_NOW).capabilities,
     extensions: { 'fansly-web': { anchors: Object.fromEntries(FANSLY_ANCHOR_IDS.map((anchor) => [anchor, anchor === 'vaultUpload' ? 'notYet' : 'ok'])), capabilities: {} } },
   };
-  const seen = { account: { host: 'fansly-web', hostAccountId: '70001', platform: 'fansly', platformAccountId: '70001', username: 'lora_test', displayName: 'Lora Test' }, lastSeenAt: new Date(PAGES_NOW).toISOString(), openTabs: 1, routeTabs: 1 } as const;
+  const seen = { account: { host: 'fansly-web', hostAccountId: '70001', platform: 'fansly', platformAccountId: '70001', username: 'mia_test', displayName: 'Mia Test' }, lastSeenAt: new Date(PAGES_NOW).toISOString(), openTabs: 1, routeTabs: 1 } as const;
   const template = state.bootstrap.pages[0]!;
-  const page = { ...template, pageId: 15, pageLabel: 'lora-test', platform: 'fansly', platformAccountId: '70001', title: 'Lora Test' };
+  const page = { ...template, pageId: 15, pageLabel: 'model-one-test', platform: 'fansly', platformAccountId: '70001', title: 'Mia Test' };
   state.bootstrap = { ...state.bootstrap, pages: profile === 'fansly' ? [page] : [...state.bootstrap.pages, page] };
   state.accounts = profile === 'fansly' ? [seen] : [...state.accounts, seen];
   state.settings = { ...state.settings, personas: { ...state.settings.personas, byPageId: { ...state.settings.personas.byPageId, '15': state.settings.personas.byPageId['11']! } } };

@@ -1,4 +1,4 @@
-// «Рассылки» kept on this computer (Dmitriy, 2026-11-01: «локально хранить состояние всех рассылок, чтобы можно было к
+// «Рассылки» kept on this computer (the owner, 2026-11-01: «локально хранить состояние всех рассылок, чтобы можно было к
 // любой вернуться с того же момента»): every outreach of a page with its text, who it is for, each fan's version, the
 // person's words for it, what went and what came of it — so a reload of the page (Fansly loads a chat by its address
 // when the site does not open it), a restart of the browser or another outreach started meanwhile never loses one.

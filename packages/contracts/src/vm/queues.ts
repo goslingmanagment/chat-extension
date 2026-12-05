@@ -55,7 +55,7 @@ export interface QueueLineVM {
   readonly goal: string | null;
   readonly rule: readonly string[] | null;
   readonly how: QueueHowVM;
-  /** `pool` — every chatter of the page («общая на всех»), `people` — split («только Макс»). */
+  /** `pool` — every chatter of the page («общая на всех»), `people` — split («только Кирилл»). */
   readonly people: boolean;
   readonly requestedBy: string;
 }
@@ -140,7 +140,7 @@ export interface QueuesWindowVM {
   readonly view: VmView;
   readonly pageName: string | null;
   readonly creator: string | null;
-  /** The person working the queues («вы: Макс»). */
+  /** The person working the queues («вы: Кирилл»). */
   readonly me: string | null;
   readonly stamp: DataStamp;
   readonly chips: readonly QueueChipVM[];

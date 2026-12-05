@@ -1,6 +1,6 @@
 // Who wrote each of the model's messages in the open chat (2026-11-03, the owner: «узнавать кто написал какое
 // сообщение»): the login of the person whose browser sent it and how its text was written, before the time Fansly
-// prints under a run of the model's messages («Nikita · Reply · Nov 2, 9:49 PM»). The hub's record of who sent what is
+// prints under a run of the model's messages («Egor · Reply · Nov 2, 9:49 PM»). The hub's record of who sent what is
 // the application's to read (`fansly.setMessageAuthors`); this file only lines it up with the page and draws it.
 //
 // - Fansly's bubbles carry no message id (fansly-web.md §3). MAIN holds the chat's messages in order (`fx.order`: the

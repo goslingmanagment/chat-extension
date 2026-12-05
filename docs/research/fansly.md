@@ -20,7 +20,7 @@ Claude in Chrome для этой работы не используется: у 
 На Mac владельца MCP добавлен в **user scope**, поэтому доступен из обоих репозиториев
 и их worktree. Проверенная конфигурация: `chrome-devtools-mcp@1.10.1`, Chrome 154,
 `--autoConnect`, `--no-usage-statistics`, `--no-performance-crux`,
-`--redact-network-headers`. Команда — `/Users/dmitriy/.local/bin/npx`.
+`--redact-network-headers`. Команда — `~/.local/bin/npx`.
 
 Проверка конфигурации:
 
@@ -88,39 +88,39 @@ Firefox MV3, isolated/MAIN bridge, выдачи прав или сборки р�
 
 | Материал | Где и зачем |
 |---|---|
-| **Основной бандл сайта, 2026-10-12** | [README снимка](/Users/dmitriy/Documents/Codex/fansly-web-bundle-2026-10-12/README.md), корень `/Users/dmitriy/Documents/Codex/fansly-web-bundle-2026-10-12/`. Начинать здесь: `raw/`, `pretty/`, `index/`, `live/`, `manifest.json`, `SHA256SUMS`, скрипты сбора |
+| **Основной бандл сайта, 2026-10-12** | [README снимка](~/Documents/Codex/fansly-web-bundle-2026-10-12/README.md), корень `~/Documents/Codex/fansly-web-bundle-2026-10-12/`. Начинать здесь: `raw/`, `pretty/`, `index/`, `live/`, `manifest.json`, `SHA256SUMS`, скрипты сбора |
 | **Свежий снимок одной командой** | `pnpm fansly:bundle`: текущий код сайта по `ngsw.json` (каждый файл сверен с его SHA-1), разложенный для чтения, в `~/Documents/Codex/fansly-web-bundle-<дата>/`. `index/endpoints.json` — все вызовы API в коде, `CHANGES.md` — что изменилось с прошлого снимка (вызовы API, файлы). `diff/` шумный: имена переменных меняются в каждой сборке, главный сигнал — вызовы API. Ничего не пишет, если код сайта не менялся |
-| Подробное исследование чата S2 | [s2-fansly-page.md](/Users/dmitriy/Documents/Codex/r20-detail-2026-10-12/research/s2-fansly-page.md): Angular, lifecycle, API, сокет, CSS, вложения; первичные ссылки на строки бандла |
-| Остальные исследования R20 | `/Users/dmitriy/Documents/Codex/r20-detail-2026-10-12/research/`: `s1a-extension-contracts-host.md`, `s1b-extension-core-ui-testing.md`, `s3-old-extension.md`, `s4-hub.md`, `s5-fbuddy.md`, `s6-firefox.md`. Контракты нового клиента, старый клиент, хаб, соседнее расширение и Firefox |
+| Подробное исследование чата S2 | [s2-fansly-page.md](~/Documents/Codex/r20-detail-2026-10-12/research/s2-fansly-page.md): Angular, lifecycle, API, сокет, CSS, вложения; первичные ссылки на строки бандла |
+| Остальные исследования R20 | `~/Documents/Codex/r20-detail-2026-10-12/research/`: `s1a-extension-contracts-host.md`, `s1b-extension-core-ui-testing.md`, `s3-old-extension.md`, `s4-hub.md`, `s5-fbuddy.md`, `s6-firefox.md`. Контракты нового клиента, старый клиент, хаб, соседнее расширение и Firefox |
 | Сведённая справка сайта | [fansly-web.md](../project-unite/fansly-web.md) — проверенные факты S2, сеть, сокет, встраивание, замеры; [спецификация](../project-unite/spec.md), [архитектура](../project-unite/architecture.md), [план R20](../project-unite/plan.md) — требования и порядок реализации |
-| Выкладка поста, живой захват 2026-10-24 | [2026-10-24-fansly-post-flow.md](/Users/dmitriy/code/8-docs/2026-10-24-fansly-post-flow.md): загрузка медиа (`mediav2` → S3 → `complete` → опрос), `POST /account/media` с правами доступа, тело `POST /post`, отложенный пост и его отмена |
-| Технический снимок открытого Chrome, 2026-10-13 | [JSON](fansly/chat-dom-2026-10-13.json) и [пробник](fansly/chat-dom-probe.js.txt); метод и границы в §3 |
-| Предыдущий бандл, 2026-10-08 | [README хаба](/Users/dmitriy/code/1-platform/hub/artifacts/fansly-app-bundle-2026-10-08/README.md). `raw/` и `analysis/*.pretty.js`; полезен для сравнения сборок. Нумерация строк этого форматирования отличается от `pretty/` снимка 12 октября |
-| API, контракты и примеры хаба | [fansly_api_spec.md](/Users/dmitriy/code/1-platform/hub/reference/fansly_api_spec.md), [types.ts](/Users/dmitriy/code/1-platform/hub/packages/fansly/src/types.ts), [response-contracts.ts](/Users/dmitriy/code/1-platform/hub/packages/fansly/src/response-contracts.ts), `hub/tests/fixtures/fansly/messaging_groups*.json`. Проверять текущий код, а не предполагать полное покрытие API по старому справочнику |
-| DM и WebSocket хаба | [fansly-ws-protocol-check.md](/Users/dmitriy/code/1-platform/hub/docs/runbooks/fansly-ws-protocol-check.md), [fansly-ws-continuity.md](/Users/dmitriy/code/1-platform/hub/docs/runbooks/fansly-ws-continuity.md), [fansly-dm-head-catchup.md](/Users/dmitriy/code/1-platform/hub/docs/runbooks/fansly-dm-head-catchup.md), [fansly-dm-reply-repair.md](/Users/dmitriy/code/1-platform/hub/docs/runbooks/fansly-dm-reply-repair.md): различать архив/догонялку и живые данные вкладки |
-| Старый Fansly-клиент | [Карта для разработки](https://github.com/goslingmanagment/fansly-chat/blob/main/docs/fansly-development.md), локально `/Users/dmitriy/code/1-platform/fansly-chat/`; код работающих способов вставки, звука, заметок, войса, vault и relay |
-| FBuddy: совместимость и исследование | [FBUDDY_OVERVIEW.md](/Users/dmitriy/code/1-platform/fbuddy-analysis/docs/FBUDDY_OVERVIEW.md), [FBUDDY_API_AND_DATA_SURFACE.md](/Users/dmitriy/code/1-platform/fbuddy-analysis/docs/FBUDDY_API_AND_DATA_SURFACE.md), [FBUDDY_FANSLY_API_ENDPOINTS.md](/Users/dmitriy/code/1-platform/fbuddy-analysis/docs/FBUDDY_FANSLY_API_ENDPOINTS.md), [layout/README.md](/Users/dmitriy/code/1-platform/fbuddy-analysis/layout/README.md); `docs/FBUDDY_CLEAN_ROOM_IMPLEMENTATION_SPEC.md` — собственная реализация по наблюдаемым контрактам, чужой код не переносить |
-| FYP, медиа, загрузки и статистика | [fansly-fyp/docs/README.md](/Users/dmitriy/code/3-traffic/fansly-fyp/docs/README.md), [fansly-stats-ui.md](/Users/dmitriy/code/3-traffic/fansly-fyp/product/fansly-stats-ui.md), [FBuddy FYP_MEDIA_STATS_ENDPOINTS.md](/Users/dmitriy/code/1-platform/fbuddy-analysis/docs/FBUDDY_FYP_MEDIA_STATS_ENDPOINTS.md). Для задач вне DM начинать с этих указателей |
-| Сырые материалы исследования статистики, 2026-10-08 | `/Users/dmitriy/Documents/Codex/fansly-new-stats-2026-10-08/`: `bundles/`, `network/`, `screenshots/`. Приватные исходные данные: не коммитить и не открывать весь сетевой архив без нужды |
-| Исследование квот и транспорта | [research-fansly-quota-live-test.md](/Users/dmitriy/code/8-docs/2026-10-01-hub-sync-engine/impl/research-fansly-quota-live-test.md). Исторические измерения, не гарантия лимита провайдера и не разрешение нагрузочных повторов |
+| Выкладка поста, живой захват 2026-10-24 | [2026-10-24-fansly-post-flow.md](~/code/8-docs/2026-10-24-fansly-post-flow.md): загрузка медиа (`mediav2` → S3 → `complete` → опрос), `POST /account/media` с правами доступа, тело `POST /post`, отложенный пост и его отмена |
+| Технический снимок открытого Chrome, 2026-10-13 | [пробник](fansly/chat-dom-probe.js.txt); сырой JSON снимка из репозитория убран (2026-12-06: сырые дампы в публичном репо не храним), выводы — в §3 |
+| Предыдущий бандл, 2026-10-08 | [README хаба](~/code/1-platform/hub/artifacts/fansly-app-bundle-2026-10-08/README.md). `raw/` и `analysis/*.pretty.js`; полезен для сравнения сборок. Нумерация строк этого форматирования отличается от `pretty/` снимка 12 октября |
+| API, контракты и примеры хаба | [fansly_api_spec.md](~/code/1-platform/hub/reference/fansly_api_spec.md), [types.ts](~/code/1-platform/hub/packages/fansly/src/types.ts), [response-contracts.ts](~/code/1-platform/hub/packages/fansly/src/response-contracts.ts), `hub/tests/fixtures/fansly/messaging_groups*.json`. Проверять текущий код, а не предполагать полное покрытие API по старому справочнику |
+| DM и WebSocket хаба | [fansly-ws-protocol-check.md](~/code/1-platform/hub/docs/runbooks/fansly-ws-protocol-check.md), [fansly-ws-continuity.md](~/code/1-platform/hub/docs/runbooks/fansly-ws-continuity.md), [fansly-dm-head-catchup.md](~/code/1-platform/hub/docs/runbooks/fansly-dm-head-catchup.md), [fansly-dm-reply-repair.md](~/code/1-platform/hub/docs/runbooks/fansly-dm-reply-repair.md): различать архив/догонялку и живые данные вкладки |
+| Старый Fansly-клиент | [Карта для разработки](https://github.com/goslingmanagment/fansly-chat/blob/main/docs/fansly-development.md), локально `~/code/1-platform/fansly-chat/`; код работающих способов вставки, звука, заметок, войса, vault и relay |
+| FBuddy: совместимость и исследование | [FBUDDY_OVERVIEW.md](~/code/1-platform/fbuddy-analysis/docs/FBUDDY_OVERVIEW.md), [FBUDDY_API_AND_DATA_SURFACE.md](~/code/1-platform/fbuddy-analysis/docs/FBUDDY_API_AND_DATA_SURFACE.md), [FBUDDY_FANSLY_API_ENDPOINTS.md](~/code/1-platform/fbuddy-analysis/docs/FBUDDY_FANSLY_API_ENDPOINTS.md), [layout/README.md](~/code/1-platform/fbuddy-analysis/layout/README.md); `docs/FBUDDY_CLEAN_ROOM_IMPLEMENTATION_SPEC.md` — собственная реализация по наблюдаемым контрактам, чужой код не переносить |
+| FYP, медиа, загрузки и статистика | [fansly-fyp/docs/README.md](~/code/3-traffic/fansly-fyp/docs/README.md), [fansly-stats-ui.md](~/code/3-traffic/fansly-fyp/product/fansly-stats-ui.md), [FBuddy FYP_MEDIA_STATS_ENDPOINTS.md](~/code/1-platform/fbuddy-analysis/docs/FBUDDY_FYP_MEDIA_STATS_ENDPOINTS.md). Для задач вне DM начинать с этих указателей |
+| Сырые материалы исследования статистики, 2026-10-08 | `~/Documents/Codex/fansly-new-stats-2026-10-08/`: `bundles/`, `network/`, `screenshots/`. Приватные исходные данные: не коммитить и не открывать весь сетевой архив без нужды |
+| Исследование квот и транспорта | [research-fansly-quota-live-test.md](~/code/8-docs/2026-10-01-hub-sync-engine/impl/research-fansly-quota-live-test.md). Исторические измерения, не гарантия лимита провайдера и не разрешение нагрузочных повторов |
 
 ### Дополнительно в `~/code/8-docs` и архиве
 
-Общая раскладка проектов — [INDEX.md](/Users/dmitriy/code/INDEX.md), правила общих
-документов — [8-docs/README.md](/Users/dmitriy/code/8-docs/README.md). Там размещён
-[указатель на этот справочник](/Users/dmitriy/code/8-docs/2026-10-13-fansly-development.md).
+Общая раскладка проектов — [INDEX.md](~/code/INDEX.md), правила общих
+документов — [8-docs/README.md](~/code/8-docs/README.md). Там размещён
+[указатель на этот справочник](~/code/8-docs/2026-10-13-fansly-development.md).
 Сами документы остаются в своих папках; этот справочник хранится в Git `chat-extension`,
 `fansly-chat` ссылается на него. Он доступен и без локального `8-docs`.
 
 | Материал | Где и статус |
 |---|---|
-| Дополнительный разбор HTTP-поверхности бандла | [fansly-bundle-notes.md](/Users/dmitriy/code/8-docs/2026-10-10-hub-project-browser/stage1/fansly-bundle-notes.md), рядом `fansly-bundle-reads.txt` / `fansly-bundle-writes.txt`. Хосты и статически найденные GET/записи, включая read receipts и typing; не доказательство, что все эти маршруты вызывались |
+| Дополнительный разбор HTTP-поверхности бандла | [fansly-bundle-notes.md](~/code/8-docs/2026-10-10-hub-project-browser/stage1/fansly-bundle-notes.md), рядом `fansly-bundle-reads.txt` / `fansly-bundle-writes.txt`. Хосты и статически найденные GET/записи, включая read receipts и typing; не доказательство, что все эти маршруты вызывались |
 | Новая статистика создателя: карта 13 маршрутов и полей | [Снимок, слитый в hub #494](https://github.com/goslingmanagment/hub/tree/65dcecfff3d94694e51843440936795accb41bb7/reference/fansly-creator-stats). В текущем локальном checkout хаба 2026-10-13 этого каталога нет, поэтому ссылка закреплена на merge commit. Проверять актуальный код отдельно |
-| Сбор новой статистики в хаб | [plan.md](/Users/dmitriy/code/8-docs/2026-10-09-hub-fansly-stats-collection/plan.md). План от 9 октября; его упоминания состояния прода — исторические |
-| План измерения квот новой статистики | [plan.md](/Users/dmitriy/code/8-docs/2026-10-09-fansly-stats-quota/plan.md). План сам по себе не результат измерения; HTTP 200 в сохранённых ответах не доказывает лимит |
-| Выводы о FYP из бандла и данных | [findings.md](/Users/dmitriy/code/8-docs/2026-10-09-fansly-algorithm-hints/findings.md), рядом `reports/{feed,signals,creator,texts}.md`. Исследование 9 октября, выводы/наблюдения отделены от неизвестной серверной формулы |
-| Пейсинг и API FBuddy | [research-fbuddy-bundle-pacing.md](/Users/dmitriy/code/8-docs/2026-10-01-hub-sync-engine/impl/research-fbuddy-bundle-pacing.md), [research-fbuddy-endpoint-rates.md](/Users/dmitriy/code/8-docs/2026-10-01-hub-sync-engine/impl/research-fbuddy-endpoint-rates.md). Дополнение к S5, не разрешение воспроизводить нагрузку |
-| Старая карта API/сокета и FBuddy | [openapi.yaml](/Users/dmitriy/code/9-archive/fansly_api_reverse/openapi.yaml), [websocket_asyncapi.yaml](/Users/dmitriy/code/9-archive/fansly_api_reverse/websocket_asyncapi.yaml), [docs/README.md](/Users/dmitriy/code/9-archive/fansly_api_reverse/docs/README.md). Архив: полезен для поиска названий/истории, актуальность маршрутов и схем требует проверки |
+| Сбор новой статистики в хаб | [plan.md](~/code/8-docs/2026-10-09-hub-fansly-stats-collection/plan.md). План от 9 октября; его упоминания состояния прода — исторические |
+| План измерения квот новой статистики | [plan.md](~/code/8-docs/2026-10-09-fansly-stats-quota/plan.md). План сам по себе не результат измерения; HTTP 200 в сохранённых ответах не доказывает лимит |
+| Выводы о FYP из бандла и данных | [findings.md](~/code/8-docs/2026-10-09-fansly-algorithm-hints/findings.md), рядом `reports/{feed,signals,creator,texts}.md`. Исследование 9 октября, выводы/наблюдения отделены от неизвестной серверной формулы |
+| Пейсинг и API FBuddy | [research-fbuddy-bundle-pacing.md](~/code/8-docs/2026-10-01-hub-sync-engine/impl/research-fbuddy-bundle-pacing.md), [research-fbuddy-endpoint-rates.md](~/code/8-docs/2026-10-01-hub-sync-engine/impl/research-fbuddy-endpoint-rates.md). Дополнение к S5, не разрешение воспроизводить нагрузку |
+| Старая карта API/сокета и FBuddy | [openapi.yaml](~/code/9-archive/fansly_api_reverse/openapi.yaml), [websocket_asyncapi.yaml](~/code/9-archive/fansly_api_reverse/websocket_asyncapi.yaml), [docs/README.md](~/code/9-archive/fansly_api_reverse/docs/README.md). Архив: полезен для поиска названий/истории, актуальность маршрутов и схем требует проверки |
 
 ### Состав основного бандла
 
@@ -153,7 +153,7 @@ Firefox MV3, isolated/MAIN bridge, выдачи прав или сборки р�
 
 ## 3. Что видно в открытом чате сейчас
 
-[Снимок 2026-10-13](fansly/chat-dom-2026-10-13.json) снят через Chrome DevTools MCP
+Снимок 2026-10-13 (сырой JSON в репозитории не хранится) снят через Chrome DevTools MCP
 с уже открытого `/messages/:id`, без переходов, кликов, ввода, прокрутки и перезагрузки.
 Пробник сохраняет только перечисленные технические поля: типы узлов, числа, размеры,
 состояния CSS, версию Angular и имена JS/CSS сборки. Текст сообщений, содержимое поля,
@@ -250,7 +250,7 @@ Chrome 154, Angular 19.1.2, светлая тема, viewport 1728×936, DPR 2.
 
 Новая сборка Fansly (новый хеш `main.*` в `client_health`, FS-CTR-3) — повод сохранить её копию отдельной папкой,
 имя которой кончается датой, с `pretty/` внутри, и прогнать проверку контракта:
-`CG_FANSLY_BUNDLES=/Users/dmitriy/Documents/Codex node tools/host-contract-check/index.ts --host fansly` — она берёт
+`CG_FANSLY_BUNDLES=~/Documents/Codex node tools/host-contract-check/index.ts --host fansly` — она берёт
 самую новую такую копию и называет якорь, строку и место, которых в ней нет (`architecture.md` §7.16). Снимок
 2026-10-12 проходит её целиком.
 

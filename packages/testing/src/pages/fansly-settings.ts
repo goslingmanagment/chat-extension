@@ -83,12 +83,12 @@ export const fanslyAccount = (id: string = FANSLY_CREATOR): HostAccount => ({ ho
 export function withFanslyModel(state: BackgroundState, now: number, seen = true): BackgroundState {
   const first = state.bootstrap.pages[0];
   const features = first?.features ?? {};
-  const page = { pageId: FANSLY_PAGE_ID, pageLabel: 'lora-fansly', title: 'Lora Fansly', platform: 'fansly', platformAccountId: FANSLY_CREATOR, bindingRevision: 2, features };
+  const page = { pageId: FANSLY_PAGE_ID, pageLabel: 'model-two-fansly', title: 'Mia Fansly', platform: 'fansly', platformAccountId: FANSLY_CREATOR, bindingRevision: 2, features };
   // Its persona is chosen under the sign-in's scope; signed out, nothing is chosen.
   const settings: SettingsV1 =
     state.settings.personas.scope === null
       ? state.settings
-      : { ...state.settings, personas: { ...state.settings.personas, byPageId: { ...state.settings.personas.byPageId, [String(FANSLY_PAGE_ID)]: { key: 'lora-vip', definitionId: 'persona-definition-lora-vip-0001' } } } };
+      : { ...state.settings, personas: { ...state.settings.personas, byPageId: { ...state.settings.personas.byPageId, [String(FANSLY_PAGE_ID)]: { key: 'model-one-vip', definitionId: 'persona-definition-model-one-vip-0001' } } } };
   return {
     ...state,
     settings,

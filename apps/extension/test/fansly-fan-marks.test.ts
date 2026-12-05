@@ -22,7 +22,7 @@ const answer = (link = 'https://t.me/c/1716498488/48211'): FanMarks => ({
   pageLabel: PAGE_LABEL,
   fanRef: FAN,
   lists: [
-    { pageLabel: 'lora-fansly', modelName: 'Lora', granted: false, label: '💩 Бомж', since: '2026-10-01T00:00:00Z' },
+    { pageLabel: 'model-three-fansly', modelName: 'Mia', granted: false, label: '💩 Бомж', since: '2026-10-01T00:00:00Z' },
     { pageLabel: PAGE_LABEL, modelName: null, granted: true, label: ' 💩 Бомж ', since: null },
   ],
   blocklist: [{ postedAt: '2026-10-24T08:00:00Z', text: 'x'.repeat(700), author: null, link, handle: '@stand_fan_1' }],
@@ -92,7 +92,7 @@ describe('[host:fansly] the fan marks of the chat header (`fansly.marks.read`)',
     const w = world();
     const read = await w.reader.read(request, sender);
     expect(read.ok && read.marks.lists).toEqual([
-      { here: false, name: 'Lora', label: '💩 Бомж', since: '2026-10-01T00:00:00.000Z' },
+      { here: false, name: 'Mia', label: '💩 Бомж', since: '2026-10-01T00:00:00.000Z' },
       { here: true, name: PAGE_LABEL, label: '💩 Бомж', since: null },
     ]);
     expect(read.ok && read.marks.blocklist.map((post) => [post.text.length, post.handle, post.link])).toEqual([[600, 'stand_fan_1', 'https://t.me/c/1716498488/48211']]);

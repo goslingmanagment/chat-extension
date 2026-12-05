@@ -1,4 +1,4 @@
-// «Рассылки» in the head of the window (2026-11-01, Dmitriy: «локально хранить состояние всех рассылок, чтобы можно было к
+// «Рассылки» in the head of the window (2026-11-01, the owner: «локально хранить состояние всех рассылок, чтобы можно было к
 // любой вернуться с того же момента»): the page's outreaches kept on this computer, newest first — each with its text,
 // when it started and how far it got — and «Новая рассылка». A click on one makes it the window's again, as it was left:
 // its versions, the person's words, what went and what came of it. Nothing is written or sent by the click.
@@ -10,7 +10,7 @@ import { type OutreachSavedVM, type OutreachWindowVM } from '@cg/contracts/vm';
 
 import { Button, CheckGlyph, Icon, useDispatch, useI18n, useKit } from '../kit';
 
-/** «grisha · сегодня 01:20 · отправлено 12 из 20 · могло уйти 1 · ответили 2 · купили на $50 · с медиа». */
+/** «oleg · сегодня 01:20 · отправлено 12 из 20 · могло уйти 1 · ответили 2 · купили на $50 · с медиа». */
 function metaOf(i18n: ReturnType<typeof useI18n>, item: OutreachSavedVM): string {
   const parts = [i18n.formatTime(item.startedAt, 'datetime')];
   // A colleague's outreach says whose it is first (1.72.0: the page's team sees each other's).

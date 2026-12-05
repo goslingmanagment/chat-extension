@@ -1,6 +1,6 @@
 // «Очередь» of the fan panel (Chat Memory week 3): the page of the open tab, whatever chat is open, one component for
 // both sites.
-// - «Ждут»: the name (the team's alias with its 💵 / ❌), how long the fan waits, what he spent, «в разговоре: Никита».
+// - «Ждут»: the name (the team's alias with its 💵 / ❌), how long the fan waits, what he spent, «в разговоре: Егор».
 // - «Передача»: whom the team wrote to in 12 hours (who, how many, who is still «в разговоре»), who waits, the open
 //   promises — none known is «не знаю» — and the page's open customs (Chat Memory week 4).
 // A row opens the fan's chat; the panel stays where it is.

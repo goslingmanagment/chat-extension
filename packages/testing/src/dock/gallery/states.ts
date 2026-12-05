@@ -101,7 +101,7 @@ const REPLY = [
 const SINGLE =
   "good morning, my traveler ☀️ доброе утро! I just woke up and saw your messages, you made me smile before my coffee 🙈 the set is still waiting for you… want me to send it now? 😏";
 const HI = [
-  ['hiii Tomasz 🥰 welcome to my VIP!', "I'm Lora, so happy you're here… tell me, what made you subscribe? 😏"],
+  ['hiii Tomasz 🥰 welcome to my VIP!', "I'm Mia, so happy you're here… tell me, what made you subscribe? 😏"],
   ['hey you 👀 new face in my DMs, I like that', 'привет from me ☺️ where are you writing from?'],
   ['welcome, Tomasz 🌸 I always say hi to everyone personally', "I've got something special for new VIPs today… want to hear about it? 😇"],
 ];
@@ -113,7 +113,7 @@ const FIX = {
 const RECAP: Record<Locale, { short: string; blocks: { heading: string; markdown: string }[] }> = {
   ru: {
     short:
-      'Хуберт, 18 мес подписки, один из главных покупателей ($12,480). Много путешествует, сейчас в Варшаве. Любит, когда Лора первой рассказывает про свой день, отвечает быстро утром. Покупает сеты после «тизера» в тексте, торг не любит. Вчера купил сет за $25, ждёт продолжения.',
+      'Хуберт, 18 мес подписки, один из главных покупателей ($12,480). Много путешествует, сейчас в Варшаве. Любит, когда Мия первой рассказывает про свой день, отвечает быстро утром. Покупает сеты после «тизера» в тексте, торг не любит. Вчера купил сет за $25, ждёт продолжения.',
     blocks: [
       { heading: 'Кто он', markdown: 'Хуберт, Польша, работает в логистике, постоянно в разъездах. Подписан с марта 2024, автопродление включено.' },
       { heading: 'Что любит', markdown: 'Лёгкий флирт, фото «за кадром», когда его называют «my traveler». Пару раз просил голосовые.' },
@@ -124,7 +124,7 @@ const RECAP: Record<Locale, { short: string; blocks: { heading: string; markdown
   },
   en: {
     short:
-      'Hubert, 18 months subscribed, one of the top buyers ($12,480). Travels a lot, in Warsaw now. Likes it when Lora tells about her day first, answers fast in the morning. Buys sets after a teaser in the text, dislikes haggling. Bought a $25 set yesterday and waits for more.',
+      'Hubert, 18 months subscribed, one of the top buyers ($12,480). Travels a lot, in Warsaw now. Likes it when Mia tells about her day first, answers fast in the morning. Buys sets after a teaser in the text, dislikes haggling. Bought a $25 set yesterday and waits for more.',
     blocks: [
       { heading: 'Who he is', markdown: 'Hubert, Poland, works in logistics, always on the road. Subscribed since March 2024, auto-renew is on.' },
       { heading: 'What he likes', markdown: 'Light flirting, behind-the-scenes photos, being called “my traveler”. Asked for voice notes a couple of times.' },
@@ -139,7 +139,7 @@ const REVIEW: Record<Locale, { verdict: string; money: string; persona: string; 
   ru: {
     verdict: 'Тёплый тон, поддержали тему путешествия, сет предложен мягко.',
     money: 'Сет за $25 куплен после тизера; второе предложение за вечер осталось без ответа.',
-    persona: 'Голос совпадает с Лорой: игриво, короткими фразами.',
+    persona: 'Голос совпадает с Мией: игриво, короткими фразами.',
     mistake: 'Вечером два ответа подряд закончились продажей — добавьте вопрос о нём, прежде чем предлагать.',
     example: 'how was the flight, my traveler? ☀️ tell me everything',
     where: 'после «just landed in Warsaw»',
@@ -148,7 +148,7 @@ const REVIEW: Record<Locale, { verdict: string; money: string; persona: string; 
   en: {
     verdict: 'Warm tone, the travel topic was kept up, the set was offered gently.',
     money: 'The $25 set was bought after a teaser; the second offer of the evening got no answer.',
-    persona: 'The voice matches Lora: playful, short sentences.',
+    persona: 'The voice matches Mia: playful, short sentences.',
     mistake: 'Two answers in a row ended with a sale in the evening — ask about him before offering.',
     example: 'how was the flight, my traveler? ☀️ tell me everything',
     where: 'after “just landed in Warsaw”',

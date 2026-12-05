@@ -67,10 +67,10 @@ describe('«Рассылки» on the hub: the save and the take', () => {
     const local = outreach();
     const hub = {
       outreachId: local.id,
-      author: { name: 'dmitriy', isMe: true },
+      author: { name: 'chatter1', isMe: true },
       createdAt: new Date(local.createdAt).toISOString(),
       updatedAt: new Date(local.updatedAt).toISOString(),
-      updatedBy: { name: 'dmitriy', isMe: true },
+      updatedBy: { name: 'chatter1', isMe: true },
       text: local.text,
       withMedia: false,
       settings: settingsOf(local),
@@ -85,10 +85,10 @@ describe('«Рассылки» on the hub: the save and the take', () => {
 
   it('takes what the window did not change since the hub\'s copy it saw, and a colleague\'s send; never undoes the window\'s own', () => {
     const base = outreach();
-    const remote = outreach({ text: 'the set, part two', fans: [fan('11', { send: send({ by: 'grisha' }) }), fan('12', { version: 'a better one', basis: textKey('the set, part two') })] });
+    const remote = outreach({ text: 'the set, part two', fans: [fan('11', { send: send({ by: 'oleg' }) }), fan('12', { version: 'a better one', basis: textKey('the set, part two') })] });
     const plan = adoptPlan(base, base, remote);
     expect(plan.text?.text).toBe('the set, part two');
-    expect(plan.fans).toMatchObject([{ fanRef: '11', send: { by: 'grisha', state: 'sent' } }, { fanRef: '12', version: { text: 'a better one' } }]);
+    expect(plan.fans).toMatchObject([{ fanRef: '11', send: { by: 'oleg', state: 'sent' } }, { fanRef: '12', version: { text: 'a better one' } }]);
     // The window changed the text and the version itself: its word stands (its save goes next).
     const mine = outreach({ text: 'my text', fans: [fan('11'), fan('12', { version: 'my version' })] });
     const kept = adoptPlan(base, mine, remote);

@@ -17,7 +17,7 @@
 // in storage.session, so the event page's sleeps do not forget it): a chatter
 // whose tab rides a proxy and whose own line lets Fansly's small answers
 // through but freezes the large ones (a send passes, a followers page or a
-// chat never comes; Ivan, 2026-10-30) gets the background's work through the
+// chat never comes; a chatter, 2026-10-30) gets the background's work through the
 // tab without knowing the switch, and loses one read a browser session at
 // most. No frame of the session's tab — the direct route, as before.
 //

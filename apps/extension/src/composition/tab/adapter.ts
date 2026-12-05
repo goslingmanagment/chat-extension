@@ -309,7 +309,7 @@ export interface HostAppAdapter<P extends HostPort = HostPort, C = unknown> {
    */
   readonly online?: (env: { readonly rpc: TabRpcClient; readonly host: P; readonly win: Window; readonly clock: { now(): number } }) => OnlineSiteSource;
   /**
-   * 2026-10-31: «Назад в lora-1» of the card a reminder's «Hi» from another page's tab brought here — the site brings that
+   * 2026-10-31: «Назад в model-two-fansly» of the card a reminder's «Hi» from another page's tab brought here — the site brings that
    * tab forward again (Fansly's background); false — it is not there. Absent — the site hands no Hi between tabs.
    */
   readonly greetBack?: (rpc: TabRpcClient, from: GreetFrom) => Promise<boolean>;

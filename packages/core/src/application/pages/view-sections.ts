@@ -79,7 +79,7 @@ export function accountBody(model: PagesModel): AccountBodyVM {
       pageName: page.title,
       platform: platformNameOf(model, page.platform) ?? page.platform,
       persona: personaOfPage(model, page.pageId).label,
-      // 1.3.0: the hub's own key of the page — what tells «Lora Vie» VIP from «Lora Vie» free.
+      // 1.3.0: the hub's own key of the page — what tells «Mia Rose» VIP from «Mia Rose» free.
       pageLabel: page.pageLabel,
     })),
     sdk: { contractHash: diagnostics?.hub.sdk.vendoredHash ?? null, compatible: diagnostics?.hub.sdk.compatible ?? null },

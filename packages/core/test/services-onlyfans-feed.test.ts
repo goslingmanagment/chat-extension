@@ -40,7 +40,7 @@ function world(owner: { now: string | null } = { now: OWNER }) {
   const clock = new FakeClock(NOW_MS);
   const hub = new ScriptedHub();
   const uploader = new OnlyfansFeedUploader({ clock, hub, owner: () => owner.now, log: new LogRecorder() });
-  const report = (records: OnlyfansFeedRecord[]) => uploader.report({ pageLabel: PAGE, hostAccountRef: 'onlymonster:36408', creatorRef: '433999001', records });
+  const report = (records: OnlyfansFeedRecord[]) => uploader.report({ pageLabel: PAGE, hostAccountRef: 'onlymonster:1001', creatorRef: '433999001', records });
   return { clock, hub, uploader, report, owner };
 }
 
@@ -57,7 +57,7 @@ describe('what reaches the hub once', () => {
     await settle();
     expect(hub.calls).toHaveLength(1);
     expect(hub.calls[0]?.records.map((record) => (record.kind === 'message' ? record.isOpened : null))).toEqual([null, true]);
-    expect(hub.calls[0]).toMatchObject({ pageLabel: PAGE, hostAccountRef: 'onlymonster:36408', creatorRef: '433999001' });
+    expect(hub.calls[0]).toMatchObject({ pageLabel: PAGE, hostAccountRef: 'onlymonster:1001', creatorRef: '433999001' });
   });
 
   it('a record the hub would refuse is never sent', () => {

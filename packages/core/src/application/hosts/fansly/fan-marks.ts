@@ -25,7 +25,7 @@ const KEPT = 50;
 const lower = (value: string): string => value.trim().replace(/^@/, '').toLowerCase();
 
 /**
- * A list's name without the team's note after it: « 💩 Бомж - денег нет и не собирается тратить » (lilly-2, 2026-10-28)
+ * A list's name without the team's note after it: « 💩 Бомж - денег нет и не собирается тратить » (model-four-fansly-2, 2026-10-28)
  * is «💩 Бомж», so the header mark stays short and the same list on two pages is one group.
  */
 export function shortListLabel(label: string): string {

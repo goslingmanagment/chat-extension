@@ -324,7 +324,7 @@ export function platformNameOf(model: Pick<PagesModel, 'env' | 'locale'>, platfo
 
 /**
  * What tells a hub page from another of the same title (1.3.0, `PageTagVM`): its platform token, as people name it
- * (1.15.0), and the hub's page label. An owner may have «Lora Vie» on one platform twice and on another once.
+ * (1.15.0), and the hub's page label. An owner may have «Mia Rose» on one platform twice and on another once.
  * Display only (AU-023).
  */
 export function pageTagOf(model: Pick<PagesModel, 'env' | 'locale'>, page: Pick<BootstrapPage, 'platform' | 'pageLabel'>): PageTagVM {

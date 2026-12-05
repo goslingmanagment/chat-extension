@@ -8,10 +8,10 @@ import type { HostFan, HostPort } from '@cg/contracts/host';
 import type { AiProofAsk } from '@cg/contracts/ops';
 import { CHATSPACE_AI } from '@cg/core/application/hosts/chatspace/ai';
 
-const chat = { host: 'chatspace' as const, hostAccountId: '1001', platformFanId: '532021575' };
+const chat = { host: 'chatspace' as const, hostAccountId: '1001', platformFanId: '600000075' };
 
 function hostWith(customName: string | null | undefined): HostPort {
-  const fan = { chat, username: 'u532021575', displayName: customName ?? 'Coco', customName } as HostFan;
+  const fan = { chat, username: 'u600000075', displayName: customName ?? 'Coco', customName } as HostFan;
   return { fan: () => fan } as unknown as HostPort;
 }
 

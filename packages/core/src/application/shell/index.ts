@@ -26,14 +26,14 @@
 // toast), and then how it ended — «Новые фоловеры проверены · К обработке 13 из 75», or that it stopped —, which stays
 // until its × or its «Открыть» (the window on the same pass), or until the window opens some other way.
 //
-// 2026-10-31 (Grisha: «иногда hi в уведомлении переключает на вторую вкладку
+// 2026-10-31 (a chatter: «иногда hi в уведомлении переключает на вторую вкладку
 // … есть какой то индикатор что это произойдет? … я теряюсь»): a reminder about
 // a fan of another page (Fansly shows it in every tab on screen) wears that
 // page's hub label on an ear on top, and its «Hi» says where it goes — «Hi в
-// lora-2», «Переключу на вкладку lora-2». The tab that click brings forward
-// shows the same card in the same corner (`arrive`): «Вы во вкладке lora-2»,
+// model-two-fansly-2», «Переключу на вкладку model-two-fansly-2». The tab that click brings forward
+// shows the same card in the same corner (`arrive`): «Вы во вкладке model-two-fansly-2»,
 // how its Hi goes there — «Пишу приветствие…», «Hi в поле: проверьте и
-// отправьте», «Отправлено» — and «Назад в lora-1», which brings the tab the
+// отправьте», «Отправлено» — and «Назад в model-two-fansly», which brings the tab the
 // click came from forward again. It goes with «Назад», ×, a while after the
 // fan got a message from this chat, or once the person opens another chat.
 //
@@ -84,7 +84,7 @@ export interface ShellTab {
   copyText?(text: string): Promise<boolean>;
   /** 2026-10-21 «Скачать лог»: the log files of the last 24 hours, saved by the tab; false — they were not. Absent — this tab cannot. */
   downloadLog?(): Promise<boolean>;
-  /** 2026-10-31: «Назад в lora-1» — the tab a handed-over «Hi» came from, to the front; false — it is not there. Absent — none. */
+  /** 2026-10-31: «Назад в model-two-fansly» — the tab a handed-over «Hi» came from, to the front; false — it is not there. Absent — none. */
   greetBack?(from: GreetFrom): Promise<boolean>;
 }
 
@@ -184,7 +184,7 @@ const HELD_MIN_LEFT_MS = 1000;
 export const GREET_SENT_SHOWN_MS = 4000;
 /** «Его уже поприветствовали» stays a little longer: there is something to read. */
 export const GREET_GREETED_SHOWN_MS = 8000;
-/** The card of a handed-over «Hi» keeps «Назад в lora-1» this long after the fan got a message from this chat (2026-10-31). */
+/** The card of a handed-over «Hi» keeps «Назад в model-two-fansly» this long after the fan got a message from this chat (2026-10-31). */
 export const GREET_ARRIVED_SENT_SHOWN_MS = 15_000;
 
 /** «Открыть» of the toast of a check of «Новые» (2026-11-04): the window, on the same pass. */
@@ -514,7 +514,7 @@ export function createShellController(ports: ShellPorts): ShellController {
         for (const entry of entries.filter((item) => item.arrived === undefined && item.toast.greet !== undefined && fanHandle('newcomers', item.toast.greet.pageId, item.toast.greet.fanRef) === action.targetHandle)) remove(entry.toast.toastId);
         return null;
       }
-      // «Назад в lora-1»: the tab the Hi came from, to the front; the card goes (the tab says when that tab is not there).
+      // «Назад в model-two-fansly»: the tab the Hi came from, to the front; the card goes (the tab says when that tab is not there).
       if (action.type === 'GreetBack') {
         const entry = entries.find((item) => item.toast.toastId === action.toastId);
         const from = entry?.arrived?.from;

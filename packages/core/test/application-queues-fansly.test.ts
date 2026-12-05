@@ -86,7 +86,7 @@ const LIST: FanQueues = {
       mineOnly: false,
       scenario: { action: 'template', sendMode: 'batch', templates: 'b', texts: null, hint: null },
       ruleText: ['фолловеры', 'ни разу не писали'],
-      requestedBy: 'Дмитрий',
+      requestedBy: 'Роман',
       pausedAt: null,
       pausedBy: null,
       perPerson: 50,

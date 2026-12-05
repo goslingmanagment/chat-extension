@@ -69,7 +69,7 @@ function ageOf(fact: string): string | null {
 /**
  * 2026-11-16 (a chatter's ask, the owner: «только тех, у кого нет кастомного имени»; «у нас ведь и возраст в кастом
  * именах и страна пишется»): the name for oneself a questionnaire gives the fan, as the team writes those (hub prod:
- * «Anton/Germany/26», «Sam/US», «Jude/UK/22»): «Имя», then the place of «Локация», then «Возраст», by «/», each from its
+ * «Lukas/Germany/26», «Sam/US», «Jude/UK/22»): «Имя», then the place of «Локация», then «Возраст», by «/», each from its
  * field's first fact without the Goose's month; a part not known is left out. The name stays as written there. null —
  * no questionnaire, no name in «Имя», no letter in it («?», «-») or a sentence instead of a name.
  */

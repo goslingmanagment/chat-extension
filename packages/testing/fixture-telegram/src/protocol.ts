@@ -15,7 +15,7 @@ export const TELEGRAM_STAND_PATH = '/a/';
 
 /** The synthetic world's ids. Telegram user ids are decimal strings; a chat with a person is the person's id. */
 export const TELEGRAM_STAND_IDS = {
-  /** The active account of slot 1 (no `?account=`): Lora, the account the fake hub's Telegram page is bound to. */
+  /** The active account of slot 1 (no `?account=`): Mia, the account the fake hub's Telegram page is bound to. */
   account: '7700100200',
   /** Slot 2 (`?account=2`): another account in the same browser, bound to no page. */
   otherAccount: '7700100299',
@@ -24,8 +24,8 @@ export const TELEGRAM_STAND_IDS = {
   chats: {
     /** Jamie: English, a long history over several days (quotes, emoji, every media kind, a call, a service line). */
     jamie: '5550001001',
-    /** Саша: Russian. */
-    sasha: '5550001002',
+    /** Вика: Russian. */
+    vika: '5550001002',
     /** Mike: English, the account's clock in 12-hour time («2:05 PM»). */
     mike: '5550001003',
     /** A bot: its header status is «bot». */

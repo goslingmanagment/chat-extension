@@ -2,7 +2,7 @@
 // Angular-like app on its own loopback name (`localhost`; ChatSpace's stand is `127.0.0.1`), with the structure and
 // lifecycle of fansly.com's chat. No Fansly code, no real data. `main:N` is a line of the formatted bundle
 // `main.2e6b96097a4bb73b.js` (~/Documents/Codex/fansly-web-bundle-2026-10-12/pretty/); the DOM follows its live
-// skeleton (live/dom-skeleton.json) and docs/research/fansly/chat-dom-2026-10-13.json.
+// skeleton (live/dom-skeleton.json) and the snapshot of 2026-10-13 (docs/research/fansly.md §3).
 //
 // What it reproduces, and from where:
 // - routes: `/messages` and `/messages/:groupId` under one `app-messages-route`; the conversation route is reused,

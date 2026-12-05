@@ -61,7 +61,7 @@ function facts(over: Partial<DiagnosticsFacts> = {}): DiagnosticsFacts {
       sdk: { vendoredHash: 'a'.repeat(64), hubHash: 'b'.repeat(64), compatible: true },
     },
     tabs: [{ tabSessionId: TAB, host: contract(['fansMap']), chatKey: null }],
-    settings: { ...DEFAULT_SETTINGS, accounts: { labels: { 'chatspace:36408': 'Лора основной' } }, sound: { ...DEFAULT_SETTINGS.sound, mutedAccounts: ['chatspace:36408'] } },
+    settings: { ...DEFAULT_SETTINGS, accounts: { labels: { 'chatspace:1001': 'Мия основной' } }, sound: { ...DEFAULT_SETTINGS.sound, mutedAccounts: ['chatspace:1001'] } },
     counters: counters.snapshot(T0),
     healthCounters: { 'p1.insert-misplaced': 1, 'insert.prevented': 2, 'bad name!': 4 },
     logs: { available: true, session: 4, records: 1200, bytes: 300_000, sessions: 3, pending: 0, written: 1200, lost: 2, pruned: 0, failures: 0 },

@@ -82,7 +82,7 @@ export interface SpendersBoardVM {
   readonly statistics?: boolean;
   /** `empty` — «Не настроено» or nothing after a filter («Никого не нашли…»); `partial` — coverage or the 1000-row cut. */
   readonly view: VmView;
-  /** The page's display name («LoraVie VIP»), not the hub's pageLabel key. */
+  /** The page's display name («Mia Rose VIP»), not the hub's pageLabel key. */
   readonly pageName: string | null;
   readonly period: SpendersPeriod;
   readonly periods: readonly SpendersPeriod[];

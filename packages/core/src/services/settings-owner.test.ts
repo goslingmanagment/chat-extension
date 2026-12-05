@@ -37,7 +37,7 @@ function setup(options: { local?: MemoryKv; session?: MemoryKv; deps?: Partial<S
 function expectNoValues(logs: readonly ServiceLogEntry[]): void {
   const text = JSON.stringify(logs);
   expect(text).not.toContain('Main model');
-  expect(text).not.toContain('lora');
+  expect(text).not.toContain('mia');
 }
 
 describe('[RB-011] the settings owner is the single writer', () => {

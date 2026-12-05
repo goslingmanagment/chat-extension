@@ -146,7 +146,7 @@ describe('«Новые»: the card', () => {
   it('[X60] a greeting in parts goes part after part: the field holds the next one, its state says where the last stands', async () => {
     // Part 1 sent, part 2 in ChatSpace's queue: the field holds part 2, «Отправить →» waits.
     ui = await mountBoardSettled('newcomers', '13b');
-    expect(field().value).toBe("I'm Lora, so happy you're here…");
+    expect(field().value).toBe("I'm Mia, so happy you're here…");
     expect(ui.text('.cg-nc__gnote')).toBe('Часть 2 из 3 · отправлено 1 из 3');
     expect(ui.$('.cg-nc__send')?.getAttribute('aria-busy')).toBe('true');
     expect(ui.$('.cg-nc__greet')?.getAttribute('data-cg-greeting')).toBe('queued');

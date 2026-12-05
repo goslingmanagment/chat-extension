@@ -35,8 +35,8 @@ const context: PageContextPort = { current: () => READY, subscribe: () => () => 
 
 const WHALE = '700000000000000201';
 const TOP = '700000000000000202';
-const ME = { id: 7, name: 'dmitriy' };
-const GRISHA = { id: 9, name: 'grisha' };
+const ME = { id: 7, name: 'chatter1' };
+const OLEG = { id: 9, name: 'oleg' };
 const PAGE = { pageLabel: 'fansly-page' } as Parameters<OutreachModel['list']>[0];
 
 type BoardIndex = NonNullable<ReturnType<OutreachBoardPort['list']>['index']>;
@@ -188,7 +188,7 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     expect(await me.send(WHALE)).toMatchObject({ ok: true });
     await me.later();
     const after = model.get(PAGE, ME.id, id, me.clock.now());
-    expect(after.ok && after.body.fans.find((fan) => fan.fanRef === WHALE)?.send).toMatchObject({ state: 'sent', by: { name: 'dmitriy', isMe: true }, text: 'welcome home ✈️ the second part is ready', platformMessageId: '700000000000000099' });
+    expect(after.ok && after.body.fans.find((fan) => fan.fanRef === WHALE)?.send).toMatchObject({ state: 'sent', by: { name: 'chatter1', isMe: true }, text: 'welcome home ✈️ the second part is ready', platformMessageId: '700000000000000099' });
   });
 
   it('a fan a colleague sent from the same outreach is never sent from here: the window says who sent it', async () => {
@@ -196,13 +196,13 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     const me = tab(model, ME);
     await me.written();
     const id = idOf(model);
-    // Grisha opened the same outreach on his computer and sent Jamie's version.
+    // Oleg opened the same outreach on his computer and sent Jamie's version.
     const attemptId = '11111111-2222-4333-8444-555555555555';
-    expect(model.send(PAGE, GRISHA, id, { action: 'claim', fanRef: WHALE, attemptId, text: 'welcome home ✈️ the second part is ready', media: null }, me.clock.now())).toMatchObject({ ok: true, body: { outcome: 'ok' } });
-    model.send(PAGE, GRISHA, id, { action: 'sent', fanRef: WHALE, attemptId }, me.clock.now());
+    expect(model.send(PAGE, OLEG, id, { action: 'claim', fanRef: WHALE, attemptId, text: 'welcome home ✈️ the second part is ready', media: null }, me.clock.now())).toMatchObject({ ok: true, body: { outcome: 'ok' } });
+    model.send(PAGE, OLEG, id, { action: 'sent', fanRef: WHALE, attemptId }, me.clock.now());
     expect(await me.send(WHALE)).toMatchObject({ ok: false, code: 'CG-SEND-BUSY' });
     expect(me.sent).toEqual([]);
-    expect(me.row(WHALE)).toMatchObject({ state: 'sent', by: 'grisha' });
+    expect(me.row(WHALE)).toMatchObject({ state: 'sent', by: 'oleg' });
     // Daniel's version is still the window's to send.
     await me.clock.advance(OUTREACH_PACE_MS);
     expect(await me.send(TOP)).toMatchObject({ ok: true });
@@ -224,7 +224,7 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     me.hub.offline = false;
     await me.later(65_000);
     const after = model.get(PAGE, ME.id, id, me.clock.now());
-    expect(after.ok && after.body.fans.find((fan) => fan.fanRef === WHALE)?.send).toMatchObject({ state: 'sent', by: { name: 'dmitriy' } });
+    expect(after.ok && after.body.fans.find((fan) => fan.fanRef === WHALE)?.send).toMatchObject({ state: 'sent', by: { name: 'chatter1' } });
   });
 
   it("a reload takes the hub's copy: what a colleague sent meanwhile stands, and is never sent from here", async () => {
@@ -236,12 +236,12 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     await settle(16);
     const id = idOf(model);
     const attemptId = '11111111-2222-4333-8444-666666666666';
-    model.send(PAGE, GRISHA, id, { action: 'claim', fanRef: TOP, attemptId, text: 'how are the legs after leg day? 😅', media: null }, NOW_MS + 4_000);
-    model.send(PAGE, GRISHA, id, { action: 'sent', fanRef: TOP, attemptId }, NOW_MS + 4_000);
+    model.send(PAGE, OLEG, id, { action: 'claim', fanRef: TOP, attemptId, text: 'how are the legs after leg day? 😅', media: null }, NOW_MS + 4_000);
+    model.send(PAGE, OLEG, id, { action: 'sent', fanRef: TOP, attemptId }, NOW_MS + 4_000);
     // The page loads again.
     const again = tab(model, ME, { store, start: NOW_MS + 5_000 });
     await again.later();
-    expect(again.row(TOP)).toMatchObject({ state: 'sent', by: 'grisha' });
+    expect(again.row(TOP)).toMatchObject({ state: 'sent', by: 'oleg' });
     expect(again.row(WHALE)).toMatchObject({ state: 'ready', version: 'welcome home ✈️ the second part is ready' });
     expect((await again.send(TOP)).ok).toBe(false);
     expect(again.sent).toEqual([]);
@@ -255,8 +255,8 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     first.outreach.dispose();
     await settle(16);
     const id = idOf(model);
-    // Grisha rewrote the common text on his computer meanwhile.
-    model.save(PAGE, GRISHA, id, { text: 'the sunset set is up, part two' }, NOW_MS + 3_000);
+    // Oleg rewrote the common text on his computer meanwhile.
+    model.save(PAGE, OLEG, id, { text: 'the sunset set is up, part two' }, NOW_MS + 3_000);
     const again = tab(model, ME, { store, start: NOW_MS + 5_000 });
     again.hub.offline = true;
     await again.later(70_000);
@@ -379,14 +379,14 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
 
   it("a colleague's outreach is in «Рассылки» with its author, and opens where it was left", async () => {
     const model = new OutreachModel();
-    model.seed(PAGE, { id: '22222222-3333-4444-8555-666666666666', author: GRISHA, text: 'new set, the gym one', agoMin: 30, fans: [{ fanRef: WHALE, version: 'hey Jamie, the gym one is up', sent: { agoMin: 20 } }, { fanRef: TOP, version: 'Daniel, leg day pics are up' }] }, NOW_MS);
+    model.seed(PAGE, { id: '22222222-3333-4444-8555-666666666666', author: OLEG, text: 'new set, the gym one', agoMin: 30, fans: [{ fanRef: WHALE, version: 'hey Jamie, the gym one is up', sent: { agoMin: 20 } }, { fanRef: TOP, version: 'Daniel, leg day pics are up' }] }, NOW_MS);
     const me = tab(model, ME);
     await me.act({ type: 'SetOutreach', open: true });
     await me.later();
-    expect(me.vm().saved).toMatchObject([{ id: '22222222-3333-4444-8555-666666666666', author: 'grisha', total: 2, sent: 1 }]);
+    expect(me.vm().saved).toMatchObject([{ id: '22222222-3333-4444-8555-666666666666', author: 'oleg', total: 2, sent: 1 }]);
     expect(await me.act({ type: 'SetOutreach', resume: '22222222-3333-4444-8555-666666666666' })).toMatchObject({ ok: true });
-    expect(me.vm().author).toBe('grisha');
-    expect(me.row(WHALE)).toMatchObject({ state: 'sent', by: 'grisha' });
+    expect(me.vm().author).toBe('oleg');
+    expect(me.row(WHALE)).toMatchObject({ state: 'sent', by: 'oleg' });
     expect(me.row(TOP)).toMatchObject({ state: 'ready', version: 'Daniel, leg day pics are up' });
     expect(await me.send(TOP)).toMatchObject({ ok: true });
     expect(me.sent.map((request) => [request.fanRef, request.text])).toEqual([[TOP, 'Daniel, leg day pics are up']]);
@@ -400,17 +400,17 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     await me.act({ type: 'SetOutreach', text: 'the sunset set is up' });
     await me.later();
     const id = idOf(model);
-    // Grisha opens the same outreach on his computer; the two windows read the hub in turn.
-    const grisha = tab(model, GRISHA, { clock: me.clock });
-    await grisha.act({ type: 'SetOutreach', open: true });
-    expect(await grisha.act({ type: 'SetOutreach', resume: id })).toMatchObject({ ok: true });
+    // Oleg opens the same outreach on his computer; the two windows read the hub in turn.
+    const oleg = tab(model, OLEG, { clock: me.clock });
+    await oleg.act({ type: 'SetOutreach', open: true });
+    expect(await oleg.act({ type: 'SetOutreach', resume: id })).toMatchObject({ ok: true });
     await me.act({ type: 'SetOutreach', text: 'the sunset set is up, with a bonus' });
     await me.later(40_000);
-    expect(grisha.vm().text).toBe('the sunset set is up, with a bonus');
+    expect(oleg.vm().text).toBe('the sunset set is up, with a bonus');
     const settled = saves.mock.calls.length;
     await me.later(60_000);
     expect(saves.mock.calls.length).toBe(settled);
-    expect(grisha.vm().textChangedAt).toBeNull();
+    expect(oleg.vm().textChangedAt).toBeNull();
   });
 
   it("a save the hub took before the window went to another outreach is never sent again over a colleague's newer text", async () => {
@@ -428,8 +428,8 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     await me.act({ type: 'SetOutreach', text: 'the sunset set is up, with a bonus' });
     // The other outreach opens before the change's own save to the hub: the change goes there first.
     expect(await me.act({ type: 'SetOutreach', resume: second })).toMatchObject({ ok: true });
-    // Grisha rewrites the first one's text on his computer.
-    model.save(PAGE, GRISHA, first, { text: 'the sunset set is up, part two' }, me.clock.now());
+    // Oleg rewrites the first one's text on his computer.
+    model.save(PAGE, OLEG, first, { text: 'the sunset set is up, part two' }, me.clock.now());
     const textAtHub = (): string | null => {
       const kept = model.get(PAGE, ME.id, first, me.clock.now());
       return kept.ok ? kept.body.text : null;
@@ -452,7 +452,7 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     await me.act({ type: 'SetOutreach', text: 'the sunset set is up, with a bonus' });
     // A new outreach starts before the change's own save to the hub: the change goes there now.
     expect(await me.act({ type: 'SetOutreach', fresh: true })).toMatchObject({ ok: true });
-    model.save(PAGE, GRISHA, id, { text: 'the sunset set is up, part two' }, me.clock.now());
+    model.save(PAGE, OLEG, id, { text: 'the sunset set is up, part two' }, me.clock.now());
     await me.later(7 * 60_000);
     const kept = model.get(PAGE, ME.id, id, me.clock.now());
     expect(kept.ok && kept.body.text).toBe('the sunset set is up, part two');
@@ -469,7 +469,7 @@ describe('[host:fansly] «Рассылки» on the hub: one send per fan, whoev
     // The hub answers again before the change's next try: a new outreach starts, and the kept change goes there now.
     me.hub.offline = false;
     expect(await me.act({ type: 'SetOutreach', fresh: true })).toMatchObject({ ok: true });
-    model.save(PAGE, GRISHA, id, { text: 'the sunset set is up, part two' }, me.clock.now());
+    model.save(PAGE, OLEG, id, { text: 'the sunset set is up, part two' }, me.clock.now());
     await me.later(7 * 60_000);
     const kept = model.get(PAGE, ME.id, id, me.clock.now());
     expect(kept.ok && kept.body.text).toBe('the sunset set is up, part two');

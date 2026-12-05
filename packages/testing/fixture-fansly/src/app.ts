@@ -25,7 +25,7 @@ import { GroupService } from './store';
 import { VaultRoute } from './vault';
 import { WalletRoute } from './wallet';
 
-/** The Angular version the live page declares (`ng-version`, chat-dom-2026-10-13.json). */
+/** The Angular version the live page declares (`ng-version`, the snapshot of 2026-10-13: docs/research/fansly.md §3). */
 export const NG_VERSION = '19.1.2';
 
 export interface StandApp {

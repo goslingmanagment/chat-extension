@@ -38,7 +38,7 @@ scenario(
       await s.shot('queue-fansly-opened');
       return;
     }
-    await s.see('panel', 'в разговоре: Nikita', 30_000);
+    await s.see('panel', 'в разговоре: Egor', 30_000);
     await s.shot('queue-waiting');
     // A row opens the fan's chat; the panel stays on «Дела».
     await s.press(/Brook/, 'panel', '.cg-q__open');
@@ -71,8 +71,8 @@ scenario(
         handoff: {
           pageLabel: STAND_PAGE,
           recent: [
-            { fanRef: a2, conversationRef: a2, username: 'stand_fan_1_2', alias: '💵Brook/Texas/41', lastSentAt: ago(4), messages: 9, chatters: ['Nikita'], inConversation: ['Nikita'] },
-            { fanRef: a1, conversationRef: a1, username: 'stand_fan_1_1', alias: '💵Alder/Canada/38', lastSentAt: ago(140), messages: 14, chatters: ['Vanya', 'Nikita'], inConversation: [] },
+            { fanRef: a2, conversationRef: a2, username: 'stand_fan_1_2', alias: '💵Brook/Texas/41', lastSentAt: ago(4), messages: 9, chatters: ['Egor'], inConversation: ['Egor'] },
+            { fanRef: a1, conversationRef: a1, username: 'stand_fan_1_1', alias: '💵Alder/Canada/38', lastSentAt: ago(140), messages: 14, chatters: ['Pasha', 'Egor'], inConversation: [] },
           ],
           waiting: { total: 4, head: [{ fanRef: a3, conversationRef: a3, username: 'stand_fan_1_3', alias: null, lifetimeGrossMills: 212_000, lastFanMessageAt: ago(26) }] },
           promises: [{ fanRef: a1, conversationRef: a1, text: 'Видео в красном белье к пятнице', messageRef: '9003', messageAt: ago(300) }],
@@ -80,8 +80,8 @@ scenario(
           serverNow: new Date().toISOString(),
         },
       });
-      // Another chatter wrote to Brook four minutes ago: «в разговоре: Nikita» on his row of «Ждут».
-      await hub.command({ op: 'talking', pageLabel: STAND_PAGE, fanRef: a2, name: 'Nikita', agoMs: 4 * 60_000 });
+      // Another chatter wrote to Brook four minutes ago: «в разговоре: Egor» on his row of «Ждут».
+      await hub.command({ op: 'talking', pageLabel: STAND_PAGE, fanRef: a2, name: 'Egor', agoMs: 4 * 60_000 });
     },
   },
 );

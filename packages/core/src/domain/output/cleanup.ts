@@ -105,7 +105,7 @@ export function hideOpenThinkBlock(text: string): string {
  * these outside such reasoning (hub, 2026-10-16). «no dash» needs an end of
  * phrase after it, so «no dash cam» stays.
  *
- * And a draft the model goes on to correct: Ari's Hi opens with the persona's
+ * And a draft the model goes on to correct: Sofia's Hi opens with the persona's
  * own sample, then «Wait, that copies the sample opener exactly. Vary it.»,
  * a check of the username rule («not a guess about him»), or a label of the
  * draft it settles on («Final:», «Better:», «so a fresher version:»). None of

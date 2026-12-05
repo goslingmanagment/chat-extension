@@ -304,9 +304,9 @@ export interface OutreachWindowVM {
   /** The board the audience comes from: `loading`, `error` with «Повторить», `empty` — nobody paid yet. */
   readonly view: VmView;
   readonly pageName: string | null;
-  /** The creator's handle where the site has one («@lora» on Fansly); null — none. */
+  /** The creator's handle where the site has one («@mia» on Fansly); null — none. */
   readonly creator: string | null;
-  /** «Fix пишет от имени Lora»; null — no persona known. */
+  /** «Fix пишет от имени Mia»; null — no persona known. */
   readonly persona: string | null;
   /** The board's time: «данные на 19:12». */
   readonly stamp: DataStamp;
@@ -379,7 +379,7 @@ export interface OutreachWindowVM {
 }
 
 /**
- * 1.71.0 (Dmitriy, 2026-11-01: «локально хранить состояние всех рассылок, чтобы можно было к любой вернуться с того же
+ * 1.71.0 (the owner, 2026-11-01: «локально хранить состояние всех рассылок, чтобы можно было к любой вернуться с того же
  * момента»): an outreach of the page kept on this computer, as the list in the window's head shows it.
  */
 export interface OutreachSavedVM {

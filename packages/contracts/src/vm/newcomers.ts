@@ -105,7 +105,7 @@ export interface NewcomersVM {
   /** `loading` with scan stages; `partial` — «Результат неполный» or coverage; `empty` — nobody in the window. */
   readonly view: VmView;
   readonly pageName: string | null;
-  /** «Hi здоровается от имени Лора · VIP». */
+  /** «Hi здоровается от имени Мия · VIP». */
   readonly personaLabel: string | null;
   readonly tab: NewcomersTab;
   readonly tabs: readonly { readonly id: NewcomersTab; readonly label: Msg; readonly count: number | null }[];
@@ -308,7 +308,7 @@ export interface NewcomersPassRunVM {
 export interface NewcomersPassVM {
   /** The background's pass identity: another period must reset the window's pagination guard. */
   readonly passId?: string | null;
-  /** The creator whose followers these are, «@lora» (NF-008); null — unknown. */
+  /** The creator whose followers these are, «@mia» (NF-008); null — unknown. */
   readonly creator: string | null;
   readonly stage: NewcomersPassStage;
   /** The fast part's step while `scanning`; null otherwise. */

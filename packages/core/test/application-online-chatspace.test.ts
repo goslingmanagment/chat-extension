@@ -10,7 +10,7 @@ import { createChatSpaceOnlineSource } from '../src/application/hosts/chatspace/
 
 const PAGE = 13;
 const CREATOR = '366000001';
-const ACC = '36408';
+const ACC = '1001';
 const MINUTE = 60_000;
 const START = Date.parse('2026-10-31T20:00:00.000Z');
 

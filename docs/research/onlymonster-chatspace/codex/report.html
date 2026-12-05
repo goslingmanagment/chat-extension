@@ -12,7 +12,7 @@
 <div class="eyebrow">ChatGoose · техническое исследование · 2 октября 2026</div>
 <h1>OnlyMonster ChatSpace как основа нового расширения</h1>
 <p class="lead">Техническая основа для аналога нашего Fansly-расширения есть. Рекомендую новый клиент поверх ChatSpace с общим ядром функций и отдельными адаптерами платформ. Полный отказ от собственного Electron-клиента возможен после проверки отправки, медиа, фоновой работы и жизненного цикла аккаунтов.</p>
-<p class="meta">Снимок ChatSpace: v0.167.0 · Chrome на macOS · изучены 42 JS-ресурса приложения, живая сеть и текущие репозитории ChatGoose/Hub/Fansly · <a href="evidence.json">обезличенные доказательства JSON</a></p>
+<p class="meta">Снимок ChatSpace: v0.167.0 · Chrome на macOS · изучены 42 JS-ресурса приложения, живая сеть и текущие репозитории ChatGoose/Hub/Fansly</p>
 </header>
 <nav aria-label="Содержание"><a href="#answer">Решение</a><a href="#observed">Что проверено</a><a href="#api">API и события</a><a href="#parity">Паритет функций</a><a href="#tradeoffs">Сравнение</a><a href="#architecture">Архитектура</a><a href="#hub">Изменения Hub</a><a href="#performance">Производительность</a><a href="#acceptance">Проверки и запуск</a><a href="#sources">Источники</a></nav>
 
@@ -203,7 +203,7 @@ shared contracts     — vendored Hub SDK и общий hotkeys SDK</code></pre>
 </section>
 
 <section id="sources"><h2>Источники и воспроизводимость</h2>
-<p>Материалы ниже актуальны для снимка 02.10.2026. Публичные URL бандлов привязаны к хешам и могут исчезнуть после новых релизов. <a href="evidence.json">Локальный evidence.json</a> содержит SHA-256 ресурсов, схемы живых ответов, результаты трёх GET-проверок, счётчики событий и список непроверенных сценариев. Полные приватные ответы не сохранялись.</p>
+<p>Материалы ниже актуальны для снимка 02.10.2026. Публичные URL бандлов привязаны к хешам и могут исчезнуть после новых релизов. Локальный evidence.json (в репозитории не хранится) содержал SHA-256 ресурсов, схемы живых ответов, результаты трёх GET-проверок, счётчики событий и список непроверенных сценариев. Полные приватные ответы не сохранялись.</p>
 <div class="sources">
 <ul>
 <li><a href="https://chat.onlymonster.ai/">Живой ChatSpace</a>; <a href="https://chat.onlymonster.ai/assets/composables-19O1xYoe.js">общий runtime, конфигурация HTTP/WS и версии</a>; <a href="https://chat.onlymonster.ai/assets/accounts-gVgPsqTs.js">аккаунты и подписки</a>; <a href="https://chat.onlymonster.ai/assets/messages-2XnThXD9.js">история, редактор, upload и уведомления</a>; <a href="https://chat.onlymonster.ai/assets/notificationEntry-DgP70ptm.js">очередь отправки и события сообщений</a>; <a href="https://chat.onlymonster.ai/notifications-sw.js">service worker</a>.</li>

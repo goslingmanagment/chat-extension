@@ -1,18 +1,18 @@
-# Telegram Web as the third site: Reply, Fix and Coach in Lora's Telegram
+# Telegram Web as the third site: Reply, Fix and Coach in Mia's Telegram
 
 Status: v4, 2026-10-28, after two arena rounds (astra and Opus 5.5, max; every decisive claim re-checked against the
 code and telegram-tt) and the owner's answers. Two repositories: the hub (`~/code/1-platform/hub`) and this extension.
 
 ## 1. Goal
 
-The model persona Lora talks with fans in Telegram (her account, opened at `https://web.telegram.org/a/` in Firefox).
+The model persona Mia talks with fans in Telegram (her account, opened at `https://web.telegram.org/a/` in Firefox).
 Fans write in Russian and English, ask about her videos, flirt. We want the same ChatGoose dock as on Fansly, cut down
-to three features: **Reply** (an answer to the fan in Lora's voice, with tones), **Fix** (polish what the chatter
+to three features: **Reply** (an answer to the fan in Mia's voice, with tones), **Fix** (polish what the chatter
 typed) and **Coach** (the chatter asks the AI for advice on this conversation; its proposed messages can go into the
 field).
 
 The owner's decisions (2026-10-27/28):
-- Who: the owner first (pilot), then the chatters who work Lora's Telegram.
+- Who: the owner first (pilot), then the chatters who work Mia's Telegram.
 - The dock is exactly Fansly's (the owner, 2026-10-28: «почему не наша панель просто»): all four Reply tones, Fix
   written into the field as on Fansly, no Telegram-only views.
 - Reply writes warm talk and flirting and never sells on its own; only the chatter's selling tone (💰) adds a light
@@ -22,18 +22,18 @@ The owner's decisions (2026-10-27/28):
 - Coach advises the chatter, selling included: the sale is the human's job. Its proposed fan messages may carry an
   offer; it never invents a price (a number only when the chatter gave it or it is already in the chat).
 - Her name: the AI answers to whatever name the fan uses and never corrects him (a fan on the screenshot calls her
-  «Саша»).
-- Work in Lora's Telegram counts in the chatter's shifts, as on the other sites.
-- Only Lora's Telegram account. Its user id is read with the tg CLI (`get_me` of the park's `lora-persona`,
-  `@loraviexen`; no chat read) and becomes the hub page's account id; the live check and the pilot confirm the tab
+  by another name).
+- Work in Mia's Telegram counts in the chatter's shifts, as on the other sites.
+- Only Mia's Telegram account. Its user id is read with the tg CLI (`get_me` of the park's `model-one-persona`,
+  `@miarosexen`; no chat read) and becomes the hub page's account id; the live check and the pilot confirm the tab
   reports the same id (§4.1).
 - Agents may log into two of the agency's own park accounts (for example `alina` and `yulya`) in Telegram Web for live
   checks, open only the chat between them and write only there (§10): these are HR accounts with real candidates.
-  Agents never open Lora's live Telegram.
+  Agents never open Mia's live Telegram.
 
 Success:
-1. In Lora's Telegram Web, a private chat with a person shows the same dock as on Fansly with Reply, Fix and Coach only.
-2. Reply puts a reply into Telegram's field: Lora's voice, the fan's language, consistent with the chat. Fix rewrites
+1. In Mia's Telegram Web, a private chat with a person shows the same dock as on Fansly with Reply, Fix and Coach only.
+2. Reply puts a reply into Telegram's field: Mia's voice, the fan's language, consistent with the chat. Fix rewrites
    the draft in the field. Coach answers the chatter's question about this chat. Nothing is ever sent without the
    human pressing Telegram's Send; no key pressed in our UI ever reaches Telegram.
 3. Reply never sells; Fix keeps the chatter's own offer and payment details verbatim and adds none; Coach never invents
@@ -56,7 +56,7 @@ In:
   page and whose hub serves Telegram.
 - Works only when the active Telegram account (§4.1) is bound to a hub page granted to the person. On any other account
   (a chatter's personal one, a second account in the same browser) the extension shows nothing and sends nothing.
-- In Lora's account the dock shows in every private chat with a person, the team's chats (folders «Чатеры», «Трафик»)
+- In Mia's account the dock shows in every private chat with a person, the team's chats (folders «Чатеры», «Трафик»)
   included: nothing leaves the browser without a click.
 
 Out:
@@ -65,30 +65,30 @@ Out:
 - Media to the AI (photos, videos): labels in the transcript only.
 - Telegram Web K (`/k/`), the Telegram desktop app, other models' Telegram accounts.
 - Reading more history than Telegram rendered: the extension never scrolls a chat by itself.
-- How chatters get into Lora's Telegram (login codes, sessions): the owner's call, outside the extension.
+- How chatters get into Mia's Telegram (login codes, sessions): the owner's call, outside the extension.
 
 ## 3. Approach and why
 
 Chosen: **Telegram is a third site.** A light adapter in the extension reads the open chat from the page and inserts
-text into the field; the hub gets a new platform `telegram`, a page for Lora's Telegram and a Telegram persona.
+text into the field; the hub gets a new platform `telegram`, a page for Mia's Telegram and a Telegram persona.
 
-Rejected: *Telegram through Lora's Fansly page* (mixes spend and fan data with Fansly, ties Telegram to Fansly's
+Rejected: *Telegram through Mia's Fansly page* (mixes spend and fan data with Fansly, ties Telegram to Fansly's
 `drafts` switch, needs special binding and the prompt branch anyway); *drafts through the tg CLI* (no buttons in
-Telegram, useless for chatters); *Lora's Telegram connected to OnlyMonster ChatSpace*, which lists Telegram accounts
+Telegram, useless for chatters); *Mia's Telegram connected to OnlyMonster ChatSpace*, which lists Telegram accounts
 (`telegram_v2`, `docs/research/onlymonster-chatspace.md`): her session would sit with a third party and that
 integration is early.
 
 ## 4. How it works
 
 ```
-web.telegram.org/a/ (Lora's tab)
+web.telegram.org/a/ (Mia's tab)
   isolated content script (host-telegram), no MAIN script
     reads: the active account's user id (§4.1), the open chat (§4.2), the rendered messages (§4.3),
            the draft in the main field
     writes: text into the main field (§4.4), nothing else; holds every key pressed in our UI (§4.5)
         │ tab protocol
   background (+ bg/telegram.ts: Telegram's feature slice only)
-    binds the account id to the hub page `lora-tg` (platform `telegram`)
+    binds the account id to the hub page `model-one-tg` (platform `telegram`)
     builds fast-reply / improve-draft / coach-chat with clientContext (the transcript)
         │ HTTPS
   hub
@@ -132,7 +132,7 @@ read again before every start and every insert; a change stops both.
   on prod on 2026-10-28; `services/ai-transcript-depth.ts`): it keeps the last N message lines with their day lines,
   recounts `messageCount` and notes the cut in the manifest. `transcriptCoverage: "window"` only while
   `.list-bottom-marker` is rendered; without it the field is not sent.
-- Lines: `[HH:MM] Fan:` / `Model:` (`.Message.own` is Lora's), the day lines as the page shows them
+- Lines: `[HH:MM] Fan:` / `Model:` (`.Message.own` is Mia's), the day lines as the page shows them
   (`--- Today ---`, `--- Saturday ---`, `--- October 18 ---`), the minutes as the page shows them, made 24-hour. No
   `transcriptClock`: the hub then dates its «Now:» line and says the times are the device's
   (`modules/ai/features/index.ts`). The full date is not in the DOM (the time's `title` appears only on mouseenter)
@@ -208,9 +208,9 @@ in `keyRules.absent` so their keys stay Telegram's (⌘K link, ⌘⇧M monospace
    test file.
 5. **Page and persona creation.** Two audited CLI commands, run by the agent on agency-de (the persona admin route
    needs an owner session the agent does not have):
-   - `persona put --key lora-telegram --display-name «Лора · Telegram» --from-file <text>`;
-   - `page add telegram --model <lora> --label lora-tg --display-name «Лора · Telegram» --account-id <tg user id>
-     --proxy-from lora-1 --persona lora-telegram`: the page (no transactions, no sync), its `external_page_id` (never
+   - `persona put --key model-one-telegram --display-name «Мия · Telegram» --from-file <text>`;
+   - `page add telegram --model <mia> --label model-one-tg --display-name «Мия · Telegram» --account-id <tg user id>
+     --proxy-from model-two-fansly --persona model-one-telegram`: the page (no transactions, no sync), its `external_page_id` (never
      changed after; checked before), the AI gateway proxy copied (the gateway refuses a page without one), and its
      default persona.
    The bootstrap's page gets an optional `defaultPersonaKey` (an open, additive field): the extension assigns it to an
@@ -287,7 +287,7 @@ in `keyRules.absent` so their keys stay Telegram's (⌘K link, ⌘⇧M monospace
     the draft edited during it, the list scrolled up, the attachment window open, an unbound account. No new e2e spec.
 11. **`pnpm see --live --site telegram`** for the live checks of §10: a park account's Telegram Web in the see profile,
     the test build against the fake hub with a page bound to that account's id.
-12. **AGENTS.md (this repo):** the red line: agents never open Lora's live Telegram (opening a chat marks it read, her
+12. **AGENTS.md (this repo):** the red line: agents never open Mia's live Telegram (opening a chat marks it read, her
     fans are real); live checks only on two park accounts, opening only the chat between them by its hash, logging out
     of Telegram Web after (never «terminate all sessions»: that kills the tg CLI's session), the see profile outside the
     repo; no key from our UI ever reaches Telegram.
@@ -300,8 +300,8 @@ classes are hashed in the build: only global classes are anchors.
 
 ## 7. Prompts for Telegram (hub)
 
-- **A Telegram persona as data**: a new `ai_personas` row `lora-telegram`, «Лора · Telegram», written by the agent from
-  `builtin:lora` and shown to the owner in the hub PR. Her voice, facts, boundaries and her catalog (customs, sexting,
+- **A Telegram persona as data**: a new `ai_personas` row `model-one-telegram`, «Мия · Telegram», written by the agent from
+  `builtin:mia` and shown to the owner in the hub PR. Her voice, facts, boundaries and her catalog (customs, sexting,
   GFE and the rest, as knowledge Coach needs) stay; every instruction to offer goes ("What you offer" as an instruction,
   "Prices", "Making offers", tier perks, the offering lines of "Your approach to fans" and "Reading the room": HOT soft
   offer, BUYER); Telegram is no longer an "outside contact", while the face, meetings and the other limits stay; she
@@ -335,18 +335,18 @@ classes are hashed in the build: only global classes are anchors.
 - It reads only the active slide of the chat the person opened; never another chat, never scrolls, never navigates.
   Opening a chat marks it read in Telegram: that is the person's own click.
 - Inserting text makes Telegram show «печатает…» to the fan and saves a cloud draft, visible in every session of
-  Lora's account: someone else working her account at the same moment sees the inserted text in their field.
+  Mia's account: someone else working her account at the same moment sees the inserted text in their field.
 - On an account with no granted page no chat content and no id leave the browser; under the existing consent the tab's
   health report (site kind, anchors, counts, no ids, no text) may.
-- Agents: never Lora's live Telegram; live checks on two park accounts only, opening and writing only the chat between
+- Agents: never Mia's live Telegram; live checks on two park accounts only, opening and writing only the chat between
   them.
 
 ## 9. Rollout
 
-1. Hub PR → merge → deploy to agency-de → health → Lora's user id from the tg CLI → create the page `lora-tg`, switch
-   its row on (`drafts`, `coach`, `insertion`) and add the persona row `lora-telegram` (§5.5). The owner's approval of
+1. Hub PR → merge → deploy to agency-de → health → Mia's user id from the tg CLI → create the page `model-one-tg`, switch
+   its row on (`drafts`, `coach`, `insertion`) and add the persona row `model-one-telegram` (§5.5). The owner's approval of
    this spec covers these three prod data changes; assigning the page to chatters waits for the pilot. The Telegram
-   persona is a copy of `builtin:lora` (revision 3 on 2026-10-28): later edits of Lora's persona do not reach it.
+   persona is a copy of `builtin:mia` (revision 3 on 2026-10-28): later edits of Mia's persona do not reach it.
 2. Extension PR 1 (site, Reply, Fix) → live check (§10) → merge → green main → `pnpm release`, one release at a time
    with the other sessions. `No chatter note: owner-only pilot; chatters without a Telegram page see no change`; a
    release without notes posts nothing. After the release, its SDK goes into the hub's client SDK registry as for every
@@ -354,7 +354,7 @@ classes are hashed in the build: only global classes are anchors.
 3. Pilot: the owner turns on «Включить Telegram» and works in her Telegram (the page's persona comes by default).
 4. Extension PR 2 (Coach) → the same path.
 5. Chatters: after the owner's OK, `user assign-page` per chatter (no version raise). The chatter note, with
-   `telegram` in `NOTE_SITES` and addressed to those who work Lora's Telegram, goes in the first PR after the pilot (its
+   `telegram` in `NOTE_SITES` and addressed to those who work Mia's Telegram, goes in the first PR after the pilot (its
    fixes); its release posts it.
 
 ## 10. Checks and showing the result

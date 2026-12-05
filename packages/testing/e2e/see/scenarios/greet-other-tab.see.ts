@@ -1,4 +1,4 @@
-// greet-other-tab: «Hi» of a greeting reminder about a fan of another page (2026-10-31; Grisha: «иногда hi в уведомлении
+// greet-other-tab: «Hi» of a greeting reminder about a fan of another page (2026-10-31; a chatter: «иногда hi в уведомлении
 // переключает на вторую вкладку с другой страницей … есть какой то индикатор … я теряюсь»), Fansly, the showcase world
 // at 2×. The pictures are `other-tab-*.png` in the run's folder.
 //

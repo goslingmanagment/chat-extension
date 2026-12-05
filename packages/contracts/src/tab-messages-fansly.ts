@@ -653,7 +653,7 @@ export const FANSLY_TAB_REQUESTS = {
     hosts: FANSLY,
   },
   /**
-   * 1.69.0 (Grisha, 2026-10-31: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): «Назад в lora-1»
+   * 1.69.0 (a chatter, 2026-10-31: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): «Назад в model-two-fansly»
    * of the card a reminder's «Hi» brought into this tab from a tab of another page: that tab to the front again — the
    * same document, else a tab of its page —, nothing in it touched. `focused: false` — no such tab now.
    */

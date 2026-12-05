@@ -31,7 +31,7 @@ export const DEFAULT_CONDITIONS: OutreachConditions = {
   notBought: { on: true },
   noWaiting: { on: false },
   // A fan whose account the site no longer finds takes no message (a send to one ends «Не подтвердилось»): left out
-  // unless the person says otherwise (Dmitriy, 2026-11-01: «удалённый аккаунт не пометился, должен был»).
+  // unless the person says otherwise (the owner, 2026-11-01: «удалённый аккаунт не пометился, должен был»).
   noGone: { on: true },
   // A fan another outreach, a fan queue or «Онлайн» wrote to within 3 days gets no outreach unless the person says
   // otherwise (the owner, 2026-11-01: «пауза 3 дня»; it works both ways — those windows wait for an outreach's send).

@@ -19,7 +19,7 @@ import { around, scenario, type Box, type See } from '../kit';
 
 const SLOT = '[data-host="header-slot"][data-header-order="25"]';
 /** The person signed in, then two colleagues. */
-const [ME, TWO, THREE] = SHOWCASE ? (['kate', 'anna', 'max'] as const) : (['Nikita', 'Grisha', 'Ivan-Ari'] as const);
+const [ME, TWO, THREE] = SHOWCASE ? (['kate', 'anna', 'max'] as const) : (['Egor', 'Oleg', 'Artem-2'] as const);
 const HEADER = '.message-content-header-contact';
 
 const box = (node: Element): Box => {

@@ -168,8 +168,8 @@ export const BackgroundToastSchema = z.strictObject({
        */
       page: z.optional(displayText(256)),
       /**
-       * 1.69.0 (Grisha, 2026-10-31: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): with `page`, the
-       * hub's label of that page (`lora-2`): the toast names the page by it, since titles repeat (three pages «Lora Vie»).
+       * 1.69.0 (a chatter, 2026-10-31: «иногда hi в уведомлении переключает на вторую вкладку … я теряюсь»): with `page`, the
+       * hub's label of that page (`model-two-fansly-2`): the toast names the page by it, since titles repeat (three pages «Mia Rose»).
        */
       pageLabel: z.optional(displayText(64)),
       /**
@@ -1305,7 +1305,7 @@ export const TAB_EVENTS = {
    * приходит только в одно окно активное?»). The background redeemed that tab's token of the click, brought a tab of
    * the fan's model to the front and hands the click to it: the tab runs `GreetNewcomer` of this fan as that click.
    * 1.69.0: `pageLabel` — the hub's label of this tab's page; `from` — the tab the click came from, which the card the
-   * click brings here leads back to («Вы во вкладке lora-2», «Назад в lora-1»); `fan` — the fan as the reminder showed
+   * click brings here leads back to («Вы во вкладке model-two-fansly-2», «Назад в model-two-fansly»); `fan` — the fan as the reminder showed
    * them, so the card is the same card.
    */
   'greet.start': {

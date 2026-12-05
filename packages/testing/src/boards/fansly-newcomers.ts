@@ -168,7 +168,7 @@ export function fanslyNewcomersVM(ctx: ScenarioCtx, options: PassOptions): Newco
   const checkable = (check: NewcomerCheck): boolean => check === 'pending' || check === 'failed' || check === 'unverified';
   const checkNext = options.card === null || !checkable(options.card.check) ? null : running || options.stage === 'scanning' ? ('next' as const) : options.stage === 'paused' || options.stage === 'done' ? ('now' as const) : null;
   const pass: NewcomersPassVM = {
-    creator: 'lora_vie',
+    creator: 'mia_vie',
     stage: options.stage,
     phase: options.phase ?? null,
     checked: live ? checked : null,

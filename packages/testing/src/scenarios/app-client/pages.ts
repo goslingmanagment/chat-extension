@@ -117,7 +117,7 @@ export function optionsBody<S extends SettingsSection>(ctx: ScenarioCtx, section
     },
     personas: {
       section: 'personas',
-      catalog: variant === 'empty' ? [] : [{ key: 'lora', label: PERSONA.label, archived: false }, { key: 'lora-old', label: 'Лора · старая', archived: true }],
+      catalog: variant === 'empty' ? [] : [{ key: 'mia', label: PERSONA.label, archived: false }, { key: 'model-one-old', label: 'Мия · старая', archived: true }],
       pages:
         variant === 'empty'
           ? []
@@ -127,7 +127,7 @@ export function optionsBody<S extends SettingsSection>(ctx: ScenarioCtx, section
                 pageName: PERSONA.pageName,
                 persona: PERSONA.label,
                 replacementNeeded: false,
-                choices: [{ key: 'lora', label: PERSONA.label, choose: { type: 'ChoosePersona', pageHandle: 'page-11', personaKey: 'lora' } }],
+                choices: [{ key: 'mia', label: PERSONA.label, choose: { type: 'ChoosePersona', pageHandle: 'page-11', personaKey: 'mia' } }],
               },
             ],
       syncedAt: iso(ctx.now - 5 * MIN),
@@ -140,8 +140,8 @@ export function optionsBody<S extends SettingsSection>(ctx: ScenarioCtx, section
           : [
               {
                 accountHandle: 'acc-1',
-                title: 'LoraVie',
-                username: 'loravie_vip',
+                title: 'MiaRose',
+                username: 'miarose_vip',
                 localLabel: 'Main',
                 status: 'working',
                 pageName: PERSONA.pageName,
@@ -230,7 +230,7 @@ export function debugPrompt(ctx: ScenarioCtx, view: VmView): DebugPromptVM {
     expiresAt: has ? ctx.now + 11 * MIN : null,
     blocks: has
       ? [
-          { name: 'system', text: 'You are Lora…', truncated: false },
+          { name: 'system', text: 'You are Mia…', truncated: false },
           { name: 'history', text: '[fan] are you there?', truncated: view.s === 'partial' },
         ]
       : [],

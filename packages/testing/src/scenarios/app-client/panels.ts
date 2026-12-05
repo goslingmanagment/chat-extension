@@ -142,7 +142,7 @@ export function coachReviewTurn(ctx: ScenarioCtx, n: number, patch: Partial<Coac
       sections: [
         { kind: 'verdict', title: msg('review.section.verdict'), body: 'Warm and consistent; the upsell came too early.', items: [] },
         { kind: 'money', title: msg('review.section.money'), body: '$30 set bought after the tip; one offer left on the table.', items: [] },
-        { kind: 'persona', title: msg('review.section.persona'), body: 'Voice matches Лора: playful, short sentences.', items: [] },
+        { kind: 'persona', title: msg('review.section.persona'), body: 'Voice matches Мия: playful, short sentences.', items: [] },
         {
           kind: 'mistakes',
           title: msg('review.section.mistakes'),

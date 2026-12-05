@@ -87,5 +87,5 @@ export function seenLong(i18n: I18n, fan: Pick<OnlineCardVM, 'live' | 'onlineSin
   return i18n.t('online.seen.was', { age: i18n.formatAge(fan.seenAt) });
 }
 
-/** The first word of a name: «Ivan» of «Ivan Petrov». */
+/** The first word of a name: «Jamie» of «Jamie Carter». */
 export const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? name;

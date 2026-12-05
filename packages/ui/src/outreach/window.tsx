@@ -57,7 +57,7 @@ function Sub({ vm }: { readonly vm: OutreachWindowVM }): JSX.Element {
   );
 }
 
-/** «7 в рассылке · вместе потратили $28,195 · только текст · Alex не войдёт — уже купил · Fix пишет от имени Lora», «данные на 19:12». */
+/** «7 в рассылке · вместе потратили $28,195 · только текст · Alex не войдёт — уже купил · Fix пишет от имени Mia», «данные на 19:12». */
 function Line({ vm }: { readonly vm: OutreachWindowVM }): JSX.Element | null {
   const i18n = useI18n();
   if (vm.view.s === 'loading' || vm.view.s === 'error' || vm.view.s === 'forbidden') return null;

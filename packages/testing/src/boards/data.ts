@@ -82,7 +82,7 @@ export const BOARD_FANS: readonly BoardFan[] = [
   fan(22, 'Felix Wagner', 'felixw', 145, 0, 0, 'we', 5 * D, 22 * D, 'guten Morgen 🌞'),
   fan(23, 'Tom Hughes', 'tomh', 120, 30, 1, 'we', 2 * H, 3 * H, 'you’re sweet 🙈'),
   fan(24, 'Mason Reed', 'mreed', 99, 0, 0, 'fan', 16 * D, 16 * D, '👍'),
-  fan(25, 'Andrei Popescu', 'andrei_p', 85, 15, 1, 'we', 22 * H, 23 * H, 'noapte bună 💋'),
+  fan(25, 'Mihai Popescu', 'mihai_p', 85, 15, 1, 'we', 22 * H, 23 * H, 'noapte bună 💋'),
   fan(26, 'Caleb Wright', 'calebw', 70, 0, 0, 'we', 25 * D, null, 'thank you for subscribing 🥰'),
   fan(27, 'Diego Santos', 'diegos', 60, 60, 2, 'fan', 3 * H, 25, 'hola guapa 😍', { isNew: true }),
   fan(28, 'Owen Price', 'owenp', 52, 0, 0, 'we', 10 * D, 21 * D, 'miss you here 🥺'),
@@ -288,7 +288,7 @@ export function hubertFeed(ctx: ScenarioCtx): FeedItemVM[] {
     item('f5', at(1, 22, 58), 'model', "it was sooo long 🙈 but I got some really cute ones… maybe I'll show you later 😏"),
     item('f6', at(1, 23, 2), 'fan', "you know I'm waiting. спасибо for the pic yesterday btw, you looked amazing"),
     item('f7', at(1, 23, 15), 'model', 'glad you liked it 🥰 I have a whole set from today, just for you', { price: { mills: usd(25), purchased: true } }),
-    item('f8', at(0, 9, 12), 'fan', 'good morning Lora ☀️ just landed in Warsaw, still thinking about that set', { dayBreak: true }),
+    item('f8', at(0, 9, 12), 'fan', 'good morning Mia ☀️ just landed in Warsaw, still thinking about that set', { dayBreak: true }),
     item('f9', at(0, 9, 13), 'fan', 'are you awake? 😇'),
   ];
 }
@@ -299,7 +299,7 @@ export const REPLY_PARTS = [
   "the set is still waiting for you 😏 want me to send it now, or do you want to guess what's inside first?",
 ] as const;
 
-export const GREETING_PARTS = ['hiii Tomasz 🥰 welcome to my VIP!', "I'm Lora, so happy you're here…", 'tell me, what made you subscribe? 😏'] as const;
+export const GREETING_PARTS = ['hiii Tomasz 🥰 welcome to my VIP!', "I'm Mia, so happy you're here…", 'tell me, what made you subscribe? 😏'] as const;
 
 // ── «Новые» ──
 

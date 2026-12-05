@@ -144,7 +144,7 @@ OnlyFans  ⇄  сервер OnlyMonster  ⇄  REST onlymonster.ai/api/v0/…   �
 | Разметка | около 225 атрибутов `data-testid`, `aria-label` у кнопок | места для кнопок и панелей | высокая |
 
 **Проверено руками на тестовом чате владельца** (ничего не отправлялось):
-- вставка текста делает Send активной и сохраняет черновик ChatSpace (`chat-space:draft:of:36408:518588958`). Уходит `POST …/typing`, то есть фан видит «печатает…», как при ручном наборе;
+- вставка текста делает Send активной и сохраняет черновик ChatSpace (`chat-space:draft:of:<account>:<chat>`). Уходит `POST …/typing`, то есть фан видит «печатает…», как при ручном наборе;
 - очистка возвращает всё обратно;
 - прототип панели в Shadow DOM показывает фана, траты, buying power, оценки, последнее сообщение фана и обновляется по событиям хранилищ.
 
@@ -370,6 +370,6 @@ OnlyFans  ⇄  сервер OnlyMonster  ⇄  REST onlymonster.ai/api/v0/…   �
 - [fansly-extension.md](onlymonster-chatspace/fansly-extension.md) — инвентаризация Fansly-расширения, техдолг, что переиспользовать, интерфейс HostPort;
 - [desktop-app.md](onlymonster-chatspace/desktop-app.md) — инвентаризация десктопа, источники данных, цена Electron, что уйдёт и что станет хуже.
 - [hub-integration-plan.md](../hub-integration-plan.md) — сведённый план арены (Opus 5.5 + astra): как хаб работает с новым расширением, что меняем в хабе, порядок, решения владельца.
-- [codex/report.html](onlymonster-chatspace/codex/report.html) и [codex/evidence.json](onlymonster-chatspace/codex/evidence.json) — независимое исследование Codex: карта протоколов, перенос функций, изменения хаба, проверки перед переходом.
+- [codex/report.html](onlymonster-chatspace/codex/report.html) (сырой `evidence.json` из репозитория убран 2026-12-06) — независимое исследование Codex: карта протоколов, перенос функций, изменения хаба, проверки перед переходом.
 
 Источники OnlyMonster: [ChatSpace](https://docs.onlymonster.ai/onlymonster-browser/chatspace.md), [ChatSpace changelog](https://docs.onlymonster.ai/changelog/chatspace-changelog.md), [AI Suggestions](https://docs.onlymonster.ai/ai-magic-assistant/ai-suggestions.md), [AI Gateway](https://docs.onlymonster.ai/ai-magic-assistant/ai-gateway.md), [Custom Replies](https://docs.onlymonster.ai/ai-magic-assistant/custom-replies.md), [публичный API](https://docs.onlymonster.ai/integrations-and-api/openapi), [вебхуки](https://docs.onlymonster.ai/integrations-and-api/webhook-integration), [Terms & Conditions](https://onlymonster.ai/terms_and_conditions). Правила магазина Chrome: [Mature & Sexually Explicit Material](https://developer.chrome.com/docs/webstore/program-policies/explicit-material); установка вне магазина: [ExtensionInstallForcelist](https://chromeenterprise.google/policies/extension-install-forcelist/).

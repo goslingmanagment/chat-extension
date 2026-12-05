@@ -1,5 +1,5 @@
-// Telegram: Reply started in Jamie's chat, the chat switched to Саша's while it is written: nothing of it lands in
-// Саша's field (pictures of both chats' fields).
+// Telegram: Reply started in Jamie's chat, the chat switched to Вика's while it is written: nothing of it lands in
+// Вика's field (pictures of both chats' fields).
 
 import { callTelegram } from '../../support/telegram-stand';
 import { lap, scenario } from '../kit';
@@ -11,14 +11,14 @@ scenario(
     await s.ready();
     await s.press(/^Reply/);
     await s.wait(400);
-    await callTelegram('openChat', s.tg.chats.sasha);
+    await callTelegram('openChat', s.tg.chats.vika);
     await s.wait(4500);
-    await s.shot('sasha-while-reply');
-    // Whatever the dock offers now, «Вставить» included, must not write Jamie's reply into Саша's field.
+    await s.shot('vika-while-reply');
+    // Whatever the dock offers now, «Вставить» included, must not write Jamie's reply into Вика's field.
     await pressIfShown(s, /^Вставить/, 'dock', '[data-cg-part="0"] button', 2000);
     await s.wait(800);
-    await composerShot(s, 'sasha-field');
-    await facts('Саша');
+    await composerShot(s, 'vika-field');
+    await facts('Вика');
     await callTelegram('openChat', s.tg.chats.jamie);
     await s.wait(1200);
     await s.shot('back-in-jamie');

@@ -34,7 +34,7 @@ export interface PersonaState {
   readonly status: 'ok' | 'unassigned' | 'unavailable' | 'none' | 'loading';
   readonly key: string | null;
   readonly definitionId: string | null;
-  /** The persona's display name («Лора · VIP»). */
+  /** The persona's display name («Мия · VIP»). */
   readonly label: string | null;
 }
 
