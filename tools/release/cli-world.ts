@@ -226,6 +226,9 @@ export function makeHarness(): Harness {
     if (line === 'rev-parse HEAD') return answer(`${world.head}\n`);
     if (line === 'rev-parse --abbrev-ref HEAD') return answer(`${world.branch}\n`);
     if (line === 'status --porcelain' || line === 'status --porcelain --untracked-files=no') return answer(world.porcelain);
+    // `pages`: changes/ and site/ as committed (the porcelain), and site/ as it was at the tag.
+    if (line.startsWith('status --porcelain -- ')) return answer(world.porcelain);
+    if (/^diff --name-only v[0-9.]+ -- site$/.test(line)) return answer();
     if (/^fetch origin main( --tags)? --quiet$/.test(line) || line === 'fetch --quiet --force origin main --tags') return answer();
     if (line === 'tag -l v*') return answer([...world.localTags.keys()].filter((name) => name.startsWith('v')).join('\n'));
     if (line.startsWith('log --first-parent --format=%s ')) return answer(world.subjects.join('\n'));

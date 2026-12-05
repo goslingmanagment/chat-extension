@@ -136,3 +136,43 @@ describe('a version signed before the rename', () => {
     expect(h.requests).toContain(`${target.feedBase}${LEGACY_ARTIFACT_PREFIX}${VERSION}.json`);
   });
 });
+
+describe('pages --all-images: the screenshots of older notes go up again', () => {
+  it('a replaced picture of an earlier release reaches the server only with the flag, read back by its sha256', async () => {
+    const h = world('new');
+    const first = bumpVersion(VERSION, 'minor');
+    expect(await h.run('--no-announce'), h.err.join('\n')).toBe(0);
+    // A second release adds another note on a new commit.
+    const commitC = 'c'.repeat(40);
+    mkdirSync(h.path('changes'), { recursive: true });
+    writeFileSync(h.path('changes/fixed-two.md'), ['---', 'kind: fixed', 'sites: chatspace', '---', '', '# Кнопка снова на месте', '', 'Для чаттеров: кнопка там, где была.', '', '![Кнопка на месте](fixed-two.png)', '', '## Как это устроено', '', 'Одна правка.', ''].join('\n'));
+    writeFileSync(h.path('changes/fixed-two.png'), png(1440, 900));
+    h.world.main.push(commitC);
+    h.world.head = commitC;
+    h.world.added.set(commitC, ['changes/fixed-two.md', 'changes/fixed-two.png']);
+    h.forget();
+    const second = bumpVersion(first, 'patch');
+    expect(await h.run('--no-announce'), h.err.join('\n')).toBe(0);
+    expect(readFileSync(h.remote('changes/new-note.png'))).toEqual(png(1440, 900));
+
+    // The first note's picture is replaced in changes/ (committed on main).
+    const replaced = Buffer.concat([png(1440, 900), Buffer.from('painted over')]);
+    writeFileSync(h.path('changes/new-note.png'), replaced);
+
+    h.forget();
+    expect(await h.run('pages', '--confirm', second), h.err.join('\n')).toBe(0);
+    expect(readFileSync(h.remote('changes/new-note.png'))).toEqual(png(1440, 900));
+
+    h.forget();
+    expect(await h.run('pages', '--all-images', '--confirm', second), h.err.join('\n')).toBe(0);
+    expect(h.out).toContain('--all-images: 2 screenshot(s) of the history go up with the pages');
+    expect(readFileSync(h.remote('changes/new-note.png'))).toEqual(replaced);
+    expect(h.requests).toContain(`${target.siteBase}changes/new-note.png`);
+    expect(h.requests).toContain(`${target.siteBase}changes/fixed-two.png`);
+
+    // Anywhere else the flag is refused, before anything is done.
+    h.forget();
+    expect(await h.run('--all-images', '--dry-run')).toBe(2);
+    expect(h.err.join('\n')).toContain('--all-images is a flag of «pages» only');
+  });
+});

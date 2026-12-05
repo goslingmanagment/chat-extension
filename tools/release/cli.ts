@@ -70,7 +70,9 @@ pnpm release major|X.Y.Z --confirm <version>   another version, or the launch si
           notes   check the notes of changes, preview the next release (.cache/notes/)
           status · unlock · rollback --to <version> · announce [<version>] [--check|--again|--preview|--silent]
           pages   the pages alone for the release the feed serves, after a released note was corrected;
-          --with-site: site/ changed since the tag too, and you checked it describes only released work
+          --with-site: site/ changed since the tag too, and you checked it describes only released work;
+          --all-images: every screenshot of the history goes up again, not only this release's (pictures replaced
+          in changes/, e.g. after a privacy fix), each read back by its sha256
           rollback, pages and announce print their plan and stop without --confirm <version>
           sign --import <file.xpi> takes a signed XPI downloaded by hand (no network)
 
@@ -127,6 +129,7 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
         preview: { type: 'boolean', default: false },
         'no-announce': { type: 'boolean', default: false },
         'with-site': { type: 'boolean', default: false },
+        'all-images': { type: 'boolean', default: false },
       },
     });
   } catch (error) {
@@ -816,7 +819,10 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
    * The pages alone, for the release the feed serves: a released note was corrected (changes/README.md), and «Что
    * нового», and the history say so now, not with the next release. Only what the
    * notes render may differ from the tag: changed pages and the stylesheet go out with a release, or here with
-   * `--with-site` once checked to describe only released work (a wording fix of the site).
+   * `--with-site` once checked to describe only released work (a wording fix of the site). `--all-images`: the
+   * screenshots of every released note go up, not only this release's: a picture of an older note was replaced in
+   * changes/ (tools/privacy: a real name painted over) and the site must stop serving the old one; each is read back
+   * over HTTPS by its sha256 like every page.
    */
   async function pages(): Promise<void> {
     const version = await latestTag();
@@ -830,7 +836,8 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
     if (served?.version !== version) refuse(`the feed serves ${served?.version ?? 'nothing'}, not ${version}: the pages describe what the feed serves.`);
     const history = await checkout.history();
     const release = releaseOf(history, version);
-    const images = release.kind === 'notes' ? release.notes.flatMap((note) => note.images.map((image) => image.file)) : [];
+    const images = values['all-images'] ? historyImages(history) : release.kind === 'notes' ? release.notes.flatMap((note) => note.images.map((image) => image.file)) : [];
+    if (values['all-images']) print(`--all-images: ${images.length} screenshot(s) of the history go up with the pages`);
     // The install link: the file the feed serves.
     const context = checkout.siteContext(version, history, served.updateLink.slice(served.updateLink.lastIndexOf('/') + 1));
     const restore = checkout.snapshot(SITE_FILES.map((name) => join(SITE_DIR, name)));
@@ -848,6 +855,10 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
   const commands: Readonly<Record<string, (version?: string) => Promise<void> | void>> = { status, unlock, notes: notesCommand, sign, announce, rollback, pages };
 
   const help = command === 'help' || command === '--help';
+  if (values['all-images'] && command !== 'pages') {
+    deps.printError(`release: --all-images is a flag of «pages» only.\n\n${USAGE}`);
+    return 2;
+  }
   const run = command === '' || BUMPS.includes(command) || isVersion(command) ? () => ship(command) : commands[command];
   // Only `announce` takes one more word: the version.
   if (run === undefined || help || extra.length > (command === 'announce' ? 1 : 0)) {

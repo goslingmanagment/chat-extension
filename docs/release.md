@@ -59,7 +59,9 @@ screenshots from `pnpm see`. The format, the tone and the commands — `changes/
 previews of the page and the post to `.cache/notes/`. A released note may be corrected (a typo, an
 inaccuracy), never renamed: the next release republishes the pages, or at once, from a clean `main` —
 `pnpm release pages --confirm <version>` (the pages alone, for the version the feed serves; `--with-site` when
-`site/` changed since the tag too and describes only released work).
+`site/` changed since the tag too and describes only released work; `--all-images` when a screenshot of an
+older note was replaced in `changes/`, e.g. a privacy fix: every screenshot of the history goes up again and is
+read back by its sha256).
 
 **Versions** — the rules for agents:
 
