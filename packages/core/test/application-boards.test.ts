@@ -2149,3 +2149,45 @@ describe('Chat Memory week 3: «Очередь» of the fan panel', () => {
     expect(reads()).toBe(1);
   });
 });
+
+describe('hub 0454: «Был чарджбэк» / «Был возврат» of the fan panel', () => {
+  const chatOf = (epoch: number, fanRef: string): HostEvent => ({ type: 'route', route: { epoch, name: 'chat', account: hostAccount, chat: { host: 'chatspace', hostAccountId: HOST_IDS.acc, platformFanId: fanRef } } });
+  const RISK = { count: 2, onThisPageCount: 1, onOtherPages: true, lastAt: '2026-09-24T21:30:00+00:00', kind: 'chargeback' } as const;
+
+  it('the open chat’s card says it, beside the site’s panel and with no money too; another chat never carries it over', async () => {
+    const h = await harness();
+    // 5000 spends (a Spenders row), 74009001 has no counted money at all: the hub still knows of its chargeback.
+    h.hub.control({ op: 'chargebackRisks', fans: { '5000': RISK, '74009001': { ...RISK, count: 1, onOtherPages: false, kind: 'refund' } } });
+    h.hostEvent(chatOf(6, '5000'));
+    await h.dispatch(open('fan-panel'));
+    await h.flush();
+    expect(h.boards.fanPanel.getSnapshot(PANEL).chargebackRisk).toEqual({ kind: 'chargeback', count: 2, onThisPageCount: 1, onOtherPages: true, lastAt: '2026-09-24T21:30:00.000Z' });
+
+    // Another chat with none: nothing of the first one's word.
+    h.hostEvent(chatOf(7, '5001'));
+    await h.flush();
+    expect(h.boards.fanPanel.getSnapshot(PANEL).chargebackRisk).toBeUndefined();
+
+    // A fan with no money: «трат нет» and the pill both.
+    h.hostEvent(chatOf(8, '74009001'));
+    await h.flush();
+    const zero = h.boards.fanPanel.getSnapshot(PANEL);
+    expect(zero.spent?.total).toBe(0);
+    expect(zero.chargebackRisk).toEqual({ kind: 'refund', count: 1, onThisPageCount: 1, onOtherPages: false, lastAt: '2026-09-24T21:30:00.000Z' });
+
+    // Back to the first chat: its own card again.
+    h.hostEvent(chatOf(9, '5000'));
+    await h.flush();
+    expect(h.boards.fanPanel.getSnapshot(PANEL).chargebackRisk?.kind).toBe('chargeback');
+  });
+
+  it('a hub that does not say it (before 0454): no pill, the panel as before', async () => {
+    const h = await harness();
+    h.hostEvent(chatOf(6, '5000'));
+    await h.dispatch(open('fan-panel'));
+    await h.flush();
+    const panel = h.boards.fanPanel.getSnapshot(PANEL);
+    expect(panel.view.s === 'ready' || panel.view.s === 'partial').toBe(true);
+    expect('chargebackRisk' in panel).toBe(false);
+  });
+});

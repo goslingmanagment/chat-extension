@@ -35,14 +35,15 @@ export declare const MATTER_CHECK_KIND_PERIODS: {
     readonly "ledger.sheet_column": 15;
     /** An off-platform sale («мимо площадки») still not in a report N days after it was said. */
     readonly "ledger.off_platform": 15;
+    /**
+     * An OnlyFans link that never had a source, not finished, made in the last 30 days or with a new fan in the last 14
+     * (TRAFFIC_LINK_UNBOUND_*): one matter per link, closed when the link gets a source, finishes or falls out of that.
+     */
+    readonly "traffic.link_unbound": 10;
 };
 export type MatterCheckKind = keyof typeof MATTER_CHECK_KIND_PERIODS;
 export declare const MATTER_CHECK_KINDS: MatterCheckKind[];
 export declare function isMatterCheckKind(kind: string): kind is MatterCheckKind;
-/** The people checks: a person or a login, read from the people registry and the logins. */
-export declare const PEOPLE_CHECK_KINDS: ("people.left_with_access" | "people.login_unlinked" | "people.no_pay_terms" | "people.no_working_page" | "people.page_without_access" | "people.off_team" | "people.access_idle" | "people.agent_key_expiring" | "people.proposal_open" | "ledger.check" | "ledger.sheet_column" | "ledger.off_platform")[];
-/** The ledger's: its checks, its notice about the payout tabs, its off-platform sales. */
-export declare const LEDGER_CHECK_KINDS: readonly ["ledger.check", "ledger.sheet_column", "ledger.off_platform"];
 /**
  * Kinds that only inform: they wait for nobody, are not counted in «Ждут вас»
  * or on the extension's icon, and the list shows them apart («Для сведения»).
@@ -56,6 +57,10 @@ export declare const LEDGER_CHECK_RED_HOURS: {
 };
 /** How many days an off-platform sale may wait for its report before it is the owner's matter. */
 export declare const LEDGER_OFF_PLATFORM_DAYS = 7;
+/** A link without a source waits when it was made within this many days… */
+export declare const TRAFFIC_LINK_UNBOUND_MADE_DAYS = 30;
+/** …or got a new fan within this many days (old dead links with a stray click raise nothing). */
+export declare const TRAFFIC_LINK_UNBOUND_FAN_DAYS = 14;
 /** How many days without a touch make access to a page that is not worked idle. */
 export declare const PEOPLE_ACCESS_IDLE_DAYS = 30;
 /** How many days before its end an agent key is said to expire. */

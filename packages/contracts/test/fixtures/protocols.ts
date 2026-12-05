@@ -911,9 +911,26 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
     res: { valid: [{ queued: true }, { queued: false, reason: 'not_admitted' }], invalid: [{ queued: 'yes' }] },
   },
   'feed.poll': {
-    req: { valid: [{ hostAccountId: IDS.acc, creatorId: '433999001' }], invalid: [{ hostAccountId: IDS.acc }, { hostAccountId: 'x', creatorId: '433999001' }] },
+    req: {
+      valid: [
+        { hostAccountId: IDS.acc, creatorId: '433999001' },
+        { hostAccountId: IDS.acc, creatorId: '433999001', passed: { subscribers: true, ledger: true } },
+        { hostAccountId: IDS.acc, creatorId: '433999001', passed: { subscribers: true, ledger: true, deep: { ledgerOldestAt: ISO, ledgerPages: 7 } } },
+        { hostAccountId: IDS.acc, creatorId: '433999001', passed: { subscribers: true, ledger: false, deep: { ledgerOldestAt: null, ledgerPages: 0 } } },
+      ],
+      invalid: [
+        { hostAccountId: IDS.acc },
+        { hostAccountId: 'x', creatorId: '433999001' },
+        { hostAccountId: IDS.acc, creatorId: '433999001', passed: { subscribers: true, ledger: true, deep: { ledgerOldestAt: ISO } } },
+        { hostAccountId: IDS.acc, creatorId: '433999001', passed: { subscribers: true, ledger: true, deep: { ledgerOldestAt: ISO, ledgerPages: -1 } } },
+      ],
+    },
     res: {
-      valid: [null, { pageLabel: 'lora-of', granted: true, holder: 'tab', nextAt: ISO, cursors: { subscribers: null, ledger: 'om1' }, maxPages: 5, serverNow: ISO }],
+      valid: [
+        null,
+        { pageLabel: 'model-one', granted: true, holder: 'tab', nextAt: ISO, cursors: { subscribers: null, ledger: 'om1' }, maxPages: 5, serverNow: ISO },
+        { pageLabel: 'model-one', granted: true, holder: 'tab', nextAt: ISO, cursors: { subscribers: 'n1', ledger: null }, maxPages: 12, deep: { ledgerStopBeforeAt: ISO, ledgerMaxPages: 12 }, serverNow: ISO },
+      ],
       invalid: [{ granted: 'yes' }],
     },
   },
@@ -1331,8 +1348,17 @@ export const BRIDGE_REQUEST_FIXTURES: { readonly [T in ToMainType]: BridgeReques
       invalid: [{ acc: IDS.acc, list: 'all' }, { acc: IDS.acc }, { acc: IDS.acc, list: 'ledger', cursor: 'a b' }],
     },
     data: {
-      valid: [{ ok: true, refs: ['88001', '88000'], hasMore: true, next: '88000' }, { ok: true, refs: [], hasMore: false, next: null }, { ok: false, failure: 'http', status: 429 }],
-      invalid: [{ ok: true, refs: ['88001'], hasMore: 'yes', next: null }, { ok: false, failure: 'boom', status: null }],
+      valid: [
+        { ok: true, refs: ['88001', '88000'], hasMore: true, next: '88000', oldestAt: ISO },
+        { ok: true, refs: [], hasMore: false, next: null, oldestAt: null },
+        { ok: false, failure: 'http', status: 429 },
+      ],
+      invalid: [
+        { ok: true, refs: ['88001'], hasMore: 'yes', next: null, oldestAt: null },
+        { ok: true, refs: ['88001'], hasMore: false, next: null },
+        { ok: true, refs: ['88001'], hasMore: false, next: null, oldestAt: 'yesterday' },
+        { ok: false, failure: 'boom', status: null },
+      ],
     },
   },
 };

@@ -32,8 +32,8 @@ export declare const ofapiProfileVisitorDaySchema: z.ZodObject<{
     date: z.ZodString;
     source: z.ZodEnum<{
         rest: "rest";
-        export: "export";
         missing: "missing";
+        export: "export";
     }>;
     totalVisitors: z.ZodNullable<z.ZodNumber>;
     guestVisitors: z.ZodNullable<z.ZodNumber>;
@@ -797,8 +797,8 @@ export declare const ofapiExportRouteSchemas: {
                     date: z.ZodString;
                     source: z.ZodEnum<{
                         rest: "rest";
-                        export: "export";
                         missing: "missing";
+                        export: "export";
                     }>;
                     totalVisitors: z.ZodNullable<z.ZodNumber>;
                     guestVisitors: z.ZodNullable<z.ZodNumber>;

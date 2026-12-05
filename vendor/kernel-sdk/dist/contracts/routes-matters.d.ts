@@ -8,8 +8,8 @@ export declare const matterRouteSchemas: {
         readonly description: string;
         readonly querystring: import("zod").ZodObject<{
             state: import("zod").ZodDefault<import("zod").ZodEnum<{
-                open: "open";
                 closed: "closed";
+                open: "open";
             }>>;
             kind: import("zod").ZodOptional<import("zod").ZodString>;
             pageLabel: import("zod").ZodOptional<import("zod").ZodString>;
@@ -51,14 +51,14 @@ export declare const matterRouteSchemas: {
                     kind: import("zod").ZodString;
                     source: import("zod").ZodEnum<{
                         agent: "agent";
-                        contentops: "contentops";
                         person: "person";
                         ledger: "ledger";
+                        contentops: "contentops";
                         server: "server";
                     }>;
                     state: import("zod").ZodEnum<{
-                        open: "open";
                         closed: "closed";
+                        open: "open";
                     }>;
                     closedHow: import("zod").ZodNullable<import("zod").ZodEnum<{
                         withdrawn: "withdrawn";
@@ -152,14 +152,15 @@ export declare const matterRouteSchemas: {
                         info: "info";
                         reports: "reports";
                         customs: "customs";
-                        content: "content";
-                        system: "system";
-                        publications: "publications";
                         asks: "asks";
                         people: "people";
                         newcomers: "newcomers";
+                        system: "system";
                         held: "held";
                         ledger: "ledger";
+                        content: "content";
+                        traffic: "traffic";
+                        publications: "publications";
                         questions: "questions";
                     }>;
                     title: import("zod").ZodString;
@@ -201,14 +202,15 @@ export declare const matterRouteSchemas: {
                     info: "info";
                     reports: "reports";
                     customs: "customs";
-                    content: "content";
-                    system: "system";
-                    publications: "publications";
                     asks: "asks";
                     people: "people";
                     newcomers: "newcomers";
+                    system: "system";
                     held: "held";
                     ledger: "ledger";
+                    content: "content";
+                    traffic: "traffic";
+                    publications: "publications";
                     questions: "questions";
                 }>>;
                 customOrders: import("zod").ZodNumber;
@@ -339,8 +341,8 @@ export declare const matterRouteSchemas: {
                     key: import("zod").ZodString;
                     kind: import("zod").ZodString;
                     state: import("zod").ZodEnum<{
-                        open: "open";
                         closed: "closed";
+                        open: "open";
                     }>;
                     closedHow: import("zod").ZodNullable<import("zod").ZodEnum<{
                         withdrawn: "withdrawn";
@@ -349,11 +351,11 @@ export declare const matterRouteSchemas: {
                     }>>;
                 }, import("zod/v4/core").$strip>;
                 transition: import("zod").ZodEnum<{
-                    updated: "updated";
                     closed: "closed";
                     unchanged: "unchanged";
                     opened: "opened";
                     reopened: "reopened";
+                    updated: "updated";
                 }>;
             }, import("zod/v4/core").$strip>;
         };
@@ -430,8 +432,8 @@ export declare const matterRouteSchemas: {
                     key: import("zod").ZodString;
                     kind: import("zod").ZodString;
                     state: import("zod").ZodEnum<{
-                        open: "open";
                         closed: "closed";
+                        open: "open";
                     }>;
                     closedHow: import("zod").ZodNullable<import("zod").ZodEnum<{
                         withdrawn: "withdrawn";
@@ -440,11 +442,11 @@ export declare const matterRouteSchemas: {
                     }>>;
                 }, import("zod/v4/core").$strip>;
                 transition: import("zod").ZodEnum<{
-                    updated: "updated";
                     closed: "closed";
                     unchanged: "unchanged";
                     opened: "opened";
                     reopened: "reopened";
+                    updated: "updated";
                 }>;
             }, import("zod/v4/core").$strip>;
         };
@@ -516,8 +518,8 @@ export declare const matterRouteSchemas: {
                     key: import("zod").ZodString;
                     kind: import("zod").ZodString;
                     state: import("zod").ZodEnum<{
-                        open: "open";
                         closed: "closed";
+                        open: "open";
                     }>;
                     closedHow: import("zod").ZodNullable<import("zod").ZodEnum<{
                         withdrawn: "withdrawn";

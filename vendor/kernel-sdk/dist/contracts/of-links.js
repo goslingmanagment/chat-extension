@@ -9,7 +9,11 @@ import { businessDate, isoTimestamp, mills } from "./primitives";
 //   - "fans" are claims on a trial link and subscribers on a tracking link;
 //     `fansMetric` says which one a figure holds.
 //   - Business days are Europe/Moscow from 00:00; every business date travels
-//     with the UTC instants it stands for.
+//     with the UTC instants it stands for. A link's figures of a day are cut
+//     at the day's closing read instead: the series is read at 00:45, 06:45,
+//     12:45 and 18:45 Moscow, and a boundary is cut just after the first
+//     snapshot read within four hours of it (the 00:45 window with its
+//     retries), else at the boundary itself.
 //   - Money is integer mills. Every money figure is the creator's NET after the
 //     OnlyFans fee (vendor revenue.total, refunds and chargebacks already out):
 //     `revenueBasis` names it on every block.
@@ -320,16 +324,24 @@ export const ofLinkDaySchema = z.object({
     businessDate,
     dayStartAt: isoTimestamp,
     dayEndAt: isoTimestamp,
-    /** The last snapshots before the day's start and end; the delta is their
+    /** The snapshots the day's vendor figures rest on: the last ones before the
+     * day's two cuts (its closing reads, see above); the delta is their
      * difference. Null start: nothing before the day — zero for a link created
-     * that day, else flag no_baseline; null end: nothing by the day's end, so
-     * no delta. */
+     * that day, else flag no_baseline. Null end, and every vendor figure null:
+     * the day has no figures — no snapshot was read between its cuts (a
+     * collection outage, or today before its first read), or the day's first
+     * read comes after unread days: that change belongs to a stretch of
+     * several days, not to the day. `hub` and `missedWindows` follow the day
+     * itself, 00:00 to 00:00. */
     startObservedAt: isoTimestamp.nullable(),
     endObservedAt: isoTimestamp.nullable(),
     clicks: z.number().int().nullable(),
     claims: z.number().int().nullable(),
     subscribers: z.number().int().nullable(),
     fans: z.number().int().nullable(),
+    /** New paying fans: the change of the link's spenders count between the same two snapshots; null under the same
+     * rules as the other figures, and when either snapshot does not know the count. */
+    spenders: z.number().int().nullable(),
     /** Negative = a vendor recalculation (flag vendor_recalculated), not a loss. */
     vendorNetMills: mills.nullable(),
     /** Windows of the schedule the pair (page, kind) was expected in that day
@@ -372,6 +384,24 @@ export const ofLinkTotalsSchema = z.object({
     vendorNetMills: mills,
     hubMoney: ofLinkHubMoneyTotalSchema,
 });
+/** One business day of a segment: the delta between the day's two cuts (its
+ * closing reads, see above), clipped by the segment's bounds. Every figure
+ * null: the day has no figures — no snapshot was read inside that stretch (a
+ * collection outage, or today before its first read), or the day's first read
+ * comes after unread days, so the change belongs to a stretch of several days,
+ * not to the day (never a zero); flag no_baseline: nothing was read before the
+ * part's start, so the value is all the link had accumulated, not the day's
+ * arrivals. A segment's own totals stay cut at its bounds, so its days need
+ * not add up to them. */
+export const ofLinkSegmentDaySchema = z.object({
+    businessDate,
+    clicks: z.number().int().nullable(),
+    fans: z.number().int().nullable(),
+    /** New paying fans (the change of the spenders count); null as `fans`, and when a snapshot does not know it. */
+    spenders: z.number().int().nullable(),
+    vendorNetMills: mills.nullable(),
+    flags: z.array(ofLinkDeltaFlagSchema),
+});
 /** One link over one stretch of time: the value at the end minus the value
  * at the start. A channel's segments are cut by the link's bindings only
  * (`contractorKey` null); a contractor's segments are cut by the bindings and
@@ -383,6 +413,10 @@ export const ofLinkSegmentSchema = z.object({
     linkKind: ofLinkKindSchema,
     linkRef: z.string(),
     name: z.string().nullable(),
+    /** When the link was made at OnlyFans; null: unknown. A link made inside the
+     * asked range has its first read day flagged no_baseline whenever that read
+     * came a day later: the value is then everything since its creation. */
+    linkCreatedAt: isoTimestamp.nullable(),
     channelKey: z.string().nullable(),
     contractorKey: z.string().nullable(),
     startAt: isoTimestamp,
@@ -396,17 +430,88 @@ export const ofLinkSegmentSchema = z.object({
     fans: z.number().int().nullable(),
     vendorNetMills: mills.nullable(),
     flags: z.array(ofLinkDeltaFlagSchema),
+    /** Asked with `days`: one row per business day of the range whose stretch
+     * between its cuts overlaps [startAt, endAt), oldest first. Null: not asked. */
+    days: z.array(ofLinkSegmentDaySchema).nullable(),
+});
+/** What the ledger's journal says was paid to a contractor, over all time, read by the contractor's names in the
+ * journal (Hub stores no payment). Never a zero in place of an unknown:
+ *   known    `paidMills` is the sum (may be 0): expenses add, refunds (income) subtract; pending rows and rows in a
+ *            currency other than USD, USDT, USDC are not summed;
+ *   unknown  `reason` no_ledger_names — the contractor has no name in the journal Hub could ask by (none written, or
+ *            only names another contractor has too: such a name belongs to neither); ledger_unavailable — the
+ *            ledger did not answer, refused, does not open the read yet, or answered a truncated list.
+ * `shared`: the contractor has terms on several sources (over all time); the payments are the CONTRACTOR's, the
+ * same figure on each of them — Hub does not guess which payment was for which source.
+ * `otherCurrency`: some payment is in another currency, listed and not summed. */
+export const ofLinkContractorPaidSchema = z.object({
+    status: z.enum(["known", "unknown"]),
+    reason: z.enum(["no_ledger_names", "ledger_unavailable"]).nullable(),
+    paidMills: mills.nullable(),
+    /** Paid rows (pending ones not counted). */
+    paymentCount: z.number().int().nonnegative().nullable(),
+    /** The newest paid row's date. */
+    lastPaymentDate: businessDate.nullable(),
+    shared: z.boolean(),
+    otherCurrency: z.boolean(),
+});
+/** A contractor term of a channel, with what the term brought on THIS channel
+ * over the range: the contractor-cut segments of the channel inside the term
+ * (the earlier contractors' and the unbound stretches' figures are not here). */
+export const ofLinkChannelContractorSchema = ofLinkContractorTermSchema.extend({
+    /** The term's note. */
+    note: z.string().nullable(),
+    totals: ofLinkTotalsSchema,
+    /** Union of those segments' flags. */
+    flags: z.array(ofLinkDeltaFlagSchema),
+    /** Asked with `paid`: what was paid to the contractor (see above). Null: not asked. */
+    paid: ofLinkContractorPaidSchema.nullable(),
+});
+/** One row of the ledger's journal for a contractor of the channel, newest first. `amountMills`: thousandths of the
+ * row's own currency, signed — a payment positive, a refund from the contractor negative; `summed`: part of
+ * `paidMills` (paid, and in dollars). */
+export const ofLinkPaymentSchema = z.object({
+    contractorKey: z.string(),
+    contractorTitle: z.string(),
+    /** The journal's row number. */
+    num: z.string(),
+    date: businessDate,
+    type: z.enum(["expense", "income"]),
+    status: z.enum(["paid", "pending"]),
+    currency: z.string(),
+    amountMills: mills,
+    summed: z.boolean(),
+    /** The journal's own note. */
+    note: z.string().nullable(),
+});
+/** One business day of a source's counter page (a source without links): its new subscribers. Null: no row that
+ * day, or the day is not finished in the counter — today always, and a past day whose row was last written before
+ * the day ended; `partial` then holds the value so far. */
+export const ofLinkCounterDaySchema = z.object({
+    businessDate,
+    newSubscribers: z.number().int().nullable(),
+    partial: z.number().int().nullable(),
 });
 export const ofLinkChannelSchema = z.object({
     /** null: the «без канала» row — links, or stretches of time, with no binding. */
     channelKey: z.string().nullable(),
     channelTitle: z.string().nullable(),
-    /** The channel's contractor terms that overlap the range. */
-    contractors: z.array(ofLinkContractorTermSchema),
+    /** The channel's note. */
+    note: z.string().nullable(),
+    /** The channel's contractor terms that overlap the range, each with its own figures. */
+    contractors: z.array(ofLinkChannelContractorSchema),
     totals: ofLinkTotalsSchema,
     /** Union of the segments' flags. */
     flags: z.array(ofLinkDeltaFlagSchema),
     segments: z.array(ofLinkSegmentSchema),
+    /** A source without links: the page whose counter of new subscribers measures it. Null: measured by its links. */
+    counterPage: z.object({ pageId: z.number().int().positive(), label: z.string() }).nullable(),
+    /** Asked with `days`, for a channel with a counter page: one row per business day of the range, oldest first.
+     * Null: not asked, or no counter page. */
+    counterDays: z.array(ofLinkCounterDaySchema).nullable(),
+    /** Asked with `payments` (and `channelKey`): the journal's rows of the channel's contractors (the terms in the
+     * range). Null: not asked, or the ledger did not answer (see `contractors[].paid`). */
+    payments: z.array(ofLinkPaymentSchema).nullable(),
 });
 export const ofLinkContractorSchema = z.object({
     /** null: segments whose channel had no contractor, or no channel. */

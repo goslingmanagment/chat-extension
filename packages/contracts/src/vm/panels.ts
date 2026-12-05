@@ -8,6 +8,7 @@ import { type SPENDER_RETENTION_STATUSES } from '../hub/spenders';
 import { type IsoTimestamp, type MoneyMills } from '../primitives';
 import { type QueueTab, type UiAction } from './actions';
 import { type HotkeyLabel, type HotkeyPlatform, type ReasonVM } from './catalog';
+import { type ChargebackRiskVM } from './chargeback-risk';
 import { type Msg } from './i18n';
 import { type TargetHandle, type ToastId } from './selectors';
 import { type ActionButtonVM, type DataStamp, type VmView } from './view';
@@ -282,6 +283,12 @@ export interface FanPanelVM {
    * (a site without such a panel: Fansly).
    */
   readonly besideHostPanel?: true;
+  /**
+   * hub 0454: the fan's person took money back before («Был чарджбэк» / «Был возврат»), from the hub's card of the
+   * open chat's fan; shown at the top of the panel whatever else is known or drawn (beside the site's panel too, with
+   * no money). Absent — nothing to warn of, not known yet, or a hub before it.
+   */
+  readonly chargebackRisk?: ChargebackRiskVM;
   readonly lists: readonly string[];
   /** «Данные на 09:18», «архив полный, 412 сообщений». */
   readonly footer: { readonly stamp: DataStamp; readonly archiveMessages: number | null };

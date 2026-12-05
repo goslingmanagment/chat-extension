@@ -300,11 +300,26 @@ export const onlineOf = (body: unknown, asked: ReadonlySet<string>, at: string):
 const noteBody = (note: FanNoteInput): Plain => ({ ...(note.title === '' ? {} : { title: note.title }), note: note.text, color: note.color });
 
 const POLL_REF = /^[A-Za-z0-9_-]{1,64}$/;
-/** A page of a poll's list as MAIN answers it (contracts FeedPollAnswer): its ids, newest first, and how to go on. */
-const pollPageOf = (body: unknown, list: 'subscribers' | 'ledger'): Plain => {
+/** A four-digit year: what the bridge's timestamp takes (a year past 9999 would refuse the whole answer). */
+const POLL_AT = /^\d{4}-\d{2}-\d{2}T/;
+/**
+ * hub 0454 (stage 2): the oldest `created_at` among a page's items, whatever their status (a refunded or undone ledger
+ * row counts as far as the page went), as ISO 8601 UTC; null — no item said one.
+ */
+const oldestOf = (items: readonly unknown[]): string | null => {
+  let oldest: string | null = null;
+  for (const item of items) {
+    const at = typeof item === 'object' && item !== null ? iso((item as Plain)['created_at']) : null;
+    if (at !== null && POLL_AT.test(at) && (oldest === null || Date.parse(at) < Date.parse(oldest))) oldest = at;
+  }
+  return oldest;
+};
+/** A page of a poll's list as MAIN answers it (contracts FeedPollAnswer): its ids, newest first, how to go on, and how old its oldest item is. */
+export const pollPageOf = (body: unknown, list: 'subscribers' | 'ledger'): Plain => {
   if (typeof body !== 'object' || body === null || !Array.isArray((body as Plain)['items'])) return fail('invalid');
   const page = body as Plain;
-  const refs = ((page['items'] as unknown[]) ?? [])
+  const items = (page['items'] as unknown[]) ?? [];
+  const refs = items
     .map((item) => (typeof item === 'object' && item !== null ? (item as Plain)['id'] : null))
     .map((id) => (typeof id === 'number' && Number.isSafeInteger(id) ? String(id) : id))
     .filter((id): id is string => typeof id === 'string' && POLL_REF.test(id))
@@ -313,7 +328,7 @@ const pollPageOf = (body: unknown, list: 'subscribers' | 'ledger'): Plain => {
   const named = page['next_cursor'];
   const next = list === 'ledger' ? (typeof named === 'string' && POLL_REF.test(named) ? named : null) : (refs.at(-1) ?? null);
   const hasMore = list === 'ledger' ? next !== null : page['has_more'] === true && next !== null;
-  return { ok: true, refs, hasMore, next: hasMore ? next : null };
+  return { ok: true, refs, hasMore, next: hasMore ? next : null, oldestAt: oldestOf(items) };
 };
 
 type Timer = (callback: () => void, ms: number) => unknown;

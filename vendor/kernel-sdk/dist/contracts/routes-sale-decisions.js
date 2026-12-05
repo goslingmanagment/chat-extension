@@ -9,7 +9,7 @@
  * memory file has them (`format=md`), the shape `ledger decision list --md` and `ledger question list --md` gave.
  */
 import { z } from "zod";
-import { errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
+import { businessDate, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
 /** The ledger's words of a decision's kind: whole to one, shares, a pot, money outside the platform, nobody's. */
 export const SALE_DECISION_KINDS = ["owner", "split", "pot", "off_platform", "exclude"];
 const saleWords = {
@@ -46,9 +46,9 @@ export const agentSaleDecisionBodySchema = z.object({
     note: z.string().trim().min(1).max(4000).optional(),
     /**
      * The decision it replaces: the active one of the very sale (it must be named); for a decision that names no sale,
-     * an active one of the same page and fan. The owner's own decision only when `telegramUserId` is the owner's (else 409
-     * `owner_decision`), never another sale's (409 `other_sale`); one of a page outside the key's answers as one that does
-     * not exist (409 `not_active`).
+     * an active one of the same page and fan. The owner's word (made in Workboard, or recorded from the owner's message)
+     * only when `telegramUserId` is the owner's (else 409 `owner_decision`), never another sale's (409 `other_sale`); one
+     * of a page outside the key's answers as one that does not exist (409 `not_active`).
      */
     supersedes: intId.optional(),
     /**
@@ -56,6 +56,11 @@ export const agentSaleDecisionBodySchema = z.object({
      * and fan). Another's is 409 `other_sale`; one of a page outside the key's answers as none (409 `question_closed`).
      */
     answers: intId.optional(),
+    /**
+     * A chatters' move only (`hub sale move`): the sender gives their own share (line 1, the record names the sender as
+     * Hub knows them). The owner's message is never a move: 409 `owner_sender` (his word is `hub sale decide`).
+     */
+    move: z.boolean().optional(),
     ...saidWords,
 });
 export const agentSaleDecisionCancelBodySchema = z.object({ decisionId: intId, note: z.string().trim().min(1).max(4000), ...saidWords });
@@ -95,9 +100,9 @@ export const agentSaleDecisionSchema = z.object({
     source: z.enum(["dispute", "ledger", "agent"]),
     /**
      * open — still to be taken into a report; held — the reports handed in Hub hold the sale for everyone it gives a
-     * share to (their versions follow the decision); applied — taken into a post; cancelled; superseded.
+     * share to (their versions follow the decision); applied — taken into a post; declined — every recipient declined.
      */
-    status: z.enum(["open", "held", "applied", "cancelled", "superseded"]),
+    status: z.enum(["open", "held", "applied", "declined", "cancelled", "superseded"]),
     /** Where it went, in words: «учтено в отчёте anna за 2026-11-11». */
     statusWords: z.string(),
     supersededBy: intId.nullable(),
@@ -132,6 +137,16 @@ export const agentSaleQuestionCloseBodySchema = z.object({ questionId: intId, no
 export const agentSaleQuestionsQuerySchema = z.object({
     open: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
     format: z.enum(["json", "md"]).default("json"),
+    /**
+     * Filter to questions and shift-report disputes relevant to one person (by registry code, person id, login id, or
+     * username), via the same canonical selector (`payoutSaleBlockers`) Workboard's payout panel reads: all logins and
+     * working pages of the person, filtered by key grant and relevance before any row limit.
+     */
+    person: z.string().trim().min(1).max(63).optional(),
+    /** Optional Moscow day lower bound (YYYY-MM-DD), inclusive. */
+    from: businessDate.optional(),
+    /** Optional Moscow day upper bound (YYYY-MM-DD), inclusive. */
+    to: businessDate.optional(),
 });
 export const agentSaleQuestionSchema = z.object({
     id: intId,
@@ -150,10 +165,22 @@ export const agentSaleQuestionSchema = z.object({
     answer: z.string().nullable(),
     /** carried over from the ledger (its question number) or asked here. */
     ledgerQuestionId: intId.nullable(),
+    /** Source row kind in `sale_claims`: `question`/`imported` (sale question) or `claim`/`double` (shift-report dispute). */
+    kind: z.enum(["claim", "double", "imported", "question"]).optional(),
+    /** How this row matched `person` when filtered (`party` | `named` | `page` | `unlinked`); absent when unfiltered. */
+    match: z.enum(["party", "named", "page", "unlinked"]).optional(),
 });
 export const agentSaleQuestionsResponseSchema = z.object({
     questions: z.array(agentSaleQuestionSchema),
     markdown: z.string().nullable(),
+    /**
+     * Present when filtered by `person`: `complete` when every working page of the person is in the key's grant and no
+     * unlinked or truncated rows were omitted; `partial` with `reasons` otherwise.
+     */
+    coverage: z.object({
+        state: z.enum(["complete", "partial"]),
+        reasons: z.array(z.enum(["pages_outside_key", "unlinked_questions_omitted", "truncated"])),
+    }).optional(),
     serverNow: isoTimestamp,
 });
 export const agentSaleQuestionWriteResponseSchema = z.object({ question: agentSaleQuestionSchema, savedAt: isoTimestamp });
@@ -188,6 +215,25 @@ export const agentSaleDecisionFeedDecisionSchema = z.object({
     note: z.string().nullable(),
     /** Taken into a person's post of a date; null — not. */
     applied: z.object({ person: z.string().nullable(), reportDate: z.string() }).nullable(),
+    /**
+     * Per-recipient applied deliveries for split decisions (`sale_decision_deliveries` rows in state `applied`): the report
+     * date, and the shift whose report counts the share (null — applied by hand, or before the shift was kept).
+     */
+    appliedDeliveries: z.array(z.object({
+        person: z.string().nullable(), userId: intId, reportDate: z.string(), shiftId: intId.nullable().default(null),
+    })).default([]),
+    /**
+     * Per-recipient shares that wait to land (state `pending`): since the decision (`since`), the report date of the open
+     * shift the share is bound to now (null — none yet), and how it will land: `next_shift` — in the person's current or
+     * next shift of the sale's model; `owner` — the person left the team or it waited over a week, the owner lands it;
+     * `post` — the person does not hand shifts in by the board (an old-way post).
+     */
+    pendingDeliveries: z.array(z.object({
+        person: z.string().nullable(), userId: intId, since: isoTimestamp, reportDate: z.string().nullable(),
+        landsWith: z.enum(["next_shift", "owner", "post"]),
+    })).default([]),
+    /** The people (codes) of an open dispute or appeal of the sale waiting for the decider, both sides (a 0% one too); empty — none. */
+    appealedPersons: z.array(z.string()).default([]),
     /** The ledger's own number of a decision carried over from it; null — made in Hub. */
     ledgerDecisionId: intId.nullable(),
 });
@@ -228,8 +274,9 @@ export const saleDecisionRouteSchemas = {
             + "new version, the open claims and questions of the sale are decided, the home is computed again. A sale with an active "
             + "decision needs `supersedes` (409 `decision_exists`). A sale not named yet waits for the owner to tie it. What it "
             + "replaces and answers is checked in the transaction that writes: of the key's pages, about the same sale (409 "
-            + "`other_sale`). A decision the owner made himself in Workboard is replaced only when the message's sender "
-            + "(`telegramUserId`) is the owner's Telegram account in the people registry (else 409 `owner_decision`).",
+            + "`other_sale`). The owner's word — a decision he made himself in Workboard, or one recorded from his message — is "
+            + "replaced only when the message's sender (`telegramUserId`) is the owner's Telegram account in the people registry "
+            + "(else 409 `owner_decision`). The sender is kept with the decision.",
         body: agentSaleDecisionBodySchema,
         response: { 200: agentSaleDecisionWriteResponseSchema, ...agentErrors },
     },
@@ -238,9 +285,9 @@ export const saleDecisionRouteSchemas = {
         summary: "Cancel a decision recorded «со слов» or carried over, with why (needs write:shift_reports)",
         description: "Database only. The sale's home is computed again without it, and every report handed in that the decision "
             + "settled gets a new version with what rules now (`versions`): an agreement of the two sides, else the rule with the "
-            + "person's own word. The claims and questions it decided wait again. A decision the owner made himself in Workboard "
-            + "is cancelled only when the message's sender (`telegramUserId`) is the owner's Telegram account in the people "
-            + "registry (else 409 `owner_decision`).",
+            + "person's own word. The claims and questions it decided wait again. The owner's word — a decision he made himself in "
+            + "Workboard, or one recorded from his message — is cancelled only when the message's sender (`telegramUserId`) is "
+            + "the owner's Telegram account in the people registry (else 409 `owner_decision`).",
         body: agentSaleDecisionCancelBodySchema,
         response: { 200: agentSaleDecisionWriteResponseSchema, ...agentErrors },
     },
@@ -280,21 +327,26 @@ export const saleDecisionRouteSchemas = {
     agentSaleQuestionAnswer: {
         auth: { kind: "agentKey" }, tags: ["agent"],
         summary: "Close a question with an answer in words, when there is no decision to record (needs write:shift_reports)",
-        description: "Database only. An answer that decides the sale is a decision: `agentSaleDecisionAdd` with `answers`.",
+        description: "Database only. An answer that decides the sale is a decision: `agentSaleDecisionAdd` with `answers`. "
+            + "A question is closed once: answered or closed already is 409 `question_closed`.",
         body: agentSaleQuestionAnswerBodySchema,
         response: { 200: agentSaleQuestionWriteResponseSchema, ...agentErrors },
     },
     agentSaleQuestionClose: {
         auth: { kind: "agentKey" }, tags: ["agent"],
         summary: "Close a question without an answer, with why (needs write:shift_reports)",
-        description: "Database only.",
+        description: "Database only. A question is closed once: answered or closed already is 409 `question_closed`.",
         body: agentSaleQuestionCloseBodySchema,
         response: { 200: agentSaleQuestionWriteResponseSchema, ...agentErrors },
     },
     agentSaleQuestions: {
         auth: { kind: "agentKey" }, tags: ["agent"],
-        summary: "The questions about sales on the key's pages, as a list or as the memory file has them (needs write:shift_reports or read:team)",
-        description: "Database only. The ones carried over from the ledger and the ones asked here.",
+        summary: "The questions (and, with `person`, shift-report disputes) about sales on the key's pages, as JSON or markdown (needs write:shift_reports or read:team)",
+        description: "Database only. Without `person`: the sale questions carried over from the ledger and asked here on the key's pages. "
+            + "With `person` (registry code, person id, login id, or username): delegates to Hub's canonical selector `payoutSaleBlockers` "
+            + "(the same selector Workboard's payout panel uses) across all logins and working pages, with access and person filtering "
+            + "applied before any row limit, and returns `coverage` when the key's grant does not cover every working page or unlinked "
+            + "null-page questions were omitted.",
         querystring: agentSaleQuestionsQuerySchema,
         response: { 200: agentSaleQuestionsResponseSchema, ...agentErrors },
     },

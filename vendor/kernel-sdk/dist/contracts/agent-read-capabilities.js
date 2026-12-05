@@ -38,6 +38,8 @@ export const AGENT_CAPABILITIES = [
      * Approving vault albums and nothing else, on the word of the person who asked
      * (owner 2026-11-04). Fans do not see an album, so a content manager's own agent
      * holds this instead of approve:publications, which also reaches paid posts.
+     * With write:publication_drafts (as approve:publications) it also renames a
+     * Fansly vault album of the key's pages (0451): no approval of its own.
      */
     "approve:vault_albums",
     /**
@@ -57,11 +59,11 @@ export const AGENT_CAPABILITIES = [
     /**
      * The team's work and the facts of every sale on the key's pages: who held
      * the page, the bought PPV's sender, post tips and Campaign, the last
-     * writer, the chatters' marks and the owner's split (`agentTeamSales`).
-     * The agency ledger's right (ledger release 2, owner 2026-11-09): whose a
-     * sale is and what anyone is paid is the ledger's. Needs read:money too.
+     * writer, and the owner's split (`agentTeamSales`). Needs read:money too.
      * Alone it reads the people registry's feed (`agentPeople`): who is who,
      * their logins, working pages, schedule and Telegram — no money.
+     * Whose a sale is is computed in Hub (`sale_homes`, `agentSaleHomesFeed`);
+     * what anyone is paid stays the ledger's.
      */
     "read:team",
     /**
@@ -170,6 +172,16 @@ export const AGENT_CAPABILITIES = [
      */
     "review:shift_reports",
 ];
+/**
+ * The owner's agent door (payouts plan 2026-11-24, §1.8; 0442): a key that acts AS the owner, on the owner's word with
+ * a reason on every call, through its own routes (`/api/v1/owner-agent/*`) alone. NOT a capability of the agent plane:
+ * a key holding it is no agent principal (every `agentKey` route refuses it), holds nothing else, names the owner's
+ * login it acts as (`agent_keys.acts_as_user_id`), and is issued and rotated only by the server's CLI
+ * (`owner-agent-keys:issue`). The dashboard lists it and may revoke it; it never issues, changes or replaces one.
+ */
+export const OWNER_AGENT_CAPABILITY = "act:owner";
+/** Every value `agent_keys.capabilities` may hold: the agent plane's matrix and the owner's agent door. */
+export const AGENT_KEY_CAPABILITIES = [...AGENT_CAPABILITIES, OWNER_AGENT_CAPABILITY];
 const AGENT_CAPABILITY_SET = new Set(AGENT_CAPABILITIES);
 /**
  * Boundary check for an UNVALIDATED capability name (it arrives from an issuance

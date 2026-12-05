@@ -18,7 +18,7 @@ export interface FanMarksTarget {
 
 export type FanMarksAnswer = { readonly ok: true; readonly marks: FanslyFanMarks } | { readonly ok: false };
 
-export const FAN_MARKS_NONE: FanMarksView = { lists: null, posts: [], otherPages: [], gone: null };
+export const FAN_MARKS_NONE: FanMarksView = { lists: null, posts: [], otherPages: [], gone: null, chargebackRisk: null };
 /** Answers the tab keeps for chats opened again; the oldest goes first. */
 const KEPT = 50;
 
@@ -58,7 +58,11 @@ export function fanMarksView(marks: FanslyFanMarks, username: string | null): Fa
   const otherPages = otherPagesOf(marks.otherPages).otherPages ?? [];
   // The background merged the hub's word on his account with its own fresher read (domain/fans/account-state.ts).
   const gone = marks.gone ?? null;
-  return first === undefined && posts.length === 0 && otherPages.length === 0 && gone === null ? FAN_MARKS_NONE : { lists: first === undefined ? null : { label: first.label, groups: shown }, posts, otherPages, gone };
+  // hub 0454: the background bounded the hub's word already; it shows even when the fan is in no list.
+  const chargebackRisk = marks.chargebackRisk ?? null;
+  return first === undefined && posts.length === 0 && otherPages.length === 0 && gone === null && chargebackRisk === null
+    ? FAN_MARKS_NONE
+    : { lists: first === undefined ? null : { label: first.label, groups: shown }, posts, otherPages, gone, chargebackRisk };
 }
 
 export function createFanMarks(deps: {

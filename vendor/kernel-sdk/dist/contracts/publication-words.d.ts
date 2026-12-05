@@ -111,4 +111,10 @@ export interface AlbumRunWords {
         state: string;
     }>;
 }
-export declare function albumRunWords(run: AlbumRunLike): AlbumRunWords;
+/**
+ * `account`: the OnlyFans API account's day ceiling, what is left of it and the balance — agency money, the owner's
+ * alone (a content manager reads the album's own run and cost, and why the uploads stopped, in words).
+ */
+export declare function albumRunWords(run: AlbumRunLike, options?: {
+    account: boolean;
+}): AlbumRunWords;

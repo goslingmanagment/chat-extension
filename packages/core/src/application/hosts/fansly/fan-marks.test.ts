@@ -35,6 +35,7 @@ describe('[host:fansly] the fan marks of an answer', () => {
       ],
       otherPages: [],
       gone: null,
+      chargebackRisk: null,
     });
   });
 
@@ -42,8 +43,17 @@ describe('[host:fansly] the fan marks of an answer', () => {
     const paid = { pageLabel: 'mia-vip', grossMills: 1_653_000, lastFanMessageAt: null, relation: 'subscriber' as const };
     const talks = { pageLabel: 'ella-moon', grossMills: 0, lastFanMessageAt: '2026-10-20T10:00:00.000Z', relation: null };
     const otherPages = [paid, talks, { pageLabel: ' ', grossMills: 5_000, lastFanMessageAt: null, relation: null }];
-    expect(fanMarksView({ lists: [], blocklist: [], otherPages }, null)).toEqual({ lists: null, posts: [], otherPages: [paid, talks], gone: null });
+    expect(fanMarksView({ lists: [], blocklist: [], otherPages }, null)).toEqual({ lists: null, posts: [], otherPages: [paid, talks], gone: null, chargebackRisk: null });
     expect(fanMarksView({ lists: [], blocklist: [], otherPages: [{ ...talks, pageLabel: ' ' }] }, null)).toBe(FAN_MARKS_NONE);
+  });
+
+  it('hub 0454: a chargeback or a refund alone is a mark (no list, no post, no other page); none is none', () => {
+    const chargebackRisk = { kind: 'refund' as const, count: 1, onThisPageCount: 1, onOtherPages: false, lastAt: T };
+    expect(fanMarksView({ lists: [], blocklist: [], chargebackRisk }, null)).toEqual({ lists: null, posts: [], otherPages: [], gone: null, chargebackRisk });
+    // With other marks, beside them.
+    const both = fanMarksView({ lists: [{ here: true, name: 'Model Two', label: '💩 Бомж', since: null }], blocklist: [], chargebackRisk: { ...chargebackRisk, kind: 'chargeback', count: 2 } }, null);
+    expect([both.lists?.label, both.chargebackRisk?.kind, both.chargebackRisk?.count]).toEqual(['💩 Бомж', 'chargeback', 2]);
+    expect(fanMarksView({ lists: [], blocklist: [] }, null).chargebackRisk).toBeNull();
   });
 
   it('a list named with the team note after a dash is the short name, one group with the same list elsewhere', () => {

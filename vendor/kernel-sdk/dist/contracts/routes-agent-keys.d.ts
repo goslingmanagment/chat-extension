@@ -26,7 +26,11 @@
  *    written twice is a ceiling that drifts.
  */
 import { z } from "zod";
-/** Derived, never hand-listed: the enum IS the closed matrix (spec §8). */
+/**
+ * Derived, never hand-listed: the enum IS the closed matrix (spec §8) — the agent plane's and `act:owner`, the owner's
+ * agent door, so a listing names such a key as it is. Issuing, changing or replacing an `act:owner` key here is a 409
+ * from the service (services/agent-keys.ts): it is the server CLI's alone.
+ */
 export declare const agentKeyCapabilityEnum: z.ZodEnum<{
     "read:messages": "read:messages";
     "read:money": "read:money";
@@ -54,6 +58,7 @@ export declare const agentKeyCapabilityEnum: z.ZodEnum<{
     "write:customs": "write:customs";
     "write:shift_reports": "write:shift_reports";
     "review:shift_reports": "review:shift_reports";
+    "act:owner": "act:owner";
 }>;
 /** The sliding default; the hard ceiling lives with the repository. */
 export declare const AGENT_KEY_DEFAULT_LIFETIME_DAYS = 90;
@@ -71,10 +76,10 @@ export declare const agentKeyAgentSchema: z.ZodObject<{
     code: z.ZodString;
     displayName: z.ZodString;
     state: z.ZodEnum<{
-        left: "left";
         invited: "invited";
         set_up: "set_up";
         working: "working";
+        left: "left";
     }>;
 }, z.core.$strict>;
 /** The key's newest call, as the plane's audit recorded it. */
@@ -118,6 +123,7 @@ export declare const agentKeyItemSchema: z.ZodObject<{
         "write:customs": "write:customs";
         "write:shift_reports": "write:shift_reports";
         "review:shift_reports": "review:shift_reports";
+        "act:owner": "act:owner";
     }>>;
     pageLabels: z.ZodArray<z.ZodString>;
     expiresAt: z.ZodString;
@@ -130,10 +136,10 @@ export declare const agentKeyItemSchema: z.ZodObject<{
         code: z.ZodString;
         displayName: z.ZodString;
         state: z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>;
     }, z.core.$strict>>;
     lastCall: z.ZodNullable<z.ZodObject<{
@@ -171,6 +177,7 @@ export declare const agentKeyCreateBodySchema: z.ZodObject<{
         "write:customs": "write:customs";
         "write:shift_reports": "write:shift_reports";
         "review:shift_reports": "review:shift_reports";
+        "act:owner": "act:owner";
     }>>;
     pageLabels: z.ZodArray<z.ZodString>;
     expiresInDays: z.ZodDefault<z.ZodNumber>;
@@ -208,6 +215,7 @@ export declare const agentKeyCreateResponseSchema: z.ZodObject<{
             "write:customs": "write:customs";
             "write:shift_reports": "write:shift_reports";
             "review:shift_reports": "review:shift_reports";
+            "act:owner": "act:owner";
         }>>;
         pageLabels: z.ZodArray<z.ZodString>;
         expiresAt: z.ZodString;
@@ -220,10 +228,10 @@ export declare const agentKeyCreateResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -280,6 +288,7 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             "write:customs": "write:customs";
             "write:shift_reports": "write:shift_reports";
             "review:shift_reports": "review:shift_reports";
+            "act:owner": "act:owner";
         }>>;
         pageLabels: z.ZodArray<z.ZodString>;
         expiresAt: z.ZodString;
@@ -292,10 +301,10 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -334,6 +343,7 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             "write:customs": "write:customs";
             "write:shift_reports": "write:shift_reports";
             "review:shift_reports": "review:shift_reports";
+            "act:owner": "act:owner";
         }>>;
         pageLabels: z.ZodArray<z.ZodString>;
         expiresAt: z.ZodString;
@@ -346,10 +356,10 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -394,6 +404,7 @@ export declare const agentKeyUpdateBodySchema: z.ZodObject<{
         "write:customs": "write:customs";
         "write:shift_reports": "write:shift_reports";
         "review:shift_reports": "review:shift_reports";
+        "act:owner": "act:owner";
     }>>;
 }, z.core.$strict>;
 export declare const agentKeyRevokeResponseSchema: z.ZodObject<{
@@ -529,6 +540,7 @@ export declare const agentKeyAdminRouteSchemas: {
                 "write:customs": "write:customs";
                 "write:shift_reports": "write:shift_reports";
                 "review:shift_reports": "review:shift_reports";
+                "act:owner": "act:owner";
             }>>;
             pageLabels: z.ZodArray<z.ZodString>;
             expiresInDays: z.ZodDefault<z.ZodNumber>;
@@ -567,6 +579,7 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:customs": "write:customs";
                         "write:shift_reports": "write:shift_reports";
                         "review:shift_reports": "review:shift_reports";
+                        "act:owner": "act:owner";
                     }>>;
                     pageLabels: z.ZodArray<z.ZodString>;
                     expiresAt: z.ZodString;
@@ -579,10 +592,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
-                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
+                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{
@@ -666,6 +679,7 @@ export declare const agentKeyAdminRouteSchemas: {
                     "write:customs": "write:customs";
                     "write:shift_reports": "write:shift_reports";
                     "review:shift_reports": "review:shift_reports";
+                    "act:owner": "act:owner";
                 }>>;
                 pageLabels: z.ZodArray<z.ZodString>;
                 expiresAt: z.ZodString;
@@ -678,10 +692,10 @@ export declare const agentKeyAdminRouteSchemas: {
                     code: z.ZodString;
                     displayName: z.ZodString;
                     state: z.ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                 }, z.core.$strict>>;
                 lastCall: z.ZodNullable<z.ZodObject<{
@@ -742,6 +756,7 @@ export declare const agentKeyAdminRouteSchemas: {
                 "write:customs": "write:customs";
                 "write:shift_reports": "write:shift_reports";
                 "review:shift_reports": "review:shift_reports";
+                "act:owner": "act:owner";
             }>>;
         }, z.core.$strict>;
         readonly response: {
@@ -776,6 +791,7 @@ export declare const agentKeyAdminRouteSchemas: {
                     "write:customs": "write:customs";
                     "write:shift_reports": "write:shift_reports";
                     "review:shift_reports": "review:shift_reports";
+                    "act:owner": "act:owner";
                 }>>;
                 pageLabels: z.ZodArray<z.ZodString>;
                 expiresAt: z.ZodString;
@@ -788,10 +804,10 @@ export declare const agentKeyAdminRouteSchemas: {
                     code: z.ZodString;
                     displayName: z.ZodString;
                     state: z.ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                 }, z.core.$strict>>;
                 lastCall: z.ZodNullable<z.ZodObject<{
@@ -884,6 +900,7 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:customs": "write:customs";
                         "write:shift_reports": "write:shift_reports";
                         "review:shift_reports": "review:shift_reports";
+                        "act:owner": "act:owner";
                     }>>;
                     pageLabels: z.ZodArray<z.ZodString>;
                     expiresAt: z.ZodString;
@@ -896,10 +913,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
-                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
+                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{
@@ -938,6 +955,7 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:customs": "write:customs";
                         "write:shift_reports": "write:shift_reports";
                         "review:shift_reports": "review:shift_reports";
+                        "act:owner": "act:owner";
                     }>>;
                     pageLabels: z.ZodArray<z.ZodString>;
                     expiresAt: z.ZodString;
@@ -950,10 +968,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
-                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
+                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{

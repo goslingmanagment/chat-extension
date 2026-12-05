@@ -4,13 +4,18 @@
 // at its own pace: the first page of each list every ten minutes, and back page by page to the newest item the hub
 // already holds, never further than the hub says (`maxPages`).
 //
+// hub 0454 (stage 2): a grant may be the ledger's deep pass (`deep`): the ledger is read from its newest row back to the
+// first page that reaches a sale older than `ledgerStopBeforeAt` (or its end, or `ledgerMaxPages`), at the same pace, the
+// subscribers no further than an ordinary poll; the report says the oldest sale time read and the ledger pages read, so
+// the hub knows how deep a chargeback on an old sale is covered.
+//
 // ONE poller an OnlyMonster account for the whole team: the hub lends the page's poll to one tab at a time — the
 // agency's always-on ChatSpace tab while it is there, else a chatter's — and this tab reads only while it holds it.
 // Nothing is retried: a page ChatSpace refused or did not answer ends the poll, and this tab asks again only 10, then
 // 20, 40 and at most 60 minutes later. Reads only: no chat is opened, nothing is marked read or written. What a read
 // brings reaches the hub through the OnlyFans feed (MAIN feed.ts), which dedups it with every other sighting.
 
-import { ONLYFANS_POLL_EVERY_MS, ONLYFANS_POLL_LISTS, type OnlyfansPollPass, type OnlyfansPollResult } from '@cg/contracts/hub';
+import { ONLYFANS_POLL_DEEP_PAGES_MAX, ONLYFANS_POLL_EVERY_MS, ONLYFANS_POLL_LISTS, ONLYFANS_POLL_MAX_PAGES, type OnlyfansPollPass, type OnlyfansPollResult } from '@cg/contracts/hub';
 import type { FeedPollPort } from '@cg/contracts/host';
 import type { HostAccount } from '@cg/contracts/ids';
 
@@ -57,27 +62,51 @@ interface AccountPoll {
  * The poll of one account, once lent: each list back to the hub's cursor. Each list `true` when read back to it, or
  * to its end, or as far as the hub's pages go; a page ChatSpace refused ends the poll (that list and those after it
  * `false`). Null — the page does not have the account: nothing was read, nothing to report.
+ *
+ * A deep grant (hub 0454, `lent.deep`): the ledger goes on past `maxPages` up to `deep.ledgerMaxPages`, and stops once a
+ * page reaches a sale older than `deep.ledgerStopBeforeAt`; the subscribers stay within ONLYFANS_POLL_MAX_PAGES. The
+ * report then carries `deep`: the oldest sale time any ledger page held, whatever its status, and the pages read.
+ * Without `deep` the poll is as it always was, and the report has no `deep` (the hub's `passed` is strict).
  */
 export async function pollAccount(deps: Pick<ChatSpaceFeedPollDeps, 'setTimer'> & { readonly port: FeedPollPort }, hostAccountId: string, lent: OnlyfansPollResult): Promise<OnlyfansPollPass | null> {
   const wait = (ms: number): Promise<void> => new Promise((resolve) => void deps.setTimer(ms, resolve));
-  const passed: OnlyfansPollPass = { subscribers: false, ledger: false };
+  const deep = deepOf(lent);
+  const passed: { subscribers: boolean; ledger: boolean } = { subscribers: false, ledger: false };
+  const depth = { oldestAt: null as string | null, pages: 0 };
+  const report = (): OnlyfansPollPass => (deep === null ? { ...passed } : { ...passed, deep: { ledgerOldestAt: depth.oldestAt, ledgerPages: depth.pages } });
   let first = true;
   for (const list of ONLYFANS_POLL_LISTS) {
     const known = lent.cursors[list];
+    const pages = deep === null ? Math.max(1, lent.maxPages) : list === 'ledger' ? deep.maxPages : Math.max(1, Math.min(lent.maxPages, ONLYFANS_POLL_MAX_PAGES));
     let cursor: string | null = null;
-    for (let page = 0; page < Math.max(1, lent.maxPages); page += 1) {
+    for (let page = 0; page < pages; page += 1) {
       if (!first) await wait(FEED_POLL_PAGE_GAP_MS);
       first = false;
       const read = await deps.port.read(hostAccountId, list, cursor);
-      if (!read.ok) return read.reason === 'account' ? null : passed;
+      if (!read.ok) return read.reason === 'account' ? null : report();
+      if (list === 'ledger') {
+        depth.pages += 1;
+        if (read.oldestAt !== null && (depth.oldestAt === null || Date.parse(read.oldestAt) < Date.parse(depth.oldestAt))) depth.oldestAt = read.oldestAt;
+      }
       // Back to what the hub holds: no further.
       if (known !== null && read.refs.includes(known)) break;
+      // The deep pass reached a sale older than the hub asks for.
+      if (deep !== null && list === 'ledger' && read.oldestAt !== null && Date.parse(read.oldestAt) < deep.stopBefore) break;
       if (!read.hasMore || read.next === null) break;
       cursor = read.next;
     }
     passed[list] = true;
   }
-  return passed;
+  return report();
+}
+
+/** A grant's deep pass, as this tab reads it; null — an ordinary poll, or a `deep` it cannot read (then it is one). Pure. */
+function deepOf(lent: OnlyfansPollResult): { readonly stopBefore: number; readonly maxPages: number } | null {
+  if (lent.deep === undefined) return null;
+  const stopBefore = Date.parse(lent.deep.ledgerStopBeforeAt);
+  const maxPages = Math.floor(lent.deep.ledgerMaxPages);
+  if (!Number.isFinite(stopBefore) || !Number.isFinite(maxPages) || maxPages < 1) return null;
+  return { stopBefore, maxPages: Math.min(maxPages, ONLYFANS_POLL_DEEP_PAGES_MAX) };
 }
 
 export function startChatSpaceFeedPoll(deps: ChatSpaceFeedPollDeps): () => void {

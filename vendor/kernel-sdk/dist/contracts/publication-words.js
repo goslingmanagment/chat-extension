@@ -84,7 +84,21 @@ const EVENT_REASONS = {
     fansly_unsuccessful: "Fansly ответил отказом",
     upload_not_started: "файлы поста ещё загружаются",
     uploading: "файлы поста ещё загружаются",
+    // The checks' own codes (publications-fansly-checks.ts, publications-onlyfans-checks.ts: their reason lists).
+    not_out_yet: "пост на площадке есть, но его время ещё не пришло",
+    id_reads_another_post: "по номеру площадка показывает другой пост",
+    still_in_schedule_by_content: "пост с тем же содержимым всё ещё в расписании площадки",
+    list_shows_the_id: "номер поста есть в списке площадки, а сам пост не прочитался",
+    found_in_schedule_by_id: "Hub нашёл пост по номеру в расписании площадки",
+    collected_post_by_id: "Hub нашёл пост по номеру среди собранных",
+    no_platform_ref: "у публикации нет номера на площадке",
+    posts_incomplete: "посты страницы прочитаны неполно",
+    still_processing: "площадка ещё обрабатывает пост",
+    still_processing_at_last_check: "при последней проверке площадка всё ещё обрабатывала пост",
+    readiness_unknown: "площадка не сказала, готов ли пост",
 };
+/** A match that is not one post, written after the place the check looked in (`timeline_could_be_unproven`). */
+const PLACED_AMBIGUITY = /^(?:timeline|schedule|posts|stories)_(several_match|claimed_by_another|could_be_unproven)$/;
 /** Reasons Hub writes with a detail after a colon: the head says what happened. Most specific first. */
 const EVENT_REASON_PREFIXES = [
     ["absent_unproven:", "поста не видно, но доказать, что он не вышел, Hub пока не может"],
@@ -112,6 +126,12 @@ export function statusReasonWords(reason) {
     const exact = EVENT_REASONS[reason];
     if (exact !== undefined)
         return exact;
+    const placed = PLACED_AMBIGUITY.exec(reason);
+    if (placed)
+        return EVENT_REASONS[placed[1]];
+    if (reason.startsWith("schedule_incomplete:")) {
+        return `расписание площадки прочитано неполно (${queueIncompleteWords(reason.slice("schedule_incomplete:".length).split(","))})`;
+    }
     // A vault album's reason (either platform): its parts in words, never «Другая причина».
     const album = albumReasonLine(reason);
     if (album !== null)
@@ -291,12 +311,18 @@ function detailNumber(finding, key) {
     return typeof value === "number" ? value : typeof value === "string" && value !== "" && !Number.isNaN(Number(value)) ? Number(value) : null;
 }
 const dayFormat = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" });
+const dayWithYearFormat = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Moscow" });
 /** A finding's day: a bare «YYYY-MM-DD» is a calendar day as Hub counted it, an instant is Moscow's. */
 function findingDay(at) {
     if (at === null)
         return "?";
     const date = /^\d{4}-\d{2}-\d{2}$/.test(at) ? new Date(`${at}T12:00:00+03:00`) : new Date(at);
     return Number.isNaN(date.getTime()) ? "?" : dayFormat.format(date);
+}
+/** A finding's instant with its year (Moscow's day): where the year itself may be the mistake. */
+function findingDayWithYear(at) {
+    const date = at === null ? null : new Date(at);
+    return date === null || Number.isNaN(date.getTime()) ? "?" : dayWithYearFormat.format(date);
 }
 /** «Файл 3 из медиатеки», «Загруженный файл 2»: found in the post itself, without the platform's numbers. */
 function mediaKeyWords(key, media) {
@@ -334,6 +360,8 @@ export function findingWords(finding, media = []) {
     switch (finding.code) {
         case "publish_time_past":
             return "Время выхода уже прошло";
+        case "publish_time_far_future":
+            return `Дата выхода ${findingDayWithYear(finding.at)} — больше чем через ${detailNumber(finding, "days") ?? 90} дней. Проверьте день и год`;
         case "file_of_another_model":
             return `${file}: файл другой модели, не модели этой страницы`;
         case "media_not_on_page":
@@ -508,7 +536,11 @@ const FILE_STATE_WORDS = {
     too_big: "руками",
     not_tried: "не пробовали",
 };
-export function albumRunWords(run) {
+/**
+ * `account`: the OnlyFans API account's day ceiling, what is left of it and the balance — agency money, the owner's
+ * alone (a content manager reads the album's own run and cost, and why the uploads stopped, in words).
+ */
+export function albumRunWords(run, options = { account: true }) {
     const started = run.step !== null;
     const cents = run.account?.centsPer1000 ?? 149;
     const missing = [
@@ -526,7 +558,7 @@ export function albumRunWords(run) {
         price: started
             ? `Потрачено ${numberFormat.format(run.spentCredits)} из ${creditsWords(run.estimateCredits)} ${creditsUsdWords(run.spentCredits, cents)}`
             : `Цена ${creditsWords(run.estimateCredits)} ${creditsUsdWords(run.estimateCredits, cents)}`,
-        ceiling: account === null
+        ceiling: account === null || !options.account
             ? null
             : account.dailyCredits === 0
                 ? "Потолок альбомов в сутки 0 — пауза"

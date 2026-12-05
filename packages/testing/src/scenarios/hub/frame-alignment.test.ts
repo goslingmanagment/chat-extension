@@ -21,18 +21,7 @@ import { createKernelClient, kernelOperations, type KernelOperationDef, type Ker
 import { describe, expect, it } from 'vitest';
 
 /** The frame screens' operations Hub has and the vendored SDK does not yet (hub packages/sdk/src/operations.ts). */
-const LATER: Readonly<Record<string, KernelOperationDef>> = {
-  shiftReportReportSale: { method: 'POST', path: '/api/v1/shift-reports/:shiftId/report-sale' },
-  shiftReportMove: { method: 'POST', path: '/api/v1/shift-reports/:shiftId/moves' },
-  shiftReportMoveWithdraw: { method: 'DELETE', path: '/api/v1/shift-reports/:shiftId/moves/:transactionId' },
-  shiftReportDispute: { method: 'POST', path: '/api/v1/shift-reports/:shiftId/disputes' },
-  shiftReportAppeal: { method: 'POST', path: '/api/v1/shift-reports/:shiftId/appeals' },
-  customOrdersDone: { method: 'GET', path: '/api/v1/custom-orders/done' },
-  customFindingsList: { method: 'GET', path: '/api/v1/custom-orders/findings' },
-  customOrderChanges: { method: 'GET', path: '/api/v1/custom-orders/changes' },
-  customOrderTakers: { method: 'GET', path: '/api/v1/custom-orders/takers' },
-  customFindingAct: { method: 'POST', path: '/api/v1/custom-orders/findings/:findingId' },
-};
+const LATER: Readonly<Record<string, KernelOperationDef>> = {};
 const OPERATIONS: Readonly<Record<string, KernelOperationDef>> = { ...kernelOperations, ...LATER };
 
 interface Call {

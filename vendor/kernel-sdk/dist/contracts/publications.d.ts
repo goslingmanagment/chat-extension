@@ -348,6 +348,7 @@ export type AgentPublicationCreateBody = z.infer<typeof agentPublicationCreateBo
 export declare const publicationFindingSchema: z.ZodObject<{
     code: z.ZodEnum<{
         publish_time_past: "publish_time_past";
+        publish_time_far_future: "publish_time_far_future";
         file_of_another_model: "file_of_another_model";
         file_deleted: "file_deleted";
         media_not_on_page: "media_not_on_page";
@@ -441,9 +442,9 @@ export declare const publicationAlbumRunSchema: z.ZodObject<{
         uploads: "uploads";
         read: "read";
         done: "done";
+        add: "add";
         album: "album";
         contents: "contents";
-        add: "add";
     }>>;
     files: z.ZodNumber;
     done: z.ZodNumber;
@@ -554,6 +555,7 @@ export declare const publicationSchema: z.ZodObject<{
     findings: z.ZodArray<z.ZodObject<{
         code: z.ZodEnum<{
             publish_time_past: "publish_time_past";
+            publish_time_far_future: "publish_time_far_future";
             file_of_another_model: "file_of_another_model";
             file_deleted: "file_deleted";
             media_not_on_page: "media_not_on_page";
@@ -613,9 +615,9 @@ export declare const publicationSchema: z.ZodObject<{
             uploads: "uploads";
             read: "read";
             done: "done";
+            add: "add";
             album: "album";
             contents: "contents";
-            add: "add";
         }>>;
         files: z.ZodNumber;
         done: z.ZodNumber;
@@ -769,6 +771,7 @@ export declare const publicationDetailSchema: z.ZodObject<{
     findings: z.ZodArray<z.ZodObject<{
         code: z.ZodEnum<{
             publish_time_past: "publish_time_past";
+            publish_time_far_future: "publish_time_far_future";
             file_of_another_model: "file_of_another_model";
             file_deleted: "file_deleted";
             media_not_on_page: "media_not_on_page";
@@ -828,9 +831,9 @@ export declare const publicationDetailSchema: z.ZodObject<{
             uploads: "uploads";
             read: "read";
             done: "done";
+            add: "add";
             album: "album";
             contents: "contents";
-            add: "add";
         }>>;
         files: z.ZodNumber;
         done: z.ZodNumber;
@@ -1008,6 +1011,7 @@ export declare const personPublicationSchema: z.ZodObject<{
     findings: z.ZodArray<z.ZodObject<{
         code: z.ZodEnum<{
             publish_time_past: "publish_time_past";
+            publish_time_far_future: "publish_time_far_future";
             file_of_another_model: "file_of_another_model";
             file_deleted: "file_deleted";
             media_not_on_page: "media_not_on_page";
@@ -1067,9 +1071,9 @@ export declare const personPublicationSchema: z.ZodObject<{
             uploads: "uploads";
             read: "read";
             done: "done";
+            add: "add";
             album: "album";
             contents: "contents";
-            add: "add";
         }>>;
         files: z.ZodNumber;
         done: z.ZodNumber;
@@ -1193,6 +1197,7 @@ export declare const personPublicationListResponseSchema: z.ZodObject<{
         findings: z.ZodArray<z.ZodObject<{
             code: z.ZodEnum<{
                 publish_time_past: "publish_time_past";
+                publish_time_far_future: "publish_time_far_future";
                 file_of_another_model: "file_of_another_model";
                 file_deleted: "file_deleted";
                 media_not_on_page: "media_not_on_page";
@@ -1252,9 +1257,9 @@ export declare const personPublicationListResponseSchema: z.ZodObject<{
                 uploads: "uploads";
                 read: "read";
                 done: "done";
+                add: "add";
                 album: "album";
                 contents: "contents";
-                add: "add";
             }>>;
             files: z.ZodNumber;
             done: z.ZodNumber;
@@ -1392,6 +1397,7 @@ export declare const personPublicationDetailSchema: z.ZodObject<{
     findings: z.ZodArray<z.ZodObject<{
         code: z.ZodEnum<{
             publish_time_past: "publish_time_past";
+            publish_time_far_future: "publish_time_far_future";
             file_of_another_model: "file_of_another_model";
             file_deleted: "file_deleted";
             media_not_on_page: "media_not_on_page";
@@ -1451,9 +1457,9 @@ export declare const personPublicationDetailSchema: z.ZodObject<{
             uploads: "uploads";
             read: "read";
             done: "done";
+            add: "add";
             album: "album";
             contents: "contents";
-            add: "add";
         }>>;
         files: z.ZodNumber;
         done: z.ZodNumber;
@@ -1687,6 +1693,7 @@ export declare const publicationListResponseSchema: z.ZodObject<{
         findings: z.ZodArray<z.ZodObject<{
             code: z.ZodEnum<{
                 publish_time_past: "publish_time_past";
+                publish_time_far_future: "publish_time_far_future";
                 file_of_another_model: "file_of_another_model";
                 file_deleted: "file_deleted";
                 media_not_on_page: "media_not_on_page";
@@ -1746,9 +1753,9 @@ export declare const publicationListResponseSchema: z.ZodObject<{
                 uploads: "uploads";
                 read: "read";
                 done: "done";
+                add: "add";
                 album: "album";
                 contents: "contents";
-                add: "add";
             }>>;
             files: z.ZodNumber;
             done: z.ZodNumber;
@@ -1876,6 +1883,7 @@ export declare const agentPublicationChangesResponseSchema: z.ZodObject<{
         findings: z.ZodArray<z.ZodObject<{
             code: z.ZodEnum<{
                 publish_time_past: "publish_time_past";
+                publish_time_far_future: "publish_time_far_future";
                 file_of_another_model: "file_of_another_model";
                 file_deleted: "file_deleted";
                 media_not_on_page: "media_not_on_page";
@@ -1935,9 +1943,9 @@ export declare const agentPublicationChangesResponseSchema: z.ZodObject<{
                 uploads: "uploads";
                 read: "read";
                 done: "done";
+                add: "add";
                 album: "album";
                 contents: "contents";
-                add: "add";
             }>>;
             files: z.ZodNumber;
             done: z.ZodNumber;
@@ -2070,6 +2078,7 @@ export declare const publicationApproveResponseSchema: z.ZodObject<{
             findings: z.ZodArray<z.ZodObject<{
                 code: z.ZodEnum<{
                     publish_time_past: "publish_time_past";
+                    publish_time_far_future: "publish_time_far_future";
                     file_of_another_model: "file_of_another_model";
                     file_deleted: "file_deleted";
                     media_not_on_page: "media_not_on_page";
@@ -2129,9 +2138,9 @@ export declare const publicationApproveResponseSchema: z.ZodObject<{
                     uploads: "uploads";
                     read: "read";
                     done: "done";
+                    add: "add";
                     album: "album";
                     contents: "contents";
-                    add: "add";
                 }>>;
                 files: z.ZodNumber;
                 done: z.ZodNumber;
@@ -2257,6 +2266,7 @@ export declare const personPublicationApproveResponseSchema: z.ZodObject<{
             findings: z.ZodArray<z.ZodObject<{
                 code: z.ZodEnum<{
                     publish_time_past: "publish_time_past";
+                    publish_time_far_future: "publish_time_far_future";
                     file_of_another_model: "file_of_another_model";
                     file_deleted: "file_deleted";
                     media_not_on_page: "media_not_on_page";
@@ -2316,9 +2326,9 @@ export declare const personPublicationApproveResponseSchema: z.ZodObject<{
                     uploads: "uploads";
                     read: "read";
                     done: "done";
+                    add: "add";
                     album: "album";
                     contents: "contents";
-                    add: "add";
                 }>>;
                 files: z.ZodNumber;
                 done: z.ZodNumber;
@@ -2448,6 +2458,7 @@ export declare const publicationResolveResponseSchema: z.ZodObject<{
         findings: z.ZodArray<z.ZodObject<{
             code: z.ZodEnum<{
                 publish_time_past: "publish_time_past";
+                publish_time_far_future: "publish_time_far_future";
                 file_of_another_model: "file_of_another_model";
                 file_deleted: "file_deleted";
                 media_not_on_page: "media_not_on_page";
@@ -2507,9 +2518,9 @@ export declare const publicationResolveResponseSchema: z.ZodObject<{
                 uploads: "uploads";
                 read: "read";
                 done: "done";
+                add: "add";
                 album: "album";
                 contents: "contents";
-                add: "add";
             }>>;
             files: z.ZodNumber;
             done: z.ZodNumber;
@@ -2623,6 +2634,7 @@ export declare const publicationResolveResponseSchema: z.ZodObject<{
         findings: z.ZodArray<z.ZodObject<{
             code: z.ZodEnum<{
                 publish_time_past: "publish_time_past";
+                publish_time_far_future: "publish_time_far_future";
                 file_of_another_model: "file_of_another_model";
                 file_deleted: "file_deleted";
                 media_not_on_page: "media_not_on_page";
@@ -2682,9 +2694,9 @@ export declare const publicationResolveResponseSchema: z.ZodObject<{
                 uploads: "uploads";
                 read: "read";
                 done: "done";
+                add: "add";
                 album: "album";
                 contents: "contents";
-                add: "add";
             }>>;
             files: z.ZodNumber;
             done: z.ZodNumber;
@@ -2799,9 +2811,9 @@ export declare const publicationWithdrawResultSchema: z.ZodObject<{
         unknown: "unknown";
         rejected: "rejected";
         withdrawn: "withdrawn";
-        refused: "refused";
-        not_sent: "not_sent";
         accepted: "accepted";
+        not_sent: "not_sent";
+        refused: "refused";
     }>;
     reason: z.ZodNullable<z.ZodString>;
     publication: z.ZodNullable<z.ZodObject<{
@@ -2876,6 +2888,7 @@ export declare const publicationWithdrawResultSchema: z.ZodObject<{
         findings: z.ZodArray<z.ZodObject<{
             code: z.ZodEnum<{
                 publish_time_past: "publish_time_past";
+                publish_time_far_future: "publish_time_far_future";
                 file_of_another_model: "file_of_another_model";
                 file_deleted: "file_deleted";
                 media_not_on_page: "media_not_on_page";
@@ -2935,9 +2948,9 @@ export declare const publicationWithdrawResultSchema: z.ZodObject<{
                 uploads: "uploads";
                 read: "read";
                 done: "done";
+                add: "add";
                 album: "album";
                 contents: "contents";
-                add: "add";
             }>>;
             files: z.ZodNumber;
             done: z.ZodNumber;
@@ -2988,9 +3001,9 @@ export declare const publicationWithdrawResponseSchema: z.ZodObject<{
             unknown: "unknown";
             rejected: "rejected";
             withdrawn: "withdrawn";
-            refused: "refused";
-            not_sent: "not_sent";
             accepted: "accepted";
+            not_sent: "not_sent";
+            refused: "refused";
         }>;
         reason: z.ZodNullable<z.ZodString>;
         publication: z.ZodNullable<z.ZodObject<{
@@ -3065,6 +3078,7 @@ export declare const publicationWithdrawResponseSchema: z.ZodObject<{
             findings: z.ZodArray<z.ZodObject<{
                 code: z.ZodEnum<{
                     publish_time_past: "publish_time_past";
+                    publish_time_far_future: "publish_time_far_future";
                     file_of_another_model: "file_of_another_model";
                     file_deleted: "file_deleted";
                     media_not_on_page: "media_not_on_page";
@@ -3124,9 +3138,9 @@ export declare const publicationWithdrawResponseSchema: z.ZodObject<{
                     uploads: "uploads";
                     read: "read";
                     done: "done";
+                    add: "add";
                     album: "album";
                     contents: "contents";
-                    add: "add";
                 }>>;
                 files: z.ZodNumber;
                 done: z.ZodNumber;
@@ -3178,9 +3192,9 @@ export declare const personPublicationWithdrawResponseSchema: z.ZodObject<{
             unknown: "unknown";
             rejected: "rejected";
             withdrawn: "withdrawn";
-            refused: "refused";
-            not_sent: "not_sent";
             accepted: "accepted";
+            not_sent: "not_sent";
+            refused: "refused";
         }>;
         reason: z.ZodNullable<z.ZodString>;
         publication: z.ZodNullable<z.ZodObject<{
@@ -3255,6 +3269,7 @@ export declare const personPublicationWithdrawResponseSchema: z.ZodObject<{
             findings: z.ZodArray<z.ZodObject<{
                 code: z.ZodEnum<{
                     publish_time_past: "publish_time_past";
+                    publish_time_far_future: "publish_time_far_future";
                     file_of_another_model: "file_of_another_model";
                     file_deleted: "file_deleted";
                     media_not_on_page: "media_not_on_page";
@@ -3314,9 +3329,9 @@ export declare const personPublicationWithdrawResponseSchema: z.ZodObject<{
                     uploads: "uploads";
                     read: "read";
                     done: "done";
+                    add: "add";
                     album: "album";
                     contents: "contents";
-                    add: "add";
                 }>>;
                 files: z.ZodNumber;
                 done: z.ZodNumber;
@@ -3462,10 +3477,10 @@ export declare const agentPostCommandResponseSchema: z.ZodObject<{
         unknown: "unknown";
         rejected: "rejected";
         withdrawn: "withdrawn";
-        refused: "refused";
+        accepted: "accepted";
         deleted: "deleted";
         not_sent: "not_sent";
-        accepted: "accepted";
+        refused: "refused";
     }>;
     reason: z.ZodNullable<z.ZodString>;
     repeat: z.ZodBoolean;
@@ -3542,6 +3557,7 @@ export declare const agentPostCommandResponseSchema: z.ZodObject<{
         findings: z.ZodArray<z.ZodObject<{
             code: z.ZodEnum<{
                 publish_time_past: "publish_time_past";
+                publish_time_far_future: "publish_time_far_future";
                 file_of_another_model: "file_of_another_model";
                 file_deleted: "file_deleted";
                 media_not_on_page: "media_not_on_page";
@@ -3601,9 +3617,9 @@ export declare const agentPostCommandResponseSchema: z.ZodObject<{
                 uploads: "uploads";
                 read: "read";
                 done: "done";
+                add: "add";
                 album: "album";
                 contents: "contents";
-                add: "add";
             }>>;
             files: z.ZodNumber;
             done: z.ZodNumber;
@@ -3815,8 +3831,8 @@ export declare const agentVaultAlbumQuoteResponseSchema: z.ZodObject<{
     }>;
     album: z.ZodObject<{
         kind: z.ZodEnum<{
-            new: "new";
             found: "found";
+            new: "new";
             similar: "similar";
         }>;
         albumRef: z.ZodNullable<z.ZodString>;
@@ -3854,3 +3870,43 @@ export declare const agentVaultAlbumQuoteResponseSchema: z.ZodObject<{
     }, z.core.$strip>;
 }, z.core.$strip>;
 export type AgentVaultAlbumQuoteResponse = z.infer<typeof agentVaultAlbumQuoteResponseSchema>;
+/** A Fansly vault album's title at most (Hub's bound, as a new album's). */
+export declare const AGENT_VAULT_ALBUM_TITLE_MAX = 120;
+export declare const agentVaultAlbumRenameBodySchema: z.ZodObject<{
+    album: z.ZodOptional<z.ZodString>;
+    albumRef: z.ZodOptional<z.ZodString>;
+    title: z.ZodString;
+}, z.core.$strict>;
+export declare const agentVaultAlbumRenameParamsSchema: z.ZodObject<{
+    pageLabel: z.ZodString;
+    commandId: z.ZodCoercedNumber<unknown>;
+}, z.core.$strip>;
+export declare const agentVaultAlbumRenameResponseSchema: z.ZodObject<{
+    pageLabel: z.ZodString;
+    albumRef: z.ZodNullable<z.ZodString>;
+    fromTitle: z.ZodNullable<z.ZodString>;
+    title: z.ZodString;
+    outcome: z.ZodEnum<{
+        unknown: "unknown";
+        rejected: "rejected";
+        accepted: "accepted";
+        not_sent: "not_sent";
+        refused: "refused";
+        renamed: "renamed";
+    }>;
+    reason: z.ZodNullable<z.ZodString>;
+    repeat: z.ZodBoolean;
+    commandId: z.ZodNullable<z.ZodNumber>;
+    command: z.ZodNullable<z.ZodObject<{
+        state: z.ZodString;
+        stateReason: z.ZodNullable<z.ZodString>;
+        createdAt: z.ZodString;
+        settledAt: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>;
+    albums: z.ZodNullable<z.ZodArray<z.ZodObject<{
+        albumRef: z.ZodString;
+        title: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>>;
+    check: z.ZodNullable<z.ZodString>;
+}, z.core.$strip>;
+export type AgentVaultAlbumRenameResponse = z.infer<typeof agentVaultAlbumRenameResponseSchema>;

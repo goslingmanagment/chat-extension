@@ -250,8 +250,8 @@ export declare const ofapiActionSchema: z.ZodUnion<readonly [z.ZodObject<{
         bgColor: z.ZodOptional<z.ZodString>;
         textAlign: z.ZodOptional<z.ZodEnum<{
             left: "left";
-            center: "center";
             right: "right";
+            center: "center";
         }>>;
         left: z.ZodOptional<z.ZodNumber>;
         top: z.ZodOptional<z.ZodNumber>;
@@ -427,8 +427,8 @@ export declare const ofapiActionSchema: z.ZodUnion<readonly [z.ZodObject<{
     action: z.ZodLiteral<"payout_frequency_update">;
     pageId: z.ZodNumber;
     frequency: z.ZodEnum<{
-        monthly: "monthly";
         manual: "manual";
+        monthly: "monthly";
         weekly: "weekly";
     }>;
 }, z.core.$strict>, z.ZodObject<{
@@ -831,8 +831,8 @@ export declare const ofapiActionIntentSchema: z.ZodObject<{
             bgColor: z.ZodOptional<z.ZodString>;
             textAlign: z.ZodOptional<z.ZodEnum<{
                 left: "left";
-                center: "center";
                 right: "right";
+                center: "center";
             }>>;
             left: z.ZodOptional<z.ZodNumber>;
             top: z.ZodOptional<z.ZodNumber>;
@@ -1008,8 +1008,8 @@ export declare const ofapiActionIntentSchema: z.ZodObject<{
         action: z.ZodLiteral<"payout_frequency_update">;
         pageId: z.ZodNumber;
         frequency: z.ZodEnum<{
-            monthly: "monthly";
             manual: "manual";
+            monthly: "monthly";
             weekly: "weekly";
         }>;
     }, z.core.$strict>, z.ZodObject<{
@@ -1159,9 +1159,9 @@ export declare const ofapiActionIntentSchema: z.ZodObject<{
         cancelled: "cancelled";
         rejected: "rejected";
         partial: "partial";
-        prepared: "prepared";
-        dispatching: "dispatching";
         confirmed: "confirmed";
+        dispatching: "dispatching";
+        prepared: "prepared";
         indeterminate: "indeterminate";
     }>;
     estimatedCredits: z.ZodNumber;

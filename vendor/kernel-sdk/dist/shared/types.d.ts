@@ -70,7 +70,6 @@ export type UserRole = (typeof userRoles)[number];
 export declare const creatableUserRoles: readonly ["owner", "team_lead", "chatter"];
 export type CreatableUserRole = (typeof creatableUserRoles)[number];
 export declare const fanFlagTypes: readonly ["whale", "vip", "risky"];
-export type FanFlagType = (typeof fanFlagTypes)[number];
 export declare const aiUsageFeatures: readonly ["fast-reply", "improve-draft", "help-me", "fan-summary", "chat-review", "scan", "ping", "hi-greeting", "coach-chat", "voice-script", "fan-notes-fill"];
 export type AiUsageFeature = (typeof aiUsageFeatures)[number];
 /** Ledger-only features: rows the hub writes for its own system lanes

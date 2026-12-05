@@ -3,7 +3,7 @@
 // in-process and over the loopback control endpoint) and the request journal.
 // Everything here is JSON-serialisable: the loopback control API carries it.
 
-import type { ClientFeatureFlag, HubAiFeature, HubErrorBody, HubFrame, HubRouteKey, OnlineAttemptRequest, OtherPage } from '@cg/contracts';
+import type { ChargebackRisk, ClientFeatureFlag, HubAiFeature, HubErrorBody, HubFrame, HubRouteKey, OnlineAttemptRequest, OnlyfansPollPass, OtherPage } from '@cg/contracts';
 import type { FakeFeedRecord, FakeFeedTransaction } from './onlyfans-feed';
 
 import type { HttpExchange, HttpScenario, SseScenario, SseStep } from '../scenarios/hub/types';
@@ -290,6 +290,12 @@ export type FakeHubCommand =
   /** What `clientOtherPages` answers, by fan: a list the hub does not make (Fansly's «Новые»). */
   | { readonly op: 'otherPages'; readonly fans: Readonly<Record<string, readonly OtherPage[]>> }
   /**
+   * hub 0454: what `spenderDetail` and `clientFanMarks` say of these fans' chargebacks and refunds (`chargebackRisk`),
+   * by fan; a fan with no Spenders row gets a card with no money (a sale the platform took back before it counted).
+   * `{}` — none again.
+   */
+  | { readonly op: 'chargebackRisks'; readonly fans: Readonly<Record<string, ChargebackRisk>> }
+  /**
    * Chat Memory week 1: another chatter (`name`, a userId of nobody signed in here) wrote to the fan `agoMs` before now
    * (default 3 minutes): «в разговоре» answers it for the next 15 minutes.
    */
@@ -458,7 +464,7 @@ export interface FakeHubStatus {
     readonly records: readonly FakeFeedRecord[];
     readonly transactions: readonly FakeFeedTransaction[];
     /** hub #961: the poll holders' reports of their passes. */
-    readonly passes: readonly { readonly pageLabel: string; readonly at: string; readonly subscribers: boolean; readonly ledger: boolean }[];
+    readonly passes: readonly { readonly pageLabel: string; readonly at: string; readonly subscribers: boolean; readonly ledger: boolean; readonly deep?: OnlyfansPollPass['deep'] }[];
   };
   /** «Очереди»: every fan's outcome the client reported, in order (ids and closed words only). */
   readonly fanQueues: { readonly reports: readonly FakeFanQueueDone[] };

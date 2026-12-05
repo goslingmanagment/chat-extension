@@ -171,8 +171,27 @@ export const ONLYFANS_POLL_EVERY_MS = 600_000;
 export const ONLYFANS_POLL_LISTS = ['subscribers', 'ledger'] as const;
 export type OnlyfansPollList = (typeof ONLYFANS_POLL_LISTS)[number];
 
-/** How a holder's pass of the page's poll went (hub #961): each list `true` when read back to the hub's cursor. */
-export const OnlyfansPollPassSchema = z.strictObject({ subscribers: z.boolean(), ledger: z.boolean() });
+/** Pages of each list an ordinary poll reads back at most (hub CLIENT_ONLYFANS_POLL_MAX_PAGES). */
+export const ONLYFANS_POLL_MAX_PAGES = 5;
+/** The ledger pages one deep pass may report (hub `passed.deep.ledgerPages`). */
+export const ONLYFANS_POLL_DEEP_PAGES_MAX = 1000;
+
+/**
+ * How a holder's pass of the page's poll went (hub #961): each list `true` when read back to the hub's cursor. hub 0454
+ * (stage 2): `deep` — the pass was the ledger's deep one (the grant named `deep`): the oldest sale time it read back to
+ * (null — it saw no row) and how many ledger pages it read. Sent only to a hub that asked for it: the hub's `passed` is
+ * strict.
+ */
+export const OnlyfansPollPassSchema = z.strictObject({
+  subscribers: z.boolean(),
+  ledger: z.boolean(),
+  deep: z.optional(
+    z.strictObject({
+      ledgerOldestAt: z.nullable(Timestamp),
+      ledgerPages: z.number().check(z.int(), z.minimum(0), z.maximum(ONLYFANS_POLL_DEEP_PAGES_MAX)),
+    }),
+  ),
+});
 export type OnlyfansPollPass = z.infer<typeof OnlyfansPollPassSchema>;
 
 export const OnlyfansPollRequestSchema = z.strictObject({
@@ -193,6 +212,12 @@ export const OnlyfansPollResultSchema = z.object({
   /** The newest of each list the hub holds: a poll reads back to it and no further. */
   cursors: z.object({ subscribers: z.nullable(z.string()), ledger: z.nullable(z.string()) }),
   maxPages: z.number(),
+  /**
+   * hub 0454 (stage 2): this grant is the ledger's deep pass — the ledger is read from its newest row back to the first
+   * sale older than `ledgerStopBeforeAt`, at most `ledgerMaxPages` pages, the subscribers still to the ordinary
+   * ONLYFANS_POLL_MAX_PAGES; the report says how deep it went (`passed.deep`). Absent — an ordinary poll.
+   */
+  deep: z.optional(z.object({ ledgerStopBeforeAt: z.string(), ledgerMaxPages: z.number() })),
   serverNow: z.string(),
 });
 export type OnlyfansPollResult = z.infer<typeof OnlyfansPollResultSchema>;

@@ -1145,6 +1145,37 @@ export declare const AGENT_DATASETS: {
         };
         readonly stableKey: readonly ["payoutKey"];
     };
+    readonly chargebacks: {
+        readonly moneyBearing: true;
+        readonly verbatimText: false;
+        readonly disclosesPurchase: false;
+        readonly fields: {
+            readonly eventId: "int";
+            readonly pageLabel: "string";
+            readonly platform: "string";
+            readonly kind: "string";
+            readonly state: "string";
+            readonly matchTier: "string";
+            readonly isHistorical: "bool";
+            readonly fanRef: "string";
+            readonly grossMills: "mills";
+            readonly netMills: "mills";
+            readonly currency: "string";
+            readonly saleAt: "timestamp";
+            readonly reversedAt: "timestamp";
+            readonly reversedAtBasis: "string";
+            readonly firstSeenAt: "timestamp";
+            readonly originalTransactionRef: "string";
+            readonly reversalTransactionRef: "string";
+            readonly sources: "string_array";
+        };
+        readonly defaultSort: {
+            readonly field: "reversedAt";
+            readonly dir: "desc";
+            readonly nullsLast: true;
+        };
+        readonly stableKey: readonly ["reversalKey"];
+    };
     readonly capture_coverage: {
         readonly ownContent: true;
         readonly moneyBearing: false;
@@ -2164,6 +2195,10 @@ export type AgentDataset = keyof typeof AGENT_DATASETS;
  *   name is deliberate: a caller that read the catalog a year ago and wrote
  *   `--dataset comments` now gets data instead of a 400.
  *
+ *   `chargebacks` — PROMOTED (0454) over `payment_reversals`, the one writer
+ *   of chargebacks and refunds as facts, with `refundState` answered from its
+ *   coverage receipts.
+ *
  *   `purchase_history` — SUPERSEDED by `message_media_sales`. It was never a
  *   dataset: it is a SYNC STREAM name whose canonicalization produces
  *   `message.ppv_unlocked` and which has no serving table at all. The question
@@ -2178,7 +2213,6 @@ export declare const AGENT_PLANNED_DATASETS: {
     readonly stories: {};
     readonly fan_lists: {};
     readonly livestreams: {};
-    readonly chargebacks: {};
     readonly blocks: {};
 };
 export type AgentPlannedDataset = keyof typeof AGENT_PLANNED_DATASETS;
@@ -2211,7 +2245,7 @@ export declare function agentDatasetFilterIssue(dataset: string, input: {
  */
 export declare function agentDatasetRequiredCapabilities(dataset: AgentDataset): readonly AgentCapability[];
 /** The datasets a `read:content` key reads (see `ownContent`). */
-export declare const AGENT_OWN_CONTENT_DATASETS: ("notifications" | "posts" | "likes" | "transactions" | "fan_spend_daily" | "fan_notes" | "capture_coverage" | "ofapi_financial_snapshots" | "ofapi_payout_requests" | "campaign_snapshots" | "campaign_runs" | "campaign_bindings" | "campaigns" | "campaign_money_daily" | "fan_memberships" | "dm_threads" | "subscriptions" | "subscription_events" | "tip_transactions" | "follows" | "followers_daily" | "fan_aliases" | "note_attributions" | "raw_media" | "post_attachments" | "post_monetization" | "post_tips" | "tip_goals" | "traffic_daily" | "media_stats" | "top_media" | "top_tags" | "revenue_mix" | "message_media_sales" | "comments" | "vault_media" | "subscription_tiers" | "payouts" | "sync_streams" | "creator_stats_views" | "creator_stats_profile" | "creator_stats_follows" | "creator_stats_subscriptions" | "creator_stats_revenue" | "creator_stats_levels" | "page_profile" | "page_profile_daily" | "mass_messages" | "promo_links" | "tier_promos" | "polls" | "revenue_months" | "automated_messages" | "page_settings" | "pending_balance" | "tracking_link_daily" | "geo_blocks" | "discovery_tags" | "creator_stats_engagement" | "creator_stats_windows" | "creator_stats_geo" | "creator_stats_tags" | "creator_stats_tag_series" | "creator_stats_benchmarks" | "creator_stats_media_shown" | "creator_stats_active_hours" | "creator_stats_media_daily" | "creator_stats_media_hourly" | "creator_stats_media_totals" | "creator_stats_media_tags" | "creator_stats_media_tag_series" | "creator_stats_media_likes" | "creator_stats_media_top")[];
+export declare const AGENT_OWN_CONTENT_DATASETS: ("notifications" | "posts" | "subscriptions" | "follows" | "ofapi_financial_snapshots" | "ofapi_payout_requests" | "campaign_snapshots" | "campaign_runs" | "campaign_bindings" | "campaigns" | "campaign_money_daily" | "fan_memberships" | "dm_threads" | "subscription_events" | "transactions" | "tip_transactions" | "fan_spend_daily" | "followers_daily" | "fan_aliases" | "fan_notes" | "note_attributions" | "raw_media" | "post_attachments" | "post_monetization" | "post_tips" | "tip_goals" | "traffic_daily" | "media_stats" | "top_media" | "top_tags" | "revenue_mix" | "message_media_sales" | "comments" | "likes" | "vault_media" | "subscription_tiers" | "payouts" | "chargebacks" | "capture_coverage" | "sync_streams" | "creator_stats_views" | "creator_stats_profile" | "creator_stats_follows" | "creator_stats_subscriptions" | "creator_stats_revenue" | "creator_stats_levels" | "page_profile" | "page_profile_daily" | "mass_messages" | "promo_links" | "tier_promos" | "polls" | "revenue_months" | "automated_messages" | "page_settings" | "pending_balance" | "tracking_link_daily" | "geo_blocks" | "discovery_tags" | "creator_stats_engagement" | "creator_stats_windows" | "creator_stats_geo" | "creator_stats_tags" | "creator_stats_tag_series" | "creator_stats_benchmarks" | "creator_stats_media_shown" | "creator_stats_active_hours" | "creator_stats_media_daily" | "creator_stats_media_hourly" | "creator_stats_media_totals" | "creator_stats_media_tags" | "creator_stats_media_tag_series" | "creator_stats_media_likes" | "creator_stats_media_top")[];
 /**
  * What THIS key needs to query the dataset: `read:content` alone for an
  * `ownContent` dataset when the key holds it, otherwise the declared

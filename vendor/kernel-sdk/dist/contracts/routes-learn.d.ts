@@ -9,9 +9,9 @@ export declare const learnPageMetaSchema: z.ZodObject<{
     slug: z.ZodString;
     title: z.ZodString;
     section: z.ZodEnum<{
-        content: "content";
         system: "system";
         team: "team";
+        content: "content";
         traffic: "traffic";
         learn: "learn";
     }>;
@@ -34,9 +34,9 @@ export declare const learnPagesResponseSchema: z.ZodObject<{
         slug: z.ZodString;
         title: z.ZodString;
         section: z.ZodEnum<{
-            content: "content";
             system: "system";
             team: "team";
+            content: "content";
             traffic: "traffic";
             learn: "learn";
         }>;
@@ -65,9 +65,9 @@ export declare const learnPageResponseSchema: z.ZodObject<{
         slug: z.ZodString;
         title: z.ZodString;
         section: z.ZodEnum<{
-            content: "content";
             system: "system";
             team: "team";
+            content: "content";
             traffic: "traffic";
             learn: "learn";
         }>;
@@ -97,9 +97,9 @@ export declare const learnPageApproveResponseSchema: z.ZodObject<{
         slug: z.ZodString;
         title: z.ZodString;
         section: z.ZodEnum<{
-            content: "content";
             system: "system";
             team: "team";
+            content: "content";
             traffic: "traffic";
             learn: "learn";
         }>;
@@ -160,9 +160,9 @@ export declare const learnRouteSchemas: {
                     slug: z.ZodString;
                     title: z.ZodString;
                     section: z.ZodEnum<{
-                        content: "content";
                         system: "system";
                         team: "team";
+                        content: "content";
                         traffic: "traffic";
                         learn: "learn";
                     }>;
@@ -228,9 +228,9 @@ export declare const learnRouteSchemas: {
                     slug: z.ZodString;
                     title: z.ZodString;
                     section: z.ZodEnum<{
-                        content: "content";
                         system: "system";
                         team: "team";
+                        content: "content";
                         traffic: "traffic";
                         learn: "learn";
                     }>;
@@ -300,9 +300,9 @@ export declare const learnRouteSchemas: {
                     slug: z.ZodString;
                     title: z.ZodString;
                     section: z.ZodEnum<{
-                        content: "content";
                         system: "system";
                         team: "team";
+                        content: "content";
                         traffic: "traffic";
                         learn: "learn";
                     }>;

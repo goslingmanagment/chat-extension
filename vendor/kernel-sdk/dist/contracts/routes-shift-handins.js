@@ -19,6 +19,7 @@
  * reaches any session here.
  */
 import { z } from "zod";
+import { CHATTER_SALE_KINDS, CHATTER_STATS_MAX_DAYS } from "./chatter-stats";
 import { businessDate, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
 import { shiftReportClaimSchema } from "./sale-claims";
 import { shiftReportBoardSchema, shiftReportPhaseEnum, shiftReportWordEnum } from "./shift-report-board";
@@ -29,8 +30,6 @@ export const shiftReportDoorEnum = z.enum(SHIFT_REPORT_DOORS);
 /** The longest note of a line, and the comment. */
 export const SHIFT_REPORT_NOTE_MAX = 300;
 export const SHIFT_REPORT_COMMENT_MAX = 2000;
-/** The widest window of `shiftReportsList`, Moscow days. */
-export const SHIFT_REPORTS_LIST_MAX_DAYS = 62;
 const shiftIdParam = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 export const shiftReportParamsSchema = z.object({ shiftId: shiftIdParam });
 export const shiftReportLineParamsSchema = z.object({ shiftId: shiftIdParam, transactionId: shiftIdParam });
@@ -84,7 +83,7 @@ export const shiftReportLineSchema = z.object({
     kind: z.string(),
     occurredAt: isoTimestamp,
     netMills: mills,
-    fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable() }),
+    fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable(), alias: z.string().nullable().optional() }),
     rule: z.object({
         /** The rule's home: shift, visit, pot, waiting, decide, nobody, before_rule, unknown. */
         home: z.string(),
@@ -119,6 +118,11 @@ export const shiftReportLineSchema = z.object({
      */
     facts: shiftReportLineFactsSchema.nullable(),
 });
+/**
+ * The comment of each model of a report (0432), in the posts' order: the model's own when written (an empty one too),
+ * else the general `comment`. The models whose pages the reader sees and that make a post.
+ */
+export const shiftReportModelCommentsSchema = z.array(z.object({ modelSlug: z.string(), modelName: z.string(), comment: z.string() }));
 export const shiftReportOffPlatformSchema = z.object({
     id: intId,
     amountMills: mills,
@@ -139,7 +143,10 @@ export const shiftReportBodySchema = z.object({
     /** «Ваши продажи» then «Рядом», each oldest first. */
     lines: z.array(shiftReportLineSchema),
     offPlatform: z.array(shiftReportOffPlatformSchema),
+    /** The general comment: what a write without a model sets, and the comment of a model without its own. */
     comment: z.string(),
+    /** Each model's comment, as its post carries it (one per post, the posts' order); empty — the report has no page yet. */
+    comments: shiftReportModelCommentsSchema.default([]),
     /** The shift's pages first, a page of a «долёт» after; a page at zero too. */
     pages: z.array(z.object({ pageLabel: z.string(), platform: z.string(), amountMills: mills })),
     totalMills: mills,
@@ -202,27 +209,71 @@ export const shiftReportResponseSchema = z.object({
     boardShift: z.boolean().optional(),
     serverNow: isoTimestamp,
 });
-/** A change the phase does not take now (ticks and «чья» in «Проверка», «Подтвердите», «Учтён»): 409 with the fresh board. */
+/**
+ * A change the phase does not take now (ticks and «чья» in «Проверка», «Подтвердите», «Учтён»): 409 with the fresh board.
+ * «Найти продажу» of a sale already the person's (`already_in_report`: its report's shift and day; `arriving`: a share
+ * that waits for their next shift) says where it is instead.
+ */
 export const shiftReportPhaseConflictSchema = errorResponseSchema.extend({
     report: shiftReportResponseSchema.optional(),
+    /** `already_in_report`: the shift whose report counts the sale. */
+    shiftId: intId.optional(),
+    /** `already_in_report`: that report's day. */
+    reportDate: businessDate.optional(),
 });
 export const shiftReportLineBodySchema = z.object({
     /**
      * null — back to the rule's word. «не моё», «делим с…» on «Ваши продажи»; «моё» on «Рядом»; on the board also
      * `give` (one's own sale to a colleague, `toUserId`) and `pot` (one's own sale to the pot). A word that makes the
-     * person's share larger at someone's cost is not a mark: it is a question (`shiftReportAsk`).
+     * person's share larger at someone's cost is not a mark: it is a question (`shiftReportAsk`). Absent — the word as it
+     * stands (a comment alone).
      */
-    statement: shiftReportWordEnum.nullable(),
+    statement: shiftReportWordEnum.nullable().optional(),
     /** With «делим с…»: the colleague. */
     shareWithUserId: intId.nullable().optional(),
     /** With `give`: the colleague the sale is given to. */
     toUserId: intId.nullable().optional(),
-    /** Empty or null — none. «Моё» on «Рядом» needs one line of why. */
+    /** Empty or null — none; absent — the comment as it stands. «Моё» on «Рядом» needs one line of why. */
     note: z.string().trim().max(SHIFT_REPORT_NOTE_MAX).nullable().optional(),
+    /**
+     * «Не моя» of a share a colleague's move gave: the move as the board showed it (null — it showed none); another one
+     * since is 409 `stale` (the newer move stays). The person's door sends it always (absent: 409 `stale`); an agent's
+     * absent — not checked.
+     */
+    expectedDecisionId: intId.nullable().optional(),
 });
 export const shiftReportCommentBodySchema = z.object({
     comment: z.string().max(SHIFT_REPORT_COMMENT_MAX),
+    /**
+     * The model whose post the comment is for (its slug, as the report's `comments` and `posts` name it): only its own is
+     * set. Absent — the one comment of every post (each model's own is dropped). A model none of the report's pages is: 400.
+     */
+    modelSlug: z.string().trim().min(1).max(100).optional(),
 });
+/** «Добавить продажу» (H8): exact match by transactionRef OR (fan + amountMills), within caller's granted pages and realm. */
+const shiftReportReportSaleFields = {
+    /** The platform's transaction reference (Hub's own id of the sale is never matched). */
+    transactionRef: z.string().trim().min(1).max(120).optional(),
+    /** Fan username, display name, page alias, or platform id (paired with `amountMills`). */
+    fan: z.string().trim().min(1).max(200).optional(),
+    /** Sale amount in mills (paired with `fan`). */
+    amountMills: mills.min(1).max(100_000_000).optional(),
+    /** Required one line of why the sale is the person's (the line's note). */
+    note: z.string().trim().min(1).max(SHIFT_REPORT_NOTE_MAX),
+};
+export const shiftReportReportSaleBodySchema = z.object(shiftReportReportSaleFields).refine((body) => body.transactionRef !== undefined || (body.fan !== undefined && body.amountMills !== undefined), "name transactionRef or fan with amountMills");
+export const shiftReportReportSaleResponseSchema = z.object({
+    transactionId: intId,
+    savedAt: isoTimestamp,
+});
+export const agentShiftReportReportSaleBodySchema = z.object({
+    shiftId: intId,
+    ...shiftReportReportSaleFields,
+    /** The sender of the Telegram message: must be the person's, else 409 `sender_not_person`. */
+    telegramUserId: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+    /** Optional message reference. */
+    sourceRef: z.string().trim().min(1).max(300).optional(),
+}).refine((body) => body.transactionRef !== undefined || (body.fan !== undefined && body.amountMills !== undefined), "name transactionRef or fan with amountMills");
 export const shiftReportOffPlatformBodySchema = z.object({
     amountMills: mills.min(1).max(100_000_000),
     fromWhom: z.string().trim().min(1).max(200),
@@ -256,6 +307,18 @@ export const shiftReportsListItemSchema = z.object({
     totalMills: mills.nullable(),
     /** The person's own shift not handed in yet: the draft's total now (by the rule and their words), «предварительно»; null — handed in, someone else's, or not computed. */
     draftTotalMills: mills.nullable(),
+    /**
+     * The «Отчёт» board's phase of a board shift (the person's right was on when it began): what the person does next on
+     * «Мои смены» («Сдать смену», «Подтвердить»); null — no board (the report goes the old way). Absent from an older server.
+     */
+    phase: shiftReportPhaseEnum.nullable().optional(),
+    /**
+     * The reader's own counted board report: its posts for «Отчётность» were copied, every model's (a shift of two models
+     * is not copied while one is left); null — not counted, not one's own, or no board.
+     */
+    postCopied: z.boolean().nullable().optional(),
+    /** With `postCopied`: how many of the report's posts (one per model) are copied, of how many. */
+    posts: z.object({ copied: z.number().int().nonnegative(), total: z.number().int().nonnegative() }).nullable().optional(),
 });
 export const shiftReportsListResponseSchema = z.object({
     /** The person's switch. Off — the list is empty and «Мои смены» stays as before. */
@@ -263,6 +326,138 @@ export const shiftReportsListResponseSchema = z.object({
     /** When it was turned on: a shift that began earlier keeps its old report (the post). */
     enabledSince: isoTimestamp.nullable(),
     shifts: z.array(shiftReportsListItemSchema),
+    serverNow: isoTimestamp,
+});
+// ── The team's reports (teamShiftReports) ───────────────────────────────────
+//
+// Workboard «Смены → Отчёты» (owner, 2026-11-19): every shift's report of the people the reader sees, in one read for
+// the window. The cut is `teamShiftSales`' (the pages of the reader's teams and their own, services/teams.ts; the
+// reader's realm); each report is as Hub counts it FOR THIS READER, cut to their pages as `shiftReportsList` cuts it (the
+// owner and the person see it whole). Nobody's draft is computed here (a draft is its person's): a shift with nothing
+// handed in carries its sales by the rule, the very count of `teamShiftSales`. Sales only: no rate, accrual or payout.
+const teamCount = z.number().int().nonnegative();
+export const teamShiftReportsQuerySchema = z.object({
+    /** Whole Moscow days of the reports' dates back from `until` (default today), that day included. */
+    days: z.coerce.number().int().min(1).max(CHATTER_STATS_MAX_DAYS).default(7),
+    /** The window's last Moscow day; default today. A later one keeps today inside the window (as `teamShiftSales`). */
+    until: businessDate.optional(),
+    /** One page only (404 for a page that does not exist, 403 for one the reader does not reach): its part of each report. */
+    pageLabel: z.string().min(1).max(120).optional(),
+    /** One person: the person behind this login, every login of theirs. */
+    userId: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
+});
+/** What a report's sales are made of, or a shift's by the rule: counted on the server, the parts add up to `mills`. */
+export const teamShiftReportPartsSchema = z.object({
+    /** Sales that count something. */
+    count: teamCount,
+    /** What they count together: the whole the parts by kind make. */
+    mills,
+    byKind: z.object({ ppv: mills, tip: mills, subscription: mills, post: mills }),
+    /** Each sale at its minute, the oldest first (the card's line in time): what it counts here. */
+    sales: z.array(z.object({
+        at: isoTimestamp,
+        netMills: mills,
+        kind: z.enum(CHATTER_SALE_KINDS),
+        pageLabel: z.string(),
+        fanName: z.string().nullable(),
+    })),
+});
+export const teamShiftReportSchema = z.object({
+    /** The shift row's id (`shifts.id`): its board is `/report/:shiftId`. */
+    shiftId: intId,
+    userId: intId,
+    /** The person's name in the registry, else the login. */
+    personName: z.string(),
+    startedAt: isoTimestamp,
+    endedAt: isoTimestamp,
+    ongoing: z.boolean(),
+    workedMinutes: teamCount,
+    pauses: z.array(z.object({ from: isoTimestamp, to: isoTimestamp })),
+    /** The shift's pages the reader sees, in the shift's order. */
+    pages: z.array(z.string()),
+    /** The Moscow day the shift is reported on (handed in: the report's own). */
+    reportDate: businessDate,
+    /** The reader's own shift (by any login of theirs). */
+    own: z.boolean(),
+    /** A board shift: the person's right «сдаёт смену в системе» was on when it began. false — the old way (a post in «Отчётность»). */
+    board: z.boolean(),
+    /** The board's phase; null — the old way, nothing handed in in Hub. */
+    phase: shiftReportPhaseEnum.nullable(),
+    /**
+     * What was handed in, as Hub counts it for this reader: the newest version (counted; reopened — «Правка», the counted
+     * one stands), or, before one, the candidate on the check or waiting for «Подтверждаю». Null — nothing handed in.
+     */
+    report: z.object({
+        source: z.enum(["version", "candidate"]),
+        /** The version's number; a candidate's — its number among the hand-ins. */
+        number: z.number().int().positive(),
+        /** When it was counted (a version) or handed in (a candidate). */
+        at: isoTimestamp,
+        door: shiftReportDoorEnum,
+        totalMills: mills,
+        /** Each page's sum, the reader's pages. */
+        pages: z.array(z.object({ pageLabel: z.string(), amountMills: mills })),
+        /** The report has pages the reader does not see: only theirs are counted here. */
+        cut: z.boolean(),
+        parts: teamShiftReportPartsSchema,
+    }).nullable(),
+    /** The newest counted version: «Учтён в 16:04, версия 1». Null — none. */
+    counted: z.object({ version: z.number().int().positive(), at: isoTimestamp }).nullable(),
+    /** Hub's check and Gengar's of the newest hand-in, as the board's candidate says them (the reader's pages). Null — no hand-in on the board. */
+    check: z.object({
+        hub: z.enum(["running", "matched", "found", "unchecked", "statement"]),
+        foundCount: teamCount,
+        foundMills: mills,
+        gengar: z.enum(["idle", "reading", "found", "clean", "silent"]),
+        proposals: teamCount,
+    }).nullable(),
+    /** The candidate waits for the person's «Подтверждаю»: not counted until then. */
+    waitsConfirm: z.boolean(),
+    /**
+     * The comment for the next shift, each model's of the reader's pages, those with words only: what the next shift
+     * reads (the report's as handed in, else the one being written).
+     */
+    comments: z.array(z.object({ modelName: z.string(), comment: z.string() })),
+    /** The shift's sales by the rule, as «Команда» counts them (`teamShiftSales`): the card's number before a hand-in. Null — Hub counted no such shift on the reader's pages. */
+    rule: teamShiftReportPartsSchema.nullable(),
+    /**
+     * The reader's OWN board shift with nothing handed in: the draft's total now (by the rule and their words),
+     * «предварительно», as `shiftReportsList` gives it (the newest few). Null — handed in, someone else's, or not computed.
+     */
+    draftTotalMills: mills.nullable(),
+    /** The reader's own counted report: its post for «Отчётность» was copied; null — not counted, not one's own, or no board. */
+    postCopied: z.boolean().nullable(),
+});
+/** A tally of reports (a day's, the window's): counts and Hub's sum, as this reader sees each report. */
+export const teamShiftReportsTallySchema = z.object({
+    /** Shifts: every card. */
+    shifts: teamCount,
+    /** Reports handed in (counted, reopened, on the check, waiting for «Подтверждаю»). */
+    handedIn: teamCount,
+    /** The reports due or in: handed in, and board shifts over with nothing handed in. */
+    expected: teamCount,
+    /** The sum of the handed-in reports' totals. */
+    reportedMills: mills,
+    /** Board shifts over with nothing handed in. */
+    notHandedIn: teamCount,
+    /** Of `handedIn`: waiting for the person's «Подтверждаю». */
+    waitingConfirm: teamCount,
+    /** Going on, nothing handed in yet. */
+    ongoing: teamCount,
+    /** Over, reported the old way (a post in «Отчётность»): Hub holds no report. */
+    oldWay: teamCount,
+});
+export const teamShiftReportsResponseSchema = z.object({
+    /** The window's Moscow days (the reports' dates), both included. */
+    from: businessDate,
+    to: businessDate,
+    /** The window's days that have a report, the newest first. */
+    days: z.array(teamShiftReportsTallySchema.extend({ date: businessDate })),
+    totals: teamShiftReportsTallySchema,
+    /** The newest first (by the report's day, then the start). */
+    reports: z.array(teamShiftReportSchema),
+    /** The people with a shift in the window on the reader's pages (whatever `userId` asks), by name: the filter's choices. */
+    people: z.array(z.object({ userId: intId, name: z.string() })),
     serverNow: isoTimestamp,
 });
 /** «Добавить → продажу»: a sale of the last 7 days the person may add to the report by hand. */
@@ -273,21 +468,50 @@ export const shiftReportClaimableSaleSchema = z.object({
     kind: z.string(),
     occurredAt: isoTimestamp,
     netMills: mills,
-    fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable() }),
-    /** The rule's home: nobody — «ничья» (it counts plainly when added); anything else — counted and disputed when added. */
+    fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable(), alias: z.string().nullable().optional() }),
+    /** The rule's home: nobody — «ничья» (disputed when added); anything else — counted and disputed when added. */
     home: z.string(),
     /** Whose it is by the rule, in plain words. */
     words: z.string(),
+    /** For a waiting PPV (`home === 'waiting'`): the deadline for its sender's next shift; null/absent otherwise. */
+    waitsUntil: isoTimestamp.nullable().optional(),
+});
+/** Own sale already counted in another report of the person's logins, or waiting as a pending delivery (info-only, H8-safe). */
+export const shiftReportClaimableOwnSaleSchema = z.object({
+    transactionId: intId,
+    pageLabel: z.string(),
+    platform: z.string(),
+    kind: z.string(),
+    occurredAt: isoTimestamp,
+    /** The person's part: what that report counts of the sale, or their share that waits; never the whole sale's net. */
+    netMills: mills,
+    fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable(), alias: z.string().nullable().optional() }),
+    where: z.enum(["report", "arriving"]),
+    shiftId: intId.nullable(),
+    reportDate: businessDate.nullable(),
 });
 export const shiftReportClaimableResponseSchema = z.object({
     /** On the pages the person may open, in no report of theirs; nobody's first, then the newest first. */
     sales: z.array(shiftReportClaimableSaleSchema),
+    /** Caller's own already-reported sales (recent) and pending arriving shares so search tells where they are (H8-safe). */
+    own: z.array(shiftReportClaimableOwnSaleSchema).optional(),
     serverNow: isoTimestamp,
 });
 // ── The «Отчёт» board's operations (package R) ──────────────────────────────
 export const shiftReportAskParamsSchema = z.object({ shiftId: shiftIdParam, transactionId: shiftIdParam });
 export const shiftReportProposalParamsSchema = z.object({ shiftId: shiftIdParam, proposalId: shiftIdParam });
 export const shiftReportSightingParamsSchema = z.object({ shiftId: shiftIdParam, sightingId: shiftIdParam });
+/**
+ * «Сдать смену»: what the person saw on the draft's bar. When it equals what the candidate holds, the hand-in is the
+ * person's signature: a check that changes nothing counts the report by it, with no second press. Absent (an older
+ * client) or different — the person confirms with «Подтверждаю» as before.
+ */
+export const shiftReportSubmitBodySchema = z.object({
+    /** The total the bar showed («Сдать смену» = подтверждаю: 18 продаж на $461.40). */
+    seenTotalMills: mills.optional(),
+    /** The count the bar showed. */
+    seenCount: z.number().int().nonnegative().optional(),
+}).strict();
 /** «Подтверждаю»: signs one exact candidate — and what the board showed of it. */
 export const shiftReportConfirmBodySchema = z.object({
     candidateId: intId,
@@ -304,10 +528,37 @@ export const shiftReportConfirmResponseSchema = z.object({
     /** The fresh board. */
     report: shiftReportResponseSchema,
 });
-/** «Досдать»: late sales the rule gives the person, into the next version at once. */
+/** «Досдать» (gone since the sale game, PR-H2: 409 `gone`; the body kept for a client of the release before). */
 export const shiftReportResendBodySchema = z.object({
     transactionIds: z.array(intId).min(1).max(200),
 });
+/**
+ * A move of the sale game (PR-H2) on one row of the person's own report: `shares` — the sale's shares as they should be
+ * («Отдать…», «Поделить…»): only the person's own share falls, by exactly what the one colleague named gains, everyone
+ * else's stays (else 409); `word` — «Не моя» or «В общак» on a counted report. Bound to the decision the board showed
+ * (`expectedDecisionId`, null — the rule): another one stands now — 409 `stale` (the same move again — done, nothing new).
+ * A paid day is never moved: 409 `day_paid`.
+ */
+export const shiftReportMoveBodySchema = z.object({
+    transactionId: intId,
+    expectedDecisionId: intId.nullable(),
+    shares: z.array(z.object({ userId: intId, percent: z.number().int().min(1).max(100) }).strict()).min(1).max(10).optional(),
+    word: z.enum(["not_mine", "pot"]).optional(),
+}).strict().refine((body) => (body.shares === undefined) !== (body.word === undefined), "name the shares or the word");
+/** «Спор» on a row (PR-H2): the sale waits for the decider, nothing moves until the decision. */
+export const shiftReportDisputeBodySchema = z.object({
+    transactionId: intId,
+    /** The person's line of why, for the decider; optional. */
+    note: z.string().trim().max(SHIFT_REPORT_NOTE_MAX).nullable().optional(),
+}).strict();
+/** «Не согласен: владельцу» on Gengar's decision: the appeal goes to the decider, a line of why with it. */
+export const shiftReportAppealBodySchema = z.object({
+    transactionId: intId,
+    /** The decision the row showed (Gengar's): another since is 409 `stale`. */
+    expectedDecisionId: intId.optional(),
+    /** «Почему не согласны»: the person's line of why, for the decider; optional. */
+    note: z.string().trim().max(SHIFT_REPORT_NOTE_MAX).nullable().optional(),
+}).strict();
 /** «Почему продажа ваша?» → «Спросить Олега» / «Спросить владельца»: a question from the draft. */
 export const shiftReportAskBodySchema = z.object({
     transactionId: intId,
@@ -318,9 +569,18 @@ export const shiftReportAskBodySchema = z.object({
     note: z.string().trim().min(1).max(SHIFT_REPORT_NOTE_MAX),
 });
 /** A card of Gengar: decline it («Не согласен»), restore it («Вернуть правку»), or accept a late one («Принять»). */
+/** «Отменить» a move: the decision the person saw it by; another one stands now — 409 `stale` (the newer move stays). */
+export const shiftReportMoveWithdrawQuerySchema = z.object({
+    expectedDecisionId: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
+});
 export const shiftReportPostCopiedQuerySchema = z.object({
     /** The model whose post was copied: its slug, as the report's `posts` name it. */
     model: z.string().trim().min(1).max(100).optional(),
+    /**
+     * The version whose post was copied (the report's `latest` the board showed): a copy of an older version is recorded
+     * as that one's, never as a newer one's; above the newest — 400 `version_unknown`. Absent — the newest (an older client).
+     */
+    version: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
 });
 export const shiftReportProposalAnswerBodySchema = z.object({
     answer: z.enum(["decline", "restore", "accept"]),
@@ -379,7 +639,7 @@ export const agentShiftReportCheckSchema = z.object({
         kind: z.string(),
         occurredAt: isoTimestamp,
         netMills: mills,
-        fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable() }),
+        fan: z.object({ fanRef: z.string().nullable(), name: z.string().nullable(), username: z.string().nullable(), alias: z.string().nullable().optional() }),
         statement: shiftReportWordEnum.nullable(),
         /** The colleague of «пополам» or of «отдал»; null — none. */
         withUserId: intId.nullable(),
@@ -387,7 +647,9 @@ export const agentShiftReportCheckSchema = z.object({
         amountMills: mills,
         ruleWords: z.string(),
     })),
+    /** The general comment; each model's, as its post carries it, in `comments`. */
     comment: z.string(),
+    comments: shiftReportModelCommentsSchema.default([]),
     /** The people a proposal may name. */
     colleagues: z.array(z.object({ userId: intId, name: z.string() })),
 });
@@ -532,6 +794,10 @@ export const agentShiftReportsFeedItemSchema = z.object({
     })),
     /** «Мимо площадки»: never in `totalMills` until the owner confirms it; a confirmed one counts in its page's sum (`pageLabel`). */
     offPlatform: z.array(shiftReportOffPlatformSchema),
+    /**
+     * The comment as one text: the general one while no model has its own; else each model's (0432) — one text when they
+     * are the same, otherwise a line «Model»: text per model.
+     */
     comment: z.string(),
     /** Whether the ledger said the report date was paid when this version was made; null — not known. */
     dayPaid: z.boolean().nullable(),
@@ -580,8 +846,9 @@ export const agentShiftReportsFeedResponseSchema = z.object({
     more: z.boolean(),
     serverNow: isoTimestamp,
 });
+/** 503 `ledger_unavailable` — a chatters' move whose day the ledger could not say is unpaid (never written then). */
 const personErrors = {
-    400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema, 404: errorResponseSchema, 409: errorResponseSchema,
+    400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema, 404: errorResponseSchema, 409: errorResponseSchema, 503: errorResponseSchema,
 };
 const agentErrors = { ...personErrors, 503: errorResponseSchema };
 const ANY = "Any session (the narrow one the extension opens included) or the chat extension's device token: the person's own "
@@ -602,6 +869,16 @@ export const shiftHandinRouteSchemas = {
         querystring: shiftReportsListQuerySchema,
         response: { 200: shiftReportsListResponseSchema, ...personErrors },
     },
+    teamShiftReports: {
+        auth: { kind: "any-session" }, tags: ["client"],
+        summary: "The reports of the window's shifts of everyone the reader sees: state, Hub's sum for this reader, what they are made of",
+        description: "Workboard «Смены → Отчёты»; read-only, database only. A cookie session of any role (the narrow one too); the "
+            + "shifts on the pages of the reader's teams and their own (as `teamShiftSales`; `pageLabel` narrows to one, `userId` to "
+            + "one person). The owner and the person read a report whole, anyone else cut to their pages (as `shiftReportsList`). "
+            + "No draft is computed: a shift with nothing handed in carries its sales by the rule. No pay.",
+        querystring: teamShiftReportsQuerySchema,
+        response: { 200: teamShiftReportsResponseSchema, ...personErrors },
+    },
     shiftReportClaimable: {
         auth: { kind: "any" }, tags: ["client"],
         summary: "«Добавить → продажу»: the sales of the last 7 days the person may add to their report by hand",
@@ -619,13 +896,21 @@ export const shiftHandinRouteSchemas = {
         body: shiftReportLineBodySchema,
         response: { 200: shiftReportSavedResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
     },
+    shiftReportReportSale: {
+        auth: { kind: "any" }, tags: ["client"],
+        summary: "«Добавить продажу»: add an exact nobody's sale by transactionRef or fan + amount without revealing hidden sales",
+        description: `${ANY} Own shift, switched on, its report taking lines (else 409 \`phase\` before anything is looked for). Matches strictly 1 nobody's sale of the last 7 days within caller's granted pages and realm, by the platform's transaction reference or fan + amount; 0 or >1 matches return the identical 404 refusal with no candidate list. On exact match, writes the person's «моё» on it: the line counts the whole net like any other (another person's report holding it makes the hand-in's claim one with that colleague). No owner claim. A sale already the person's own says where it is instead, whatever else the words name: 409 \`already_in_report\` (a counted line of theirs, its shift and day) or \`arriving\` (a share that waits for their next shift). At most 30 a minute per person (429).`,
+        params: shiftReportParamsSchema,
+        body: shiftReportReportSaleBodySchema,
+        response: { 200: shiftReportReportSaleResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
+    },
     shiftReportCommentSet: {
         auth: { kind: "any" }, tags: ["client"],
         summary: "The draft's comment for the next shift and the owner; saved at once",
-        description: ANY,
+        description: `${ANY} A report that no longer takes comments (handed in meanwhile) is 409 \`phase\` with the fresh report.`,
         params: shiftReportParamsSchema,
         body: shiftReportCommentBodySchema,
-        response: { 200: shiftReportSavedResponseSchema, ...personErrors },
+        response: { 200: shiftReportSavedResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
     },
     shiftReportOffPlatformAdd: {
         auth: { kind: "any" }, tags: ["client"],
@@ -644,10 +929,14 @@ export const shiftHandinRouteSchemas = {
     },
     shiftReportSubmit: {
         auth: { kind: "any" }, tags: ["client"],
-        summary: "«Сдать смену»: the draft as it is now becomes the report's next version",
-        description: `${ANY} Own shift, switched on; a shift still going may be handed in. A version handed in after the ledger paid `
-            + "the day is kept and raises a matter for the owner.",
+        summary: "«Сдать смену»: the draft as it is now becomes the report's next candidate, signed by the person when it is what they saw",
+        description: `${ANY} Own shift, switched on; a shift still going may be handed in. Hub and Gengar check the candidate; `
+            + "with `seenTotalMills` and `seenCount` equal to the candidate's it is signed, and a check that changes nothing makes "
+            + "the version by that signature (no «Подтверждаю»). Unsigned, or changed by the check — the person confirms. A version "
+            + "made after the ledger paid the day is kept and raises a matter for the owner.",
         params: shiftReportParamsSchema,
+        // No body at all (an older client, a test, `inject` without payload) reaches the route as null: the same as none.
+        body: shiftReportSubmitBodySchema.nullish(),
         response: { 200: shiftReportResponseSchema, ...personErrors },
     },
     agentShiftReport: {
@@ -671,6 +960,13 @@ export const shiftHandinRouteSchemas = {
         description: "The sender's Telegram id must be the person's: else 409 `sender_not_person`.",
         body: agentShiftReportLineBodySchema,
         response: { 200: shiftReportSavedResponseSchema, ...agentErrors },
+    },
+    agentShiftReportReportSale: {
+        auth: { kind: "agentKey" }, tags: ["agent"],
+        summary: "Add an exact nobody's sale to the person's report «со слов» (needs write:shift_reports)",
+        description: "Exact match of a nobody's sale of the last 7 days by the platform's transactionRef or fan + amount within the person's pages, key's grant, and realm, the report taking lines (else 409 `phase`); 0 or >1 matches return the identical 404 refusal. Writes the person's «моё» on it: the line counts the whole net like any other (another person's report holding it makes the hand-in's claim one with that colleague). No owner claim. At most 30 a minute per key and person (429).",
+        body: agentShiftReportReportSaleBodySchema,
+        response: { 200: shiftReportReportSaleResponseSchema, ...agentErrors },
     },
     agentShiftReportCommentSet: {
         auth: { kind: "agentKey" }, tags: ["agent"],
@@ -716,38 +1012,78 @@ export const shiftHandinRouteSchemas = {
     },
     shiftReportReopen: {
         auth: { kind: "any" }, tags: ["client"],
-        summary: "«Исправить»: back to editing («Правка»); a counted version stands until a new one is confirmed",
-        description: ANY,
+        summary: "«Вернуть в черновик»: a report waiting for «Подтверждаю» goes back to its draft (its candidate is void)",
+        description: `${ANY} Only from «Подтвердите»: a counted report is closed (409 \`counted_closed\`); it changes by one line at `
+            + "a time (shiftReportMove, shiftReportDispute).",
         params: shiftReportParamsSchema,
         response: { 200: shiftReportResponseSchema, ...personErrors },
     },
     shiftReportReopenCancel: {
         auth: { kind: "any" }, tags: ["client"],
-        summary: "«Отмена» of «Правка»: back to the counted report as it was",
+        summary: "Gone (the sale game, PR-H2): «Правка» is never entered, so there is nothing to cancel; 409 `gone`",
         description: ANY,
         params: shiftReportParamsSchema,
         response: { 200: shiftReportResponseSchema, ...personErrors },
     },
     shiftReportResend: {
         auth: { kind: "any" }, tags: ["client"],
-        summary: "«Досдать»: sales that came after the hand-in and are the person's by the rule go into the next version at once",
-        description: `${ANY} Own counted report. Only sales the rule gives the person and the report does not hold (else 400).`,
+        summary: "Gone (the sale game, PR-H2): a sale after the hand-in comes to the next shift by itself; 409 `gone`",
+        description: ANY,
         params: shiftReportParamsSchema,
         body: shiftReportResendBodySchema,
         response: { 200: shiftReportResponseSchema, ...personErrors },
     },
+    shiftReportMove: {
+        auth: { kind: "any" }, tags: ["client"],
+        summary: "The sale game: a part of one's own share to a colleague («Отдать…», «Поделить…»), or «Не моя» / «В общак» on a counted line",
+        description: `${ANY} Own report, a draft or counted. A move takes effect at once (a decision of line 1): the person's `
+            + "counted report gets a quiet version, the colleague's share lands in their current or next shift. Only the person's "
+            + "own share falls (else 409); never over the owner's or the lead's decision (409 `owner_decision`), never on a paid "
+            + "day (409 `day_paid`), bound to the decision the board showed (409 `stale`).",
+        params: shiftReportParamsSchema,
+        body: shiftReportMoveBodySchema,
+        response: { 200: shiftReportResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
+    },
+    shiftReportMoveWithdraw: {
+        auth: { kind: "any" }, tags: ["client"],
+        summary: "«Отменить» one's own move while the colleague has not got it yet: the sale back to what it stood by before",
+        description: `${ANY} Only the move's author, the move not disputed, every colleague's share still waiting; never on a `
+            + "paid day (409 `day_paid`). `expectedDecisionId` is the move as the board showed it: another one since is 409 `stale`.",
+        params: shiftReportLineParamsSchema,
+        querystring: shiftReportMoveWithdrawQuerySchema,
+        response: { 200: shiftReportResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
+    },
+    shiftReportDispute: {
+        auth: { kind: "any" }, tags: ["client"],
+        summary: "«Спор» on a row: the sale goes to its decider, nothing moves until the decision",
+        description: `${ANY} Own report. A paid day's dispute is the owner's at once.`,
+        params: shiftReportParamsSchema,
+        body: shiftReportDisputeBodySchema,
+        response: { 200: shiftReportResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
+    },
+    shiftReportAppeal: {
+        auth: { kind: "any" }, tags: ["client"],
+        summary: "«Не согласен: владельцу» on Gengar's decision: the appeal goes to the decider, both sides' payouts wait",
+        description: `${ANY} Own report; either side of the decision, the one it gave nothing too. A paid day is 409 \`day_paid\`; `
+            + "an appeal already open is the same one. Gengar's decision stands until the decider's word.",
+        params: shiftReportParamsSchema,
+        body: shiftReportAppealBodySchema,
+        response: { 200: shiftReportResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
+    },
     shiftReportAsk: {
         auth: { kind: "any" }, tags: ["client"],
-        summary: "«Спросить»: a question from the draft about a sale the rule gives a colleague or the pot",
-        description: `${ANY} Own draft. The colleague answers on their board or in «Ждут вас»; the pot is the decider's. `
-            + "While it is open the sale counts in nobody's sum.",
+        summary: "«Записать себе» / «Спросить владельца»: a word from the draft about a sale the rule gives a colleague or the pot",
+        description: `${ANY} Own draft. A colleague who hands shifts in by the board is told, not asked: the sale counts for `
+            + "the person at once (all or the half), and the colleague may object («Не согласен»). The pot's, a colleague handing "
+            + "in the old way, or a sale someone else already took, disputed or had decided is the decider's: it counts in "
+            + "nobody's sum until decided.",
         params: shiftReportParamsSchema,
         body: shiftReportAskBodySchema,
         response: { 200: shiftReportResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
     },
     shiftReportAskWithdraw: {
         auth: { kind: "any" }, tags: ["client"],
-        summary: "«Отменить» a question asked from the draft",
+        summary: "«Отменить» a question or a take: the sale back to what the rule gives",
         description: ANY,
         params: shiftReportAskParamsSchema,
         response: { 200: shiftReportResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },

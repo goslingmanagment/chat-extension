@@ -9,7 +9,7 @@ import * as z from 'zod/mini';
 
 import { CountSchema, HubIntIdSchema, IsoTimestampSchema, MoneyMillsSchema, NativeIdSchema, OpenTokenSchema, TimeZoneSchema, boundedText } from '../primitives';
 import { HUB_PLATFORMS, HubPageRefSchema } from './auth';
-import { BusinessDateSchema, FanAccountStateSchema, HubCursorSchema, PageLabelSchema } from './wire';
+import { BusinessDateSchema, ChargebackRiskSchema, FanAccountStateSchema, HubCursorSchema, PageLabelSchema } from './wire';
 
 /** Board pages: 5 × 200 rows, 2 in parallel, one 120 s budget, 10 min shared cache (§8.5). */
 export const SPENDERS_BOARD = {
@@ -291,6 +291,11 @@ export const SpenderDetailSchema = z.object({
       autoRenewOffDetectedAt: z.nullable(IsoTimestampSchema),
     }),
   ),
+  /**
+   * hub 0454: «Был чарджбэк» / «Был возврат» over the fan's money, the person across every live page (a device token);
+   * null — nothing to warn of; absent — a hub before it.
+   */
+  chargebackRisk: z.optional(z.nullable(ChargebackRiskSchema)),
 });
 export type SpenderDetail = z.infer<typeof SpenderDetailSchema>;
 

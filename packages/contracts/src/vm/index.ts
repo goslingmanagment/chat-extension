@@ -23,6 +23,7 @@ export * from './spenders';
 export * from './newcomers';
 export * from './outreach';
 export * from './online';
+export * from './chargeback-risk';
 export * from './other-pages';
 export * from './queues';
 export * from './preview';

@@ -10,6 +10,8 @@
 // not hold focus; Esc inside closes it. Avatars are initials: no remote
 // images. What no source knows is not drawn — no row of «—» or «нет данных»
 // (2026-10-22, the old Fansly panel) — and a known zero stays; never a guess.
+// hub 0454: «Был чарджбэк» / «Был возврат» under the fan's name, on every tab and
+// beside the site's own panel too, whatever the money says.
 
 import { type JSX } from 'preact';
 
@@ -20,7 +22,7 @@ import { StaleRow } from '../dock/Result';
 import { STALE_ROW_CSS, STALE_ROW_NARROW_CSS } from '../dock/stale-row.css';
 import { MEMORY_CSS, MemoryTab } from './Memory';
 import { QUEUE_CSS, QueueTab } from './Queue';
-import { Button, Markdown, Money, OverlayLayer, Segmented, SidePanel, StageLine, Tabs, ViewState, hotkeyText, useDispatch, useHints, useI18n, useMinuteClock, useView } from '../kit';
+import { Button, ChargebackRiskPill, Markdown, Money, OverlayLayer, Segmented, SidePanel, StageLine, Tabs, ViewState, hotkeyText, useDispatch, useHints, useI18n, useMinuteClock, useView } from '../kit';
 
 type Kind = NonNullable<FanPanelVM['spent']>['byKind'][number]['kind'];
 
@@ -294,6 +296,12 @@ export function FanPanel(): JSX.Element {
           <div class="cg-fp__who">
             <h2 class="cg-fp__name">{fan === null ? i18n.t('dock.label') : fan.name}</h2>
             {sub === null ? null : <div class="cg-fp__sub cg-num">{sub}</div>}
+            {/* hub 0454: at the top, whatever the tab, the money (none, $0) or the site's own panel beside ours. */}
+            {fan === null || vm.chargebackRisk === undefined ? null : (
+              <div class="cg-fp__risk">
+                <ChargebackRiskPill risk={vm.chargebackRisk} />
+              </div>
+            )}
           </div>
           <Button label={i18n.t('common.close')} icon="x" iconOnly variant="quiet" onClick={close} />
         </div>
@@ -352,6 +360,7 @@ ${STALE_ROW_NARROW_CSS}
 .cg-fp__who { flex: 1; min-width: 0; }
 .cg-fp__name { font-size: var(--cg-text-xl); line-height: 20px; font-weight: 600; color: var(--cg-ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cg-fp__sub { font-size: var(--cg-text-sm); color: var(--cg-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cg-fp__risk { display: flex; margin-top: 6px; min-width: 0; }
 .cg-fp__tabs { flex: none; padding: 0 12px 8px; border-bottom: 1px solid var(--cg-rule); }
 .cg-fp__body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .cg-fp__body:focus-visible { outline-offset: -2px; }

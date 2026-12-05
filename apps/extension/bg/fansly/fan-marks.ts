@@ -21,6 +21,7 @@ import type { FanAccountRead } from '@cg/contracts/fan-account';
 import type { FanMarks } from '@cg/contracts/hub';
 import { FANSLY_TAB_LIMITS, type FanslyFanMarks, type FanslyTabRequestPayload, type FanslyTabResponsePayload } from '@cg/contracts/tab-messages-fansly';
 import { fanGoneOf, hubFanAccountOf, type HubFanAccount } from '@cg/core/domain/fans/account-state';
+import { chargebackRiskOf } from '@cg/core/domain/fans/chargeback-risk';
 import { admittedOn } from '@cg/core/domain/features';
 import { flagRefusal } from '@cg/core/domain/ops';
 
@@ -87,7 +88,9 @@ export function boundFanMarks(marks: FanMarks, pageLabel: string): FanslyFanMark
     if (blocklist.length === FANSLY_TAB_LIMITS.fanMarkPostsMax) break;
   }
   const otherPages = boundOtherPages(marks.otherPages);
-  return { lists, blocklist, ...(otherPages.length === 0 ? {} : { otherPages }) };
+  // hub 0454: «Был чарджбэк» / «Был возврат», read open (a word this client cannot read is none).
+  const chargebackRisk = chargebackRiskOf(marks.chargebackRisk);
+  return { lists, blocklist, ...(otherPages.length === 0 ? {} : { otherPages }), ...(chargebackRisk === null ? {} : { chargebackRisk }) };
 }
 
 interface Held {
@@ -121,7 +124,7 @@ export function createFanMarksReader(kit: Pick<BackgroundKit, 'hub' | 'clock' | 
       const marks = boundFanMarks(raw, pageLabel);
       held.account = hubFanAccountOf(raw.accountState ?? null, undefined);
       held.ok = true;
-      held.empty = marks.lists.length === 0 && marks.blocklist.length === 0 && marks.otherPages === undefined;
+      held.empty = marks.lists.length === 0 && marks.blocklist.length === 0 && marks.otherPages === undefined && marks.chargebackRisk === undefined;
       return { ok: true, marks };
     } catch (error) {
       const wire = kit.hub.errorWire(error);

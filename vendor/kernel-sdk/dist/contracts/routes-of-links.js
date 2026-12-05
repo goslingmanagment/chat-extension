@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ofLinkChannelsResponseSchema, ofLinkHistoryResponseSchema, ofLinkKindSchema, ofLinksResponseSchema, } from "./of-links";
-import { businessDate, errorResponseSchema } from "./primitives";
+import { businessDate, errorResponseSchema, queryBooleanSchema } from "./primitives";
 const errors = { 400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema, 404: errorResponseSchema };
 const pageId = z.coerce.number().int().positive();
 // «Ссылки OnlyFans» (traffic sources plan, PR 12). Owner-only local reads of
@@ -40,6 +40,16 @@ export const ofLinksRouteSchemas = {
             to: businessDate.optional(),
             /** Only this page's links; default all pages. */
             pageId: pageId.optional(),
+            /** Every segment carries its business days (`days`), a channel with a counter page its counter's days
+             * (`counterDays`); default not (null). */
+            days: queryBooleanSchema.optional(),
+            /** Every contractor term carries what the ledger's journal says was paid to the contractor (`paid`);
+             * default not (null, the ledger is not asked). */
+            paid: queryBooleanSchema.optional(),
+            /** The channel's journal rows (`payments`); only with `channelKey`. */
+            payments: queryBooleanSchema.optional(),
+            /** Only this channel (its page); 404 when there is no such channel. */
+            channelKey: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}\.[a-z0-9][a-z0-9_-]{0,63}$/).optional(),
         }),
         response: { 200: ofLinkChannelsResponseSchema, ...errors },
     },

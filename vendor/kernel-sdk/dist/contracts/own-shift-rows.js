@@ -4,14 +4,10 @@
  * handed in in Hub. Pure rules; Hub's server runs them (apps/runtime/src/services/own-shift-rows.ts, `accountShifts`) and
  * every screen reads the paired rows from there — no screen pairs them again (the demo plays the server with them).
  */
-import { millsToWholeCents } from "../shared/index";
-/** The Moscow `YYYY-MM-DD` of an instant (Moscow has no DST: UTC+3). */
-function moscowDayOf(at) {
-    return new Date(at + 3 * 3_600_000).toISOString().slice(0, 10);
-}
+import { millsToWholeCents, moscowDayOfMs } from "../shared/index";
 /** The Moscow day holding most of a piece of work (Hub's `dayOfWork`, chatter-shifts.ts): its middle's. */
 function dayOfWork(work) {
-    return moscowDayOf(Math.floor((work.startedAt + work.endedAt - 1) / 2));
+    return moscowDayOfMs(Math.floor((work.startedAt + work.endedAt - 1) / 2));
 }
 const DAY_MS = 86_400_000;
 function addDays(day, days) {
@@ -21,11 +17,12 @@ function moscowMidnight(day) {
     return Date.parse(`${day}T00:00:00+03:00`);
 }
 /**
- * The window of `days` Moscow days ending on `until` (default today), as `accountChatterStats` reads it
- * (chatter-stats.ts `statsWindow`): a later `until` keeps today inside and lists the days to come empty. Pure.
+ * The window of `days` Moscow days ending on `until` (default today): a later `until` keeps today inside and lists the
+ * days to come empty. The ONE window: chatter-stats.ts `statsWindow` and team-shift-sales.ts `shiftSalesWindow` (the
+ * owner's «Смены», the notes beside them) cut it at `now` from here, so a chatter's week is the owner's. Pure.
  */
 export function ownShiftsWindow(input) {
-    const today = moscowDayOf(input.now);
+    const today = moscowDayOfMs(input.now);
     const latest = addDays(today, input.days - 1);
     const asked = input.until ?? today;
     const to = asked > latest ? latest : asked;
@@ -172,7 +169,7 @@ export function pairShiftsWithReports(input) {
                 if (shift.ongoing || reportOfShift.has(shiftIndex))
                     continue;
                 const span = { startedAt: Date.parse(shift.startedAt), endedAt: Date.parse(shift.endedAt) };
-                const began = moscowDayOf(span.startedAt) === report.reportDate;
+                const began = moscowDayOfMs(span.startedAt) === report.reportDate;
                 if (!began && dayOfWork(span) !== report.reportDate)
                     continue;
                 if (best === null || (began && !best.began) || (began === best.began && shift.workedMinutes > shifts[best.index].workedMinutes))
@@ -232,14 +229,32 @@ export function pairShiftsWithReports(input) {
     return rows.sort((a, b) => Number(b.ongoing) - Number(a.ongoing) || b.at - a.at).map((one) => one.row);
 }
 /**
- * The sum of the report totals of the window before, to compare with; null — nothing to compare with: the reports did
- * not come, or none of that window is in the ledger (the reports began later: unknown, never a zero). Pure.
+ * The sum of the report totals of the window before, to compare with, counted as the window's own rows count them
+ * («По отчётам»): a shift handed in on the board (`hub`, the person's switch on, a shift begun after it) counts the
+ * total handed in, its post in the ledger is not counted again, and one not handed in counts nothing yet; every other
+ * report in the ledger counts its total. A board shift is in the window by the middle of its work, as Hub's shift is.
+ * Null — nothing to compare with: the reports did not come, or none of that window is known (the reports began later:
+ * unknown, never a zero). Pure.
  */
-export function previousReportedMills(reports, previous) {
+export function previousReportedMills(reports, previous, hub = null) {
     if (reports === null || previous.endsAt <= previous.startsAt)
         return null;
-    const inside = reports.filter((report) => reportInWindow(report, previous.startsAt, previous.endsAt));
-    if (inside.length === 0)
+    const since = hub !== null && hub.enabled && hub.enabledSince !== null ? Date.parse(hub.enabledSince) : null;
+    const board = since === null ? [] : hub.shifts.filter((row) => Date.parse(row.startedAt) >= since);
+    // The ledger's report of a board shift (its post): the one that ran at the same time, or a post without a window of
+    // the day the shift began.
+    const ofBoard = (report) => {
+        const window = windowOf(report);
+        return board.some((row) => window === null
+            ? row.reportDate === report.reportDate
+            : Math.min(window.to, Date.parse(row.endedAt)) > Math.max(window.from, Date.parse(row.startedAt)));
+    };
+    const inside = reports.filter((report) => reportInWindow(report, previous.startsAt, previous.endsAt) && !ofBoard(report));
+    const handed = board.filter((row) => {
+        const middle = Math.floor((Date.parse(row.startedAt) + Math.max(Date.parse(row.startedAt) + 1, Date.parse(row.endedAt)) - 1) / 2);
+        return row.state === "submitted" && row.totalMills !== null && middle >= previous.startsAt && middle < previous.endsAt;
+    });
+    if (inside.length === 0 && handed.length === 0)
         return null;
-    return inside.reduce((sum, report) => sum + report.totalMills, 0);
+    return inside.reduce((sum, report) => sum + report.totalMills, 0) + handed.reduce((sum, row) => sum + row.totalMills, 0);
 }

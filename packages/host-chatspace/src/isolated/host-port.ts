@@ -919,7 +919,7 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
     async read(hostAccountId, list, cursor) {
       if (!bridge || disposed) return { ok: false, reason: 'unavailable', status: null };
       return bridge.request('feedPoll', { acc: hostAccountId, list, ...(cursor === null ? {} : { cursor }) }, FEED_POLL_BRIDGE_MS).then(
-        (answer): FeedPollRead => (answer.ok ? { ok: true, refs: answer.refs, hasMore: answer.hasMore, next: answer.next } : { ok: false, reason: answer.failure, status: answer.status }),
+        (answer): FeedPollRead => (answer.ok ? { ok: true, refs: answer.refs, hasMore: answer.hasMore, next: answer.next, oldestAt: answer.oldestAt } : { ok: false, reason: answer.failure, status: answer.status }),
         (): FeedPollRead => ({ ok: false, reason: 'unavailable', status: null }),
       );
     },

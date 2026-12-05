@@ -135,6 +135,7 @@ export declare const publicationRouteSchemas: {
                     findings: import("zod").ZodArray<import("zod").ZodObject<{
                         code: import("zod").ZodEnum<{
                             publish_time_past: "publish_time_past";
+                            publish_time_far_future: "publish_time_far_future";
                             file_of_another_model: "file_of_another_model";
                             file_deleted: "file_deleted";
                             media_not_on_page: "media_not_on_page";
@@ -194,9 +195,9 @@ export declare const publicationRouteSchemas: {
                             uploads: "uploads";
                             read: "read";
                             done: "done";
+                            add: "add";
                             album: "album";
                             contents: "contents";
-                            add: "add";
                         }>>;
                         files: import("zod").ZodNumber;
                         done: import("zod").ZodNumber;
@@ -421,6 +422,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -480,9 +482,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;
@@ -643,6 +645,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -702,9 +705,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;
@@ -976,6 +979,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -1035,9 +1039,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;
@@ -1209,6 +1213,7 @@ export declare const publicationRouteSchemas: {
                         findings: import("zod").ZodArray<import("zod").ZodObject<{
                             code: import("zod").ZodEnum<{
                                 publish_time_past: "publish_time_past";
+                                publish_time_far_future: "publish_time_far_future";
                                 file_of_another_model: "file_of_another_model";
                                 file_deleted: "file_deleted";
                                 media_not_on_page: "media_not_on_page";
@@ -1268,9 +1273,9 @@ export declare const publicationRouteSchemas: {
                                 uploads: "uploads";
                                 read: "read";
                                 done: "done";
+                                add: "add";
                                 album: "album";
                                 contents: "contents";
-                                add: "add";
                             }>>;
                             files: import("zod").ZodNumber;
                             done: import("zod").ZodNumber;
@@ -1433,6 +1438,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -1492,9 +1498,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;
@@ -1666,6 +1672,7 @@ export declare const publicationRouteSchemas: {
                     findings: import("zod").ZodArray<import("zod").ZodObject<{
                         code: import("zod").ZodEnum<{
                             publish_time_past: "publish_time_past";
+                            publish_time_far_future: "publish_time_far_future";
                             file_of_another_model: "file_of_another_model";
                             file_deleted: "file_deleted";
                             media_not_on_page: "media_not_on_page";
@@ -1725,9 +1732,9 @@ export declare const publicationRouteSchemas: {
                             uploads: "uploads";
                             read: "read";
                             done: "done";
+                            add: "add";
                             album: "album";
                             contents: "contents";
-                            add: "add";
                         }>>;
                         files: import("zod").ZodNumber;
                         done: import("zod").ZodNumber;
@@ -1841,6 +1848,7 @@ export declare const publicationRouteSchemas: {
                     findings: import("zod").ZodArray<import("zod").ZodObject<{
                         code: import("zod").ZodEnum<{
                             publish_time_past: "publish_time_past";
+                            publish_time_far_future: "publish_time_far_future";
                             file_of_another_model: "file_of_another_model";
                             file_deleted: "file_deleted";
                             media_not_on_page: "media_not_on_page";
@@ -1900,9 +1908,9 @@ export declare const publicationRouteSchemas: {
                             uploads: "uploads";
                             read: "read";
                             done: "done";
+                            add: "add";
                             album: "album";
                             contents: "contents";
-                            add: "add";
                         }>>;
                         files: import("zod").ZodNumber;
                         done: import("zod").ZodNumber;
@@ -1999,9 +2007,9 @@ export declare const publicationRouteSchemas: {
                         unknown: "unknown";
                         rejected: "rejected";
                         withdrawn: "withdrawn";
-                        refused: "refused";
-                        not_sent: "not_sent";
                         accepted: "accepted";
+                        not_sent: "not_sent";
+                        refused: "refused";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     publication: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -2076,6 +2084,7 @@ export declare const publicationRouteSchemas: {
                         findings: import("zod").ZodArray<import("zod").ZodObject<{
                             code: import("zod").ZodEnum<{
                                 publish_time_past: "publish_time_past";
+                                publish_time_far_future: "publish_time_far_future";
                                 file_of_another_model: "file_of_another_model";
                                 file_deleted: "file_deleted";
                                 media_not_on_page: "media_not_on_page";
@@ -2135,9 +2144,9 @@ export declare const publicationRouteSchemas: {
                                 uploads: "uploads";
                                 read: "read";
                                 done: "done";
+                                add: "add";
                                 album: "album";
                                 contents: "contents";
-                                add: "add";
                             }>>;
                             files: import("zod").ZodNumber;
                             done: import("zod").ZodNumber;
@@ -2235,9 +2244,9 @@ export declare const publicationRouteSchemas: {
                         unknown: "unknown";
                         rejected: "rejected";
                         withdrawn: "withdrawn";
-                        refused: "refused";
-                        not_sent: "not_sent";
                         accepted: "accepted";
+                        not_sent: "not_sent";
+                        refused: "refused";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     publication: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -2312,6 +2321,7 @@ export declare const publicationRouteSchemas: {
                         findings: import("zod").ZodArray<import("zod").ZodObject<{
                             code: import("zod").ZodEnum<{
                                 publish_time_past: "publish_time_past";
+                                publish_time_far_future: "publish_time_far_future";
                                 file_of_another_model: "file_of_another_model";
                                 file_deleted: "file_deleted";
                                 media_not_on_page: "media_not_on_page";
@@ -2371,9 +2381,9 @@ export declare const publicationRouteSchemas: {
                                 uploads: "uploads";
                                 read: "read";
                                 done: "done";
+                                add: "add";
                                 album: "album";
                                 contents: "contents";
-                                add: "add";
                             }>>;
                             files: import("zod").ZodNumber;
                             done: import("zod").ZodNumber;
@@ -2471,9 +2481,9 @@ export declare const publicationRouteSchemas: {
                         unknown: "unknown";
                         rejected: "rejected";
                         withdrawn: "withdrawn";
-                        refused: "refused";
-                        not_sent: "not_sent";
                         accepted: "accepted";
+                        not_sent: "not_sent";
+                        refused: "refused";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     publication: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -2548,6 +2558,7 @@ export declare const publicationRouteSchemas: {
                         findings: import("zod").ZodArray<import("zod").ZodObject<{
                             code: import("zod").ZodEnum<{
                                 publish_time_past: "publish_time_past";
+                                publish_time_far_future: "publish_time_far_future";
                                 file_of_another_model: "file_of_another_model";
                                 file_deleted: "file_deleted";
                                 media_not_on_page: "media_not_on_page";
@@ -2607,9 +2618,9 @@ export declare const publicationRouteSchemas: {
                                 uploads: "uploads";
                                 read: "read";
                                 done: "done";
+                                add: "add";
                                 album: "album";
                                 contents: "contents";
-                                add: "add";
                             }>>;
                             files: import("zod").ZodNumber;
                             done: import("zod").ZodNumber;
@@ -2772,6 +2783,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -2831,9 +2843,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;
@@ -3329,6 +3341,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -3388,9 +3401,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;
@@ -3586,6 +3599,7 @@ export declare const publicationRouteSchemas: {
                     findings: import("zod").ZodArray<import("zod").ZodObject<{
                         code: import("zod").ZodEnum<{
                             publish_time_past: "publish_time_past";
+                            publish_time_far_future: "publish_time_far_future";
                             file_of_another_model: "file_of_another_model";
                             file_deleted: "file_deleted";
                             media_not_on_page: "media_not_on_page";
@@ -3645,9 +3659,9 @@ export declare const publicationRouteSchemas: {
                             uploads: "uploads";
                             read: "read";
                             done: "done";
+                            add: "add";
                             album: "album";
                             contents: "contents";
-                            add: "add";
                         }>>;
                         files: import("zod").ZodNumber;
                         done: import("zod").ZodNumber;
@@ -3951,6 +3965,7 @@ export declare const publicationRouteSchemas: {
                     findings: import("zod").ZodArray<import("zod").ZodObject<{
                         code: import("zod").ZodEnum<{
                             publish_time_past: "publish_time_past";
+                            publish_time_far_future: "publish_time_far_future";
                             file_of_another_model: "file_of_another_model";
                             file_deleted: "file_deleted";
                             media_not_on_page: "media_not_on_page";
@@ -4010,9 +4025,9 @@ export declare const publicationRouteSchemas: {
                             uploads: "uploads";
                             read: "read";
                             done: "done";
+                            add: "add";
                             album: "album";
                             contents: "contents";
-                            add: "add";
                         }>>;
                         files: import("zod").ZodNumber;
                         done: import("zod").ZodNumber;
@@ -4189,6 +4204,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -4248,9 +4264,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;
@@ -4360,9 +4376,9 @@ export declare const publicationRouteSchemas: {
                         unknown: "unknown";
                         rejected: "rejected";
                         withdrawn: "withdrawn";
-                        refused: "refused";
-                        not_sent: "not_sent";
                         accepted: "accepted";
+                        not_sent: "not_sent";
+                        refused: "refused";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     publication: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -4437,6 +4453,7 @@ export declare const publicationRouteSchemas: {
                         findings: import("zod").ZodArray<import("zod").ZodObject<{
                             code: import("zod").ZodEnum<{
                                 publish_time_past: "publish_time_past";
+                                publish_time_far_future: "publish_time_far_future";
                                 file_of_another_model: "file_of_another_model";
                                 file_deleted: "file_deleted";
                                 media_not_on_page: "media_not_on_page";
@@ -4496,9 +4513,9 @@ export declare const publicationRouteSchemas: {
                                 uploads: "uploads";
                                 read: "read";
                                 done: "done";
+                                add: "add";
                                 album: "album";
                                 contents: "contents";
-                                add: "add";
                             }>>;
                             files: import("zod").ZodNumber;
                             done: import("zod").ZodNumber;
@@ -4620,10 +4637,10 @@ export declare const publicationRouteSchemas: {
                     unknown: "unknown";
                     rejected: "rejected";
                     withdrawn: "withdrawn";
-                    refused: "refused";
+                    accepted: "accepted";
                     deleted: "deleted";
                     not_sent: "not_sent";
-                    accepted: "accepted";
+                    refused: "refused";
                 }>;
                 reason: import("zod").ZodNullable<import("zod").ZodString>;
                 repeat: import("zod").ZodBoolean;
@@ -4700,6 +4717,7 @@ export declare const publicationRouteSchemas: {
                     findings: import("zod").ZodArray<import("zod").ZodObject<{
                         code: import("zod").ZodEnum<{
                             publish_time_past: "publish_time_past";
+                            publish_time_far_future: "publish_time_far_future";
                             file_of_another_model: "file_of_another_model";
                             file_deleted: "file_deleted";
                             media_not_on_page: "media_not_on_page";
@@ -4759,9 +4777,9 @@ export declare const publicationRouteSchemas: {
                             uploads: "uploads";
                             read: "read";
                             done: "done";
+                            add: "add";
                             album: "album";
                             contents: "contents";
-                            add: "add";
                         }>>;
                         files: import("zod").ZodNumber;
                         done: import("zod").ZodNumber;
@@ -4896,10 +4914,10 @@ export declare const publicationRouteSchemas: {
                     unknown: "unknown";
                     rejected: "rejected";
                     withdrawn: "withdrawn";
-                    refused: "refused";
+                    accepted: "accepted";
                     deleted: "deleted";
                     not_sent: "not_sent";
-                    accepted: "accepted";
+                    refused: "refused";
                 }>;
                 reason: import("zod").ZodNullable<import("zod").ZodString>;
                 repeat: import("zod").ZodBoolean;
@@ -4976,6 +4994,7 @@ export declare const publicationRouteSchemas: {
                     findings: import("zod").ZodArray<import("zod").ZodObject<{
                         code: import("zod").ZodEnum<{
                             publish_time_past: "publish_time_past";
+                            publish_time_far_future: "publish_time_far_future";
                             file_of_another_model: "file_of_another_model";
                             file_deleted: "file_deleted";
                             media_not_on_page: "media_not_on_page";
@@ -5035,9 +5054,9 @@ export declare const publicationRouteSchemas: {
                             uploads: "uploads";
                             read: "read";
                             done: "done";
+                            add: "add";
                             album: "album";
                             contents: "contents";
-                            add: "add";
                         }>>;
                         files: import("zod").ZodNumber;
                         done: import("zod").ZodNumber;
@@ -5322,8 +5341,8 @@ export declare const publicationRouteSchemas: {
                 }>;
                 album: import("zod").ZodObject<{
                     kind: import("zod").ZodEnum<{
-                        new: "new";
                         found: "found";
+                        new: "new";
                         similar: "similar";
                     }>;
                     albumRef: import("zod").ZodNullable<import("zod").ZodString>;
@@ -5359,6 +5378,192 @@ export declare const publicationRouteSchemas: {
                     on: import("zod").ZodBoolean;
                     why: import("zod").ZodNullable<import("zod").ZodString>;
                 }, import("zod/v4/core").$strip>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentVaultAlbumRename: {
+        readonly auth: {
+            readonly kind: "agentKey";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly params: import("zod").ZodObject<{
+            pageLabel: import("zod").ZodString;
+        }, import("zod/v4/core").$strip>;
+        readonly body: import("zod").ZodObject<{
+            album: import("zod").ZodOptional<import("zod").ZodString>;
+            albumRef: import("zod").ZodOptional<import("zod").ZodString>;
+            title: import("zod").ZodString;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                albumRef: import("zod").ZodNullable<import("zod").ZodString>;
+                fromTitle: import("zod").ZodNullable<import("zod").ZodString>;
+                title: import("zod").ZodString;
+                outcome: import("zod").ZodEnum<{
+                    unknown: "unknown";
+                    rejected: "rejected";
+                    accepted: "accepted";
+                    not_sent: "not_sent";
+                    refused: "refused";
+                    renamed: "renamed";
+                }>;
+                reason: import("zod").ZodNullable<import("zod").ZodString>;
+                repeat: import("zod").ZodBoolean;
+                commandId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                command: import("zod").ZodNullable<import("zod").ZodObject<{
+                    state: import("zod").ZodString;
+                    stateReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                    settledAt: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>;
+                albums: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodObject<{
+                    albumRef: import("zod").ZodString;
+                    title: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>>;
+                check: import("zod").ZodNullable<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentVaultAlbumRenameGet: {
+        readonly auth: {
+            readonly kind: "agentKey";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly params: import("zod").ZodObject<{
+            pageLabel: import("zod").ZodString;
+            commandId: import("zod").ZodCoercedNumber<unknown>;
+        }, import("zod/v4/core").$strip>;
+        readonly response: {
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                albumRef: import("zod").ZodNullable<import("zod").ZodString>;
+                fromTitle: import("zod").ZodNullable<import("zod").ZodString>;
+                title: import("zod").ZodString;
+                outcome: import("zod").ZodEnum<{
+                    unknown: "unknown";
+                    rejected: "rejected";
+                    accepted: "accepted";
+                    not_sent: "not_sent";
+                    refused: "refused";
+                    renamed: "renamed";
+                }>;
+                reason: import("zod").ZodNullable<import("zod").ZodString>;
+                repeat: import("zod").ZodBoolean;
+                commandId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                command: import("zod").ZodNullable<import("zod").ZodObject<{
+                    state: import("zod").ZodString;
+                    stateReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                    settledAt: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>;
+                albums: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodObject<{
+                    albumRef: import("zod").ZodString;
+                    title: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>>;
+                check: import("zod").ZodNullable<import("zod").ZodString>;
             }, import("zod/v4/core").$strip>;
         };
     };
@@ -5574,6 +5779,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -5633,9 +5839,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;
@@ -5866,6 +6072,7 @@ export declare const publicationRouteSchemas: {
                         findings: import("zod").ZodArray<import("zod").ZodObject<{
                             code: import("zod").ZodEnum<{
                                 publish_time_past: "publish_time_past";
+                                publish_time_far_future: "publish_time_far_future";
                                 file_of_another_model: "file_of_another_model";
                                 file_deleted: "file_deleted";
                                 media_not_on_page: "media_not_on_page";
@@ -5925,9 +6132,9 @@ export declare const publicationRouteSchemas: {
                                 uploads: "uploads";
                                 read: "read";
                                 done: "done";
+                                add: "add";
                                 album: "album";
                                 contents: "contents";
-                                add: "add";
                             }>>;
                             files: import("zod").ZodNumber;
                             done: import("zod").ZodNumber;
@@ -6170,6 +6377,7 @@ export declare const publicationRouteSchemas: {
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
                     code: import("zod").ZodEnum<{
                         publish_time_past: "publish_time_past";
+                        publish_time_far_future: "publish_time_far_future";
                         file_of_another_model: "file_of_another_model";
                         file_deleted: "file_deleted";
                         media_not_on_page: "media_not_on_page";
@@ -6229,9 +6437,9 @@ export declare const publicationRouteSchemas: {
                         uploads: "uploads";
                         read: "read";
                         done: "done";
+                        add: "add";
                         album: "album";
                         contents: "contents";
-                        add: "add";
                     }>>;
                     files: import("zod").ZodNumber;
                     done: import("zod").ZodNumber;

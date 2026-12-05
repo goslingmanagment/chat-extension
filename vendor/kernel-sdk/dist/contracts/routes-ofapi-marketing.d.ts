@@ -82,8 +82,8 @@ export declare const ofapiMarketingRouteSchemas: {
                     spenders: z.ZodNullable<z.ZodNumber>;
                     revenueMills: z.ZodNullable<z.ZodString>;
                     revenueBasis: z.ZodEnum<{
-                        net: "net";
                         gross: "gross";
+                        net: "net";
                         unspecified: "unspecified";
                     }>;
                     cost: z.ZodNullable<z.ZodObject<{
@@ -112,8 +112,8 @@ export declare const ofapiMarketingRouteSchemas: {
                         to: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>;
                     requestedRevenueBasis: z.ZodNullable<z.ZodEnum<{
-                        net: "net";
                         gross: "gross";
+                        net: "net";
                     }>>;
                     coverage: z.ZodObject<{
                         state: z.ZodEnum<{
@@ -153,8 +153,8 @@ export declare const ofapiMarketingRouteSchemas: {
                         amountGrossMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         amountNetMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         revenueBasis: z.ZodOptional<z.ZodEnum<{
-                            net: "net";
                             gross: "gross";
+                            net: "net";
                             unspecified: "unspecified";
                         }>>;
                         metricPath: z.ZodOptional<z.ZodString>;
@@ -187,6 +187,7 @@ export declare const ofapiMarketingRouteSchemas: {
                                 name: "name";
                                 tags: "tags";
                                 platform: "platform";
+                                label: "label";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";
@@ -198,7 +199,6 @@ export declare const ofapiMarketingRouteSchemas: {
                                 event_fan_sent_1_message: "event_fan_sent_1_message";
                                 event_fan_sent_3_messages: "event_fan_sent_3_messages";
                                 event_new_subscriber: "event_new_subscriber";
-                                label: "label";
                                 http_method: "http_method";
                                 body_change: "body_change";
                                 headers_change: "headers_change";
@@ -308,8 +308,8 @@ export declare const ofapiMarketingRouteSchemas: {
                     spenders: z.ZodNullable<z.ZodNumber>;
                     revenueMills: z.ZodNullable<z.ZodString>;
                     revenueBasis: z.ZodEnum<{
-                        net: "net";
                         gross: "gross";
+                        net: "net";
                         unspecified: "unspecified";
                     }>;
                     cost: z.ZodNullable<z.ZodObject<{
@@ -338,8 +338,8 @@ export declare const ofapiMarketingRouteSchemas: {
                         to: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>;
                     requestedRevenueBasis: z.ZodNullable<z.ZodEnum<{
-                        net: "net";
                         gross: "gross";
+                        net: "net";
                     }>>;
                     coverage: z.ZodObject<{
                         state: z.ZodEnum<{
@@ -379,8 +379,8 @@ export declare const ofapiMarketingRouteSchemas: {
                         amountGrossMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         amountNetMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         revenueBasis: z.ZodOptional<z.ZodEnum<{
-                            net: "net";
                             gross: "gross";
+                            net: "net";
                             unspecified: "unspecified";
                         }>>;
                         metricPath: z.ZodOptional<z.ZodString>;
@@ -413,6 +413,7 @@ export declare const ofapiMarketingRouteSchemas: {
                                 name: "name";
                                 tags: "tags";
                                 platform: "platform";
+                                label: "label";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";
@@ -424,7 +425,6 @@ export declare const ofapiMarketingRouteSchemas: {
                                 event_fan_sent_1_message: "event_fan_sent_1_message";
                                 event_fan_sent_3_messages: "event_fan_sent_3_messages";
                                 event_new_subscriber: "event_new_subscriber";
-                                label: "label";
                                 http_method: "http_method";
                                 body_change: "body_change";
                                 headers_change: "headers_change";
@@ -664,6 +664,7 @@ export declare const ofapiMarketingRouteSchemas: {
                             name: "name";
                             tags: "tags";
                             platform: "platform";
+                            label: "label";
                             link_type: "link_type";
                             free_trial_days: "free_trial_days";
                             pixel_id: "pixel_id";
@@ -675,7 +676,6 @@ export declare const ofapiMarketingRouteSchemas: {
                             event_fan_sent_1_message: "event_fan_sent_1_message";
                             event_fan_sent_3_messages: "event_fan_sent_3_messages";
                             event_new_subscriber: "event_new_subscriber";
-                            label: "label";
                             http_method: "http_method";
                             body_change: "body_change";
                             headers_change: "headers_change";
@@ -782,6 +782,7 @@ export declare const ofapiMarketingRouteSchemas: {
                             name: "name";
                             tags: "tags";
                             platform: "platform";
+                            label: "label";
                             link_type: "link_type";
                             free_trial_days: "free_trial_days";
                             pixel_id: "pixel_id";
@@ -793,7 +794,6 @@ export declare const ofapiMarketingRouteSchemas: {
                             event_fan_sent_1_message: "event_fan_sent_1_message";
                             event_fan_sent_3_messages: "event_fan_sent_3_messages";
                             event_new_subscriber: "event_new_subscriber";
-                            label: "label";
                             http_method: "http_method";
                             body_change: "body_change";
                             headers_change: "headers_change";
@@ -903,8 +903,8 @@ export declare const ofapiMarketingRouteSchemas: {
                     spenders: z.ZodNullable<z.ZodNumber>;
                     revenueMills: z.ZodNullable<z.ZodString>;
                     revenueBasis: z.ZodEnum<{
-                        net: "net";
                         gross: "gross";
+                        net: "net";
                         unspecified: "unspecified";
                     }>;
                     cost: z.ZodNullable<z.ZodObject<{
@@ -933,8 +933,8 @@ export declare const ofapiMarketingRouteSchemas: {
                         to: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>;
                     requestedRevenueBasis: z.ZodNullable<z.ZodEnum<{
-                        net: "net";
                         gross: "gross";
+                        net: "net";
                     }>>;
                     coverage: z.ZodObject<{
                         state: z.ZodEnum<{
@@ -974,8 +974,8 @@ export declare const ofapiMarketingRouteSchemas: {
                         amountGrossMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         amountNetMills: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         revenueBasis: z.ZodOptional<z.ZodEnum<{
-                            net: "net";
                             gross: "gross";
+                            net: "net";
                             unspecified: "unspecified";
                         }>>;
                         metricPath: z.ZodOptional<z.ZodString>;
@@ -1008,6 +1008,7 @@ export declare const ofapiMarketingRouteSchemas: {
                                 name: "name";
                                 tags: "tags";
                                 platform: "platform";
+                                label: "label";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";
@@ -1019,7 +1020,6 @@ export declare const ofapiMarketingRouteSchemas: {
                                 event_fan_sent_1_message: "event_fan_sent_1_message";
                                 event_fan_sent_3_messages: "event_fan_sent_3_messages";
                                 event_new_subscriber: "event_new_subscriber";
-                                label: "label";
                                 http_method: "http_method";
                                 body_change: "body_change";
                                 headers_change: "headers_change";

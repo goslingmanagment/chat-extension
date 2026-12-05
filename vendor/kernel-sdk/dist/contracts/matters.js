@@ -114,6 +114,18 @@ const PERSON_START_KIND_SET = new Set(MATTER_PERSON_START_KINDS);
 export function isMatterPersonStartKind(kind) {
     return PERSON_START_KIND_SET.has(kind);
 }
+/**
+ * Chargebacks and refunds (0454): the owner's review of a live event that took money back, its one writer the
+ * reversals' pass (apps/runtime services/payment-reversal-matters.ts). Kept apart from MATTER_SERVER_KINDS: «Состояние»
+ * closes every open matter of that list its own pass did not find. It closes by the owner's «Проверено» (the event's
+ * own step, `POST /api/v1/payment-reversals/:id/ack`, the owner's agent `chargeback.ack`) or when its cause is gone; an
+ * agent key opens or closes none.
+ */
+export const REVERSAL_MATTER_KINDS = ["chargeback.review"];
+const REVERSAL_KIND_SET = new Set(REVERSAL_MATTER_KINDS);
+export function isReversalMatterKind(kind) {
+    return REVERSAL_KIND_SET.has(kind);
+}
 export const MATTER_STATES = ["open", "closed"];
 export const MATTER_CLOSED_HOWS = ["resolved", "withdrawn", "cause_gone"];
 export const MATTER_SOURCE_NAMES = ["server", "agent", "ledger", "contentops", "person"];

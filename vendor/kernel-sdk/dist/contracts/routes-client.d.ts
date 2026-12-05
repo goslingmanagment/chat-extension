@@ -94,7 +94,7 @@ export type ClientCursorRefusalReason = (typeof CLIENT_CURSOR_REFUSAL_REASONS)[n
  * about a Fansly page.
  */
 export declare const CLIENT_FEATURE_FLAG_NAMES: readonly ["insertion", "freshText", "newcomers", "spenders", "stats", "preview", "previewSend", "previewSendMarkAiGenerated", "fanPanel", "navigation", "wsTap", "sound", "coach", "recap", "review", "splitAll", "drafts", "voice", "notesFill", "notes", "vault", "registration", "onlineProbe", "ofFeed", "ofPoll"];
-export declare const CLIENT_HUB_CAPABILITY_NAMES: readonly ["context-v1", "live-text-v1", "split-all-v1", "shared-recaps-v1", "recap-profile-v1", "archive-feed-v1", "spenders-stats-v1", "awaiting-reply-v1", "audience-new-v1", "preview-send-custody-v1", "client-health-perf-v1", "ai-usage-v1", "manual-greeting-v1", "coverage-check-v1", "conversation-recaps-v1", "hi-start-proof-v1", "voice-notes-v1", "send-attribution-v1", "note-attribution-v1", "note-attribution-read-v1", "message-authors-v1", "deleted-messages-v1", "fansly-proxies-v1", "live-ppv-v1", "live-text-review-coach-v1", "live-text-recap-v1", "live-text-fansly-tools-v1", "live-ppv-fansly-v1", "live-images-v1", "draft-media-v1", "recap-off-v1", "outreach-fix-v1", "chatter-activity-v1", "in-conversation-v1", "fan-card-v1", "win-back-v1", "handoff-v1", "fan-customs-v1", "online-v1", "hi-fan-account-v1", "coach-depth-v1", "fan-marks-v1", "other-pages-v1", "telegram-ai-v1", "fan-queues-v1", "fan-custom-name-v1", "ai-limit-v1", "onlyfans-feed-v1", "onlyfans-poll-v1", "chatspace-tab-state-v1", "chatspace-tab-state-v2", "outreach-store-v1", "fan-badges-v1", "fan-account-state-v1", "web-link-v1"];
+export declare const CLIENT_HUB_CAPABILITY_NAMES: readonly ["context-v1", "live-text-v1", "split-all-v1", "shared-recaps-v1", "recap-profile-v1", "archive-feed-v1", "spenders-stats-v1", "awaiting-reply-v1", "audience-new-v1", "preview-send-custody-v1", "client-health-perf-v1", "ai-usage-v1", "manual-greeting-v1", "coverage-check-v1", "conversation-recaps-v1", "hi-start-proof-v1", "voice-notes-v1", "send-attribution-v1", "note-attribution-v1", "note-attribution-read-v1", "message-authors-v1", "deleted-messages-v1", "fansly-proxies-v1", "live-ppv-v1", "live-text-review-coach-v1", "live-text-recap-v1", "live-text-fansly-tools-v1", "live-ppv-fansly-v1", "live-images-v1", "draft-media-v1", "recap-off-v1", "outreach-fix-v1", "chatter-activity-v1", "in-conversation-v1", "fan-card-v1", "win-back-v1", "handoff-v1", "fan-customs-v1", "online-v1", "hi-fan-account-v1", "coach-depth-v1", "fan-marks-v1", "other-pages-v1", "telegram-ai-v1", "fan-queues-v1", "fan-custom-name-v1", "ai-limit-v1", "onlyfans-feed-v1", "onlyfans-poll-v1", "chatspace-tab-state-v1", "chatspace-tab-state-v2", "outreach-store-v1", "fan-badges-v1", "fan-account-state-v1", "web-link-v1", "customs-frame-v1"];
 /**
  * Append-only. `client_outdated` (the caller's `x-client-version` is below the
  * owner's minimum, or unreadable) is answered by the server-side check of
@@ -1030,8 +1030,8 @@ export declare const clientFanClaimResponseSchema: z.ZodObject<{
         attemptId: z.ZodString;
         state: z.ZodEnum<{
             failed: "failed";
-            dispatching: "dispatching";
             sent: "sent";
+            dispatching: "dispatching";
             "uncertain-held": "uncertain-held";
             "resolved-sent": "resolved-sent";
             "resolved-not-sent": "resolved-not-sent";
@@ -1264,8 +1264,8 @@ export declare const clientClaimSummarySchema: z.ZodObject<{
     }>>;
     custody: z.ZodNullable<z.ZodEnum<{
         failed: "failed";
-        dispatching: "dispatching";
         sent: "sent";
+        dispatching: "dispatching";
         "uncertain-held": "uncertain-held";
         "resolved-sent": "resolved-sent";
         "resolved-not-sent": "resolved-not-sent";
@@ -1328,8 +1328,8 @@ export declare const clientAudienceNewItemSchema: z.ZodObject<{
         }>>;
         custody: z.ZodNullable<z.ZodEnum<{
             failed: "failed";
-            dispatching: "dispatching";
             sent: "sent";
+            dispatching: "dispatching";
             "uncertain-held": "uncertain-held";
             "resolved-sent": "resolved-sent";
             "resolved-not-sent": "resolved-not-sent";
@@ -1412,8 +1412,8 @@ export declare const clientAudienceNewResponseSchema: z.ZodObject<{
             }>>;
             custody: z.ZodNullable<z.ZodEnum<{
                 failed: "failed";
-                dispatching: "dispatching";
                 sent: "sent";
+                dispatching: "dispatching";
                 "uncertain-held": "uncertain-held";
                 "resolved-sent": "resolved-sent";
                 "resolved-not-sent": "resolved-not-sent";
@@ -2021,6 +2021,10 @@ export declare const clientOnlyfansPollBodySchema: z.ZodObject<{
     passed: z.ZodOptional<z.ZodObject<{
         subscribers: z.ZodBoolean;
         ledger: z.ZodBoolean;
+        deep: z.ZodOptional<z.ZodObject<{
+            ledgerOldestAt: z.ZodNullable<z.ZodString>;
+            ledgerPages: z.ZodNumber;
+        }, z.core.$strict>>;
     }, z.core.$strict>>;
 }, z.core.$strict>;
 export declare const clientOnlyfansPollResponseSchema: z.ZodObject<{
@@ -2033,6 +2037,10 @@ export declare const clientOnlyfansPollResponseSchema: z.ZodObject<{
         ledger: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>;
     maxPages: z.ZodNumber;
+    deep: z.ZodOptional<z.ZodObject<{
+        ledgerStopBeforeAt: z.ZodString;
+        ledgerMaxPages: z.ZodNumber;
+    }, z.core.$strip>>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
 export type ClientOnlyfansPollBody = z.infer<typeof clientOnlyfansPollBodySchema>;
@@ -2147,6 +2155,17 @@ export declare const CHATTER_SHIFT_CLOSED_SILENT_MINUTES = 10;
 export declare const CHATTER_SHIFT_CLOSED_GRACE_MINUTES = 2;
 /** Minutes without activity that end a stretch of work, the extension open or not. */
 export declare const CHATTER_SHIFT_END_IDLE_MINUTES = 60;
+/**
+ * From when a break inside the person's own schedule slot is a pause, not the end of the shift (the owner's rule,
+ * 2026-11-19): a gap that began before it cuts as before, so the shifts, numbers and reports of earlier days never
+ * change.
+ */
+export declare const CHATTER_SHIFT_SLOT_PAUSE_SINCE = "2026-11-19T00:00:00+03:00";
+/**
+ * From when an authored send minute counts as active work inside an already-started stretch of `workOfMinutes`
+ * (fixes return-minute / missed-beat false pauses without retroactively moving historical shifts).
+ */
+export declare const CHATTER_SHIFT_SEND_ACTIVE_SINCE = "2026-11-26T00:00:00+03:00";
 /** Less work than this is a visit, not a shift. */
 export declare const CHATTER_SHIFT_MIN_WORKED_MINUTES = 120;
 /** Fewer messages than this is a visit, not a shift, however long the extension was in use. */
@@ -2219,9 +2238,9 @@ export declare const clientChatspaceTabStateBodySchema: z.ZodObject<{
     }, z.core.$strict>>;
     socket: z.ZodOptional<z.ZodObject<{
         state: z.ZodEnum<{
-            open: "open";
             closed: "closed";
             connecting: "connecting";
+            open: "open";
         }>;
         since: z.ZodString;
         authed: z.ZodBoolean;
@@ -2593,29 +2612,6 @@ export declare const clientFanFactChangeParamsSchema: z.ZodObject<{
     fanRef: z.ZodString;
     factId: z.ZodCoercedNumber<unknown>;
 }, z.core.$strip>;
-export declare const clientFanCustomCreateBodySchema: z.ZodObject<{
-    description: z.ZodString;
-    priceMills: z.ZodOptional<z.ZodNumber>;
-    paymentRef: z.ZodOptional<z.ZodString>;
-}, z.core.$strict>;
-export declare const clientFanCustomChangeBodySchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
-    action: z.ZodLiteral<"paid">;
-    paymentRef: z.ZodString;
-}, z.core.$strict>, z.ZodObject<{
-    action: z.ZodLiteral<"delivered">;
-    messageRef: z.ZodString;
-}, z.core.$strict>, z.ZodObject<{
-    action: z.ZodLiteral<"cancel">;
-}, z.core.$strict>, z.ZodObject<{
-    action: z.ZodLiteral<"edit">;
-    description: z.ZodString;
-    priceMills: z.ZodNullable<z.ZodNumber>;
-}, z.core.$strict>], "action">;
-export declare const clientFanCustomParamsSchema: z.ZodObject<{
-    pageLabel: z.ZodString;
-    fanRef: z.ZodString;
-    customId: z.ZodCoercedNumber<unknown>;
-}, z.core.$strip>;
 export declare const clientFanFactChangeResponseSchema: z.ZodObject<{
     changed: z.ZodBoolean;
     card: z.ZodObject<{
@@ -2862,9 +2858,9 @@ export declare const CLIENT_FAN_ACCOUNT_STATES: readonly ["seen", "deleted", "bl
 export declare const clientFanAccountStateSchema: z.ZodObject<{
     state: z.ZodEnum<{
         blocked: "blocked";
-        deleted: "deleted";
         unchecked: "unchecked";
         seen: "seen";
+        deleted: "deleted";
     }>;
     since: z.ZodNullable<z.ZodString>;
     checkedAt: z.ZodString;
@@ -2921,12 +2917,22 @@ export declare const clientFanMarksResponseSchema: z.ZodObject<{
     accountState: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         state: z.ZodEnum<{
             blocked: "blocked";
-            deleted: "deleted";
             unchecked: "unchecked";
             seen: "seen";
+            deleted: "deleted";
         }>;
         since: z.ZodNullable<z.ZodString>;
         checkedAt: z.ZodString;
+    }, z.core.$strip>>>;
+    chargebackRisk: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        count: z.ZodNumber;
+        onThisPageCount: z.ZodNumber;
+        onOtherPages: z.ZodBoolean;
+        lastAt: z.ZodNullable<z.ZodString>;
+        kind: z.ZodEnum<{
+            chargeback: "chargeback";
+            refund: "refund";
+        }>;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
 /** Fans one read names at most. */
@@ -4378,8 +4384,8 @@ export declare const clientRouteSchemas: {
                     attemptId: z.ZodString;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        dispatching: "dispatching";
                         sent: "sent";
+                        dispatching: "dispatching";
                         "uncertain-held": "uncertain-held";
                         "resolved-sent": "resolved-sent";
                         "resolved-not-sent": "resolved-not-sent";
@@ -4484,8 +4490,8 @@ export declare const clientRouteSchemas: {
                     attemptId: z.ZodString;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        dispatching: "dispatching";
                         sent: "sent";
+                        dispatching: "dispatching";
                         "uncertain-held": "uncertain-held";
                         "resolved-sent": "resolved-sent";
                         "resolved-not-sent": "resolved-not-sent";
@@ -4973,6 +4979,10 @@ export declare const clientRouteSchemas: {
             passed: z.ZodOptional<z.ZodObject<{
                 subscribers: z.ZodBoolean;
                 ledger: z.ZodBoolean;
+                deep: z.ZodOptional<z.ZodObject<{
+                    ledgerOldestAt: z.ZodNullable<z.ZodString>;
+                    ledgerPages: z.ZodNumber;
+                }, z.core.$strict>>;
             }, z.core.$strict>>;
         }, z.core.$strict>;
         readonly response: {
@@ -4986,6 +4996,10 @@ export declare const clientRouteSchemas: {
                     ledger: z.ZodNullable<z.ZodString>;
                 }, z.core.$strip>;
                 maxPages: z.ZodNumber;
+                deep: z.ZodOptional<z.ZodObject<{
+                    ledgerStopBeforeAt: z.ZodString;
+                    ledgerMaxPages: z.ZodNumber;
+                }, z.core.$strip>>;
                 serverNow: z.ZodString;
             }, z.core.$strip>;
             readonly 400: z.ZodObject<{
@@ -5248,9 +5262,9 @@ export declare const clientRouteSchemas: {
             }, z.core.$strict>>;
             socket: z.ZodOptional<z.ZodObject<{
                 state: z.ZodEnum<{
-                    open: "open";
                     closed: "closed";
                     connecting: "connecting";
+                    open: "open";
                 }>;
                 since: z.ZodString;
                 authed: z.ZodBoolean;
@@ -5856,12 +5870,22 @@ export declare const clientRouteSchemas: {
                 accountState: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     state: z.ZodEnum<{
                         blocked: "blocked";
-                        deleted: "deleted";
                         unchecked: "unchecked";
                         seen: "seen";
+                        deleted: "deleted";
                     }>;
                     since: z.ZodNullable<z.ZodString>;
                     checkedAt: z.ZodString;
+                }, z.core.$strip>>>;
+                chargebackRisk: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                    count: z.ZodNumber;
+                    onThisPageCount: z.ZodNumber;
+                    onOtherPages: z.ZodBoolean;
+                    lastAt: z.ZodNullable<z.ZodString>;
+                    kind: z.ZodEnum<{
+                        chargeback: "chargeback";
+                        refund: "refund";
+                    }>;
                 }, z.core.$strip>>>;
             }, z.core.$strip>;
             readonly 400: z.ZodObject<{
@@ -6957,347 +6981,6 @@ export declare const clientRouteSchemas: {
             }, z.core.$strip>;
         };
     };
-    readonly clientFanCustomCreate: {
-        readonly auth: {
-            readonly kind: "apiKey";
-            readonly scope: "page";
-        };
-        readonly tags: readonly ["client"];
-        readonly summary: "A chatter writes a custom into the fan's record, paid by one of the suggested tips or not yet";
-        readonly description: string;
-        readonly params: z.ZodObject<{
-            pageLabel: z.ZodString;
-            fanRef: z.ZodString;
-        }, z.core.$strip>;
-        readonly body: z.ZodObject<{
-            description: z.ZodString;
-            priceMills: z.ZodOptional<z.ZodNumber>;
-            paymentRef: z.ZodOptional<z.ZodString>;
-        }, z.core.$strict>;
-        readonly response: {
-            readonly 200: z.ZodObject<{
-                changed: z.ZodBoolean;
-                card: z.ZodObject<{
-                    pageLabel: z.ZodString;
-                    fanRef: z.ZodString;
-                    known: z.ZodBoolean;
-                    accounts: z.ZodArray<z.ZodObject<{
-                        platform: z.ZodString;
-                        fanRef: z.ZodString;
-                        username: z.ZodNullable<z.ZodString>;
-                        displayName: z.ZodNullable<z.ZodString>;
-                        gone: z.ZodBoolean;
-                        linkedBy: z.ZodNullable<z.ZodString>;
-                    }, z.core.$strip>>;
-                    pages: z.ZodArray<z.ZodObject<{
-                        pageLabel: z.ZodString;
-                        platform: z.ZodString;
-                        modelName: z.ZodNullable<z.ZodString>;
-                        fanRef: z.ZodString;
-                        granted: z.ZodBoolean;
-                        alias: z.ZodNullable<z.ZodString>;
-                        subscribed: z.ZodBoolean;
-                        subscribedSince: z.ZodNullable<z.ZodString>;
-                        subscriptionEndsAt: z.ZodNullable<z.ZodString>;
-                        spentMills: z.ZodNumber;
-                        last30Mills: z.ZodRecord<z.ZodString, z.ZodNumber>;
-                        lastPurchaseAt: z.ZodNullable<z.ZodString>;
-                    }, z.core.$strip>>;
-                    suggestions: z.ZodArray<z.ZodObject<{
-                        platform: z.ZodString;
-                        fanRef: z.ZodString;
-                        username: z.ZodNullable<z.ZodString>;
-                        displayName: z.ZodNullable<z.ZodString>;
-                        gone: z.ZodBoolean;
-                        reason: z.ZodString;
-                        shared: z.ZodString;
-                        sharedOn: z.ZodNullable<z.ZodString>;
-                        pages: z.ZodArray<z.ZodObject<{
-                            pageLabel: z.ZodString;
-                            platform: z.ZodString;
-                            modelName: z.ZodNullable<z.ZodString>;
-                            fanRef: z.ZodString;
-                            granted: z.ZodBoolean;
-                            alias: z.ZodNullable<z.ZodString>;
-                            subscribed: z.ZodBoolean;
-                            subscribedSince: z.ZodNullable<z.ZodString>;
-                            subscriptionEndsAt: z.ZodNullable<z.ZodString>;
-                            spentMills: z.ZodNumber;
-                            last30Mills: z.ZodRecord<z.ZodString, z.ZodNumber>;
-                            lastPurchaseAt: z.ZodNullable<z.ZodString>;
-                        }, z.core.$strip>>;
-                    }, z.core.$strip>>;
-                    facts: z.ZodArray<z.ZodObject<{
-                        id: z.ZodNumber;
-                        kind: z.ZodString;
-                        text: z.ZodString;
-                        pageLabel: z.ZodString;
-                        granted: z.ZodBoolean;
-                        conversationRef: z.ZodString;
-                        messageRef: z.ZodString;
-                        messageAt: z.ZodNullable<z.ZodString>;
-                        source: z.ZodString;
-                        author: z.ZodNullable<z.ZodString>;
-                        createdAt: z.ZodString;
-                        quote: z.ZodOptional<z.ZodNullable<z.ZodObject<{
-                            text: z.ZodString;
-                            from: z.ZodString;
-                            at: z.ZodString;
-                            media: z.ZodBoolean;
-                        }, z.core.$strip>>>;
-                    }, z.core.$strip>>;
-                    customs: z.ZodArray<z.ZodObject<{
-                        orderState: z.ZodOptional<z.ZodString>;
-                        deadlineOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-                        overdueDays: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-                        leader: z.ZodOptional<z.ZodNullable<z.ZodObject<{
-                            name: z.ZodNullable<z.ZodString>;
-                            product: z.ZodString;
-                        }, z.core.$strip>>>;
-                        mayGive: z.ZodOptional<z.ZodBoolean>;
-                        code: z.ZodOptional<z.ZodString>;
-                        stepLabel: z.ZodOptional<z.ZodString>;
-                        stepAt: z.ZodOptional<z.ZodString>;
-                        id: z.ZodNumber;
-                        pageLabel: z.ZodString;
-                        granted: z.ZodBoolean;
-                        description: z.ZodString;
-                        priceMills: z.ZodNullable<z.ZodNumber>;
-                        state: z.ZodString;
-                        paymentMills: z.ZodNullable<z.ZodNumber>;
-                        paidAt: z.ZodNullable<z.ZodString>;
-                        deliveredMessageRef: z.ZodNullable<z.ZodString>;
-                        deliveredAt: z.ZodNullable<z.ZodString>;
-                        createdBy: z.ZodString;
-                        createdAt: z.ZodString;
-                        deliveryCandidates: z.ZodArray<z.ZodObject<{
-                            messageRef: z.ZodString;
-                            at: z.ZodString;
-                            mediaCount: z.ZodNumber;
-                            priceMills: z.ZodNullable<z.ZodNumber>;
-                        }, z.core.$strip>>;
-                    }, z.core.$strip>>;
-                    customPayments: z.ZodArray<z.ZodObject<{
-                        paymentRef: z.ZodString;
-                        amountMills: z.ZodNumber;
-                        at: z.ZodString;
-                        note: z.ZodNullable<z.ZodString>;
-                    }, z.core.$strip>>;
-                    serverNow: z.ZodString;
-                }, z.core.$strip>;
-            }, z.core.$strip>;
-            readonly 400: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 401: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 403: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 404: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 409: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-        };
-    };
-    readonly clientFanCustomChange: {
-        readonly auth: {
-            readonly kind: "apiKey";
-            readonly scope: "page";
-        };
-        readonly tags: readonly ["client"];
-        readonly summary: "A chatter marks a custom paid, delivered, cancelled, or edits it";
-        readonly description: string;
-        readonly params: z.ZodObject<{
-            pageLabel: z.ZodString;
-            fanRef: z.ZodString;
-            customId: z.ZodCoercedNumber<unknown>;
-        }, z.core.$strip>;
-        readonly body: z.ZodDiscriminatedUnion<[z.ZodObject<{
-            action: z.ZodLiteral<"paid">;
-            paymentRef: z.ZodString;
-        }, z.core.$strict>, z.ZodObject<{
-            action: z.ZodLiteral<"delivered">;
-            messageRef: z.ZodString;
-        }, z.core.$strict>, z.ZodObject<{
-            action: z.ZodLiteral<"cancel">;
-        }, z.core.$strict>, z.ZodObject<{
-            action: z.ZodLiteral<"edit">;
-            description: z.ZodString;
-            priceMills: z.ZodNullable<z.ZodNumber>;
-        }, z.core.$strict>], "action">;
-        readonly response: {
-            readonly 200: z.ZodObject<{
-                changed: z.ZodBoolean;
-                card: z.ZodObject<{
-                    pageLabel: z.ZodString;
-                    fanRef: z.ZodString;
-                    known: z.ZodBoolean;
-                    accounts: z.ZodArray<z.ZodObject<{
-                        platform: z.ZodString;
-                        fanRef: z.ZodString;
-                        username: z.ZodNullable<z.ZodString>;
-                        displayName: z.ZodNullable<z.ZodString>;
-                        gone: z.ZodBoolean;
-                        linkedBy: z.ZodNullable<z.ZodString>;
-                    }, z.core.$strip>>;
-                    pages: z.ZodArray<z.ZodObject<{
-                        pageLabel: z.ZodString;
-                        platform: z.ZodString;
-                        modelName: z.ZodNullable<z.ZodString>;
-                        fanRef: z.ZodString;
-                        granted: z.ZodBoolean;
-                        alias: z.ZodNullable<z.ZodString>;
-                        subscribed: z.ZodBoolean;
-                        subscribedSince: z.ZodNullable<z.ZodString>;
-                        subscriptionEndsAt: z.ZodNullable<z.ZodString>;
-                        spentMills: z.ZodNumber;
-                        last30Mills: z.ZodRecord<z.ZodString, z.ZodNumber>;
-                        lastPurchaseAt: z.ZodNullable<z.ZodString>;
-                    }, z.core.$strip>>;
-                    suggestions: z.ZodArray<z.ZodObject<{
-                        platform: z.ZodString;
-                        fanRef: z.ZodString;
-                        username: z.ZodNullable<z.ZodString>;
-                        displayName: z.ZodNullable<z.ZodString>;
-                        gone: z.ZodBoolean;
-                        reason: z.ZodString;
-                        shared: z.ZodString;
-                        sharedOn: z.ZodNullable<z.ZodString>;
-                        pages: z.ZodArray<z.ZodObject<{
-                            pageLabel: z.ZodString;
-                            platform: z.ZodString;
-                            modelName: z.ZodNullable<z.ZodString>;
-                            fanRef: z.ZodString;
-                            granted: z.ZodBoolean;
-                            alias: z.ZodNullable<z.ZodString>;
-                            subscribed: z.ZodBoolean;
-                            subscribedSince: z.ZodNullable<z.ZodString>;
-                            subscriptionEndsAt: z.ZodNullable<z.ZodString>;
-                            spentMills: z.ZodNumber;
-                            last30Mills: z.ZodRecord<z.ZodString, z.ZodNumber>;
-                            lastPurchaseAt: z.ZodNullable<z.ZodString>;
-                        }, z.core.$strip>>;
-                    }, z.core.$strip>>;
-                    facts: z.ZodArray<z.ZodObject<{
-                        id: z.ZodNumber;
-                        kind: z.ZodString;
-                        text: z.ZodString;
-                        pageLabel: z.ZodString;
-                        granted: z.ZodBoolean;
-                        conversationRef: z.ZodString;
-                        messageRef: z.ZodString;
-                        messageAt: z.ZodNullable<z.ZodString>;
-                        source: z.ZodString;
-                        author: z.ZodNullable<z.ZodString>;
-                        createdAt: z.ZodString;
-                        quote: z.ZodOptional<z.ZodNullable<z.ZodObject<{
-                            text: z.ZodString;
-                            from: z.ZodString;
-                            at: z.ZodString;
-                            media: z.ZodBoolean;
-                        }, z.core.$strip>>>;
-                    }, z.core.$strip>>;
-                    customs: z.ZodArray<z.ZodObject<{
-                        orderState: z.ZodOptional<z.ZodString>;
-                        deadlineOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-                        overdueDays: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-                        leader: z.ZodOptional<z.ZodNullable<z.ZodObject<{
-                            name: z.ZodNullable<z.ZodString>;
-                            product: z.ZodString;
-                        }, z.core.$strip>>>;
-                        mayGive: z.ZodOptional<z.ZodBoolean>;
-                        code: z.ZodOptional<z.ZodString>;
-                        stepLabel: z.ZodOptional<z.ZodString>;
-                        stepAt: z.ZodOptional<z.ZodString>;
-                        id: z.ZodNumber;
-                        pageLabel: z.ZodString;
-                        granted: z.ZodBoolean;
-                        description: z.ZodString;
-                        priceMills: z.ZodNullable<z.ZodNumber>;
-                        state: z.ZodString;
-                        paymentMills: z.ZodNullable<z.ZodNumber>;
-                        paidAt: z.ZodNullable<z.ZodString>;
-                        deliveredMessageRef: z.ZodNullable<z.ZodString>;
-                        deliveredAt: z.ZodNullable<z.ZodString>;
-                        createdBy: z.ZodString;
-                        createdAt: z.ZodString;
-                        deliveryCandidates: z.ZodArray<z.ZodObject<{
-                            messageRef: z.ZodString;
-                            at: z.ZodString;
-                            mediaCount: z.ZodNumber;
-                            priceMills: z.ZodNullable<z.ZodNumber>;
-                        }, z.core.$strip>>;
-                    }, z.core.$strip>>;
-                    customPayments: z.ZodArray<z.ZodObject<{
-                        paymentRef: z.ZodString;
-                        amountMills: z.ZodNumber;
-                        at: z.ZodString;
-                        note: z.ZodNullable<z.ZodString>;
-                    }, z.core.$strip>>;
-                    serverNow: z.ZodString;
-                }, z.core.$strip>;
-            }, z.core.$strip>;
-            readonly 400: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 401: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 403: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 404: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 409: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-        };
-    };
     readonly accountShiftNumbers: {
         readonly auth: {
             readonly kind: "any-session";
@@ -7747,8 +7430,8 @@ export declare const clientRouteSchemas: {
                         }>>;
                         custody: z.ZodNullable<z.ZodEnum<{
                             failed: "failed";
-                            dispatching: "dispatching";
                             sent: "sent";
+                            dispatching: "dispatching";
                             "uncertain-held": "uncertain-held";
                             "resolved-sent": "resolved-sent";
                             "resolved-not-sent": "resolved-not-sent";
@@ -8099,8 +7782,6 @@ export type TeamSalesQuery = z.infer<typeof teamSalesQuerySchema>;
 export type TeamSalesPpvResponse = z.infer<typeof teamSalesPpvResponseSchema>;
 export type TeamSalesRepliesResponse = z.infer<typeof teamSalesRepliesResponseSchema>;
 export type ClientFanCustom = z.infer<typeof clientFanCustomSchema>;
-export type ClientFanCustomCreateBody = z.infer<typeof clientFanCustomCreateBodySchema>;
-export type ClientFanCustomChangeBody = z.infer<typeof clientFanCustomChangeBodySchema>;
 export type ClientHandoffResponse = z.infer<typeof clientHandoffResponseSchema>;
 export type ClientWinBackResponse = z.infer<typeof clientWinBackResponseSchema>;
 export type ClientWinBackAttemptBody = z.infer<typeof clientWinBackAttemptBodySchema>;

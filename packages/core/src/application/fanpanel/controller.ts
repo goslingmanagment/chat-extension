@@ -28,6 +28,7 @@ import { workboardCustomPath, type WorkboardFormFor, type WorkboardFormScreen } 
 import { type ActionReceipt, type FanPanelVM, type I18n, type PartialGap, type UiAction, type VmView } from '@cg/contracts/vm';
 
 import { memoryModel } from '../../domain/fanpanel/memory';
+import { chargebackRiskOf } from '../../domain/fans/chargeback-risk';
 import { fanPanelModel } from '../../domain/fanpanel/model';
 import { recapBlocks, recapHeadingText, recapText } from '../../domain/output/recap';
 import { type SpenderRow } from '../../domain/spenders/rows';
@@ -408,6 +409,9 @@ export function createFanPanelController(deps: FanPanelControllerDeps): FanPanel
     }
 
     const registration = pageFlag(ctx, 'registration') ? deps.registrationOf?.(chat.platformFanId, i18n) : undefined;
+    // hub 0454: «Был чарджбэк» / «Был возврат» — the hub's card of this chat's fan only (another chat's card never
+    // lends its word), on both sites and beside the site's own panel too.
+    const chargebackRisk = chargebackRiskOf(card?.lifetime?.chargebackRisk ?? card?.last30?.chargebackRisk);
     const memory = memoryView(card?.memory ?? null);
     // Beside the site's own panel (X47) ChatSpace's own data is its panel's: no scores, lists or «О себе» of it here.
     const lean = deps.besideHostPanel === true;
@@ -426,6 +430,7 @@ export function createFanPanelController(deps: FanPanelControllerDeps): FanPanel
       ...(bioSource === null ? {} : { bioSource }),
       ...(blocks === null ? {} : { bioBlocks: blocks }),
       ...(lean ? { besideHostPanel: true as const } : {}),
+      ...(chargebackRisk === null ? {} : { chargebackRisk }),
       ...(memory === undefined ? {} : { memory }),
       lists: lean ? [] : model.lists,
       footer: { stamp: stamp(model.asOf, model.coverage), archiveMessages: model.archiveMessages },

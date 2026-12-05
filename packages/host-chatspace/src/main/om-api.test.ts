@@ -2,10 +2,10 @@
 // read only when the live chat list says our message is the last and nothing is unread, and a fan message that came
 // between the two reads is told (`raced`), never passed off as a mark. #293 read a field the list never carries.
 
-import { FanNotesAnswerSchema, FanNoteWriteAnswerSchema } from '@cg/contracts/host';
+import { FanNotesAnswerSchema, FanNoteWriteAnswerSchema, FeedPollAnswerSchema } from '@cg/contracts/host';
 import { describe, expect, it } from 'vitest';
 
-import { fanNote, fanNotesOf, listedOf, readStateOf, writtenNote } from './om-api';
+import { fanNote, fanNotesOf, listedOf, pollPageOf, readStateOf, writtenNote } from './om-api';
 
 const FAN = '518588958';
 const CREATOR = '514788334';
@@ -153,5 +153,32 @@ describe('fan notes: what MAIN makes of the API’s answers', () => {
     expect(writtenNote({})).toEqual({ ok: true, note: null });
     expect(writtenNote(null)).toEqual({ ok: true, note: null });
     expect(writtenNote({ success: true })).toEqual({ ok: true, note: null });
+  });
+});
+
+describe('a poll page: how old its oldest item is (hub 0454, stage 2)', () => {
+  it('the oldest `created_at` of the page, whatever the row’s status; the ledger’s own cursor', () => {
+    const answer = pollPageOf(
+      {
+        items: [
+          { id: 'tx3', created_at: '2026-10-30T10:00:00+00:00', status: 'done' },
+          { id: 'tx2', created_at: '2026-10-21T09:30:00+03:00', status: 'undo' },
+          { id: 'tx1', created_at: '2026-10-25T00:00:00Z', status: 'loading' },
+        ],
+        next_cursor: 'cur2',
+      },
+      'ledger',
+    );
+    expect(answer).toEqual({ ok: true, refs: ['tx3', 'tx2', 'tx1'], hasMore: true, next: 'cur2', oldestAt: '2026-10-21T06:30:00.000Z' });
+    expect(FeedPollAnswerSchema.safeParse(answer).success).toBe(true);
+  });
+
+  it('no item with a readable time, or none at all: null', () => {
+    expect(pollPageOf({ items: [{ id: 'tx1', created_at: 'soon' }, { id: 'tx0' }] }, 'ledger')).toMatchObject({ oldestAt: null, hasMore: false });
+    expect(pollPageOf({ items: [] }, 'subscribers')).toEqual({ ok: true, refs: [], hasMore: false, next: null, oldestAt: null });
+    // A year past 9999 is no time the bridge takes: it is left out, never the whole answer.
+    const far = pollPageOf({ items: [{ id: 'tx1', created_at: '+275760-01-01T00:00:00Z' }, { id: 'tx0', created_at: '2026-10-02T00:00:00Z' }] }, 'ledger');
+    expect(far).toMatchObject({ oldestAt: '2026-10-02T00:00:00.000Z' });
+    expect(FeedPollAnswerSchema.safeParse(far).success).toBe(true);
   });
 });

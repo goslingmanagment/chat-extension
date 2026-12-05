@@ -179,9 +179,9 @@ export declare const adminAiReconciliationRowSchema: z.ZodObject<{
     accountId: z.ZodNumber;
     label: z.ZodString;
     status: z.ZodEnum<{
+        open: "open";
         ok: "ok";
         mismatch: "mismatch";
-        open: "open";
         unmapped: "unmapped";
         no_source: "no_source";
         not_synced: "not_synced";
@@ -274,9 +274,9 @@ export declare const adminAiReconciliationResponseSchema: z.ZodObject<{
         accountId: z.ZodNumber;
         label: z.ZodString;
         status: z.ZodEnum<{
+            open: "open";
             ok: "ok";
             mismatch: "mismatch";
-            open: "open";
             unmapped: "unmapped";
             no_source: "no_source";
             not_synced: "not_synced";
@@ -749,9 +749,9 @@ export declare const aiAccountRouteSchemas: {
                     accountId: z.ZodNumber;
                     label: z.ZodString;
                     status: z.ZodEnum<{
+                        open: "open";
                         ok: "ok";
                         mismatch: "mismatch";
-                        open: "open";
                         unmapped: "unmapped";
                         no_source: "no_source";
                         not_synced: "not_synced";
