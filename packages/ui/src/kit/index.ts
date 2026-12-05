@@ -118,6 +118,7 @@ export { TalkingMark, TalkingNotice } from './components/Talking';
 export { OtherPagesMark, otherPagesLine } from './components/OtherPages';
 export { FanBadge, badgeLook } from './components/FanBadge';
 export { FanGoneTag, fanGoneHint, fanGoneLabel } from './components/FanGone';
+export { ChargebackRiskPill, chargebackRiskHint, chargebackRiskLabel } from './components/ChargebackRisk';
 export { Menu, MenuAnchor, menuTriggerKeys, type MenuItem, type MenuProps } from './components/Menu';
 export {
   ConfirmDialog,

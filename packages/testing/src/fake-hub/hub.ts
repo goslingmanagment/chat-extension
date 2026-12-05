@@ -506,6 +506,9 @@ export class FakeHub {
       case 'otherPages':
         s.data.useOtherPages(command.fans);
         return { ok: true, fans: Object.keys(command.fans).length };
+      case 'chargebackRisks':
+        s.data.useChargebackRisks(command.fans);
+        return { ok: true, fans: Object.keys(command.fans).length };
       case 'chatLength':
         this.page(command.pageLabel);
         s.data.seedChatLength({
@@ -1412,6 +1415,8 @@ export class FakeHub {
           status: 200,
           body: {
             ...fakeFanMarks(need(page), request as FanMarksQuery, now),
+            // hub 0454: on both platforms, whatever else the fan is marked with.
+            ...s.data.chargebackRiskOf((request as FanMarksQuery).fanRef),
             // 2026-11-12: the page's word on his account, from the Spenders seeds (never answered for anyone else).
             ...(s.config.capabilities.includes('fan-account-state-v1') ? { accountState: s.data.fanAccountState((request as FanMarksQuery).fanRef, now) } : {}),
           },

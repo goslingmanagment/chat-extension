@@ -45,6 +45,26 @@ export const FanAccountStateSchema = z.object({
 });
 export type FanAccountState = z.infer<typeof FanAccountStateSchema>;
 
+/**
+ * hub 0454 (`chargebackRiskSummarySchema`): the person behind a fan took money back before — a chargeback on OnlyFans, a
+ * refund on Fansly — on the Spenders card and the fan's marks: how many such events, how many on the asked page,
+ * whether there are others on other pages, the latest one's moment and which kind leads (a chargeback over a refund).
+ * Never an amount, never another page's name. Null — nothing to warn of; absent — a hub before it. Read open, so the
+ * card around it never fails for it: a count that is no positive integer, or a kind not known here, is no warning
+ * (core domain/fans/chargeback-risk.ts).
+ */
+/** More than any person's events: a tab carries a count up to it (a larger one is shown as it). */
+export const CHARGEBACK_RISK_COUNT_MAX = 9_999;
+
+export const ChargebackRiskSchema = z.object({
+  count: z.number(),
+  onThisPageCount: z.number(),
+  onOtherPages: z.boolean(),
+  lastAt: z.nullable(z.string()),
+  kind: z.string(),
+});
+export type ChargebackRisk = z.infer<typeof ChargebackRiskSchema>;
+
 /** Hub local business date `YYYY-MM-DD` (hub `businessDate`): a real calendar date. */
 export const BUSINESS_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 

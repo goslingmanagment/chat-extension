@@ -8,7 +8,7 @@
 import * as z from 'zod/mini';
 
 import { NativeIdSchema } from '../primitives';
-import { FanAccountStateSchema, OtherPageSchema, PageLabelSchema } from './wire';
+import { ChargebackRiskSchema, FanAccountStateSchema, OtherPageSchema, PageLabelSchema } from './wire';
 
 /** The hub's cap of one blocklist post's text and of the posts it answers. */
 export const FAN_MARKS_LIMITS = { postTextMaxChars: 600, postsMax: 5, usernameMaxChars: 64 } as const;
@@ -53,6 +53,8 @@ export const FanMarksSchema = z.object({
   otherPages: z.optional(z.array(OtherPageSchema)),
   /** 2026-11-12 (`fan-account-state-v1`): his account as the asked page knows it; null — never answered; absent — a hub before it. */
   accountState: z.optional(z.nullable(FanAccountStateSchema)),
+  /** hub 0454: the person took money back before, on any live page (no page named, no sum); null — none; absent — a hub before it. */
+  chargebackRisk: z.optional(z.nullable(ChargebackRiskSchema)),
 });
 export type FanMarks = z.infer<typeof FanMarksSchema>;
 

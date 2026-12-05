@@ -2,7 +2,9 @@
 // list's own label), «⛔ Блоклист» when FANSLY BLOCKLIST has posts about the fan, and two overlapping circles when he is on
 // other pages (each page in its card), and (2026-11-12) «Удалён», «Заблокировал» or «Не виден» when the page does not see
 // the fan, its card in Spenders' words. In that row's size: the warnings in the warm and the red ink, «Заблокировал» in
-// the warning ink, the other two quiet; nothing at all when no mark applies. They disable nothing.
+// the warning ink, the other two quiet; nothing at all when no mark applies. They disable nothing. hub 0454: first of
+// all, «Был чарджбэк» / «Был возврат» as a small red chip (×N when more than one), its card the latest one's day and
+// where; it shows when no other mark does, too.
 //
 // Each mark explains itself in a card under it: on hover (after a short pause, kept while the pointer is over the mark
 // or the card), on keyboard focus, and pinned by a click (a second click, Esc or a press elsewhere puts it away). The
@@ -13,9 +15,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hook
 
 import type { FanMarksClient, FanMarksCopy, FanMarksView } from '@cg/contracts/fan-marks-fansly';
 
-import { fanGoneHint, Icon, otherPagesLine, useI18n, useNowFn, type SurfaceDefinition } from '../../kit';
+import { chargebackRiskHint, chargebackRiskLabel, fanGoneHint, Icon, otherPagesLine, useI18n, useNowFn, type SurfaceDefinition } from '../../kit';
 
-type Which = 'lists' | 'blocklist' | 'other' | 'gone';
+type Which = 'chargeback' | 'lists' | 'blocklist' | 'other' | 'gone';
 type PopoverElement = HTMLElement & { showPopover?: () => void; hidePopover?: () => void };
 
 /** The pause before a hover opens a card, and before leaving both the mark and its card puts it away. */
@@ -55,7 +57,7 @@ export function fanMarksSurface(client: FanMarksClient, texts: Readonly<Record<'
         run();
       }, ms);
     };
-    const shown = { lists: view.lists !== null, blocklist: view.posts.length > 0, other: view.otherPages.length > 0, gone: view.gone !== null } as const;
+    const shown = { chargeback: view.chargebackRisk !== null, lists: view.lists !== null, blocklist: view.posts.length > 0, other: view.otherPages.length > 0, gone: view.gone !== null } as const;
     // A mark that went (another chat, a new answer) takes its card along.
     const which = open !== null && shown[open.which] ? open.which : null;
 
@@ -101,7 +103,8 @@ export function fanMarksSurface(client: FanMarksClient, texts: Readonly<Record<'
       return () => doc.removeEventListener('pointerdown', onPress, { capture: true });
     }, [which]);
 
-    if (!shown.lists && !shown.blocklist && !shown.other && !shown.gone) return null;
+    if (!shown.chargeback && !shown.lists && !shown.blocklist && !shown.other && !shown.gone) return null;
+    const risk = view.chargebackRisk;
 
     const enter = (mark: Which): void => {
       if (open?.which === mark) return clear();
@@ -162,7 +165,12 @@ export function fanMarksSurface(client: FanMarksClient, texts: Readonly<Record<'
     );
 
     return (
-      <span class="cg-fm" ref={root} data-fan-marks={[shown.gone ? 'gone' : '', shown.lists ? 'lists' : '', shown.blocklist ? 'blocklist' : '', shown.other ? 'other' : ''].filter(Boolean).join(' ')}>
+      <span
+        class="cg-fm"
+        ref={root}
+        data-fan-marks={[shown.chargeback ? 'chargeback' : '', shown.gone ? 'gone' : '', shown.lists ? 'lists' : '', shown.blocklist ? 'blocklist' : '', shown.other ? 'other' : ''].filter(Boolean).join(' ')}
+      >
+        {risk === null ? null : mark('chargeback', chargebackRiskLabel(i18n, risk))}
         {view.gone === null ? null : mark('gone', copy.gone[view.gone.state])}
         {view.lists === null ? null : mark('lists', view.lists.label)}
         {shown.blocklist ? mark('blocklist', copy.blocklist) : null}
@@ -174,14 +182,35 @@ export function fanMarksSurface(client: FanMarksClient, texts: Readonly<Record<'
             class={`cg-fm__card cg-fm__card--${which}`}
             data-fan-marks-card={which}
             role="dialog"
-            aria-label={which === 'lists' ? (view.lists?.label ?? '') : which === 'other' ? i18n.t('otherPages.title') : which === 'gone' ? (view.gone === null ? '' : copy.gone[view.gone.state]) : copy.postsTitle}
+            aria-label={
+              which === 'chargeback'
+                ? risk === null
+                  ? ''
+                  : chargebackRiskLabel(i18n, risk)
+                : which === 'lists'
+                  ? (view.lists?.label ?? '')
+                  : which === 'other'
+                    ? i18n.t('otherPages.title')
+                    : which === 'gone'
+                      ? view.gone === null
+                        ? ''
+                        : copy.gone[view.gone.state]
+                      : copy.postsTitle
+            }
             popover="manual"
             style={{ visibility: 'hidden' }}
             onPointerEnter={clear}
             onPointerLeave={leave}
             onKeyDown={escape}
           >
-            {which === 'gone' ? (
+            {which === 'chargeback' ? (
+              risk === null ? null : (
+                <>
+                  <p class="cg-fm__title">{chargebackRiskLabel(i18n, risk)}</p>
+                  <p class="cg-fm__where cg-num">{chargebackRiskHint(i18n, risk)}</p>
+                </>
+              )
+            ) : which === 'gone' ? (
               view.gone === null ? null : <p class="cg-fm__where">{fanGoneHint(i18n, view.gone)}</p>
             ) : which === 'lists' ? (
               (view.lists?.groups ?? []).map((group) => (
@@ -237,6 +266,11 @@ export function fanMarksSurface(client: FanMarksClient, texts: Readonly<Record<'
     .cg-fm__mark--lists { color: var(--cg-amber-ink); }
     .cg-fm__mark--blocklist { color: var(--cg-bad-ink); }
     .cg-fm__mark--other { color: var(--cg-other-ink); }
+    .cg-fm__mark--chargeback { color: var(--cg-bad-ink); }
+    .cg-fm__mark--chargeback .cg-fm__label {
+      padding: 1px 6px; border-radius: var(--cg-r-pill); background: var(--cg-bad-bg); box-shadow: inset 0 0 0 1px var(--cg-bad-line);
+      font-weight: 600; font-variant-numeric: tabular-nums;
+    }
     .cg-fm__mark--gone { color: var(--cg-ink-muted); }
     .cg-fm__mark--gone.is-blocked { color: var(--cg-warn-ink); }
     .cg-fm__label { display: inline-block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }

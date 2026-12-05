@@ -102,6 +102,25 @@ describe('[host:fansly] the fan marks of the chat header (`fansly.marks.read`)',
     expect(other.ok && other.marks.blocklist[0]?.link).toBeNull();
   });
 
+  it('hub 0454: «Был чарджбэк» / «Был возврат» passes to the tab read open (no sum, no page); a hub that does not say it adds nothing', async () => {
+    const w = world();
+    w.fanMarks.mockImplementationOnce(() =>
+      Promise.resolve({ ...answer(), lists: [], blocklist: [], chargebackRisk: { count: 2, onThisPageCount: 0, onOtherPages: true, lastAt: '2026-11-03T12:00:00+03:00', kind: 'chargeback' } }),
+    );
+    const read = await w.reader.read(request, sender);
+    expect(read.ok && read.marks).toEqual({ lists: [], blocklist: [], chargebackRisk: { kind: 'chargeback', count: 2, onThisPageCount: 0, onOtherPages: true, lastAt: '2026-11-03T09:00:00.000Z' } });
+    expect(parseFanslyTabPayload('res', 'fansly.marks.read', read).ok).toBe(true);
+    // A fan with nothing but this is no empty answer: kept the ten minutes.
+    w.advance(FAN_MARKS_CACHE.emptyTtlMs);
+    expect(await w.reader.read(request, sender)).toBe(read);
+    // A kind the client does not know, or null, is none; an older hub's answer has no such key.
+    w.fanMarks.mockImplementationOnce(() => Promise.resolve({ ...answer(), chargebackRisk: { count: 1, onThisPageCount: 1, onOtherPages: false, lastAt: null, kind: 'dispute' } }));
+    const odd = await w.reader.read({ ...request, fanRef: '920000000000000032' }, sender);
+    expect(odd.ok && 'chargebackRisk' in odd.marks).toBe(false);
+    const older = await w.reader.read({ ...request, fanRef: '920000000000000033' }, sender);
+    expect(older.ok && 'chargebackRisk' in older.marks).toBe(false);
+  });
+
   it('a failed read is answered as its failure and not kept: the next opening asks again', async () => {
     const w = world();
     w.fanMarks.mockImplementationOnce(() => Promise.reject(Object.assign(new Error('down'), { wire: { code: 'CG-HUB-UNAVAILABLE' } })));

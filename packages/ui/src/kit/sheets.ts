@@ -8,6 +8,7 @@
 import { BASE_CSS } from './base';
 import { BOUNDARY_CSS } from './components/Boundary';
 import { BUTTON_CSS } from './components/Button';
+import { CHARGEBACK_RISK_CSS } from './components/ChargebackRisk';
 import { CHOICE_CSS } from './components/choice.css';
 import { DIALOG_CSS } from './components/dialog.css';
 import { ERROR_CSS } from './components/ErrorCard';
@@ -44,6 +45,7 @@ export const COMPONENTS_SOURCE: StyleSource = {
     OTHER_PAGES_CSS,
     FAN_BADGE_CSS,
     FAN_GONE_CSS,
+    CHARGEBACK_RISK_CSS,
     VALUES_CSS,
     BUTTON_CSS,
     TOOLTIP_CSS,

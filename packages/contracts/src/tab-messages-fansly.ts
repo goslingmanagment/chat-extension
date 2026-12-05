@@ -48,6 +48,7 @@ import { FanslyFilterMemoChangeSchema, FanslyFilterMemoSchema } from './fansly-f
 import { AdmissionSchema, CoverageWindowSchema, GreetingDraftGenerationSchema, LivePpvAttachmentItemSchema, OpStateSchema } from './ops';
 import { HiFanAccountSchema, HiFanAvatarUrlSchema, StartProofV1Schema } from './hi-start-proof';
 import { SEND_ATTRIBUTION_COMPOSED_WITH } from './hub/attribution';
+import { CHARGEBACK_RISK_COUNT_MAX } from './hub/wire';
 import { ChatLengthSchema } from './chat-length';
 import { ChatKeySchema, GreetFromSchema, HumanCauseSchema } from './ids';
 import { ChatReadStateSchema, FanslyPhotoRefSchema, LiveTextMessageSchema } from './host';
@@ -171,6 +172,20 @@ export const FanslyFanMarksSchema = z.strictObject({
    * fan-account.ts), the hub's word merged with the background's fresher read; absent: none.
    */
   gone: z.optional(FanGoneSchema),
+  /**
+   * hub 0454: «Был чарджбэк» / «Был возврат» — the fan's person took money back before, on any live page (counts and a
+   * day, never a sum or a page's name), as the background read the hub's word (core domain/fans/chargeback-risk.ts);
+   * absent: none.
+   */
+  chargebackRisk: z.optional(
+    z.strictObject({
+      kind: z.enum(['chargeback', 'refund']),
+      count: z.int().check(z.gte(1), z.lte(CHARGEBACK_RISK_COUNT_MAX)),
+      onThisPageCount: z.int().check(z.gte(0), z.lte(CHARGEBACK_RISK_COUNT_MAX)),
+      onOtherPages: z.boolean(),
+      lastAt: z.nullable(IsoTimestampSchema),
+    }),
+  ),
 });
 export type FanslyFanMarks = z.infer<typeof FanslyFanMarksSchema>;
 

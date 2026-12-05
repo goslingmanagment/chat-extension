@@ -23,6 +23,7 @@ import {
   type AudienceNewPage,
   type AudienceNewQuery,
   type AutoLists,
+  type ChargebackRisk,
   type ClaimSummary,
   type Dossier,
   type FeedItem,
@@ -476,6 +477,19 @@ export class DataModel {
     this.otherPagesByFan = fans;
   }
 
+  private chargebackRisks: Readonly<Record<string, ChargebackRisk>> = {};
+
+  /** hub 0454: the fans' «Был чарджбэк» / «Был возврат» (`chargebackRisks`); `{}` — none. */
+  useChargebackRisks(fans: Readonly<Record<string, ChargebackRisk>>): void {
+    this.chargebackRisks = fans;
+  }
+
+  /** A fan's word for `spenderDetail` and `clientFanMarks`; absent — none (the key is left out, as an older hub). */
+  chargebackRiskOf(fanRef: string): { readonly chargebackRisk: ChargebackRisk } | Record<string, never> {
+    const risk = this.chargebackRisks[fanRef];
+    return risk === undefined ? {} : { chargebackRisk: risk };
+  }
+
   otherPagesOf(page: FakePage, fanRefs: readonly string[]): OtherPagesAnswer {
     return { pageLabel: page.pageLabel, fans: fanRefs.flatMap((fanRef) => {
       const otherPages = this.otherPagesByFan[fanRef];
@@ -633,7 +647,10 @@ export class DataModel {
 
   spenderDetail(page: FakePage, query: SpenderDetailQuery, now: number, total: number): Read<SpenderDetail> {
     // A fan of the page's own platform (R20 P8a: a Fansly page's fan card too).
-    const row = query.platform === page.platform ? this.row(page, query.platformUserId, total, now) : null;
+    const own = query.platform === page.platform;
+    const risk = this.chargebackRiskOf(query.platformUserId);
+    // hub 0454: a fan known for a chargeback but with no counted money still has a card ($0).
+    const row = !own ? null : (this.row(page, query.platformUserId, total, now) ?? ('chargebackRisk' in risk ? this.onPage(page, this.seedRow({ fanRef: query.platformUserId, lifetimeUsd: 0, windowUsd: 0 }, 0, now)) : null));
     if (row === null) return no('not_found');
     return ok({
       scope: this.scopeOf(page),
@@ -660,6 +677,7 @@ export class DataModel {
           autoRenewOffDetectedAt: null,
         },
       ],
+      ...risk,
     });
   }
 
@@ -856,7 +874,7 @@ export class DataModel {
   }
 
   /** hub #961: the poll holders' reports of their passes, in order. */
-  onlyfansFeedPasses(): readonly { readonly pageLabel: string; readonly at: string; readonly subscribers: boolean; readonly ledger: boolean }[] {
+  onlyfansFeedPasses(): readonly { readonly pageLabel: string; readonly at: string; readonly subscribers: boolean; readonly ledger: boolean; readonly deep?: OnlyfansPollPass['deep'] }[] {
     return [...this.feedModel.passes];
   }
 

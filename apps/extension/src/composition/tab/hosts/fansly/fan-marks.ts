@@ -56,7 +56,8 @@ export function startFanslyFanMarks(env: SiteAppEnv<FanslyPort>): () => void {
   const place = (): void => {
     if (env.life.aborted) return;
     const view = client.view();
-    const on = allowed() && (view.lists !== null || view.posts.length > 0 || view.otherPages.length > 0 || view.gone !== null);
+    // hub 0454: «Был чарджбэк» / «Был возврат» is a mark of its own, with no list or post beside it too.
+    const on = allowed() && (view.chargebackRisk !== null || view.lists !== null || view.posts.length > 0 || view.otherPages.length > 0 || view.gone !== null);
     if (on && slot === null) {
       slot = host.header.mount(HEADER_ITEMS.marks.order, HEADER_ITEMS.marks.fit);
       mount = mountKitSurface('header-slot' as MountSurfaceKind, slot.root, env.deps, fanMarksSurface(client, FAN_MARKS_TEXTS), { report: env.report });

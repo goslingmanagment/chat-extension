@@ -2,6 +2,7 @@
 // no DOM or network. Two warnings and, not a warning, his money on other pages: nothing here disables or blocks anything.
 
 import type { FanGone, FanGoneState } from './fan-account';
+import type { ChargebackRiskVM } from './vm/chargeback-risk';
 import type { OtherPageVM } from './vm/other-pages';
 
 /** Where the fan is in a list of one label: on this page (`here`), and the other models' names, deduplicated. */
@@ -32,6 +33,8 @@ export interface FanMarksView {
   readonly otherPages: readonly OtherPageVM[];
   /** 2026-11-12: the page does not see the fan («Удалён», «Заблокировал», «Не виден»); null — it does, or nobody knows otherwise. */
   readonly gone: FanGone | null;
+  /** hub 0454: «Был чарджбэк» / «Был возврат» — shown even when no other mark applies; null — nothing to warn of. */
+  readonly chargebackRisk: ChargebackRiskVM | null;
 }
 
 export interface FanMarksClient {
