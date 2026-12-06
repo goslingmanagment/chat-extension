@@ -69,6 +69,8 @@ export interface GreetCoordinatorDeps {
   readonly clock: Pick<Clock, 'now'>;
   readonly session?: KeyValueStore;
   readonly log?: LogSink;
+  /** 2026-12-06: every withdrawal, after the tabs heard it (the greeting backlog reads the fan's page again). */
+  readonly onWithdraw?: (pageId: number, fanRef: string, reason: GreetWithdrawReason) => void;
 }
 
 export interface GreetCoordinator {
@@ -134,6 +136,7 @@ export function createGreetCoordinator(deps: GreetCoordinatorDeps): GreetCoordin
     // The reminders end an hour after the subscription: an hour of quiet is the end of this subscription's.
     else if (reason === 'greeted') keepQuiet(keyOf(pageId, fanRef), now + GREET_REMIND_UNTIL_MS);
     log.write({ level: 'debug', scope: 'bg.newcomers', msg: 'greeting reminder withdrawn', fields: { pageId, reason, tabs: tabs.length } });
+    deps.onWithdraw?.(pageId, fanRef, reason);
   }
 
   return {

@@ -43,6 +43,15 @@ export {
   type SoundStreamPort,
   type SubscriberBatch,
 } from './arbiter';
-export { SUBSCRIBER_POLL_BACKOFF_MAX, SUBSCRIBER_POLL_JITTER, createSubscriberPoller, type SubscriberPage, type SubscriberPoller, type SubscriberPollerDeps } from './subscribers';
+export { SUBSCRIBER_POLL_BACKOFF_MAX, SUBSCRIBER_POLL_JITTER, createSubscriberPoller, readBacklogPages, type BacklogFeed, type SubscriberPage, type SubscriberPoller, type SubscriberPollerDeps } from './subscribers';
+export {
+  BACKLOG_ACTIVE_KEY_PREFIX,
+  BACKLOG_SHOWN_KEY_PREFIX,
+  BACKLOG_SUMMARY_SCOPE,
+  backlogScopeKey,
+  createGreetBacklog,
+  type GreetBacklog,
+  type GreetBacklogDeps,
+} from './newcomers-backlog';
 export { soundRequestHandlers } from './handlers';
 export { GREET_SESSION_KEY, createGreetReminder, type GreetPage, type GreetReminder, type GreetReminderDeps } from './greetings';

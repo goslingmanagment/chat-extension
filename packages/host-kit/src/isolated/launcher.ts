@@ -38,6 +38,26 @@ export interface LauncherReport {
   readonly needsMe: boolean;
 }
 
+/**
+ * 2026-12-06 (the owner: the shift's greeting backlog on the launcher): the fans of «Новые» nobody greeted between an
+ * hour and a day ago, on every OnlyFans page this ChatSpace has open (the background's count; ChatSpace only). `total`
+ * 0 — no number; `complete` false — a lower bound («7+»).
+ */
+export interface LauncherBacklog {
+  readonly total: number;
+  /** Of them, those proven to have got no message since the subscription. */
+  readonly quiet: number;
+  readonly complete: boolean;
+  readonly pages: readonly { readonly label: string; readonly total: number; readonly complete: boolean }[];
+}
+
+/** The badge's text, as the dock's chip writes it (core domain/newcomers/backlog.ts `backlogBadge`): «7», «7+», «99+»; null — none. */
+export function backlogBadgeText(total: number, complete: boolean): string | null {
+  if (total <= 0) return null;
+  if (total > 99) return '99+';
+  return complete ? String(total) : `${String(total)}+`;
+}
+
 export interface SiteLauncher {
   /** The person clicked one of the launcher's buttons. */
   ask(target: LauncherTarget): void;
@@ -69,7 +89,10 @@ export interface SiteLauncher {
    */
   customs(): boolean;
   setCustoms(shown: boolean): void;
-  /** Said when the fifth row, the last one or the lift changes. */
+  /** «Новые»'s number (2026-12-06): the shift's greeting backlog as the tab's runtime hands it in; null — none. */
+  backlog(): LauncherBacklog | null;
+  setBacklog(backlog: LauncherBacklog | null): void;
+  /** Said when the fifth row, the last one, the lift or «Новые»'s number changes. */
   onReport(listener: () => void): () => void;
   /**
    * How far the card stands above its place (px): the bar of the board «Отчёт» takes the bottom 44 px of the site, and
@@ -92,6 +115,7 @@ export function createSiteLauncher(page: LauncherPageTheme): SiteLauncher {
   const wantedListeners = new Set<() => void>();
   let report: LauncherReport | null = null;
   let customs = false;
+  let backlog: LauncherBacklog | null = null;
   let lift = 0;
   const reportListeners = new Set<() => void>();
   const pendingListeners = new Set<() => void>();
@@ -152,6 +176,12 @@ export function createSiteLauncher(page: LauncherPageTheme): SiteLauncher {
     setCustoms(shown) {
       if (shown === customs) return;
       customs = shown;
+      say(reportListeners);
+    },
+    backlog: () => backlog,
+    setBacklog(next) {
+      if (JSON.stringify(next) === JSON.stringify(backlog)) return;
+      backlog = next;
       say(reportListeners);
     },
     onReport: (listener) => listen(reportListeners, listener),

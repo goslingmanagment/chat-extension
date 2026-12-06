@@ -84,6 +84,12 @@ export interface NewcomerRowVM {
    * in the list (`SendNewcomerGreeting` with the row's handle); absent — the row has no draft to send.
    */
   readonly send?: NewcomerRowSendVM;
+  /**
+   * 2026-12-06, the shift's greeting backlog: `proven` — «Без исходящих», no message of the model reached the fan since
+   * the subscription (no automatic welcome either); `unknown` — «История неполная», none the hub holds, but its archive
+   * of the fan is not whole. Absent — a message went, or the list is not the backlog's.
+   */
+  readonly quiet?: 'proven' | 'unknown';
 }
 
 /** 1.34.0 (X59): «Отправить» in a row of «Новые» a pass checks. */
@@ -134,6 +140,18 @@ export interface NewcomersVM {
   readonly pass?: NewcomersPassVM;
   /** 1.32.0: the batch of Hi over the list — ticked fans, how their generations go; absent — no batch here. */
   readonly batch?: BatchVM;
+  /** 2026-12-06: the shift's greeting backlog of this window (ChatSpace); absent — nothing counted. */
+  readonly backlog?: NewcomersBacklogVM;
+}
+
+/**
+ * 2026-12-06 (the owner: «Новые» on the fans nobody greeted between an hour and a day ago): `on` — the window shows the
+ * backlog of its page (1–24 h, those who got nothing first); `others` — the other pages with fans waiting, each a
+ * button to theirs (`OpenNewcomersBacklog`).
+ */
+export interface NewcomersBacklogVM {
+  readonly on: boolean;
+  readonly others: readonly { readonly pageId: number; readonly label: string; readonly count: string }[];
 }
 
 // ── A list a background pass checks (1.15.0, R20 P10a; R20 architecture §8.7) ──

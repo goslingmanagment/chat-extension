@@ -42,6 +42,7 @@ import type { DecisionWatch } from '@cg/core/application/journal';
 import type { OnlineSiteSource } from '@cg/core/application/online/source';
 import type { DispatcherCommandId, HotkeyClient, RouteKind, SiteKeyRules } from '@cg/core/domain/hotkeys';
 import type { TabPayloadValidator, TabRpcClient } from '@cg/platform';
+import type { LauncherBacklog } from '@cg/host-kit/isolated/launcher';
 import type { KitFailure } from '@cg/ui/kit';
 
 import type { LazyEntryName } from '../../../lazy/entries/names';
@@ -147,9 +148,10 @@ export interface StartedHost<P extends HostPort = HostPort> {
   readonly wantsApp?: { current(): boolean; onChange(listener: () => void): () => void };
   /**
    * The site's launcher, as far as the early runtime feeds it: the fifth row «Отчёт» from the pulse (hub package R), the
-   * last row «Кастомы» while the person's hub serves it. Absent — the site has no launcher (Telegram, the e2e harness).
+   * last row «Кастомы» while the person's hub serves it, «Новые»'s number (2026-12-06, ChatSpace). Absent — the site has no
+   * launcher (Telegram, the e2e harness).
    */
-  readonly launcher?: { setReport(report: { readonly needsMe: boolean } | null): void; setCustoms(shown: boolean): void };
+  readonly launcher?: { setReport(report: { readonly needsMe: boolean } | null): void; setCustoms(shown: boolean): void; setBacklog(backlog: LauncherBacklog | null): void };
 }
 
 /** The route by the address alone (§9.1): `epoch` is the path, so a kept key runs only where it was pressed. */

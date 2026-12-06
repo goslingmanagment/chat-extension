@@ -229,7 +229,7 @@ export function ToastItem({ toast, onDismiss, onHold }: ToastItemProps): JSX.Ele
               <ActionButton
                 key={index}
                 vm={vm}
-                variant={greet?.card !== undefined && opensChat(vm.action) ? 'quiet' : vm.action.type === 'Navigate' || greet !== null ? 'line' : 'plain'}
+                variant={greet?.card !== undefined && opensChat(vm.action) ? 'quiet' : vm.action.type === 'Navigate' || vm.action.type === 'OpenNewcomersBacklog' || greet !== null ? 'line' : 'plain'}
                 {...(vm.action.type === 'GreetBack' ? { icon: 'back' as const } : {})}
               />
             ),

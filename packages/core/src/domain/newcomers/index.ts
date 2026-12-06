@@ -4,6 +4,7 @@
 // greeting, and local preview drafts. The controllers of core/application
 // apply them.
 
+export * from './backlog';
 export * from './claim';
 export * from './drafts';
 export * from './greeting';

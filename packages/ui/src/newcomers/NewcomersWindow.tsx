@@ -5,6 +5,10 @@
 // (./hub-card.tsx). A colleague's send shows no name (ui-design §12 п. 5).
 //
 // The window opens on the first fan who can be greeted now, with that fan's card (X55, as the old Fansly window).
+//
+// 2026-12-06 (the owner: the shift's greeting backlog): opened on it (`OpenNewcomersBacklog`), the window says so in a
+// line, its rows wear «Без исходящих» (nothing of the model since the subscription) or «История неполная», and a strip
+// leads to the other pages with fans waiting.
 
 import { type JSX } from 'preact';
 
@@ -124,7 +128,10 @@ const ROW_PARTS: RowParts = {
   Status: GreetingStatus,
   End: RowSend,
   meta: (i18n: I18n, row: NewcomerRowVM) => `${row.username === null ? '' : `@${row.username} · `}${subscribedText(i18n, row)}`,
-  tag: (i18n: I18n, row: NewcomerRowVM) => (row.hasDraft ? i18n.t(row.draftStale ? 'newcomers.draftStale' : 'newcomers.draft') : null),
+  tag: (i18n: I18n, row: NewcomerRowVM) =>
+    [row.hasDraft ? i18n.t(row.draftStale ? 'newcomers.draftStale' : 'newcomers.draft') : null, row.quiet === undefined ? null : i18n.t(row.quiet === 'proven' ? 'newcomers.backlog.quiet' : 'newcomers.backlog.unknown')]
+      .filter((part) => part !== null)
+      .join(' · ') || null,
 };
 
 /** The batch's foot: «Выбрано N · Сгенерировать N», «Готово N · отправлено M», then how to go on with the drafts. */
@@ -167,6 +174,29 @@ function rangeText(i18n: I18n, vm: NewcomersVM): string | null {
   return i18n.t('newcomers.range', { from: i18n.formatTime(from, 'datetime'), to: i18n.formatTime(to, 'datetime') });
 }
 
+/** 2026-12-06: the backlog's line, and the other pages with fans waiting, each a button to theirs. */
+function Backlog({ vm }: { readonly vm: NewcomersVM }): JSX.Element | null {
+  const i18n = useI18n();
+  const dispatch = useDispatch();
+  const backlog = vm.backlog;
+  if (backlog === undefined || (!backlog.on && backlog.others.length === 0)) return null;
+  return (
+    <div class="cg-nw__line cg-nw__backlog" data-cg-backlog={backlog.on ? 'on' : 'off'}>
+      {backlog.on ? <b>{i18n.t('newcomers.backlog.on')}</b> : null}
+      {backlog.others.length === 0 ? null : (
+        <span class="cg-nw__others">
+          {i18n.t('newcomers.backlog.others')}
+          {backlog.others.map((page) => (
+            <button key={page.pageId} type="button" class="cg-nw__other" data-cg-page={page.pageId} onClick={() => void dispatch({ type: 'OpenNewcomersBacklog', pageId: page.pageId })}>
+              {page.label} <span class="cg-num">{page.count}</span>
+            </button>
+          ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** The dates the list covers and whose name Hi greets in; «Результат неполный» with why. */
 function Lines({ vm }: { readonly vm: NewcomersVM }): JSX.Element {
   const i18n = useI18n();
@@ -175,6 +205,7 @@ function Lines({ vm }: { readonly vm: NewcomersVM }): JSX.Element {
     .join(' · ');
   return (
     <>
+      <Backlog vm={vm} />
       {summary === '' ? null : <div class="cg-nw__line cg-nw__summary">{summary}</div>}
       {vm.incomplete === null ? null : (
         <div class="cg-nw__line cg-nw__incomplete" role="status">

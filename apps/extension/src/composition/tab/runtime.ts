@@ -15,6 +15,7 @@ import { CONTRACTS_VERSION } from '@cg/contracts';
 import type { HostPort, SocketStateEvent } from '@cg/contracts/host';
 import type { HostKind } from '@cg/contracts/hosts';
 import type { HostAccount } from '@cg/contracts/ids';
+import type { LauncherBacklog } from '@cg/host-kit/isolated/launcher';
 import { TabRegisterResponseSchema } from '@cg/contracts/tab-protocol';
 import { createTabRpcClient, defaultBrowser, extensionUrl, extensionVersionOf, isExtensionContextAlive, readServerTab, type BrowserApi, type TabPayloadValidator } from '@cg/platform';
 
@@ -165,6 +166,27 @@ const reportOf = (value: unknown): { readonly needsMe: boolean } | null | undefi
   return { needsMe: (report as { needsMe: boolean }).needsMe };
 };
 
+/**
+ * `newcomers.backlog` / `newcomers.backlog.state` in their light form (2026-12-06, «Новые»'s number on ChatSpace's
+ * launcher): `{ backlog: null }` or `{ backlog: { total, quiet, complete, pages: [{ pageLabel, total, complete }] } }`.
+ * undefined — not that form.
+ */
+const backlogOf = (value: unknown): LauncherBacklog | null | undefined => {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const backlog = (value as { backlog?: unknown }).backlog;
+  if (backlog === null) return null;
+  if (typeof backlog !== 'object' || backlog === undefined) return undefined;
+  const { total, quiet, complete, pages } = backlog as { total?: unknown; quiet?: unknown; complete?: unknown; pages?: unknown };
+  if (typeof total !== 'number' || typeof quiet !== 'number' || typeof complete !== 'boolean' || !Array.isArray(pages)) return undefined;
+  const rows: LauncherBacklog['pages'][number][] = [];
+  for (const page of pages.slice(0, 50) as unknown[]) {
+    const { pageLabel, total: count, complete: whole } = (typeof page === 'object' && page !== null ? page : {}) as { pageLabel?: unknown; total?: unknown; complete?: unknown };
+    if (typeof pageLabel !== 'string' || typeof count !== 'number' || typeof whole !== 'boolean') return undefined;
+    rows.push({ label: pageLabel.slice(0, 64), total: count, complete: whole });
+  }
+  return { total, quiet, complete, pages: rows };
+};
+
 const isAck = (value: unknown): value is { recorded: boolean } =>
   typeof value === 'object' && value !== null && Object.keys(value).length === 1 && typeof (value as { recorded?: unknown }).recorded === 'boolean';
 
@@ -187,6 +209,8 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
     // The pulse's board for the launcher's fifth row (hub package R): its light form is checked here, as the ack's.
     if (type === 'report.changed' && kind === 'evt') return reportOf(payload) === undefined ? { ok: false } : { ok: true, payload };
     if (type === 'report.state' && kind === 'res') return reportOf(payload) === undefined ? { ok: false } : { ok: true, payload };
+    // «Новые»'s number on ChatSpace's launcher (2026-12-06): its light form, as the report's.
+    if ((type === 'newcomers.backlog' && kind === 'evt') || (type === 'newcomers.backlog.state' && kind === 'res')) return backlogOf(payload) === undefined ? { ok: false } : { ok: true, payload };
     if (kind !== 'res') return { ok: false };
     if (type === 'tab.register') {
       const parsed = TabRegisterResponseSchema.safeParse(payload);
@@ -220,6 +244,7 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
     if (state === 'ready') {
       reportPresence(true);
       askReport();
+      askBacklog();
     }
   });
   // ── the launcher's fifth row «Отчёт» (hub package R): the pulse's board, asked once a session and then said; its last
@@ -239,6 +264,21 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
   }
   const offReport = (rpc.onEvent as unknown as (type: string, listener: (payload: unknown) => void) => () => void)('report.changed', takeReport);
   life.addEventListener('abort', offReport);
+  // ── «Новые»'s number on ChatSpace's launcher (2026-12-06): the shift's greeting backlog, asked once a session, then said ──
+  const takeBacklog = (payload: unknown): void => {
+    const backlog = backlogOf(payload);
+    if (backlog === undefined || life.aborted) return;
+    host.launcher?.setBacklog(backlog);
+  };
+  function askBacklog(): void {
+    if (host.launcher === undefined || env.kind !== 'chatspace') return;
+    void (rpc.request as (type: string, payload: unknown) => Promise<{ readonly ok: boolean; readonly payload?: unknown }>)('newcomers.backlog.state', {}).then(
+      (answer) => answer.ok && takeBacklog(answer.payload),
+      () => undefined,
+    );
+  }
+  const offBacklog = (rpc.onEvent as unknown as (type: string, listener: (payload: unknown) => void) => () => void)('newcomers.backlog', takeBacklog);
+  life.addEventListener('abort', offBacklog);
 
   // ── presence (sound, «AI готово», the accounts this browser saw) ───────────
   let presenceTimer: ReturnType<typeof setTimeout> | null = null;

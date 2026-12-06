@@ -95,6 +95,8 @@ export interface ChipVM extends DockActionVM {
   readonly count?: number | null;
   /** 2026-10-29, «Очереди»: the number counts fans who answered a message from a queue («2 ↩»), not the queues with work. */
   readonly answered?: boolean;
+  /** 2026-12-06, «Новые»: the number is a lower bound («7+»; past 99 «99+»): the backlog was read in part. */
+  readonly plus?: boolean;
 }
 
 /**

@@ -23,6 +23,7 @@ import type { HostEvent, HostPort, NavigationReceipt, RouteState } from '@cg/con
 import type { ActionCatalog, ActionReceipt, AppClient, ClipboardPort, DockVM, FanPanelVM, I18n, PreviewSource, QueueWalkVM, TargetHandle, ToastPort, UiAction } from '@cg/contracts/vm';
 import type { AppRouter } from '@cg/core/application';
 import type { GreetHereState } from '@cg/core/application/newcomers';
+import type { BacklogStore } from '@cg/core/application/newcomers/backlog';
 import type { GreetArrival, GreetRun } from '@cg/core/application/shell';
 import type { HotkeySink } from '@cg/core/application/hotkeys';
 import type { WorkboardFormsPort } from '@cg/core/application/fanpanel';
@@ -119,6 +120,11 @@ export interface TabWorld {
     arrived(pageId: number, fanRef: string): boolean;
     dismiss(pageId: number, fanRef: string, reason: 'greeted'): void;
   };
+  /**
+   * 2026-12-06 (ChatSpace): the shift's greeting backlog of every OnlyFans page this tab has open — the dock's «Новые N»,
+   * the window's strip and preset — and its summary shown by this tab (the shell's). Absent — none (Fansly).
+   */
+  readonly backlog?: { readonly store: BacklogStore; summary(): void };
 }
 
 const done = (type: UiAction['type'], outcome: Extract<ActionReceipt, { ok: true }>['outcome'] = 'done'): ActionReceipt => ({ ok: true, type, outcome });
@@ -190,6 +196,18 @@ export function startAi(world: TabWorld, chunk: typeof AiChunk, catalog: ActionC
     overlays: { open: (surface) => keys.overlays.set(surface, true), close: (surface) => keys.overlays.set(surface, false), isOpen: (surface) => keys.overlays.isOpen(surface) },
     online,
     queues,
+    // 2026-12-06: «Новые N» on the dock's chip — the shift's greeting backlog of every OnlyFans page this tab has open.
+    ...(world.backlog === undefined
+      ? {}
+      : {
+          newcomers: {
+            count: () => {
+              const state = world.backlog?.store.state() ?? null;
+              return state === null ? null : { total: state.total, complete: state.complete };
+            },
+            subscribe: (listener: () => void) => world.backlog?.store.subscribe(listener) ?? (() => undefined),
+          },
+        }),
   };
   const workspace = new chunk.AiWorkspace(ports);
   late.workspace = workspace;
@@ -542,6 +560,7 @@ export async function startBoards(
     },
     random: Math.random,
     draftOf: (pageId, fanRef) => late.preview?.draftOf('newcomers', pageId, fanRef) ?? null,
+    ...(world.backlog === undefined ? {} : { backlog: world.backlog.store, summary: () => world.backlog?.summary() }),
   });
   // «Рассылка»: its own window over the Spenders board's fans; each site sends its versions its own way (the chunk says how).
   const outreach = chunk.createOutreachController({

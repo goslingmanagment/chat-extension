@@ -11,7 +11,7 @@ import { CgCodeSchema, SettingsRouteSchema } from '../errors';
 import { FAN_BADGE_MARKS } from '../fan-badges';
 import { FeatureIdSchema, RecapReaderSchema, ToneSchema } from '../features';
 import { MediaFolderIdSchema } from '../send-media';
-import { NativeIdSchema, PersonaKeySchema, UuidSchema, boundedText, displayText } from '../primitives';
+import { HubIntIdSchema, NativeIdSchema, PersonaKeySchema, UuidSchema, boundedText, displayText } from '../primitives';
 import { SETTINGS_RANGES, SettingsV1Schema, UI_TEXT_SIZES } from '../settings';
 import type { VoiceTone } from '../voice';
 import { AI_REQUEST_LIMITS, COACH_LIMITS, PART_LIMITS, SEND_LIMITS, SIGN_IN_LIMITS } from '../limits';
@@ -398,6 +398,13 @@ export const UiActionSchema = z.discriminatedUnion('type', [
    */
   act('GreetNewcomer', { targetHandle: HandleSchema, here: z.optional(z.literal(true)), again: z.optional(z.literal(true)) }),
   act('SetNewcomersWindow', { hours: z.int().check(z.gte(NEWCOMERS_WINDOW_HOURS.min), z.lte(NEWCOMERS_WINDOW_HOURS.max)) }),
+  /**
+   * 2026-12-06 (the owner: the shift's greeting backlog, 1–24 h): «Новые» of the page on the fans nobody greeted between
+   * an hour and a day ago (24 h, «Поздороваться», «Не поздоровались»), those who got nothing at all first. `pageId` —
+   * another page this ChatSpace has loaded: the tab moves to its account first (one `navigate` token of the click).
+   * Absent — this tab's page when fans wait there; else the summary of every page.
+   */
+  act('OpenNewcomersBacklog', { pageId: z.optional(HubIntIdSchema) }),
   act('LoadMore', { list: z.enum(['spenders', 'newcomers']) }),
   /**
    * 1.32.0: ticks (`picked`) or unticks fans of a list for a batch — one row, or every row the list shows; the list keeps

@@ -52,6 +52,7 @@ import { chatKeyOf, narrowPlatform, type ChatKey } from '@cg/contracts/ids';
 import { hostAccountKeyOf } from '@cg/contracts/settings';
 import {
   ACTIVITY_LIMITS,
+  AUDIENCE_LIMITS,
   SERVER_TAB_LIMITS,
   CONTRACTS_VERSION,
   FAN_LABELS_MAX,
@@ -1049,6 +1050,10 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     clock: CLOCK,
     session: throwingStoreOf(session),
     log: coreLog,
+    // 2026-12-06: a fan Hi'd or found greeted — the greeting backlog reads the fan's page again (a closed reminder is no news).
+    onWithdraw: (pageId, _fanRef, reason) => {
+      if (reason !== 'dismissed') sound.backlog.soon(pageId);
+    },
   });
   const greetings = createGreetReminder({
     ids: IDS,
@@ -1091,9 +1096,17 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     newcomersUsable: (pageLabel) => hubInstance?.flagState('newcomers', pageLabel).usable === true,
     accountFlag,
     hostPermission: async (host) => siteActive(host) && (await Promise.all((hostOrigins[host] ?? []).map((origin) => hostPermissions.has(origin)))).some(Boolean),
-    read: (pageLabel, windowHours) => hub().audienceNew({ pageLabel, windowHours }),
+    // 2026-12-06: the hub's page of 100 rows, and the pages behind it for the greeting backlog.
+    read: (pageLabel, windowHours, cursor) => hub().audienceNew({ pageLabel, windowHours, limit: AUDIENCE_LIMITS.maxLimit, ...(cursor === null || cursor === undefined ? {} : { cursor }) }),
     online: () => navigator.onLine,
     events,
+    ids: IDS,
+    scope: () => {
+      const signedIn = hubInstance?.session() ?? null;
+      return signedIn === null ? null : { hubOrigin: signedIn.hubOrigin, userId: signedIn.userId };
+    },
+    hostOf: (tabSessionId) => hostOfTab(tabSessionId),
+    monotonic: () => performance.now(),
     // ChatSpace's tabs only: a Fansly or Telegram tab alone keeps neither the poll nor its sound going.
     tabs: () => rpc.tabs().filter((tab) => tab.request.host === 'chatspace').map((tab) => tab.tabSessionId),
     session: throwingStoreOf(session),
@@ -1718,8 +1731,15 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     if (recorded.recorded && (report.accounts !== undefined || before?.routeAccount !== presence.tabs().find((tab) => tab.tabSessionId === sender.tabSessionId)?.routeAccount)) void sound.arbiter.rememberAccounts();
     // A «show on the site» that waited for a tab of this page goes to it now (hub package R).
     reportBoard.presence(sender.tabSessionId);
+    // 2026-12-06: the person's input may start a shift (the greeting backlog's summary); a tab's accounts, the pages counted.
+    if (recorded.recorded) {
+      if (report.accounts !== undefined) sound.backlog.sync();
+      sound.backlog.activity(sender.tabSessionId);
+    }
     return ok(recorded);
   });
+  // 2026-12-06: the shift's greeting backlog as last counted (the launcher's and the dock's number, the window's strip).
+  rpc.handle('newcomers.backlog.state', () => ok({ backlog: sound.backlog.state() }));
   // Workboard's screens in the frame over the site (hub package R; background/report-board.ts).
   rpc.handle('report.state', async () => {
     const hubOrigin = hubInstance?.session()?.hubOrigin ?? null;

@@ -76,6 +76,17 @@ const QUEUES_CHIP = (
   queues: { action: { type: 'SetQueues', open: true }, count: tally === null ? null : tally.answered > 0 ? tally.answered : tally.work, answered: tally !== null && tally.answered > 0, hidden: tally === null || tally.queues === 0 },
 });
 
+/**
+ * 2026-12-06 (the owner: the shift's greeting backlog on the dock too): «Новые» with the fans nobody greeted between an
+ * hour and a day ago on every OnlyFans page this ChatSpace has open — «7», «7+» while it is a lower bound, «99+». Its
+ * click opens the backlog of this page when fans wait here, else the summary of every page (`OpenNewcomersBacklog`).
+ * No count (Fansly): the chip as it was.
+ */
+const NEWCOMERS_CHIP = (
+  backlog: { readonly total: number; readonly complete: boolean } | null | undefined,
+): Readonly<Record<string, { readonly action?: UiAction; readonly count?: number | null; readonly plus?: boolean }>> =>
+  backlog === undefined || backlog === null || backlog.total <= 0 ? {} : { newcomers: { action: { type: 'OpenNewcomersBacklog' }, count: backlog.total, plus: !backlog.complete || backlog.total > 99 } };
+
 /** A hub page as the dock's «Нет персоны» menu names it: the settings page's own handle form (`page-<id>`). */
 const dockPageHandle = (pageId: number): string => `page-${String(pageId)}`;
 
@@ -416,7 +427,7 @@ export function createDockController(ws: AiWorkspace): DockController {
       actions: actionVms,
       queue: ws.ports.queues?.strip?.() ?? null,
       // The bar's chips as data: what has a chip on this site, in the manifest's order (`dockChips`, domain/features/admission.ts).
-      chips: dockChips(ws.ports.features, actionVms, handle, (action) => catalog.entry(action).hotkey, panels(situation, handle, sheet), { ...ONLINE_CHIP(ws.ports.online?.count() ?? null), ...QUEUES_CHIP(ws.ports.queues?.count() ?? null) }),
+      chips: dockChips(ws.ports.features, actionVms, handle, (action) => catalog.entry(action).hotkey, panels(situation, handle, sheet), { ...ONLINE_CHIP(ws.ports.online?.count() ?? null), ...QUEUES_CHIP(ws.ports.queues?.count() ?? null), ...NEWCOMERS_CHIP(ws.ports.newcomers?.count()) }),
       result,
       focusPart,
       analysis: sheet?.kind === 'recap' ? 'recap' : null,
@@ -671,6 +682,7 @@ export function createDockController(ws: AiWorkspace): DockController {
   // «Онлайн N»: a new number draws the bar again; the open chat's page is read soon after it changed.
   const offOnline = ws.ports.online?.subscribe(() => ws.bump()) ?? null;
   const offQueues = ws.ports.queues?.subscribe(() => ws.bump()) ?? null;
+  const offNewcomers = ws.ports.newcomers?.subscribe(() => ws.bump()) ?? null;
   let onlinePage: number | null = null;
   const offOnlinePage = ws.subscribe(() => {
     // The page the counts read, known once the chat is ready (ChatSpace names the page before it has the chat's window).
@@ -688,6 +700,7 @@ export function createDockController(ws: AiWorkspace): DockController {
       offOps();
       offOnline?.();
       offQueues?.();
+      offNewcomers?.();
       offOnlinePage();
     },
   });

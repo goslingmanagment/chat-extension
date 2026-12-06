@@ -47,6 +47,11 @@
 // and its «Назад в model-one» takes the tab back to that account and the chat
 // it was in. The card goes only once «Назад» got there; otherwise it stays.
 //
+// 2026-12-06 (the owner: the shift's greeting backlog): at a shift's start or after a break the background sends one
+// summary — «Ждут приветствия за 24 ч: 12», «Без исходящих: 3. model-one-vip: 7 · model-one: 5» — with «Открыть Новые
+// (model-one)» for each page with fans waiting; a click on the launcher's or the chip's number with nobody waiting on
+// this tab's page shows the same summary here (`summary`). It stays until it is closed or one of its buttons is pressed.
+//
 // A toast the UI or a controller raises by itself (a key's reason, a render
 // failure) goes through ToastPort and is the overlay host's own queue; the
 // two queues are drawn together by the toasts surface. The rules are the
@@ -59,10 +64,11 @@
 import { type CgCode, type SettingsRoute } from '@cg/contracts/errors';
 import { CG_REGISTRY } from '@cg/contracts/errors/registry';
 import { type ChatRef, type GreetFrom } from '@cg/contracts/ids';
-import { type BackgroundToast, type TabEventPayload } from '@cg/contracts/tab-messages';
+import { type BackgroundToast, type NewcomersBacklog, type TabEventPayload } from '@cg/contracts/tab-messages';
 import { type ActionButtonVM, type ActionReceipt, type GreetArrivedState, type GreetCardVM, type I18n, type Msg, type MountSurfaceKind, type ToastVM, type ToastsVM, type UiAction, type UiActionType, type ViewSelector } from '@cg/contracts/vm';
 
 import { formatAiMoney } from '../../domain/ai-limit';
+import { backlogBadge } from '../../domain/newcomers/backlog';
 import { TOAST_TIMING, errorView, settingsRouteOf, toastKey, toastLifetimeMs, viewOfCode } from '../../domain/errors';
 import { translatorOf } from '../../domain/i18n/live';
 import { greetToastScope } from '../../domain/newcomers/greet-scope';
@@ -181,6 +187,8 @@ export interface ShellController {
   arrive(arrival: GreetArrival): void;
   /** 2026-12-06: the card of a handed-over «Hi» of this fan is up here (it says how the Hi goes, nothing else need). */
   arrived(pageId: number, fanRef: string): boolean;
+  /** 2026-12-06: the summary of the shift's greeting backlog, shown by this tab itself (the launcher's or the chip's click). */
+  summary(backlog: NewcomersBacklog): void;
   /** Toasts on screen now (diagnostics, tests). */
   count(): number;
   dispose(): void;
@@ -213,6 +221,11 @@ const PRESSED_KEPT = 8;
 
 /** «Открыть» of the toast of a check of «Новые» (2026-11-04): the window, on the same pass. */
 const OPEN_NEWCOMERS: UiAction = { type: 'Navigate', to: { kind: 'surface', surface: 'newcomers', open: true } };
+
+/** The summary of the shift's greeting backlog (2026-12-06): a newer one takes the place of the one on screen. */
+export const BACKLOG_SUMMARY_SCOPE = 'newcomers.backlog.summary';
+/** Its «Открыть Новые (page)» buttons at most: the pages with the most fans waiting. */
+const BACKLOG_SUMMARY_BUTTONS = 3;
 
 /** The registry's title of a shared code; a site's own code has none here. */
 const titleOf = (code: string | null): Msg | null => (code !== null && Object.hasOwn(CG_REGISTRY, code) ? { key: CG_REGISTRY[code as keyof typeof CG_REGISTRY].title } : null);
@@ -309,6 +322,24 @@ export function createShellController(ports: ShellPorts): ShellController {
     return { id: toast.toastId, kind: toast.kind, code: null, title, body, actions: [open], copyCode: false, expiresAt: entry.expiresAt };
   }
 
+  /** 2026-12-06: «Ждут приветствия за 24 ч: 12», «Без исходящих: 3. model-one-vip: 7 · model-one: 5», «Открыть Новые (model-one)». */
+  function backlogView(entry: Entry, backlog: NewcomersBacklog): ToastVM {
+    const { toast } = entry;
+    const waiting = backlog.pages.filter((page) => page.total > 0);
+    const pages = waiting.map((page) => `${page.pageLabel}: ${backlogBadge(page.total, page.complete) ?? '0'}`).join(' · ');
+    const actions = waiting.slice(0, BACKLOG_SUMMARY_BUTTONS).map((page) => ({ ...button('toast.backlogOpen', { type: 'OpenNewcomersBacklog', pageId: page.pageId }), label: { key: 'toast.backlogOpen' as const, params: { page: page.pageLabel } } }));
+    return {
+      id: toast.toastId,
+      kind: toast.kind,
+      code: null,
+      title: i18n.t('toast.backlogTitle', { count: backlogBadge(backlog.total, backlog.complete) ?? '0' }),
+      body: i18n.t('toast.backlogBody', { quiet: backlog.quiet, pages }).trim(),
+      actions,
+      copyCode: false,
+      expiresAt: entry.expiresAt,
+    };
+  }
+
   function viewOf(entry: Entry): ToastVM {
     const { toast } = entry;
     const error = toast.error === undefined ? null : errorView(toast.error, translatorOf(i18n));
@@ -341,6 +372,7 @@ export function createShellController(ports: ShellPorts): ShellController {
       return { id: toast.toastId, kind: toast.kind, code: null, title: i18n.t('toast.greetDue', { fan: name }), body: null, actions: here === null ? [hi, later] : cardActions(target, here), copyCode: false, expiresAt: entry.expiresAt, greet };
     }
     if (toast.newcomers !== undefined) return newcomersView(entry, toast.newcomers);
+    if (toast.backlog !== undefined) return backlogView(entry, toast.backlog);
     // `ai-limit-v1`: «почти закончился» / «свой лимит кончился, дальше котёл» / «кончился» with the money; it stays until closed.
     if (toast.aiLimit !== undefined) {
       const poolLeft = toast.aiLimit.poolRemainingMicroUsd ?? 0;
@@ -413,8 +445,8 @@ export function createShellController(ports: ShellPorts): ShellController {
     const kept = [entry, ...entries.filter((item) => !same(item))];
     for (const extra of kept.slice(TOAST_TIMING.maxVisible)) stop(extra);
     entries = kept.slice(0, TOAST_TIMING.maxVisible);
-    // A reminder, the AI limit and the end of a check of «Новые» stay until they are closed.
-    const sticky = toast.greet !== undefined || toast.aiLimit !== undefined || (toast.newcomers !== undefined && toast.newcomers.state !== 'running');
+    // A reminder, the AI limit, the end of a check of «Новые» and the backlog's summary stay until they are closed.
+    const sticky = toast.greet !== undefined || toast.aiLimit !== undefined || toast.backlog !== undefined || (toast.newcomers !== undefined && toast.newcomers.state !== 'running');
     if (!sticky) arm(entry, toastLifetimeMs(toast.kind, toast.code ?? null));
     changed();
   }
@@ -584,6 +616,11 @@ export function createShellController(ports: ShellPorts): ShellController {
           () => done(action.type, 'noop'),
         );
       }
+      // «Открыть Новые (model-one)» of the backlog's summary: the summary goes; «Новые» opens the page's backlog.
+      if (action.type === 'OpenNewcomersBacklog') {
+        if (action.pageId !== undefined) for (const entry of entries.filter((item) => item.toast.backlog !== undefined)) remove(entry.toast.toastId);
+        return null;
+      }
       // «Открыть чат» of a written greeting: the boards open the fan's chat with it; its toast goes.
       if (action.type === 'OpenAndInsertPart' || action.type === 'InsertNewcomerGreeting' || action.type === 'OpenChatToVerify') {
         const key = JSON.stringify(action);
@@ -638,6 +675,10 @@ export function createShellController(ports: ShellPorts): ShellController {
       return null;
     },
     arrive,
+    summary(backlog) {
+      if (backlog.total <= 0) return;
+      show({ toastId: ports.uuid?.() ?? `backlog-${String(clock.now())}`, kind: 'info', scope: BACKLOG_SUMMARY_SCOPE, fanLabel: null, backlog });
+    },
     arrived: (pageId, fanRef) => entries.some((entry) => entry.arrived !== undefined && entry.toast.greet?.pageId === pageId && entry.toast.greet.fanRef === fanRef),
     count: () => entries.length,
     dispose() {

@@ -219,6 +219,9 @@ export const GRANTED_KINDS: Readonly<Partial<Record<UiAction['type'], readonly A
   // 2026-12-06: «Назад в …» of the card a reminder's «Hi» brought: the tab it came from to the front, or this tab back to
   // its account and chat — one navigation, by this click.
   GreetBack: ['navigate'],
+  // 2026-12-06: «Открыть Новые (model-one)» of the shift's summary, the launcher's and the chip's click on the backlog: the
+  // window on its page, after moving this tab to that page's account when it is another — one navigation, by this click.
+  OpenNewcomersBacklog: ['navigate'],
   // 1.47.0: Voice. The chip writes the script when the studio opens over a draft; a preset, «Переписать» and «Новый
   // войс» write one; «Озвучить» and «Проверить» are the paid create (the same request again for «Проверить»); only
   // «Прикрепить» hands the MP3 to the site's field, and «Убрать текст» / «Вернуть текст» write the field's draft.

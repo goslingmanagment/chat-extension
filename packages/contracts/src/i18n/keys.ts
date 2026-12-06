@@ -265,6 +265,7 @@ export const UI_TEXT_KEYS = [
   'newcomers.cardLabel', 'newcomers.noAutoSend', 'newcomers.tab.todo', 'newcomers.tab.all', 'newcomers.filter.any', 'newcomers.filter.none',
   'newcomers.filter.sending', 'newcomers.filter.stopped', 'newcomers.filter.greeted', 'newcomers.filter.replied', 'newcomers.claim.renew',
   'newcomers.claim.release', 'newcomers.claim.mine', 'newcomers.incomplete', 'newcomers.incomplete.body', 'newcomers.draft', 'newcomers.draftStale',
+  'newcomers.backlog.quiet', 'newcomers.backlog.unknown', 'newcomers.backlog.on', 'newcomers.backlog.others',
   'newcomers.scanProgress', 'newcomers.window.label', 'newcomers.greetingDraft.placeholder', 'newcomers.greetingDraft.aria',
   'newcomers.period', 'newcomers.refresh', 'newcomers.pickAll', 'newcomers.pickTooltip', 'newcomers.batch.picked', 'newcomers.batch.generate',
   'newcomers.batch.generating', 'newcomers.batch.ready', 'newcomers.batch.sent', 'newcomers.batch.failed', 'newcomers.batch.review',
@@ -340,6 +341,7 @@ export const UI_TEXT_KEYS = [
   'dock.aiLimit.label', 'dock.aiLimit.tooltip', 'dock.aiLimit.tooltipPool', 'dock.aiLimit.pool', 'dock.aiLimit.poolTooltip', 'dock.aiLimit.out', 'dock.aiLimit.poolShort', 'popup.aiLimit', 'popup.aiLimitValue', 'popup.aiLimitLeft', 'popup.aiLimitResets', 'popup.aiLimitOwnSpent', 'popup.aiLimitPoolLeft', 'popup.aiLimitOff', 'popup.aiLimitTooltip', 'popup.aiNoLimit', 'popup.aiNoLimitTooltip', 'toast.aiLimitLow.title', 'toast.aiLimitLow.body', 'toast.aiLimitLow.bodyPool', 'toast.aiLimitPool.title', 'toast.aiLimitPool.body', 'toast.aiLimitOut.title', 'toast.aiLimitOut.body',
   // 2026-11-04: the check of Fansly's «Новые» left running when its window closed.
   'toast.newcomersRunning.title', 'toast.newcomersRunning.body', 'toast.newcomersRunning.bodyList', 'toast.newcomersDone.title', 'toast.newcomersDone.body', 'toast.newcomersDone.bodyNone', 'toast.newcomersDone.bodyEmpty', 'toast.newcomersStopped.title', 'toast.newcomersStopped.body', 'toast.newcomersStopped.bodyList', 'toast.newcomersOpen', 'toast.newcomersPartial.title', 'toast.newcomersPartial.body', 'toast.newcomersPartial.bodyList',
+  'toast.backlogTitle', 'toast.backlogBody', 'toast.backlogOpen',
   'popup.btn.keys', 'popup.btn.settings', 'popup.whatsNew', 'popup.history', 'popup.refreshStatus', 'popup.version',
   // 2026-11-12: «Мои смены» — Workboard's «Мои смены» in a new tab, signed in by the hub's one-time link.
   'popup.myShifts', 'popup.myShiftsHint', 'popup.myMoney', 'popup.myMoneyHint', 'popup.workboard', 'popup.workboardHint',

@@ -81,6 +81,7 @@ export const UI_ACTION_SAMPLES: { readonly [T in C.UiActionType]: C.UiActionOf<T
   InsertNewcomerGreeting: { type: 'InsertNewcomerGreeting', targetHandle: 'pass:00000000-0000-4000-8000-000000000001:700000000000000001' },
   GreetNewcomer: { type: 'GreetNewcomer', targetHandle: 'newcomers:f2' },
   SetNewcomersWindow: { type: 'SetNewcomersWindow', hours: 48 },
+  OpenNewcomersBacklog: { type: 'OpenNewcomersBacklog', pageId: 11 },
   LoadMore: { type: 'LoadMore', list: 'newcomers' },
   SetBatchPick: { type: 'SetBatchPick', list: 'spenders', targetHandles: ['spenders:f1', 'spenders:f2'], picked: true },
   GenerateBatch: { type: 'GenerateBatch', list: 'newcomers' },

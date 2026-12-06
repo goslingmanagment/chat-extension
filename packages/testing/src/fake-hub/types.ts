@@ -274,6 +274,11 @@ export type FakeHubCommand =
       readonly handSent?: boolean;
       /** The subscription this long before now (the greeting reminder). */
       readonly agoMs?: number;
+      /**
+       * 2026-12-06: nothing of the model reached the fan since the subscription (no automatic welcome), and the hub's
+       * archive of the fan is whole: «Без исходящих» of the greeting backlog.
+       */
+      readonly noOutgoing?: boolean;
       /** The fan's handle and name as the platform shows them (default: a synthetic handle, no name). */
       readonly username?: string;
       readonly displayName?: string;

@@ -451,6 +451,7 @@ export class FakePageBackground implements PageRpc {
       case 'feed.read':
       case 'health.report':
       case 'newcomers.claim':
+      case 'newcomers.backlog.state':
       case 'op.reportCopy':
       case 'op.reportInsert':
       case 'op.reportSent':

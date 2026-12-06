@@ -12,6 +12,10 @@
 // PAGE's own (docs/protocols/hub.md «Флаги: решает страница»): a fan's
 // message asks the page its host account is bound to, a new subscriber the
 // page of its batch; the poll as a whole runs while at least one page has it.
+//
+// 2026-12-06: the shift's greeting backlog (core services/sound/newcomers-backlog.ts) is counted from the same poll —
+// every OnlyFans page with «Новые» whose account an open ChatSpace tab has loaded, the sound off or on — and never from
+// a tab's own read of its window (`fed`: its 1 h answer neither replaces the day's count nor holds the poll back).
 
 import { HOST_KINDS, HOST_PLATFORM } from '@cg/contracts/hosts';
 import { AUDIENCE_KINDS, type AudienceNewPage, type Bootstrap, type ClientFeatureFlag } from '@cg/contracts/hub';
@@ -20,8 +24,11 @@ import { type SettingsV1 } from '@cg/contracts/settings';
 import { DEFAULT_FANSLY_SETTINGS } from '@cg/contracts/settings-ext';
 import { flagOnSomePage, flagUsable } from '@cg/core/domain/ops';
 import { type SoundTones } from '@cg/core/domain/sound';
-import { type Clock, type KeyValueStore as ThrowingStore, type LogSink, type PresenceService, type TabEventSink } from '@cg/core/services';
-import { SoundArbiter, createSubscriberPoller, type GreetReminder, type SoundAudioPort, type SubscriberPage, type SubscriberPoller, type SoundStreamPort } from '@cg/core/services/sound';
+import { type Clock, type IdSource, type KeyValueStore as ThrowingStore, type LogSink, type PresenceService, type TabEventSink } from '@cg/core/services';
+import { SoundArbiter, createGreetBacklog, createSubscriberPoller, type GreetBacklog, type GreetReminder, type SoundAudioPort, type SubscriberPage, type SubscriberPoller, type SoundStreamPort } from '@cg/core/services/sound';
+
+/** 2026-12-06: the sites whose input keeps a shift going (the greeting backlog's summary): ChatSpace and Fansly. */
+const WORKING_HOSTS: readonly HostKind[] = ['chatspace', 'fansly-web'];
 
 /** A page a tab read itself less than this long ago is left out of the slow poll (the tab asks every 30 s). */
 export const TAB_FED_FRESH_MS = 45_000;
@@ -47,7 +54,7 @@ export interface BackgroundSoundDeps {
   readonly local?: ThrowingStore;
   readonly clock: Clock;
   readonly audio: SoundAudioPort;
-  readonly presence: Pick<PresenceService, 'listeningTabs' | 'isChatInFocus' | 'seenAccounts'>;
+  readonly presence: Pick<PresenceService, 'listeningTabs' | 'isChatInFocus' | 'seenAccounts' | 'tabs'>;
   /** `settings.sound`; null — the settings are not readable. */
   readonly settings: () => SettingsV1['sound'] | null;
   /** The bootstrap of the sign-in; null — signed out or not read yet. */
@@ -60,8 +67,8 @@ export interface BackgroundSoundDeps {
    */
   readonly accountFlag: (host: HostKind, hostAccountId: string, flag: ClientFeatureFlag) => boolean | null;
   readonly hostPermission: (host: HostKind) => Promise<boolean>;
-  /** The newest rows of a page's «Новые» (the hub facade's `audienceNew`). */
-  readonly read: (pageLabel: string, windowHours: number) => Promise<AudienceNewPage>;
+  /** The newest rows of a page's «Новые» (the hub facade's `audienceNew`), or (`cursor`) the page behind them. */
+  readonly read: (pageLabel: string, windowHours: number, cursor?: string | null) => Promise<AudienceNewPage>;
   readonly online: () => boolean;
   readonly events: TabEventSink;
   /** Registered ChatSpace tab sessions: the poll runs while one lives, and they hear `newcomers.changed`. */
@@ -71,11 +78,18 @@ export interface BackgroundSoundDeps {
   readonly log: LogSink;
   /** 2026-10-24: the greeting reminder hears every answer of «Новые» the poll or a tab got; it keeps the poll on by itself. */
   readonly greetings?: Pick<GreetReminder, 'enabled' | 'handle'>;
+  /** 2026-12-06, the greeting backlog: the summary's id, the sign-in it counts for, a tab's site, a clock that never jumps. */
+  readonly ids: Pick<IdSource, 'uuid'>;
+  readonly scope: () => { readonly hubOrigin: string; readonly userId: number } | null;
+  readonly hostOf: (tabSessionId: string) => HostKind | null;
+  readonly monotonic?: () => number;
 }
 
 export interface BackgroundSound {
   readonly arbiter: SoundArbiter;
   readonly poller: SubscriberPoller;
+  /** 2026-12-06: the shift's greeting backlog (the launcher's and the dock's number, the summary). */
+  readonly backlog: GreetBacklog;
   /** Readiness step: what the previous instance of the event page knew (seen events, the throttle, the baselines). */
   start(): Promise<void>;
   /** The first page of «Новые» a tab read for itself: the same rows the poll would bring. */
@@ -124,6 +138,8 @@ export function createBackgroundSound(deps: BackgroundSoundDeps): BackgroundSoun
     });
     if (outcomes.length === 0) return;
     for (const tab of deps.tabs()) if (tab !== except) deps.events.emit(tab, 'newcomers.changed', { pageId });
+    // A new subscriber of the page: the backlog reads it again too (its count may have moved meanwhile).
+    backlog.soon(pageId);
   }
 
   const pages = (): SubscriberPage[] => {
@@ -141,10 +157,54 @@ export function createBackgroundSound(deps: BackgroundSoundDeps): BackgroundSoun
     return out;
   };
 
+  /**
+   * 2026-12-06: the backlog's pages — OnlyFans pages with «Новые» whose account a ChatSpace tab open NOW has loaded (never an
+   * account only remembered from an earlier day), whatever their sound or the reminder; a tab's own reads hold none back.
+   */
+  const backlogPages = (): SubscriberPage[] => {
+    const bootstrap = deps.bootstrap();
+    if (bootstrap === null) return [];
+    const open = deps.presence
+      .seenAccounts()
+      .filter((seen) => seen.openTabs > 0)
+      .map((seen) => seen.account);
+    const out: SubscriberPage[] = [];
+    for (const page of bootstrap.pages) {
+      const platform = narrowPlatform(page.platform);
+      if (platform !== HOST_PLATFORM.chatspace || page.platformAccountId === null || !deps.newcomersUsable(page.pageLabel)) continue;
+      if (!open.some((account) => account.platform === platform && account.platformAccountId === page.platformAccountId)) continue;
+      out.push({ pageId: page.pageId, pageLabel: page.pageLabel, title: page.title, platform, platformAccountId: page.platformAccountId });
+    }
+    return out;
+  };
+
+  // The poller is made below: the backlog asks it to read through this late binding.
+  const late: { poller: SubscriberPoller | null } = { poller: null };
+  const backlog = createGreetBacklog({
+    clock: deps.clock,
+    ...(deps.monotonic === undefined ? {} : { monotonic: deps.monotonic }),
+    ids: deps.ids,
+    pages: backlogPages,
+    presence: deps.presence,
+    tabs: deps.tabs,
+    // Input in a ChatSpace or Fansly tab is the person at work; Telegram's is not a shift of «Новые».
+    works: (tabSessionId) => {
+      const host = deps.hostOf(tabSessionId);
+      return host !== null && WORKING_HOSTS.includes(host);
+    },
+    events: deps.events,
+    scope: deps.scope,
+    refresh: (pageIds) => late.poller?.backlogNow(pageIds) ?? Promise.resolve(),
+    ...(deps.local === undefined ? {} : { local: deps.local }),
+    session: deps.session,
+    log: deps.log,
+  });
+
   const poller = createSubscriberPoller({
     clock: deps.clock,
     pages,
-    read: (page, windowHours) => deps.read(page.pageLabel, windowHours),
+    read: (page, windowHours, cursor) => deps.read(page.pageLabel, windowHours, cursor),
+    backlog: backlog.feed,
     presence: { listeningTabs: () => deps.presence.listeningTabs(), accounts },
     enabled: () => deps.settings()?.subscribers.on === true && flagOnSomePage(deps.bootstrap(), 'sound'),
     sink: { handleSubscribers: (batch) => hear(batch, null) },
@@ -152,10 +212,12 @@ export function createBackgroundSound(deps: BackgroundSoundDeps): BackgroundSoun
     online: deps.online,
     log: deps.log,
   });
+  late.poller = poller;
 
   return {
     arbiter,
     poller,
+    backlog,
     start: () => arbiter.restore(),
     fed(page, answer, tabSessionId) {
       const platform = narrowPlatform(page.platform);
@@ -177,10 +239,12 @@ export function createBackgroundSound(deps: BackgroundSoundDeps): BackgroundSoun
     sync() {
       if (deps.tabs().length > 0 && deps.bootstrap() !== null) poller.start();
       else poller.stop();
+      backlog.sync();
     },
     forget() {
       tabFed.clear();
       arbiter.forgetSubscribers();
+      backlog.forget();
       poller.stop();
     },
   };
