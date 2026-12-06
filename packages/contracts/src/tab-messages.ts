@@ -130,6 +130,26 @@ export const HOST_ACTION_TOKEN_KINDS = ['insert', 'navigate'] as const satisfies
 
 const CursorSchema = z.nullable(boundedText(2048));
 
+/** The greeting backlog's pages at most in one answer (a person works a handful of pages). */
+export const NEWCOMERS_BACKLOG_PAGES_MAX = 50;
+
+/**
+ * 2026-12-06 (the owner: «счётчик 1–24 ч по всем загруженным страницам ChatSpace», one summary at a shift's start): the
+ * fans of «Новые» nobody greeted who subscribed between an hour and a day ago, on every OnlyFans page whose account an
+ * open ChatSpace tab has loaded. `quiet` — of them, those proven to have got no message since the subscription (no
+ * automatic welcome either); `complete` false — the number is a lower bound («7+»). Pages without a backlog are listed
+ * too (`total` 0): a tab knows which pages were counted.
+ */
+export const NewcomersBacklogSchema = z.strictObject({
+  total: CountSchema,
+  quiet: CountSchema,
+  complete: z.boolean(),
+  pages: z
+    .array(z.strictObject({ pageId: HubIntIdSchema, pageLabel: displayText(64), total: CountSchema, quiet: CountSchema, complete: z.boolean() }))
+    .check(z.maxLength(NEWCOMERS_BACKLOG_PAGES_MAX)),
+});
+export type NewcomersBacklog = z.infer<typeof NewcomersBacklogSchema>;
+
 /** A background toast; the tab renders the text from the code and its i18n catalog (§9.5). */
 export const BackgroundToastSchema = z.strictObject({
   toastId: UuidSchema,
@@ -201,6 +221,12 @@ export const BackgroundToastSchema = z.strictObject({
       listed: z.boolean(),
     }),
   ),
+  /**
+   * 2026-12-06: the summary of the greeting backlog at a shift's start or after a break (scope `newcomers.backlog.summary`):
+   * «Ждут приветствия за 24 ч: 12», «Без исходящих: 3. model-one-vip: 7 · model-one: 5», and «Открыть Новые (model-one)»
+   * for each page with fans waiting. It stays until it is closed or one of its buttons is pressed.
+   */
+  backlog: z.optional(NewcomersBacklogSchema),
   /**
    * The person's own daily AI limit: `low` at 80 % of it, `out` when it is spent (once a Moscow day each). The tab
    * writes «Потрачено $2.80 из $3.50» and when the AI comes back.
@@ -854,6 +880,11 @@ export const TAB_REQUESTS = {
     pages: ['popup'],
     hosts: CHATSPACE,
   },
+  /**
+   * 2026-12-06: the greeting backlog as the background last counted it (the launcher's and the dock's number, the window's
+   * strip of pages); null — nothing counted (signed out, no OnlyFans page open). ChatSpace's tabs only.
+   */
+  'newcomers.backlog.state': { req: Empty, res: z.strictObject({ backlog: z.nullable(NewcomersBacklogSchema) }), from: TAB, hosts: CHATSPACE },
   'newcomers.claim': {
     req: z.strictObject({ ...PageFan, action: z.enum(['claim', 'renew', 'release']) }),
     res: ClaimStateSchema,
@@ -1307,6 +1338,8 @@ export const TAB_EVENTS = {
    */
   'fans.changed': { payload: Empty, to: PAGE },
   'newcomers.changed': { payload: z.strictObject({ pageId: HubIntIdSchema }), to: TAB },
+  /** 2026-12-06: the greeting backlog changed (`newcomers.backlog.state`); sent to ChatSpace's tabs only. */
+  'newcomers.backlog': { payload: z.strictObject({ backlog: z.nullable(NewcomersBacklogSchema) }), to: TAB },
   /** A generation's `meta` moved a page's quota. */
   'quota.changed': { payload: z.strictObject({ quota: AiQuotaSnapshotSchema }), to: ANY },
   /** The person's own daily AI limit moved (the hub's answer, a generation's meta, its 429). */

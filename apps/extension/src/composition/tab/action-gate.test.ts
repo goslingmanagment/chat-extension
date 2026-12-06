@@ -322,6 +322,7 @@ describe('the action tokens of a tab', () => {
       RewriteOnline: ['generate'],
       GreetNewcomer: ['generate'],
       GreetBack: ['navigate'],
+      OpenNewcomersBacklog: ['navigate'],
       ShowVoice: ['generate'],
       WriteVoiceScript: ['generate'],
       NewVoice: ['generate'],

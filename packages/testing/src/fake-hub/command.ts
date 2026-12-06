@@ -178,7 +178,7 @@ const FIELDS: Readonly<Record<FakeHubCommand['op'], Readonly<Record<string, Fiel
   archiveRebuild: PAGE_FAN,
   grantPages: { username: isString, userId: isNumber, pages: isStringArray },
   pageAccount: { pageLabel: isString, platformAccountId: either(isString, oneOf(null)) },
-  audienceEvent: { ...PAGE_FAN, kind: oneOf('new', 'returning'), trial: isBoolean, fanWrote: isBoolean, handSent: isBoolean, agoMs: isNumber, username: isString, displayName: isString, otherPages: isArray },
+  audienceEvent: { ...PAGE_FAN, kind: oneOf('new', 'returning'), trial: isBoolean, fanWrote: isBoolean, handSent: isBoolean, noOutgoing: isBoolean, agoMs: isNumber, username: isString, displayName: isString, otherPages: isArray },
   spenderFans: { fans: isSpenderSeeds },
   otherPages: { fans: isObject },
   chargebackRisks: { fans: isObject },

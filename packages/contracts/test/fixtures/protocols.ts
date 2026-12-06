@@ -85,6 +85,16 @@ const settingsState = { settings: DEFAULT_SETTINGS, revision: 3, readOnly: false
 const ack = { valid: [{ recorded: true }], invalid: [{ recorded: 'yes' }] } as const;
 const empty = { valid: [{}], invalid: [{ extra: 1 }] } as const;
 /** `ai-limit-v1`: the person's own daily AI limit, $2.80 of $3.50 spent. */
+/** 2026-12-06: the greeting backlog of two pages, the second read in part. */
+const BACKLOG = {
+  total: 12,
+  quiet: 3,
+  complete: false,
+  pages: [
+    { pageId: 12, pageLabel: 'model-one-vip', total: 7, quiet: 2, complete: true },
+    { pageId: 11, pageLabel: 'model-one', total: 5, quiet: 1, complete: false },
+  ],
+} as const;
 const aiLimit = { dailyLimitMicroUsd: 3_500_000, todayMicroUsd: 2_800_000, remainingMicroUsd: 700_000, poolMicroUsd: 6_260_000, poolRemainingMicroUsd: 5_400_000, resetsAt: '2026-10-03T21:00:00.000Z', observedAt: '2026-10-03T12:00:00.000Z' } as const;
 const pageFan = { pageId: 11, fanRef: IDS.fan } as const;
 /** 1.15.0 (R20 F6b): a Fansly fan and the group of the read, apart from each other. */
@@ -662,6 +672,11 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
     req: { valid: [{ pageId: 11, windowHours: 48, cursor: null }], invalid: [{ pageId: 11, windowHours: 721, cursor: null }] },
     res: dto(H.audiencePage, { ...H.audiencePage, items: [{ ...H.audienceItem, fanRef: '0' }] }),
   },
+  // 2026-12-06: the shift's greeting backlog, 1–24 h, of every OnlyFans page an open ChatSpace tab has loaded.
+  'newcomers.backlog.state': {
+    req: { valid: [{}], invalid: [{ pageId: 11 }] },
+    res: { valid: [{ backlog: BACKLOG }, { backlog: null }], invalid: [{ backlog: { ...BACKLOG, total: -1 } }, { backlog: { ...BACKLOG, pages: [{ pageId: 11, pageLabel: 'model-one', total: 1 }] } }, {}] },
+  },
   'newcomers.claim': {
     req: { valid: [{ ...pageFan, action: 'claim' }, { ...pageFan, action: 'renew' }], invalid: [{ ...pageFan, action: 'dispatch' }] },
     res: dto(H.claimState, { ...H.claimState, lease: { ...H.claimState.lease, state: 'mine' } }),
@@ -1070,8 +1085,13 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
   'send.state': { valid: [{ view: sendView }], invalid: [{ view: { ...sendView, state: 'done' } }] },
   'send.fuse': { valid: [fuseState, { fuse: null, resetAt: T0 }], invalid: [{ fuse: { ...fuseState.fuse, build: 7 }, resetAt: null }, {}] },
   toast: {
-    valid: [{ toast }, { toast: fanslyToast }, { toast: { ...toast, greet: { pageId: 11, fanRef: IDS.fan, username: 'fan', since: ISO, page: 'Mia' } } }],
-    invalid: [{ toast: { ...toast, toastId: 'x' } }, { toast: { ...fanslyToast, conversationRef: '' } }, { toast: { ...toast, greet: { pageId: 11, fanRef: IDS.fan, page: 'x'.repeat(257) } } }],
+    valid: [{ toast }, { toast: fanslyToast }, { toast: { ...toast, greet: { pageId: 11, fanRef: IDS.fan, username: 'fan', since: ISO, page: 'Mia' } } }, { toast: { ...toast, scope: 'newcomers.backlog.summary', backlog: BACKLOG } }],
+    invalid: [
+      { toast: { ...toast, toastId: 'x' } },
+      { toast: { ...fanslyToast, conversationRef: '' } },
+      { toast: { ...toast, greet: { pageId: 11, fanRef: IDS.fan, page: 'x'.repeat(257) } } },
+      { toast: { ...toast, backlog: { ...BACKLOG, quiet: 'three' } } },
+    ],
   },
   'settings.changed': { valid: [settingsState], invalid: [{ ...settingsState, revision: 'r3' }] },
   'session.changed': {
@@ -1083,6 +1103,7 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
   // 1.20.0 (X47): a nudge only; the names come with `fans.labels`.
   'fans.changed': empty,
   'newcomers.changed': { valid: [{ pageId: 11 }], invalid: [{ pageId: '11' }] },
+  'newcomers.backlog': { valid: [{ backlog: BACKLOG }, { backlog: null }], invalid: [{ backlog: { ...BACKLOG, complete: 'yes' } }, {}] },
   'quota.changed': { valid: [{ quota }], invalid: [{ quota: { ...quota, observedAt: null } }, {}] },
   'quota.personalChanged': { valid: [{ limit: aiLimit }], invalid: [{ limit: { ...aiLimit, resetsAt: null } }, {}] },
   'flags.changed': {

@@ -32,10 +32,11 @@ import {
 } from '@cg/contracts/vm';
 
 import { pageAccountOf } from '../../domain/host/page-account';
+import { backlogBadge, compareBacklog, inBacklog, quietOf } from '../../domain/newcomers/backlog';
 import { RENEW_RETRY_MS, RowLocks, claimRefusal, leaseNow, leaseOfClaim, leasePolicy, shouldRenew, type LeasePolicy, type LeaseView } from '../../domain/newcomers/claim';
 import { draftStale } from '../../domain/newcomers/greeting';
 import { NO_SEEN_EVENTS, nextPollDelay, observeEvents, pollMode, resumeDelay, unprime, type SeenEvents } from '../../domain/newcomers/poll';
-import { greetingStatus, hiBlock, inTab, matchesSearch, newcomerRow, passesFilter, progressOfClaim, threadRevision, type LocalGreeting, type NewcomerRow } from '../../domain/newcomers/rows';
+import { fanWroteSince, greetingStatus, hiBlock, inTab, matchesSearch, newcomerRow, passesFilter, progressOfClaim, threadRevision, type LocalGreeting, type NewcomerRow } from '../../domain/newcomers/rows';
 import { WINDOW_HOURS, appendAudiencePage, clampWindow, startWalk, walkHasMore, walkIncomplete, windowLimit, windowOptions, type AudienceWalk } from '../../domain/newcomers/window';
 import { batchDispatch, createBatch, isBatchAction, type BatchPreviewPort } from '../boards/batch';
 import { type PageContextPort, type PageContextState, flagFailure, pageFlag, pageFlagOf } from '../boards/context';
@@ -46,9 +47,14 @@ import { type BoardsClock, type Connectivity, type RandomSource, type TabRpc } f
 import { type GreetingDesk, type PreviewDirectory, type PreviewTargetInfo, type Surfaces } from '../boards/shared';
 import { ViewCell, done, refused, type SurfaceController } from '../boards/surface';
 import { button, dataView, errorOf, failureClass, failureView, loadingView, localError, msg, reason, stamp } from '../boards/views';
+import { type BacklogStore } from './backlog';
 
 /** The search waits this long after the last keystroke, as on the Spenders board. */
 export const NEWCOMERS_SEARCH_DEBOUNCE_MS = 150;
+/** The backlog's window (2026-12-06): the day, read whole; the rows shown are the hour to the day. */
+export const BACKLOG_WINDOW_HOURS = 24;
+/** «Открыть Новые» of another page: the tab's move to its account is waited for this long, then the click is over. */
+export const BACKLOG_SWITCH_MS = 15_000;
 
 const SELECTOR = { of: 'newcomers' } as const;
 const TABS = ['todo', 'all'] as const satisfies readonly NewcomersTab[];
@@ -99,6 +105,13 @@ export interface NewcomersControllerDeps {
   readonly onNewSubscribers?: (events: readonly { readonly eventRef: string; readonly fanRef: string }[]) => void;
   /** The saved greeting draft of a fan, if any (the preview keeps the drafts). */
   readonly draftOf?: (pageId: number, fanRef: string) => { readonly text: string; readonly threadRevision: string | null } | null;
+  /**
+   * 2026-12-06 (ChatSpace): the shift's greeting backlog of every OnlyFans page this tab has open — the window's strip of
+   * the other pages with fans waiting, and `OpenNewcomersBacklog`. Absent — none (Fansly).
+   */
+  readonly backlog?: BacklogStore;
+  /** The summary of every page's backlog in this tab: a click on it with nobody waiting on this tab's page. */
+  readonly summary?: () => void;
 }
 
 export interface NewcomersController extends SurfaceController<'newcomers'> {
@@ -194,6 +207,14 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
   let searchTimer: number | null = null;
   let walk: AudienceWalk = startWalk(windowHours);
   let rows: NewcomerRow[] = [];
+  /** 2026-12-06: the window shows its page's greeting backlog (1–24 h, nobody greeted, those who got nothing first). */
+  let backlogOnly = false;
+  /** What the window showed before the backlog's preset: once it closes, a plain opening shows it again. */
+  let beforePreset: { readonly windowHours: number; readonly tab: NewcomersTab; readonly filter: GreetingFilter } | null = null;
+  /** «Открыть Новые» of another page: the page the tab moves to, the preset opens once it is bound here. */
+  let switching: { readonly pageId: number; readonly timer: number } | null = null;
+  /** The subscription event each fan's row stands for: a new one is a new subscription, and the tab forgets the last. */
+  const eventRefs = new Map<string, string>();
   let loading = false;
   let loadingMore = false;
   let since: number | null = null;
@@ -302,7 +323,8 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     const detail = leases.get(fanRef)?.detail ?? null;
     const confirmed = detail?.greeting.state === 'confirmed';
     const claim = row?.claim ?? NO_CLAIM;
-    const fanWrote = (row?.thread?.lastFanMessageAt ?? null) !== null;
+    // 2026-12-06: only a message of this subscription is a conversation (a returning fan's old one is not).
+    const fanWrote = row !== null && fanWroteSince(row);
     return greetingStatus(confirmed ? { ...claim, greeting: 'confirmed' } : claim, localOf(fanRef), detail?.greeting.at ?? null, fanWrote, row?.personalSendAt ?? null);
   }
 
@@ -548,6 +570,7 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     } else {
       walk = next;
       rows = next.items.map(newcomerRow);
+      dropChangedEvents();
       error = null;
       failures = 0;
       loadedAt = clock.now();
@@ -561,6 +584,22 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     }
     changed();
     schedulePoll();
+  }
+
+  /**
+   * 2026-12-06: a fan subscribed again (a new event in their row): what the tab kept of the last subscription's greeting
+   * — the hub's claim answer, the greeting a reminder's toast wrote — is not this one's, and goes. A lease of ours or a
+   * part on its way stays until it settles.
+   */
+  function dropChangedEvents(): void {
+    for (const row of rows) {
+      const before = eventRefs.get(row.fanRef);
+      eventRefs.set(row.fanRef, row.eventRef);
+      if (before === undefined || before === row.eventRef) continue;
+      const record = leases.get(row.fanRef);
+      if (record !== undefined && !record.busy && record.timer === null && !locks.has(row.fanRef)) leases.delete(row.fanRef);
+      here.delete(handleOf(row.fanRef));
+    }
   }
 
   /** Lease records of fans that left the list and hold nothing any more are dropped (the map does not grow with every card ever opened). */
@@ -587,6 +626,7 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     else if (step !== null) {
       walk = step;
       rows = step.items.map(newcomerRow);
+      dropChangedEvents();
       seen = observeEvents(seen, step.items.map((item) => item.eventRef)).seen;
     }
     changed();
@@ -618,6 +658,9 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     windowHours = clampWindow(WINDOW_HOURS.default, limit());
     walk = startWalk(windowHours);
     rows = [];
+    eventRefs.clear();
+    backlogOnly = false;
+    beforePreset = null;
     loading = false;
     loadingMore = false;
     since = null;
@@ -631,6 +674,96 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     applied = '';
     if (searchTimer !== null) clock.clearTimer(searchTimer);
     searchTimer = null;
+  }
+
+  // ── the shift's greeting backlog (2026-12-06) ──
+
+  /** The window on its page's backlog: the day read whole, «Поздороваться», «Не поздоровались», the hour to the day. */
+  function applyPreset(): void {
+    beforePreset ??= { windowHours, tab, filter };
+    backlogOnly = true;
+    tab = 'todo';
+    filter = 'none';
+    const hours = clampWindow(BACKLOG_WINDOW_HOURS, limit());
+    if (hours === windowHours) return;
+    windowHours = hours;
+    walk = startWalk(hours);
+    rows = [];
+    error = null;
+    seen = NO_SEEN_EVENTS;
+  }
+
+  /** The backlog's preset ends: the window closed (`restore` — what it showed before comes back), or the person chose. */
+  function leavePreset(restore: boolean): void {
+    const before = beforePreset;
+    backlogOnly = false;
+    beforePreset = null;
+    if (!restore || before === null) return;
+    tab = before.tab;
+    filter = before.filter;
+    if (before.windowHours === windowHours) return;
+    windowHours = clampWindow(before.windowHours, limit());
+    walk = startWalk(windowHours);
+    rows = [];
+    error = null;
+    seen = NO_SEEN_EVENTS;
+  }
+
+  /** The window open on its page's backlog, read now. */
+  function openPreset(): void {
+    applyPreset();
+    changed();
+    if (surfaces.current().newcomers) void refresh();
+    else surfaces.setList('newcomers', true);
+  }
+
+  /** The page the tab moved to for its backlog is bound here: the preset opens. */
+  function presetIfBound(): void {
+    if (switching === null || pageId() !== switching.pageId || !usable()) return;
+    clock.clearTimer(switching.timer);
+    switching = null;
+    openPreset();
+  }
+
+  /** The tab's move to another page's account: its preset opens once that page is bound here, or not after BACKLOG_SWITCH_MS. */
+  function awaitPage(target: number): void {
+    if (switching !== null) clock.clearTimer(switching.timer);
+    switching = {
+      pageId: target,
+      timer: clock.setTimer(BACKLOG_SWITCH_MS, () => {
+        switching = null;
+      }),
+    };
+    presetIfBound();
+  }
+
+  /**
+   * «Открыть Новые (model-one)», the launcher's and the chip's click: the backlog of the page named (this tab's page when
+   * fans wait here); another page — the tab moves to its account first, by this click. Nobody waiting here and no page
+   * named: the summary of every page, or (nobody anywhere) the window as it was.
+   */
+  async function openBacklog(target: number | undefined): Promise<ActionReceipt> {
+    const type = 'OpenNewcomersBacklog';
+    const here = pageId();
+    const page = target ?? (here !== null && (deps.backlog?.page(here)?.total ?? 0) > 0 ? here : null);
+    if (page === null) {
+      if ((deps.backlog?.state()?.total ?? 0) > 0 && deps.summary !== undefined) {
+        deps.summary();
+        return done(type);
+      }
+      surfaces.setList('newcomers', true);
+      return done(type, 'opened');
+    }
+    if (page === here) {
+      if (!usable()) return refused(type, localError(flagFailure(context.current(), 'newcomers').code, i18n));
+      openPreset();
+      return done(type, 'opened');
+    }
+    if (navigator.openAccount === undefined) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
+    const receipt = await navigator.openAccount(page, 'newcomers', ['newcomers']);
+    if (receipt.state === 'failed') return refused(type, localError(receipt.code, i18n));
+    awaitPage(page);
+    return done(type, 'opened');
   }
 
   // ── view model ──
@@ -657,9 +790,14 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     })();
     const statuses = new Map(rows.map((row) => [row.fanRef, statusOf(row.fanRef)]));
     const status = (row: NewcomerRow): GreetingStatusVM => statuses.get(row.fanRef) ?? { s: 'none' };
-    const searched = rows.filter((row) => matchesSearch(row, applied));
+    // 2026-12-06: the backlog's preset shows what the launcher counts — the hour to the day by the hub's clock (its last
+    // answer and the time since), nobody greeted — those who got nothing at all first.
+    const hubNow = walk.serverNow === null ? clock.now() : Date.parse(walk.serverNow) + Math.max(0, clock.now() - (loadedAt ?? clock.now()));
+    const scoped = backlogOnly ? rows.filter((row) => inBacklog(row, hubNow)) : rows;
+    const searched = scoped.filter((row) => matchesSearch(row, applied));
     const inThisTab = searched.filter((row) => inTab(status(row), tab));
-    const visible = inThisTab.filter((row) => passesFilter(status(row), filter));
+    const filtered = inThisTab.filter((row) => passesFilter(status(row), filter));
+    const visible = backlogOnly ? [...filtered].sort(compareBacklog) : filtered;
 
     const rowVMs: NewcomerRowVM[] = visible.map((row) => {
       const draft = id === null ? null : (deps.draftOf?.(id, row.fanRef) ?? null);
@@ -675,6 +813,7 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
         draftStale: draft !== null && draftStale(draft.threadRevision, threadRevision(row)),
         selected: row.fanRef === selected,
         ...(batchPort === null ? {} : batchOf(fanHandle('newcomers', id ?? 0, row.fanRef))),
+        ...quietMark(row),
       };
     });
 
@@ -689,7 +828,7 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
       if (!online) view = failureView({ code: 'CG-NETWORK' }, i18n, { type: 'ReloadView', selector: SELECTOR }, loadedAt);
       else if (error !== null) {
         view = failureClass(error.code) === 'error' ? dataView([...gaps, { kind: 'source-failed', source: 'newcomers', code: error.code }]) : failureView(error, i18n, { type: 'ReloadView', selector: SELECTOR }, loadedAt);
-      } else if (rows.length === 0) view = { s: 'empty', why: msg('common.empty') };
+      } else if (scoped.length === 0) view = { s: 'empty', why: msg('common.empty') };
       else if (rowVMs.length === 0) view = { s: 'empty', why: msg('spenders.empty') };
       else view = dataView(gaps);
     }
@@ -709,12 +848,28 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
       scan: loading || loadingMore ? { stage: msg('common.loading'), done: walk.started ? walk.items.length : null, total: null } : null,
       // The reason only: the window prints the title «Результат неполный» (`newcomers.incomplete`) itself.
       incomplete: walkIncomplete(walk) ? msg('newcomers.incomplete.body') : null,
-      footer: { count: rows.length, stamp: stamp(walk.snapshotAt, walk.coverage) },
+      footer: { count: scoped.length, stamp: stamp(walk.snapshotAt, walk.coverage) },
       canLoadMore: walkHasMore(walk) && !loading && !loadingMore,
       hint: msg('newcomers.hint', { window: windowText(windowHours) }),
       noAutoSend: msg('newcomers.noAutoSend'),
       ...(batchPort === null ? {} : { batch: batch.vm(pageFlag(ctx, 'preview') ? null : flagReasonVm(pageFlagOf(ctx, 'preview')).text) }),
+      ...(deps.backlog === undefined ? {} : { backlog: { on: backlogOnly, others: otherPages(id) } }),
     };
+  }
+
+  /** «Без исходящих» / «История неполная» of a backlog's row: nothing of the model since the subscription, proven or not. */
+  function quietMark(row: NewcomerRow): Pick<NewcomerRowVM, 'quiet'> {
+    if (!backlogOnly) return {};
+    const quiet = quietOf(row);
+    return quiet === 'outgoing' ? {} : { quiet };
+  }
+
+  /** The other pages with fans waiting, each a button to theirs: the strip of the window's head. */
+  function otherPages(id: number | null): NonNullable<NewcomersVM['backlog']>['others'] {
+    return (deps.backlog?.state()?.pages ?? []).flatMap((page) => {
+      const count = backlogBadge(page.total, page.complete);
+      return page.pageId === id || count === null ? [] : [{ pageId: page.pageId, label: page.pageLabel, count }];
+    });
   }
 
   // ── directory ──
@@ -790,19 +945,23 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
       }
       return null;
     }
+    if (action.type === 'OpenNewcomersBacklog') return openBacklog(action.pageId);
     if (action.type === 'SetNewcomersTab') {
+      leavePreset(false);
       tab = action.tab;
       changed();
       return Promise.resolve(done(type));
     }
     if (action.type === 'SetNewcomersFilter') {
+      leavePreset(false);
       filter = action.filter;
       changed();
       return Promise.resolve(done(type));
     }
     if (action.type === 'SetNewcomersWindow') {
       const hours = clampWindow(action.hours, limit());
-      if (hours === windowHours) return Promise.resolve(done(type, 'noop'));
+      if (hours === windowHours && !backlogOnly) return Promise.resolve(done(type, 'noop'));
+      leavePreset(false);
       // A cursor is never continued with another window: the new window is a new pass from the first page.
       windowHours = hours;
       walk = startWalk(hours);
@@ -827,6 +986,7 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
     }
     if (action.type === 'ResetFilters') {
       if (action.list !== 'newcomers') return null;
+      leavePreset(false);
       filter = 'any';
       typed = '';
       applied = '';
@@ -872,6 +1032,8 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
       changed();
       if (surfaces.current().newcomers && !walk.started && !loading && error === null) void refresh();
       else schedulePoll();
+      // «Открыть Новые» of another page: the tab is on that page's account now.
+      presetIfBound();
     }),
     surfaces.subscribe((state, previous) => {
       if (state.newcomers && !previous.newcomers) {
@@ -885,6 +1047,8 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
         if (searchTimer !== null) clock.clearTimer(searchTimer);
         searchTimer = null;
         applied = typed;
+        // The backlog's preset was for this opening: a plain one shows what the window showed before it.
+        leavePreset(true);
         schedulePoll();
       }
       if (state.newcomers !== previous.newcomers || state.preview.newcomers !== previous.preview.newcomers) {
@@ -894,6 +1058,9 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
       }
     }),
     i18n.subscribe(() => changed()),
+    deps.backlog?.subscribe(() => {
+      if (!disposed) cell.invalidate();
+    }) ?? (() => undefined),
     host.subscribe((event: HostEvent) => {
       // After «Открыть и вставить» the person works in the fan's own chat: typing there is working with the fan (the open chat alone is not).
       if (event.type !== 'composer' || event.composer === null) return;
@@ -1082,6 +1249,8 @@ export function createNewcomersController(deps: NewcomersControllerDeps): Newcom
       stopPoll();
       for (const record of leases.values()) stopTimer(record);
       if (searchTimer !== null) clock.clearTimer(searchTimer);
+      if (switching !== null) clock.clearTimer(switching.timer);
+      switching = null;
       deskListeners.clear();
       directoryListeners.clear();
       hereListeners.clear();

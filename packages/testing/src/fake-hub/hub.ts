@@ -498,6 +498,7 @@ export class FakeHub {
             ...(command.username === undefined ? {} : { username: command.username }),
             ...(command.displayName === undefined ? {} : { displayName: command.displayName }),
             ...(command.otherPages === undefined ? {} : { otherPages: command.otherPages }),
+            ...(command.noOutgoing === true ? { noOutgoing: true } : {}),
           }),
         };
       case 'spenderFans':

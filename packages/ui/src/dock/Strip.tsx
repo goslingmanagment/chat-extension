@@ -75,6 +75,14 @@ function visible(element: HTMLElement): boolean {
 
 const inWindows = (chip: ChipVM): boolean => chip.group === WINDOWS;
 
+/** The number beside a chip: «2 ↩» of the queues answered; «7+» / «99+» of a lower bound (2026-12-06, «Новые»). */
+function chipCount(chip: ChipVM): string {
+  const count = chip.count ?? 0;
+  if (chip.answered === true) return `${String(count)} ↩`;
+  if (chip.plus === true) return count > 99 ? '99+' : `${String(count)}+`;
+  return String(count);
+}
+
 /**
  * What is left of a low quota (UI-031): a small count at Reply's corner. It costs the bar no width, so it is there on
  * every composer, and its hint says it in words whatever the hints setting is, as the goose's hint did.
@@ -267,7 +275,7 @@ export function Strip({ vm, onRefused }: StripProps): JSX.Element {
         {...(chip.icon === null ? {} : { class: 'cg-act--ico', iconable: true, leading: <Icon name={chip.icon} size={14} /> })}
         {...(chip.count === undefined || chip.count === null || chip.count <= 0
           ? {}
-          : { trailing: <b class={`cg-act__n cg-num${chip.answered === true ? ' is-answered' : ''}`}>{chip.answered === true ? `${chip.count} ↩` : chip.count}</b> })}
+          : { trailing: <b class={`cg-act__n cg-num${chip.answered === true ? ' is-answered' : ''}${chip.id === 'newcomers' ? ' is-wait' : ''}`}>{chipCount(chip)}</b> })}
         hotkey={chip.enabled ? chip.hotkey : null}
         active={chip.active}
         busy={chip.busy}

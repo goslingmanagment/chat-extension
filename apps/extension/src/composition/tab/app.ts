@@ -31,6 +31,7 @@ import type { PageCommand, TabEventPayload } from '@cg/contracts/tab-messages';
 import type { TabHealthReport } from '@cg/contracts/telemetry';
 import { PREVIEW_SOURCES, type ActionReceipt, type ColorScheme, type MountDeps, type MountSurfaceKind, type SurfaceGeometry, type UiAction } from '@cg/contracts/vm';
 import { createAppRouter } from '@cg/core/application';
+import { createBacklogStore } from '@cg/core/application/newcomers/backlog';
 import { createShellController, greetNewcomer } from '@cg/core/application/shell';
 import { toastKindOf, viewOfCode } from '@cg/core/domain/errors';
 import { createLiveI18n, resolveLocale, translatorOf } from '@cg/core/domain/i18n/live';
@@ -367,6 +368,8 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     hasBoards &&
     (action.type === 'OpenPreview' ||
       action.type === 'GreetNewcomer' ||
+      // 2026-12-06: the shift's greeting backlog opens «Новые» on it.
+      action.type === 'OpenNewcomersBacklog' ||
       // «Онлайн» opens by its own action (the bar's chip).
       (action.type === 'SetOnline' && action.open === true) ||
       // «Очереди» too (the bar's chip, ⌘K, the strip's reminder).
@@ -412,6 +415,8 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
   const pinBottom = new Value<number | null>(null);
   // «Онлайн»: the site's own word of who is online, one per tab — the bar's count and the window share it.
   const online = site.online?.({ rpc, host, win, clock });
+  // 2026-12-06 (ChatSpace): the shift's greeting backlog of every OnlyFans page this tab has open, asked once, then heard.
+  const backlogStore = host.kind === 'chatspace' ? createBacklogStore(rpc) : null;
   const world: TabWorld = {
     // 2026-12-06: the shell's cards of a reminder's «Hi» (the shell is made below; the boards ask only after a click).
     greet: {
@@ -451,6 +456,18 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     files: { save: (file) => saveFile({ fileName: file.name, mime: file.mime, body: file.bytes }) },
     pins,
     ...(online === undefined ? {} : { online }),
+    // The summary the launcher's or the chip's click shows here (the shell is made below; a click comes after it).
+    ...(backlogStore === null
+      ? {}
+      : {
+          backlog: {
+            store: backlogStore,
+            summary: () => {
+              const state = backlogStore.state();
+              if (state !== null) shell.summary(state);
+            },
+          },
+        }),
   };
 
   // ── stage one: the dock's controller, keys and navigation, the shell ───────
@@ -624,7 +641,7 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     if (!focused) toasts.show({ kind: 'warning', code: null, scope: 'greet.back', title: { key: 'toast.greetBackGone', params: { page: from.pageLabel } }, body: null });
     return focused;
   }
-  offs.push(router.register(adopt(shell)), () => shell.dispose());
+  offs.push(router.register(adopt(shell)), () => shell.dispose(), () => backlogStore?.dispose());
 
   // ── the surfaces: the dock and the toasts now, every overlay with its first show ──
   const focus = { last: null as Element | null };

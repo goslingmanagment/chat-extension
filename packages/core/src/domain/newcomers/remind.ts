@@ -11,7 +11,7 @@
 
 import { type AudienceNewItem } from '@cg/contracts/hub';
 
-import { greetingStatus, newcomerRow } from './rows';
+import { fanWroteSince, greetingStatus, newcomerRow } from './rows';
 
 /** The reminders of a fan nobody greeted, this long after the follow or the subscription; the last one is red. */
 export const GREET_REMIND_STEPS_MS = [3 * 60_000, 10 * 60_000, 15 * 60_000] as const;
@@ -53,8 +53,8 @@ export function dueGreetings(items: readonly AudienceNewItem[], serverNow: strin
     if (step === 0) continue;
     const row = newcomerRow(item);
     if (row.subscription.state === 'expired') continue;
-    const fanWrote = (row.thread?.lastFanMessageAt ?? null) !== null;
-    if (greetingStatus(row.claim, undefined, null, fanWrote, row.personalSendAt).s !== 'none') continue;
+    // 2026-12-06: only a message of this subscription is a conversation (a returning fan's old one is not).
+    if (greetingStatus(row.claim, undefined, null, fanWroteSince(row), row.personalSendAt).s !== 'none') continue;
     due.push({ item, step, age });
   }
   return due.sort((a, b) => b.age - a.age).map(({ item, step }) => ({ item, step }));
@@ -68,7 +68,6 @@ export function dueGreetings(items: readonly AudienceNewItem[], serverNow: strin
 export function greetingEnded(item: AudienceNewItem): boolean {
   const row = newcomerRow(item);
   if (row.subscription.state === 'expired') return true;
-  const fanWrote = (row.thread?.lastFanMessageAt ?? null) !== null;
-  const status = greetingStatus(row.claim, undefined, null, fanWrote, row.personalSendAt).s;
+  const status = greetingStatus(row.claim, undefined, null, fanWroteSince(row), row.personalSendAt).s;
   return status === 'greeted' || status === 'replied';
 }

@@ -30,6 +30,10 @@ export interface NewcomerRow {
     readonly lastMessageAt: IsoTimestamp | null;
     readonly lastFanMessageAt: IsoTimestamp | null;
     readonly lastModelMessageAt: IsoTimestamp | null;
+    /** The hub's coverage of the fan's archive (`complete` | `partial` | `unknown`, an open token). */
+    readonly coverage: string;
+    /** The archive was read back to its start: what it lacks was never there. */
+    readonly backfillComplete: boolean;
   } | null;
   /** The newest send by hand to the fan since the subscription (the hub's send attribution): a greeting without Hi. */
   readonly personalSendAt: IsoTimestamp | null;
@@ -78,6 +82,8 @@ export function newcomerRow(item: AudienceNewItem): NewcomerRow {
             lastMessageAt: item.thread.lastMessageAt,
             lastFanMessageAt: item.thread.lastFanMessageAt,
             lastModelMessageAt: item.thread.lastModelMessageAt,
+            coverage: item.thread.coverage,
+            backfillComplete: item.thread.backfillComplete,
           },
     personalSendAt: item.lastPersonalSendAt ?? null,
     claim: item.claim,
@@ -88,6 +94,37 @@ export function newcomerRow(item: AudienceNewItem): NewcomerRow {
       .normalize('NFKC')
       .toLowerCase(),
   };
+}
+
+/**
+ * 2026-12-06 (the owner: a returning subscriber counts only by the current subscription): the fan wrote since this
+ * subscription began. A message of an earlier subscription is no conversation of this one. A time the browser cannot
+ * read is taken as written (the old rule): never a reminder or a count the data cannot back.
+ */
+export function fanWroteSince(row: Pick<NewcomerRow, 'subscribedAt' | 'thread'>): boolean {
+  const wrote = row.thread?.lastFanMessageAt ?? null;
+  if (wrote === null) return false;
+  const at = Date.parse(wrote);
+  const since = Date.parse(row.subscribedAt);
+  return !Number.isFinite(at) || !Number.isFinite(since) || at >= since;
+}
+
+/**
+ * 2026-12-06: nothing of the model reached the fan since this subscription began, as far as the hub's archive knows (no
+ * automatic welcome, no mass message, no greeting). Whether the archive is whole is `historyComplete`; a time the
+ * browser cannot read is not quiet.
+ */
+export function modelQuietSince(row: Pick<NewcomerRow, 'subscribedAt' | 'thread'>): boolean {
+  const wrote = row.thread?.lastModelMessageAt ?? null;
+  if (wrote === null) return true;
+  const at = Date.parse(wrote);
+  const since = Date.parse(row.subscribedAt);
+  return Number.isFinite(at) && Number.isFinite(since) && at < since;
+}
+
+/** The hub holds the fan's whole thread: its archive is complete and was read back to its start. */
+export function historyComplete(row: Pick<NewcomerRow, 'thread'>): boolean {
+  return row.thread !== null && row.thread.coverage === 'complete' && row.thread.backfillComplete;
 }
 
 /** A fingerprint of the row's thread: a draft made on one is stale on another (NF-018). */

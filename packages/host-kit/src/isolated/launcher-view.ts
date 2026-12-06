@@ -20,7 +20,7 @@
 //   «Очереди» have no key of their own (⌘K finds them).
 
 import type { ClosedHost } from './hosts';
-import { LAUNCHER_TARGETS, type LauncherTarget, type SiteLauncher } from './launcher';
+import { LAUNCHER_TARGETS, backlogBadgeText, type LauncherBacklog, type LauncherTarget, type SiteLauncher } from './launcher';
 
 /** One stroke of a glyph on the 16 px grid: [element, attributes]; `class: fill` a solid mark, `class: dot` the green one. */
 type Stroke = readonly [string, Readonly<Record<string, string>>];
@@ -139,6 +139,11 @@ button[aria-busy="true"] svg { animation: l-wait 900ms ease-in-out infinite alte
 @keyframes l-wait { to { opacity: 0.35; } }
 button[hidden] { display: none; }
 .mark { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--cg-clay-ink); }
+.count {
+  box-sizing: border-box; min-width: 15px; height: 13px; padding: 0 3px; border-radius: 7px; flex: none;
+  background: var(--cg-clay-bg); box-shadow: inset 0 0 0 1px var(--cg-clay-line); color: var(--cg-clay-ink);
+  font-family: var(--cg-mono); font-size: 9.5px; font-weight: 600; line-height: 13px; text-align: center; font-variant-numeric: tabular-nums;
+}
 @media (prefers-reduced-motion: reduce) { button { transition: none; } button[aria-busy="true"] svg { animation: none; } }
 `;
 
@@ -152,7 +157,7 @@ button {
   transition: background-color 120ms ease, color 120ms ease;
 }
 button:hover, button[aria-busy="true"] { background: var(--cg-clay-bg); color: var(--cg-clay-ink); }
-.mark { margin-left: auto; }${GLYPH_CSS}`,
+.mark, .count { margin-left: auto; }${GLYPH_CSS}`,
   icons: `
 ${HOST_CSS}${CARD_CSS}
 button {
@@ -161,7 +166,8 @@ button {
 }
 button:hover, button[aria-busy="true"] { background: var(--cg-clay-bg); }
 button { position: relative; }
-.mark { position: absolute; top: 4px; right: 4px; box-shadow: 0 0 0 2px var(--cg-raised); }${GLYPH_CSS}`,
+.mark { position: absolute; top: 4px; right: 4px; box-shadow: 0 0 0 2px var(--cg-raised); }
+.count { position: absolute; top: -2px; right: -4px; box-shadow: inset 0 0 0 1px var(--cg-clay-line), 0 0 0 2px var(--cg-raised); pointer-events: none; }${GLYPH_CSS}`,
 };
 
 /** The launcher's sheet in its closed root, after the kit's tokens: adopted, or — where the content script's world refuses — a <style> of its own. */
@@ -175,6 +181,16 @@ function dress(root: ShadowRoot, doc: Document, css: string): void {
     style.textContent = css;
     root.append(style);
   }
+}
+
+/** «Ждут приветствия за 24 ч: 12+ (без исходящих: 3)» and the pages with fans waiting, «model-one-vip: 7 · model-one: 5+». */
+export function backlogTooltip(backlog: LauncherBacklog): string {
+  const total = backlogBadgeText(backlog.total, backlog.complete) ?? '0';
+  const pages = backlog.pages
+    .filter((page) => page.total > 0)
+    .map((page) => `${page.label}: ${backlogBadgeText(page.total, page.complete) ?? '0'}`)
+    .join(' · ');
+  return `Ждут приветствия за 24 ч: ${total} (без исходящих: ${String(backlog.quiet)})${pages === '' ? '' : `\n${pages}`}`;
 }
 
 /** How long a kept click shows its wait at most. */
@@ -243,10 +259,36 @@ export function drawLauncher(env: LauncherViewEnv): () => void {
     const face = LAUNCHER_FACES.report;
     reportButton.title = report?.needsMe === true ? `${face.title}: ждёт вас` : face.title;
   };
+  /**
+   * «Новые»'s number (2026-12-06): the fans nobody greeted between an hour and a day ago on every OnlyFans page open here;
+   * the tooltip says it by page and how many got nothing at all.
+   */
+  const newcomersButton = buttons.find((button) => button.getAttribute('data-launcher') === 'newcomers') ?? null;
+  const newcomersTitle = newcomersButton?.title ?? '';
+  const drawBacklog = (): void => {
+    if (newcomersButton === null) return;
+    const backlog = launcher.backlog();
+    const text = backlog === null ? null : backlogBadgeText(backlog.total, backlog.complete);
+    let count = newcomersButton.querySelector('.count');
+    if (text === null || backlog === null) {
+      count?.remove();
+      newcomersButton.title = newcomersTitle;
+      return;
+    }
+    if (count === null) {
+      count = doc.createElement('b');
+      count.className = 'count';
+      count.setAttribute('aria-hidden', 'true');
+      newcomersButton.append(count);
+    }
+    count.textContent = text;
+    newcomersButton.title = `${newcomersTitle}\n${backlogTooltip(backlog)}`;
+  };
   /** The last row «Кастомы»: drawn only while the person is signed in to a hub that serves the screen. */
   const customsButton = buttons.find((button) => button.getAttribute('data-launcher') === 'customs') ?? null;
   const drawRows = (): void => {
     drawReport();
+    drawBacklog();
     if (customsButton !== null) customsButton.hidden = !launcher.customs();
   };
   drawRows();

@@ -63,6 +63,15 @@ ${/* The row's heights are frame.tsx ROW_HEIGHTS: 52 px of text (18 + 16 + 2 + 1
 .cg-nw__name { line-height: 18px; font-weight: 600; color: var(--cg-ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cg-nw__custom { font-weight: 400; color: var(--cg-ink-muted); }
 .cg-nw__tag { margin-left: 6px; font-size: var(--cg-text-sm); font-weight: 400; color: var(--cg-ink-2); }
+.cg-nw__backlog { flex-wrap: wrap; row-gap: 4px; color: var(--cg-ink-2); }
+.cg-nw__backlog > b { color: var(--cg-clay-ink); }
+.cg-nw__others { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.cg-nw__other {
+  all: unset; box-sizing: border-box; cursor: pointer; padding: 0 8px; border-radius: var(--cg-r-pill); line-height: 18px;
+  background: var(--cg-clay-bg); box-shadow: inset 0 0 0 1px var(--cg-clay-line); color: var(--cg-clay-ink); font-weight: 500;
+}
+.cg-nw__other:hover { filter: brightness(0.97); }
+.cg-nw__other:focus-visible { outline: 2px solid var(--cg-focus); outline-offset: 1px; }
 .cg-nw__meta { font-size: var(--cg-text-sm); line-height: 16px; color: var(--cg-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 ${/* «в разговоре: …» rides the meta line: a line of its own would outgrow the row's fixed height and spill into the next. */ ''}
 .cg-nw__mline { display: flex; align-items: center; gap: 8px; min-width: 0; }
