@@ -231,7 +231,7 @@ export function createGreetBacklog(deps: GreetBacklogDeps): GreetBacklog {
     if (previous === null || at - previous >= BACKLOG_ACTIVE_WRITE_MS) await write(deps.local, BACKLOG_ACTIVE_KEY_PREFIX + key, at);
     if (previous === null || at - previous < GREET_BACKLOG_BREAK_MS) return;
     const shown = await readNumber(deps.session, BACKLOG_SHOWN_KEY_PREFIX + key);
-    if (mine !== generation || (shown !== null && shown >= previous)) return;
+    if (mine !== generation || (shown !== null && at - shown < GREET_BACKLOG_BREAK_MS)) return;
     const started = { key, at, until: mono() + BACKLOG_PENDING_MS, ready: false };
     pending = started;
     log.write({ level: 'debug', scope: 'bg.newcomers', msg: 'shift started', fields: { breakMin: Math.round((at - previous) / 60_000) } });

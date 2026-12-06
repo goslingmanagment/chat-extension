@@ -377,4 +377,20 @@ describe('the shift summary', () => {
     await flush();
     expect(w.local.writes).toBe(2);
   });
+
+  it('a second break in the same browser session still shows a summary even if the first shift had no later write', async () => {
+    const w = world({ local: { [BACKLOG_ACTIVE_KEY_PREFIX + KEY]: NOW - 2 * HOUR }, answers: waiting });
+    w.open('cs', 'chatspace', { lastInputAt: NOW, focused: true });
+    w.backlog.activity('cs');
+    await flush();
+    await flush();
+    expect(w.toasts()).toHaveLength(1);
+    // Away for >1 h without another throttled write (lastActiveAt === summaryShownAt === NOW), same browser session.
+    w.clock.advance(65 * 60_000);
+    w.open('cs', 'chatspace', { lastInputAt: NOW + 65 * 60_000, focused: true });
+    w.backlog.activity('cs');
+    await flush();
+    await flush();
+    expect(w.toasts()).toHaveLength(2);
+  });
 });
