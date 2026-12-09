@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { frames } from '../testing/fake-live';
 import { ACC, FAN, OPEN_FAN, startLive, uuid, type LiveHarness } from '../testing/live-harness';
-import { toHtml } from './send-port';
+import { queueBusy, toHtml } from './send-port';
 
 let h: LiveHarness | null = null;
 const start = (options?: Parameters<typeof startLive>[0]): LiveHarness => (h = startLive(options));
@@ -514,6 +514,226 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
       await live.settle();
       live.socket.receive(frames.message(ACC, OPEN_FAN, '8204', false));
       expect(facts(live).map((fact) => fact['cargo'])).toEqual([{ priced: true, media: true }, { priced: false, media: true }, { priced: true, media: false }]);
+    });
+
+    describe('a send queued behind another is followed from its turn: the request made there names its message', () => {
+      /** The queue's own entry of a send, as it is now. */
+      const statusOf = (live: LiveHarness, id: string | undefined, acc = ACC): unknown => live.queue.entries(acc).find((entry) => entry.id === id)?.status;
+      /** The facts as (queue entry, the platform's id), in the order they went out. */
+      const told = (live: LiveHarness): unknown[][] => facts(live).map((fact) => [fact['pendingId'], fact['platformMessageId']]);
+      const sendTo = (live: LiveHarness, acc: string, fan: string, text: string) => {
+        live.live.route = { name: 'chat', acc, fan };
+        return live.queue.send({ accountId: acc, chatId: fan, platform: 'onlyfans', text, hasAttachments: false, platformMetadata: {}, composerContent: { html: text, media: null, gif: null, taggedCreators: [] } });
+      };
+
+      it.each([
+        ['two texts', '<p>one</p>', '<p>two</p>'],
+        ['the same text twice', '<p>same words</p>', '<p>same words</p>'],
+      ])('two sends in a row to one chat, %s: each is told with its own id', async (_name, one, two) => {
+        const live = attributing();
+        const first = composerSend(live, OPEN_FAN, one);
+        const second = composerSend(live, OPEN_FAN, two);
+        // The second waits behind the first; nothing of ours stays in the page's place meanwhile.
+        expect([statusOf(live, first?.id), statusOf(live, second?.id)]).toEqual(['sending', 'pending']);
+        expect(live.win.fetch).toBe(live.nativeFetch);
+        await live.settle();
+        expect(live.calls).toHaveLength(1);
+        live.calls[0]?.respond(200, { id: '8301' });
+        await live.settle();
+        // Its turn: the client's own request reached the page's own fetch, and fetch is the page's again.
+        expect(live.calls).toHaveLength(2);
+        expect(live.calls[1]?.input).toBe(live.queue.requests[1]);
+        expect(live.win.fetch).toBe(live.nativeFetch);
+        live.calls[1]?.respond(200, { id: '8302' });
+        await live.settle();
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8302', false, { content: two }));
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8301', false, { content: one }));
+        expect(told(live)).toEqual([
+          [second?.id, '8302'],
+          [first?.id, '8301'],
+        ]);
+        expect(facts(live).every((fact) => FROM_MAIN.humanSend.safeParse(fact).success)).toBe(true);
+      });
+
+      it('media with no text, behind another send: told with its own id', async () => {
+        const live = attributing();
+        composerSend(live, OPEN_FAN, '<p>first</p>');
+        const media = live.queue.send({ accountId: ACC, chatId: OPEN_FAN, platform: 'onlyfans', text: '', hasAttachments: true, platformMetadata: { mediaFiles: [11] }, composerContent: { html: '', media: [{ id: 11 }], gif: null, taggedCreators: [] } });
+        expect(statusOf(live, media?.id)).toBe('pending');
+        await live.settle();
+        live.calls[0]?.respond(200, { id: '8311' });
+        await live.settle();
+        live.calls[1]?.respond(200, { id: '8312' });
+        await live.settle();
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8312', false, { content: '' }));
+        expect(facts(live)).toMatchObject([{ pendingId: media?.id, platformMessageId: '8312', cargo: { priced: false, media: true } }]);
+      });
+
+      it('the first is told and done before the next one’s turn (a quick reply between them): the queue is still watched', async () => {
+        const live = start();
+        live.live.draft = ours;
+        const first = composerSend(live);
+        // A notification's quick reply is not the composer's: nothing follows it.
+        live.queue.send({ accountId: ACC, chatId: OPEN_FAN, platform: 'onlyfans', text: 'quick', platformMetadata: {} });
+        const third = composerSend(live);
+        await live.settle();
+        live.calls[0]?.respond(200, { id: '8321' });
+        await live.settle();
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8321', false));
+        expect(told(live)).toEqual([[first?.id, '8321']]);
+        expect(statusOf(live, third?.id)).toBe('pending');
+        live.calls[1]?.respond(200, { id: '8322' });
+        await live.settle();
+        live.calls[2]?.respond(200, { id: '8323' });
+        await live.settle();
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8322', false));
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8323', false));
+        expect(told(live)).toEqual([
+          [first?.id, '8321'],
+          [third?.id, '8323'],
+        ]);
+      });
+
+      it('a queue that only looks busy (an entry the platform already confirmed): the request made on the send’s own stack is caught', async () => {
+        const live = attributing();
+        (live.queue.store['messagesByAccountId'] as Record<string, unknown[]>)[ACC] = [{ id: 'confirmed-1', accountId: ACC, chatId: '2009', platform: 'onlyfans', status: 'confirmed', error: null, createdAt: '2026-12-09T10:00:00.000Z', payload: {} }];
+        expect(queueBusy(live.live.host, live.queue.store, ACC)).toBe(true);
+        let during: unknown = null;
+        live.queue.during = () => {
+          during = live.win.fetch;
+        };
+        const entry = composerSend(live);
+        expect(during).not.toBe(live.nativeFetch);
+        expect(live.win.fetch).toBe(live.nativeFetch);
+        await live.settle();
+        live.calls[0]?.respond(200, { id: '8331' });
+        await live.settle();
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8331', false));
+        expect(told(live)).toEqual([[entry?.id, '8331']]);
+      });
+
+      it('a build that makes the request a tick after SENDING: no receipt, on a free queue or at a turn, and an echo of the same text is never taken for it', async () => {
+        const live = attributing();
+        live.queue.lateRequest = true;
+        const first = composerSend(live, OPEN_FAN, '<p>same words</p>');
+        // A free queue: the entry is SENDING when the call returns, and its request is not made yet.
+        expect(told(live)).toEqual([[first?.id, null]]);
+        const second = composerSend(live, OPEN_FAN, '<p>same words</p>');
+        await live.settle();
+        live.calls[0]?.respond(200, { id: '8341' });
+        await live.settle();
+        // The second's request came a tick after its turn: the page's own fetch, untouched, with nothing of ours in place.
+        expect(told(live)).toEqual([
+          [first?.id, null],
+          [second?.id, null],
+        ]);
+        expect(live.calls).toHaveLength(2);
+        expect(live.calls[1]?.input).toBe(live.queue.requests[1]);
+        expect(live.win.fetch).toBe(live.nativeFetch);
+        live.calls[1]?.respond(200, { id: '8342' });
+        await live.settle();
+        // Their echoes, and the same text from another tab: nothing more is told.
+        for (const id of ['8341', '8342', '8343']) live.socket.receive(frames.message(ACC, OPEN_FAN, id, false, { content: '<p>same words</p>' }));
+        expect(facts(live)).toHaveLength(2);
+      });
+
+      it('one that never gets its turn (failed when Mimic took the chat, cancelled, a reset) is told without an id', async () => {
+        const live = attributing();
+        const first = composerSend(live, OPEN_FAN, '<p>first</p>');
+        const failed = composerSend(live, OPEN_FAN, '<p>a</p>');
+        const cancelled = composerSend(live, OPEN_FAN, '<p>b</p>');
+        const dropped = composerSend(live, OPEN_FAN, '<p>c</p>');
+        // Mimic takes the chat: ChatSpace fails the waiting entry without sending it.
+        const entry = live.queue.entries(ACC).find((item) => item.id === failed?.id);
+        if (entry) entry.status = 'failed';
+        live.queue.store.$changed();
+        expect(told(live)).toEqual([[failed?.id, null]]);
+        (live.queue.store['cancel'] as (acc: string, id: string) => void)(ACC, cancelled?.id ?? '');
+        expect(told(live).at(-1)).toEqual([cancelled?.id, null]);
+        // A reset drops the account's entries: the one on its way and the one still waiting.
+        (live.queue.store['resetForAccount'] as (acc: string) => void)(ACC);
+        await live.settle();
+        expect(told(live)).toEqual([
+          [failed?.id, null],
+          [cancelled?.id, null],
+          [first?.id, null],
+          [dropped?.id, null],
+        ]);
+        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(live.calls).toHaveLength(1);
+      });
+
+      it('one that waits too long, or is pushed out by newer ones, is told without an id', () => {
+        const live = attributing();
+        composerSend(live, OPEN_FAN, '<p>first</p>');
+        const late = composerSend(live, OPEN_FAN, '<p>late</p>');
+        // Two minutes on, the queue moves: the one still waiting is given up.
+        const now = Date.now();
+        vi.spyOn(Date, 'now').mockReturnValue(now + 120_001);
+        live.queue.store.$changed();
+        vi.restoreAllMocks();
+        expect(told(live)).toEqual([[late?.id, null]]);
+        // 33 waiting at once: the oldest goes.
+        const many = Array.from({ length: 33 }, (_, i) => composerSend(live, OPEN_FAN, `<p>${String(i)}</p>`));
+        expect(told(live)).toEqual([
+          [late?.id, null],
+          [many[0]?.id, null],
+        ]);
+      });
+
+      it('two accounts at once: each queue’s waiting send is told with its own id', async () => {
+        const live = attributing();
+        const other = '1005';
+        live.live.subscribed?.add(other);
+        const a1 = sendTo(live, ACC, OPEN_FAN, '<p>a1</p>');
+        const b1 = sendTo(live, other, '2020', '<p>b1</p>');
+        const a2 = sendTo(live, ACC, OPEN_FAN, '<p>a2</p>');
+        const b2 = sendTo(live, other, '2020', '<p>b2</p>');
+        expect([statusOf(live, a2?.id), statusOf(live, b2?.id, other)]).toEqual(['pending', 'pending']);
+        await live.settle();
+        live.calls[1]?.respond(200, { id: '9101' });
+        await live.settle();
+        live.calls[0]?.respond(200, { id: '8351' });
+        await live.settle();
+        expect(live.calls.map((call) => new URL(call.url).pathname)).toEqual([`/api/v0/accounts/${ACC}/chats/${OPEN_FAN}/messages`, `/api/v0/accounts/${other}/chats/2020/messages`, `/api/v0/accounts/${other}/chats/2020/messages`, `/api/v0/accounts/${ACC}/chats/${OPEN_FAN}/messages`]);
+        live.calls[3]?.respond(200, { id: '8352' });
+        live.calls[2]?.respond(200, { id: '9102' });
+        await live.settle();
+        for (const [acc, fan, id] of [[other, '2020', '9102'], [ACC, OPEN_FAN, '8352'], [other, '2020', '9101'], [ACC, OPEN_FAN, '8351']] as const) live.socket.receive(frames.message(acc, fan, id, false));
+        expect(told(live)).toEqual([
+          [b2?.id, '9102'],
+          [a2?.id, '8352'],
+          [b1?.id, '9101'],
+          [a1?.id, '8351'],
+        ]);
+        expect(live.win.fetch).toBe(live.nativeFetch);
+      });
+
+      it('a turn that comes while another observer of ours is in place goes without an id: observers never wrap one another', async () => {
+        const live = attributing();
+        const other = '1005';
+        live.live.subscribed?.add(other);
+        sendTo(live, other, '2020', '<p>b1</p>');
+        const b2 = sendTo(live, other, '2020', '<p>b2</p>');
+        // The other account's entry turns SENDING on the stack of this account's own send.
+        live.queue.during = () => {
+          live.queue.during = null;
+          const entry = live.queue.entries(other).find((item) => item.id === b2?.id);
+          if (entry) entry.status = 'sending';
+          live.queue.store.$changed();
+        };
+        const a1 = sendTo(live, ACC, OPEN_FAN, '<p>a1</p>');
+        expect(told(live)).toEqual([[b2?.id, null]]);
+        expect(live.win.fetch).toBe(live.nativeFetch);
+        await live.settle();
+        live.calls.find((call) => call.url.includes(`/accounts/${ACC}/`))?.respond(200, { id: '8361' });
+        await live.settle();
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8361', false));
+        expect(told(live)).toEqual([
+          [b2?.id, null],
+          [a1?.id, '8361'],
+        ]);
+      });
     });
   });
 });

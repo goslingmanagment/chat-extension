@@ -7,13 +7,20 @@
 // - Only for the one synchronous stack of a queue call — ours (the X8 send),
 //   or a human's composer send whose draft descends from our insert, or any
 //   human composer send while the hub records who sent each message
-//   (`attribution`, decision X48), and whose account queue is free (§6.6) —
-//   `fetch` of the page is replaced by an
+//   (`attribution`, decision X48) — `fetch` of the page is replaced by an
 //   observer. ChatSpace's HTTP client takes `globalThis.fetch` when it creates
 //   the request, synchronously inside that call; right after the call
 //   returned or threw the previous value is put back, if the global is still
 //   ours — and for a human send once more at the end of the stack, should the
 //   queue's action ever stop being synchronous.
+// - A human send queued behind another (its entry still PENDING after the
+//   call) has its request made later, on the stack where the queue turns that
+//   entry SENDING. While such sends wait, the queue's state is watched; at
+//   that turn the observer goes in for that one stack, as above (never over
+//   another observer of ours), and only a request that took it can give the
+//   receipt. An entry that fails, goes away or waits longer than QUEUED_MS
+//   before its turn, and one pushed out by MAX_QUEUED newer ones, is a fact
+//   without a receipt.
 // - The observer passes EVERY call through to the previous function with the
 //   same `this` and arguments and returns its result as is. It never calls
 //   fetch on its own, never delays, repeats or changes a request or a
@@ -53,9 +60,10 @@
 //   no assignment) has no observable send path: X8 is refused there before
 //   anything is queued (CG-SEND-RECEIPT, the preflight says so too).
 // - The queue's state is watched (`$subscribe`, only while a send is
-//   followed) for the end of the native chain: FAILED, or the entry gone —
-//   `cancel`, a reset, a sign-out, or a success whose receipt was not seen.
-//   None of the queue's actions is ever called from here (§6.10).
+//   followed or waits for its turn) for the end of the native chain:
+//   FAILED, or the entry gone — `cancel`, a reset, a sign-out, or a success
+//   whose receipt was not seen. None of the queue's actions is ever called
+//   from here (§6.10).
 // - What ChatSpace calls — the observer in place of fetch, the queue's
 //   `after`/`onError` and `$subscribe` — keeps every failure of ours inside
 //   (guard.ts; counted by the bridge). The previous fetch is called outside
@@ -82,8 +90,8 @@
 
 import { idOf, isPlain, type Plain } from '@cg/host-kit/main/check';
 import { type Fact, type LiveHost, type QueueListener, type Tap } from './live';
-import { CG_SEND_GUARD, CG_SEND_REJECTED, CG_SEND_UNCERTAIN, ENTRY_FAILED, ERROR_BLOCKED, EVT_FUSE, GUARD_CODE, SEND_PATH } from './protocol';
-import { isRef, queueBusy, type SendObserver } from './send-port';
+import { CG_SEND_GUARD, CG_SEND_REJECTED, CG_SEND_UNCERTAIN, ENTRY_FAILED, ENTRY_PENDING, ENTRY_SENDING, ERROR_BLOCKED, EVT_FUSE, GUARD_CODE, SEND_PATH } from './protocol';
+import { isRef, type SendObserver } from './send-port';
 import { sameShown, shownForms } from './shown';
 
 /**
@@ -101,6 +109,10 @@ const MAX_WATCHED = 32;
 export const ECHO_TAIL_MS = 10_000;
 /** Receipts of X8 sends whose id is watched in other chats (the fuse's `target`); the oldest goes first. */
 const MAX_RECEIPTS = 64;
+/** Human sends waiting in a queue behind another for their turn; the oldest goes first. */
+const MAX_QUEUED = 32;
+/** How long a human send is waited for in the queue before its turn. */
+const QUEUED_MS = 120_000;
 
 /** Message Guard topics as the contract takes them: at most 16, 64 characters each. */
 const topics = (value: unknown): string[] => (Array.isArray(value) ? (value as unknown[]) : []).slice(0, 16).map((item) => String(item).slice(0, 64));
@@ -144,6 +156,15 @@ interface Followed {
   readonly decide: () => void;
 }
 
+/** A human send waiting in its account's queue behind another: its request is made at its turn. */
+interface Queued {
+  readonly acc: string;
+  /** Its follow: the observer for its turn, and the entry to follow from there. */
+  readonly followed: { capture(): () => void; bind(entryId: string): boolean };
+  /** Until when (local clock) its turn is waited for. */
+  readonly until: number;
+}
+
 /** An X8 send's chat, watched for a second outgoing message with its text. */
 interface Watched {
   readonly chat: string;
@@ -170,6 +191,10 @@ export function createReceipts(
   const watched: Watched[] = [];
   /** The id of an X8 receipt → its chat and its fuse: the echo of that id must come in that chat. */
   const receipts = new Map<string, { readonly chat: string; readonly trip: Trip }>();
+  /** Human sends waiting for their turn in a queue, by their entry's id. */
+  const queuedOpen = new Map<string, Queued>();
+  /** Our observers: one in the page's place is never wrapped by another. */
+  const observers = new WeakSet<object>();
   let broken = false;
   let stop: unknown = null;
 
@@ -177,6 +202,41 @@ export function createReceipts(
   const fixed = (): boolean => {
     const own = Object.getOwnPropertyDescriptor(win, 'fetch');
     return typeof win.fetch !== 'function' || !(!own || own.writable || own.set);
+  };
+
+  /**
+   * A waiting send's entry at a change of the queue. The queue makes its request on the stack that turns the entry
+   * SENDING: the observer goes in right there, for that stack alone. Failed, gone or waited too long: no receipt.
+   */
+  const turn = guard('queued', (queued: Queued, entryId: string) => {
+    const status = host.entries(queued.acc).find((item) => item['id'] === entryId)?.['status'];
+    if (status === ENTRY_PENDING && Date.now() < queued.until) return;
+    queuedOpen.delete(entryId);
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- only looked up, never called
+    const release = status === ENTRY_SENDING && !fixed() && !observers.has(win.fetch) ? queued.followed.capture() : null;
+    if (!release) return void queued.followed.bind(entryId);
+    queueMicrotask(
+      guard('release', () => {
+        release();
+        queued.followed.bind(entryId);
+      }),
+    );
+  });
+  /** The queue's state is watched while a send is followed or waits; inside ChatSpace's own state change a failure of ours stays here. */
+  const watchQueue = (): void => {
+    stop ??=
+      host.queue()?.$subscribe?.(
+        guard('queueState', () => {
+          open.forEach(decideOne);
+          queuedOpen.forEach(turn);
+        }),
+        { detached: true, flush: 'sync' },
+      ) ?? null;
+  };
+  const unwatch = (): void => {
+    if (open.size > 0 || queuedOpen.size > 0 || typeof stop !== 'function') return;
+    (stop as () => void)();
+    stop = null;
   };
 
   /**
@@ -231,10 +291,7 @@ export function createReceipts(
       done = true;
       if (watch) watch.until = receipt ? Date.now() + ECHO_TAIL_MS : 0;
       open.delete(self);
-      if (open.size === 0 && typeof stop === 'function') {
-        (stop as () => void)();
-        stop = null;
-      }
+      unwatch();
     };
 
     /** The receipt of exactly this send; with its outgoing echo it is the linked pair (§6.6 п. 4, §6.7.6 п. 6). */
@@ -377,6 +434,7 @@ export function createReceipts(
           return bind.apply(observer, args);
         };
         win.fetch = observer as typeof win.fetch;
+        observers.add(observer);
         return () => {
           if (win.fetch === observer) win.fetch = previous;
         };
@@ -389,22 +447,18 @@ export function createReceipts(
       bind: (entryId: string): boolean => {
         pendingId = entryId;
         if (!taken) {
-          done = true;
-          if (watch) watch.until = 0;
+          close();
           if (attempt) broken = true;
           else human(null);
           return false;
         }
         open.add(self);
-        // Inside ChatSpace's own state change: a failure of ours stays here.
-        stop ??=
-          host.queue()?.$subscribe?.(
-            guard('queueState', () => open.forEach(decideOne)),
-            { detached: true, flush: 'sync' },
-          ) ?? null;
+        watchQueue();
         decide();
         return true;
       },
+      /** The client took the observer (or called it): its request was made while the observer was in place. */
+      taken: (): boolean => taken,
     };
   };
 
@@ -431,11 +485,11 @@ export function createReceipts(
       const from = acc && fan && queue && isPlain(args['composerContent']) ? host.draft(acc, fan) : null;
       if (!acc || !fan || !queue || !from) return;
       const followed = follow(acc, fan, args['text'], null, { acc, fan, textDigest: from.digest, draft: from.draft, cargo: cargoOf(args) });
-      // The observer goes in only when there is something to attribute and the request is created on this stack: a
-      // draft from our insert, or any draft while the hub records who sent each message (X48). Another draft, or a
-      // send that waits behind another (its request comes later), takes no observer: its fact goes out without a
-      // receipt — attribution unknown.
-      const release = (from.draft.insertIntentId || attributes()) && !queueBusy(host, queue, acc) && !fixed() ? followed.capture() : null;
+      // The observer goes in only when there is something to attribute: a draft from our insert, or any draft while
+      // the hub records who sent each message (X48). On a free queue the request is created on this stack; on a busy
+      // one nothing here calls fetch, and the send waits for its turn. Another draft takes no observer: its fact goes
+      // out without a receipt — attribution unknown.
+      const release = (from.draft.insertIntentId || attributes()) && !fixed() ? followed.capture() : null;
       const restore = guard('release', () => release?.());
       // The observer never outlives this synchronous stack, even if the queue's action stopped being synchronous.
       if (release) queueMicrotask(restore);
@@ -444,7 +498,17 @@ export function createReceipts(
         guard('after', (entry: unknown) => {
           restore();
           // No entry — the queue refused: nothing was sent. A failure here loses the send's fact; the send went on.
-          if (isPlain(entry) && isRef(entry['id'])) followed.bind(entry['id']);
+          if (!isPlain(entry) || !isRef(entry['id'])) return;
+          const entryId = entry['id'];
+          // Its request was not made here and the queue's own entry still waits: it is followed from its turn on.
+          if (!release || followed.taken() || !host.entries(acc).some((item) => item['id'] === entryId && item['status'] === ENTRY_PENDING)) return void followed.bind(entryId);
+          queuedOpen.set(entryId, { acc, followed, until: Date.now() + QUEUED_MS });
+          if (queuedOpen.size > MAX_QUEUED) {
+            const [oldest, out] = queuedOpen.entries().next().value as [string, Queued];
+            queuedOpen.delete(oldest);
+            out.followed.bind(oldest);
+          }
+          watchQueue();
         }),
       );
       onError(restore);

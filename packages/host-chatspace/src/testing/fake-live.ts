@@ -135,6 +135,8 @@ export interface FakeQueue {
   token: () => Promise<string>;
   /** Runs inside the send action, on its synchronous stack, right after the request object took `fetch`. */
   during: (() => void) | null;
+  /** The client awaits once between turning an entry SENDING and creating its request (not on that stack). */
+  lateRequest: boolean;
   /** Requests the client created, in order (the objects it hands to fetch). */
   readonly requests: Request[];
 }
@@ -171,6 +173,7 @@ export function fakeQueue(win: { fetch: typeof fetch }, options: FakeQueueOption
     reshape: null,
     token: () => Promise.resolve('session-token'),
     during: null,
+    lateRequest: false,
     requests: [],
   };
   const changed = (): void => self.store.$changed();
@@ -211,6 +214,7 @@ export function fakeQueue(win: { fetch: typeof fetch }, options: FakeQueueOption
 
   const sendOne = async (entry: QueueEntry): Promise<void> => {
     setStatus(entry, 'sending');
+    if (self.lateRequest) await Promise.resolve();
     const controller = new AbortController();
     controllers.set(entry.id, controller);
     try {
