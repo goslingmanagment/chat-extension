@@ -502,7 +502,7 @@ describe('dock: Fix', () => {
     const receipt = await h.generate('fix');
     expect(receipt).toMatchObject({ ok: true, outcome: 'started' });
     expect((h.bg.callsOf('op.start')[0] as { draft: unknown; window: number }).draft).toEqual({ text: 'i mis you so much', revision: 5, digest: 'feedbeef00000005' });
-    expect(h.bg.hub.streams[0]).toMatchObject({ feature: 'improve-draft', body: { draftText: 'i mis you so much', messageCount: 25 } });
+    expect(h.bg.hub.streams[0]).toMatchObject({ feature: 'improve-draft', body: { draftText: 'i mis you so much', messageCount: 50 } });
     await h.clock.advance(100);
     // Only the chip says it runs; no sheet, no stream.
     expect(h.dock().result).toBeNull();

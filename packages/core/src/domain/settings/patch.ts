@@ -60,6 +60,9 @@ export function applySettingsPatch(current: SettingsV1, patch: SettingsPatch, op
       ...(patch.generation?.recapBy !== undefined || current.generation.recapBy !== undefined ? { recapBy: merge(current.generation.recapBy ?? {}, patch.generation?.recapBy) } : {}),
       windows: merge(current.generation.windows, patch.generation?.windows),
       coach: merge(current.generation.coach, patch.generation?.coach),
+      // The defaults revision the store took (load.ts takeGenerationDefaults): never patched, carried so a window
+      // chosen after it is not taken over again on the next load.
+      ...(current.generation.defaultsTaken !== undefined ? { defaultsTaken: current.generation.defaultsTaken } : {}),
     },
     sound: {
       messages: merge(current.sound.messages, patch.sound?.messages),

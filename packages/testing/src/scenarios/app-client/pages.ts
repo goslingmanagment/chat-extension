@@ -153,7 +153,7 @@ export function optionsBody<S extends SettingsSection>(ctx: ScenarioCtx, section
     },
     generation: {
       section: 'generation',
-      windows: { quick: 100, ping: 100, improve: 25, deep: 3000, deepMax: 3000, savedAs: null },
+      windows: { quick: 100, ping: 100, improve: 50, deep: 3000, deepMax: 3000, savedAs: null },
       split: false,
       coach: { historyLimit: 10, autoRecap: 'off' },
       debug: { enabled: ctx.debug, renderTrace: false },

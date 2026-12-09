@@ -6,6 +6,9 @@
 
 import {
   DEFAULT_SETTINGS,
+  FIX_WINDOW_DEFAULT,
+  FIX_WINDOW_DEFAULT_BEFORE,
+  GENERATION_DEFAULTS_REVISION,
   SETTINGS_SCHEMA_VERSION,
   UI_DEFAULTS_REVISION,
   type SettingsLoadOutcome,
@@ -54,6 +57,25 @@ export function takeUiDefaults(settings: SettingsV1): SettingsV1 {
   return { ...settings, ui: { ...settings.ui, theme, textSize, defaultsTaken: UI_DEFAULTS_REVISION } };
 }
 
+/**
+ * Revision 1 (owner, 2026-12-09): Fix's window 25 → 50 once, for a store still on the old default; a window the person
+ * chose stays. The next settings write carries the marker, so a 25 chosen after this survives reloads.
+ */
+export function takeGenerationDefaults(settings: SettingsV1): SettingsV1 {
+  if (settings.generation.defaultsTaken === GENERATION_DEFAULTS_REVISION) return settings;
+  const { windows } = settings.generation;
+  const improve = windows.improve === FIX_WINDOW_DEFAULT_BEFORE ? FIX_WINDOW_DEFAULT : windows.improve;
+  return {
+    ...settings,
+    generation: { ...settings.generation, windows: { ...windows, improve }, defaultsTaken: GENERATION_DEFAULTS_REVISION },
+  };
+}
+
+/** The defaults a loaded store takes once: the look's, then generation's. */
+function takeDefaults(settings: SettingsV1): SettingsV1 {
+  return takeGenerationDefaults(takeUiDefaults(settings));
+}
+
 export function loadStoredSettings(
   raw: unknown,
   migrations: SettingsMigrations = SETTINGS_MIGRATIONS,
@@ -64,12 +86,12 @@ export function loadStoredSettings(
   const version = raw['schemaVersion'];
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     const { settings, repaired } = repairSettings(raw);
-    return { kind: 'current', settings: takeUiDefaults(settings), repaired: ['schemaVersion', ...repaired] };
+    return { kind: 'current', settings: takeDefaults(settings), repaired: ['schemaVersion', ...repaired] };
   }
   if (version > current) return { kind: 'newer', settings: repairSettings(raw).settings, storedVersion: version };
   if (version === current) {
     const { settings, repaired } = repairSettings(raw);
-    return { kind: 'current', settings: takeUiDefaults(settings), repaired };
+    return { kind: 'current', settings: takeDefaults(settings), repaired };
   }
   if (migrationChainProblems(migrations, current).length > 0) return { kind: 'unreadable', code: 'CG-STORAGE-READ' };
   let value: Record<string, unknown> = { ...raw };
@@ -85,7 +107,7 @@ export function loadStoredSettings(
     }
   }
   const { settings, repaired } = repairSettings(value);
-  return { kind: 'migrated', settings: takeUiDefaults(settings), from: version, repaired };
+  return { kind: 'migrated', settings: takeDefaults(settings), from: version, repaired };
 }
 
 function structuredCopy<T>(value: T): T {
