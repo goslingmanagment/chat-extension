@@ -24,9 +24,13 @@
 //   message id, when, a price and media as marks). The background reports it
 //   to the hub under the person signed in, where its page has the feature
 //   `send-attribution`; it is said again until the background acknowledges
-//   it, as a human send of a part is. Chat Memory week 1: the fact says how
-//   the draft was written (`wrote`: ours, the person's own, not known) and,
-//   on Fansly, its chat's group. Fansly also says every message its page
+//   it, as a human send of a part is. A send belongs to the sign-in its Send
+//   was pressed under (ChatSpace's MAIN stamps it, `signInEpoch`): another
+//   sign-in in the tab («Войти заново») drops every fact still waiting to be
+//   said again and every later word of a send of the sign-in before, and the
+//   background checks the stamp against its own sign-in once more. Chat
+//   Memory week 1: the fact says how the draft was written (`wrote`: ours,
+//   the person's own, not known) and, on Fansly, its chat's group. Fansly also says every message its page
 //   sent from this tab (`pageSent`: media, PPV, voice too, no gesture
 //   proven): it goes to the background at once as a receipt (`receipt`,
 //   written in a way not known) — taken there under the person signed in
@@ -95,6 +99,11 @@ export interface HostFacts {
   forgetInsert(intentId: string): void;
   /** The bootstrap as the tab knows it now; null — nobody is signed in, or it is not read yet. */
   configure(bootstrap: Bootstrap | null): void;
+  /**
+   * Who is signed in now (the session's epoch; null — nobody). Another sign-in than before: nothing of a send pressed
+   * under the one before is said any more, and the site's port is told (its page stamps each human send with it).
+   */
+  signIn(epoch: number | null): void;
   dispose(): void;
 }
 
@@ -175,10 +184,14 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
   const humanSent = new Set<string>();
   /** Messages whose `pageSent` receipt went to the background: the same receipt again says nothing. */
   const receiptsSent = new Set<string>();
+  /** The sign-in now (the session's epoch; null — nobody); undefined — not told yet. */
+  let signInEpoch: number | null | undefined;
+  /** Incremented on every sign-in change so an in-flight attribution RPC from the previous sign-in is never retried. */
+  let signInVersion = 0;
 
   const apply = (): void => {
     if (bootstrapNow === undefined) return;
-    const config = site.liveConfigOf(bootstrapNow, fuse);
+    const config = site.liveConfigOf(bootstrapNow, fuse, signInEpoch);
     const key = JSON.stringify(config);
     if (key === configured) return;
     configured = key;
@@ -220,10 +233,10 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
   function flush(): void {
     for (const { report, tries } of waiting.splice(0)) reportSent(report, tries);
   }
-  /** Who sent a message (X48): the background owes it to the hub. Said again only when nobody answered. */
-  const reportAttribution = (fact: SendAttributionFact, tries = 1): void => {
+  /** Who sent a message (X48): the background owes it to the hub. Said again only when nobody answered under the same sign-in. */
+  const reportAttribution = (fact: SendAttributionFact, tries = 1, version = signInVersion): void => {
     void rpc.request('attribution.report', { fact }).then((answer) => {
-      if (answer.ok || answer.error.code !== 'CG-RUNTIME-UNREACHABLE' || tries >= SENT_REPORT_TRIES) return;
+      if (answer.ok || answer.error.code !== 'CG-RUNTIME-UNREACHABLE' || tries >= SENT_REPORT_TRIES || version !== signInVersion) return;
       attributionsWaiting.push({ fact, tries: tries + 1 });
       if (attributionsWaiting.length > ATTRIBUTIONS_KEPT) attributionsWaiting.shift();
       if (rpc.state() === 'ready') flushAttributions();
@@ -272,16 +285,29 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
       if (humanSent.has(id) || receiptsSent.has(id)) return;
       receiptsSent.add(id);
       if (receiptsSent.size > HUMAN_SENDS_KEPT) receiptsSent.delete(receiptsSent.values().next().value ?? '');
-      reportAttribution({ chat: fact.chat, platformMessageId: id, observedAt: new Date(now()).toISOString(), priced: false, media: fact.media, conversationRef: fact.conversationRef, wrote: 'unknown', receipt: true });
+      reportAttribution({
+        chat: fact.chat,
+        platformMessageId: id,
+        observedAt: new Date(now()).toISOString(),
+        priced: false,
+        media: fact.media,
+        conversationRef: fact.conversationRef,
+        wrote: 'unknown',
+        receipt: true,
+        ...(signInEpoch === undefined ? {} : { signInEpoch }),
+      });
       return;
     }
     if (event.type !== 'humanSend') return;
+    // A send pressed under another sign-in than the one now: nothing of it is said under this one (decision X48).
+    if (event.fact.signInEpoch !== undefined && event.fact.signInEpoch !== signInEpoch) return;
     const { draft, platformMessageId, pendingId, cargo } = event.fact;
     // X48: who sent the message — any human send whose own response named it, a draft of ours or the person's own.
     if (platformMessageId !== null) {
       humanSent.add(platformMessageId);
       if (humanSent.size > HUMAN_SENDS_KEPT) humanSent.delete(humanSent.values().next().value ?? '');
       const { conversationRef } = event.fact;
+      const factEpoch = event.fact.signInEpoch !== undefined ? event.fact.signInEpoch : signInEpoch;
       reportAttribution({
         chat: event.fact.chat,
         platformMessageId,
@@ -290,6 +316,7 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
         media: cargo?.media ?? false,
         ...(conversationRef === undefined ? {} : { conversationRef }),
         wrote: wroteOf(draft),
+        ...(factEpoch === undefined ? {} : { signInEpoch: factEpoch }),
       });
     }
     // §6.6 п. 5: no id from the send's own response, or a draft that is not our insert — no `sent`, no greeting.
@@ -311,6 +338,16 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
     configure(bootstrap) {
       if (bootstrap !== null) deps.setNavInsertTimeoutMs(bootstrap.limits.navInsertTimeoutSec * 1000);
       bootstrapNow = bootstrap;
+      apply();
+    },
+    signIn(epoch) {
+      if (epoch === signInEpoch) return;
+      signInEpoch = epoch;
+      // Who-sent facts queued or in flight before this sign-in (including before any sign-in was known) have no proven
+      // author under this sign-in: none is retried for it.
+      signInVersion += 1;
+      attributionsWaiting.length = 0;
+      // The port keeps the bootstrap it has until this sign-in's is read; its page learns the sign-in at once.
       apply();
     },
     dispose() {

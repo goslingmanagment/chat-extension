@@ -162,7 +162,7 @@ import {
 
 import { CHATSPACE_MATCHES, CHATSPACE_STAND_MATCHES, RUNTIME_HOSTS, type PerHost, type RuntimeHostKind } from '../hosts/runtime';
 import { createAccountSwitch, humanSendObservable, incomingFactUsable } from './background/account-switch';
-import { ComposedWithMemory, attributionTarget, messageAuthorsOf, messageAuthorsTarget, noteAttributionTarget, notesAuthorsOf, onlyfansFeedTarget } from './background/attribution';
+import { ComposedWithMemory, attributionTarget, messageAuthorsOf, messageAuthorsTarget, noteAttributionTarget, notesAuthorsOf, onlyfansFeedTarget, pressedUnderSignIn } from './background/attribution';
 import { hubAddressRefusal, quietFetch } from './background/hub-address';
 import { hubDataHandlers, type PageLookup } from './background/hub-data';
 import { type BackgroundKit, type HostRequestType, type KitSender, type NoteAttributionPort, type SiteTabsPort, type VerifiedTabMessage } from './background/host-module';
@@ -1968,13 +1968,22 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
 
   // Who sent a message (decision X48): a human send of the composer whose own response named it, a draft of ours or
   // the person's own. A tab speaks for its own site; the account's page is known once the tab said which accounts it
-  // shows. The answer does not wait for the hub: the fact is journaled and owed until the hub answers.
+  // shows. The answer does not wait for the hub: the fact is journaled and owed until the hub answers. A fact that
+  // names the sign-in its Send was pressed under is taken only while that sign-in is the one now — before the waits
+  // and after them: a send of the person before never lands in the next person's journal.
   rpc.handle('attribution.report', async ({ fact }, sender) => {
     if (sender.kind !== 'tab') return fail('CG-UI-FAILED', 'tab only');
     if (hostOfTab(sender.tabSessionId) !== fact.chat.host) return ok({ queued: false, reason: 'site' });
+    const otherSignIn = (): boolean => !pressedUnderSignIn(fact, hubInstance?.session() ?? null);
+    const notTheirs = () => {
+      logger.info('bg.attribution', 'send not attributed', { fields: { reason: 'signed_out' } });
+      return ok({ queued: false, reason: 'signed_out' });
+    };
+    if (otherSignIn()) return notTheirs();
     await tabAccounts.known(sender.tabSessionId);
     // How the text was written: a draft of ours names its button once `op.reportSent` of the same message is heard.
     const learned = fact.wrote === 'ours' ? await composed.wait(fact.platformMessageId) : null;
+    if (otherSignIn()) return notTheirs();
     return ok(
       attribute(fact.chat.host, boundPageOf(fact.chat.host, fact.chat.hostAccountId), {
         platformMessageId: fact.platformMessageId,

@@ -435,7 +435,8 @@ async function handleSend(context: ApiContext, request: IncomingMessage, respons
       }
       sendJson(response, 200, { id: responseId, content: message.content, sent_at: message.sentAt, is_from_fan: false });
       if (mode === 'after') setTimeout(echo, gap);
-      return done(200, { id: responseId, echoId: message.id, echo: mode });
+      // The completed send names what it carried, as its `send` record does: a reader pairs an id with its text by one record.
+      return done(200, { id: responseId, echoId: message.id, echo: mode, plain: plainText(text) });
     }
     case 'guard':
       sendJson(response, 422, {

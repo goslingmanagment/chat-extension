@@ -139,6 +139,8 @@ export interface TapSink {
   readonly notes?: (acc: string, fan: string) => void;
   /** 2026-11-01: ChatSpace's socket state and subscriptions changed (contracts FROM_MAIN.socket). */
   readonly socket?: (state: SocketState) => void;
+  /** The tap is switched off (§6.8 п. 10–11): what follows sends stops with it (receipt.ts `dispose`). */
+  readonly off?: () => void;
 }
 
 /** contracts FROM_MAIN.socket. */

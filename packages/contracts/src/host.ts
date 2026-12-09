@@ -1094,6 +1094,11 @@ export const HumanSendFactSchema = z.strictObject({
   cargo: z.optional(SendCargoSchema),
   /** Chat Memory week 1: the chat's own id where the site has one (Fansly's group); absent on ChatSpace. */
   conversationRef: z.optional(NativeIdSchema),
+  /**
+   * Who was signed in to the hub when its Send was pressed (the session's epoch; null — nobody), as the page was told
+   * (ChatSpace). Absent — not known (Fansly, an older page): the send is the tab's sign-in's as before.
+   */
+  signInEpoch: z.optional(z.nullable(CountSchema)),
 });
 export type HumanSendFact = z.infer<typeof HumanSendFactSchema>;
 
@@ -1140,6 +1145,11 @@ export const SendAttributionFactSchema = z.strictObject({
    * signed in now — and holds it a while for the same message's human send, which may still tell its draft.
    */
   receipt: z.optional(z.literal(true)),
+  /**
+   * The sign-in the send was pressed under (HumanSendFact `signInEpoch`). Present: the background takes the fact only
+   * while that sign-in is still the one signed in — another person's sign-in never gets it. Absent — not known.
+   */
+  signInEpoch: z.optional(z.nullable(CountSchema)),
 });
 export type SendAttributionFact = z.infer<typeof SendAttributionFactSchema>;
 

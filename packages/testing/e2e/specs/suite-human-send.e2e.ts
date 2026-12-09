@@ -10,14 +10,14 @@
 // - a text of the person's own: nothing to attribute, no `sent`;
 // - two queue records with the same `createdAt` (the page's clock stands
 //   still): exactly one `sent`, with the id of the insert's own send;
-// - a send that waited in a busy queue: its request was made outside the
-//   observed step — attribution unknown, no `sent`, though the text did go.
+// - a send that waited in a busy queue: its request is made at its turn,
+//   where the observer goes in again — `sent` with that request's own id.
 // The observation itself — the receipt of exactly that request, the echo with
 // the same id — has its unit tests on the adapter (host-chatspace receipt.test.ts, §6.6).
 // And who sent each message (decision X48): every one of these sends whose own
 // response named the message — a part of ours or the person's own text — is
 // told to the hub (`clientSendAttributions`, the person is the token's), the
-// one whose request came later is not.
+// one that waited in a busy queue too.
 
 import type { SendAttributionsRequest } from '@cg/contracts/hub';
 import { browser, expect } from '@wdio/globals';
@@ -87,12 +87,14 @@ describe('§12 п. 4 on the wired extension — the person’s own Send: `sent` 
     await waitForComposerText(ACC, fan, reply(fan), 'the part is in the field');
     return done.result?.opId ?? '';
   };
-  /** The platform's ids of the messages ChatSpace sent to a chat since `mark`, with their texts. */
-  const sent = async (mark: number, fan: string): Promise<Array<{ readonly id: string; readonly plain: string }>> => {
-    const entries = await serverSince(mark);
-    const ids = entries.filter((entry) => entry.kind === 'http' && entry.method === 'POST' && entry.chatId === fan && entry.status === 200).map((entry) => String(entry.detail?.['id']));
-    return sendsOf(entries, fan).map((entry, index) => ({ id: ids[index] ?? '', plain: String(entry.detail?.['plain']) }));
-  };
+  /**
+   * The platform's ids of the messages ChatSpace sent to a chat since `mark`, with their texts: each from the one record of
+   * a send the platform answered (a send still waiting for its answer, or never answered, has none yet).
+   */
+  const sent = async (mark: number, fan: string): Promise<Array<{ readonly id: string; readonly plain: string }>> =>
+    (await serverSince(mark))
+      .filter((entry) => entry.kind === 'http' && entry.method === 'POST' && entry.chatId === fan && entry.status === 200 && entry.detail?.['outcome'] === 'ok' && String(entry.detail['id'] ?? '') !== '')
+      .map((entry) => ({ id: String(entry.detail?.['id']), plain: String(entry.detail?.['plain']) }));
 
   before(async () => {
     await standServer.reset();
@@ -216,7 +218,7 @@ describe('§12 п. 4 on the wired extension — the person’s own Send: `sent` 
     }
   });
 
-  it('[TL-004] a send that waited in a busy queue has no receipt of its own step: attribution unknown — no `sent`, though the text did go', async () => {
+  it('[TL-004] a send that waited in a busy queue: its request is made at its turn, and it is `sent` with that request’s own id', async () => {
     await open(a6);
     const hubMark = await hub().mark();
     const standMark = await standServer.mark();
@@ -235,16 +237,19 @@ describe('§12 п. 4 on the wired extension — the person’s own Send: `sent` 
       expect(queueAdds(await pageJournal(page))[0]).toMatchObject({ busy: true });
       // …and went out when that one timed out: the platform has it.
       await browser.waitUntil(async () => (await sent(standMark, a6)).some((message) => message.plain === reply(a6)), { timeout: 15_000, timeoutMsg: 'the waiting part was never sent by ChatSpace' });
-      await waitAcceptance(hubMark, opId, 'inserted');
+      // Its request was made at its turn, where the observer went in again: the receipt of exactly that request and its echo.
+      const events = await waitAcceptance(hubMark, opId, 'sent');
+      const messages = await sent(standMark, a6);
+      expect(messages.map((message) => message.plain)).toEqual([reply(a6)]);
+      expect(events.at(-1)).toMatchObject({ lifecycle: 'sent', via: 'composer', edited: false, platformMessageId: messages[0]?.id });
       await settled();
-      // Its request was created later, outside the step we observe: whose send it was is not known, and nothing is guessed from its text or its time.
-      expect(lifecycles(await acceptance(hubMark), opId)).toEqual(['shown', 'inserted']);
+      expect(lifecycles(await acceptance(hubMark), opId)).toEqual(['shown', 'inserted', 'sent']);
       expect(await composerText(ACC, a6)).toBe('');
     } finally {
       await callStand('setQueueTimeoutMs', 30_000);
     }
   });
-  it('[TL-004] [X48] who sent each message: the hub is told every send whose own response named it — the parts of ours and the person’s own texts, ids and two marks, never a text; the send whose request came later is not', async () => {
+  it('[TL-004] [X48] who sent each message: the hub is told every send whose own response named it and no other — the parts of ours, the person’s own texts and the part that waited in a busy queue, ids and two marks, never a text', async () => {
     const told = async (): Promise<Array<{ readonly pageLabel: string; readonly source: string; readonly fact: SendAttributionsRequest['facts'][number] }>> =>
       callsTo((await hub().journal(hubStart)).entries, 'clientSendAttributions')
         .filter((call) => call.status === 200)
@@ -254,9 +259,9 @@ describe('§12 п. 4 on the wired extension — the person’s own Send: `sent` 
         });
     const idsOf = async (fan: string): Promise<string[]> => (await sent(journalStart, fan)).map((message) => message.id);
     const expected = new Map<string, string>();
-    for (const fan of [a1, a2, a4, a5]) for (const id of await idsOf(fan)) expected.set(id, fan);
-    // The insert of our part, the edited one, the person's own text, and both sends of the frozen clock.
-    expect(expected.size).toBe(5);
+    for (const fan of [a1, a2, a4, a5, a6]) for (const id of await idsOf(fan)) expected.set(id, fan);
+    // The insert of our part, the edited one, the person's own text, both sends of the frozen clock, and the part that waited in the busy queue.
+    expect(expected.size).toBe(6);
     let facts: Awaited<ReturnType<typeof told>> = [];
     await browser.waitUntil(
       async () => {
@@ -275,10 +280,10 @@ describe('§12 п. 4 on the wired extension — the person’s own Send: `sent` 
     expect(factOf(a1)).toMatchObject({ composedWith: 'reply', edited: false });
     expect(factOf(a2)).toMatchObject({ composedWith: 'reply', edited: true });
     expect(factOf(a4)).toMatchObject({ composedWith: 'hand' });
-    // Once each, and never a text.
-    expect(facts.filter((each) => expected.has(each.fact.platformMessageId))).toHaveLength(expected.size);
+    expect(factOf(a6)).toMatchObject({ composedWith: 'reply', edited: false });
+    // Once each and nothing more: every message told in this scenario is one of these sends, with its own chat; never a text.
+    const pairs = (list: ReadonlyArray<readonly [string, string]>): string[] => list.map(([fan, id]) => `${fan}:${id}`).sort();
+    expect(pairs(facts.map((each) => [each.fact.fanRef, each.fact.platformMessageId] as const))).toEqual(pairs([...expected].map(([id, fan]) => [fan, id] as const)));
     expect(JSON.stringify(facts)).not.toMatch(/typed by the person|Hey you|holds the queue/);
-    // The part that waited in the busy queue went out later, outside the step we observe: its sender is not guessed.
-    for (const id of await idsOf(a6)) expect(facts.some((each) => each.fact.platformMessageId === id)).toBe(false);
   });
 });

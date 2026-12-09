@@ -95,6 +95,8 @@ export const PERMISSIONS_UPLOAD: readonly string[] = ['om_view_media_uploader', 
 export const GUARD_CODE = 'MESSAGE_GUARD_VIOLATION';
 /** Queue entry statuses and error kinds the receipt observer reads (§6.7.6). */
 export const ENTRY_FAILED = 'failed';
+export const ENTRY_PENDING = 'pending';
+export const ENTRY_SENDING = 'sending';
 export const ERROR_BLOCKED = 'blocked';
 export const MIMIC_ENABLED = 'enabled';
 export const PLATFORM = 'onlyfans';

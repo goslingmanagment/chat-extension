@@ -38,8 +38,11 @@ import type { HostAppAdapter, SiteAppEnv } from '../../adapter';
 
 const LIVE_OFF: ChatSpaceLiveConfig = { wsTap: false, previewSend: false, markAiGenerated: false, receiptProfiles: [], attribution: false, onlyfansFeed: false };
 
-/** Part B of the port as the bootstrap sets it, with the browser's X8 fuse (null — not read yet). */
-export function liveConfigOf(bootstrap: Bootstrap | null, fuse: SendFuseState | null = null): ChatSpaceLiveConfig {
+/**
+ * Part B of the port as the bootstrap sets it, with the browser's X8 fuse (null — not read yet) and the sign-in now
+ * (undefined — not known yet): MAIN stamps each human send with it, and ends the ones of another sign-in (decision X48).
+ */
+export function liveConfigOf(bootstrap: Bootstrap | null, fuse: SendFuseState | null = null, signInEpoch?: number | null): ChatSpaceLiveConfig {
   if (bootstrap === null) return LIVE_OFF;
   // Never the top-level `flags` (the owner's `"*"` row alone): a page switched on by itself must work.
   const wsTap = flagOnSomePage(bootstrap, 'wsTap');
@@ -59,6 +62,7 @@ export function liveConfigOf(bootstrap: Bootstrap | null, fuse: SendFuseState | 
     onlyfansFeed: wsTap && flagOnSomePage(bootstrap, 'ofFeed') && hasCapability(bootstrap.capabilities, 'onlyfans-feed-v1'),
     // A fuse that never tripped and was never reset tells the port nothing: the configuration stays as it was.
     ...(fuse === null || (fuse.fuse === null && fuse.resetAt === null) ? {} : { fuse }),
+    ...(signInEpoch === undefined ? {} : { signInEpoch }),
   };
 }
 

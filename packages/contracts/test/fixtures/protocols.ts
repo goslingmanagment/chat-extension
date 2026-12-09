@@ -921,9 +921,16 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
   },
   'attribution.report': {
     req: {
-      valid: [{ fact: attributionFact }, { fact: { ...attributionFact, priced: true, media: true } }],
+      // The sign-in its Send was pressed under, as ChatSpace's page stamped it.
+      valid: [{ fact: attributionFact }, { fact: { ...attributionFact, priced: true, media: true } }, { fact: { ...attributionFact, signInEpoch: 7 } }],
       // Ids, a time and two marks: never a text, never a person (the hub reads the person from the token), always an id.
-      invalid: [{ fact: { ...attributionFact, text: 'hey' } }, { fact: { ...attributionFact, userId: 7 } }, { fact: { ...attributionFact, platformMessageId: null } }, { fact: { ...attributionFact, observedAt: 'now' } }],
+      invalid: [
+        { fact: { ...attributionFact, text: 'hey' } },
+        { fact: { ...attributionFact, userId: 7 } },
+        { fact: { ...attributionFact, platformMessageId: null } },
+        { fact: { ...attributionFact, observedAt: 'now' } },
+        { fact: { ...attributionFact, signInEpoch: -1 } },
+      ],
     },
     res: { valid: [{ queued: true }, { queued: false, reason: 'not_admitted' }], invalid: [{ queued: 'yes' }, { reason: 'not_admitted' }] },
   },
@@ -1226,7 +1233,11 @@ export const BRIDGE_REQUEST_FIXTURES: { readonly [T in ToMainType]: BridgeReques
     data: { valid: [{ state: 'nativeEnqueued', pendingId: uuid(7) }], invalid: [{ state: 'nativeAccepted', pendingId: uuid(7) }] },
   },
   flags: {
-    payload: { valid: [{ wsTap: true, previewSend: false }, { wsTap: true, previewSend: false, attribution: true }], invalid: [{ wsTap: true }, { wsTap: true, previewSend: false, attribution: 'on' }] },
+    payload: {
+      // Who is signed in now (the session's epoch; null — nobody).
+      valid: [{ wsTap: true, previewSend: false }, { wsTap: true, previewSend: false, attribution: true }, { wsTap: true, previewSend: false, attribution: true, signInEpoch: 7 }, { wsTap: false, previewSend: false, signInEpoch: null }],
+      invalid: [{ wsTap: true }, { wsTap: true, previewSend: false, attribution: 'on' }, { wsTap: true, previewSend: false, signInEpoch: 'a' }],
+    },
     data: { valid: [{ wsTap: true, previewSend: false }, { wsTap: true, previewSend: false, attribution: false }], invalid: [{ wsTap: 'on', previewSend: false }] },
   },
   // 1.22.0 (X54): the open chat's messages from the host's API; a failed request is an answer, not an error.
@@ -1447,6 +1458,8 @@ export const BRIDGE_EVENT_FIXTURES: { readonly [T in FromMainType]: Verdicts } =
       { ...accFan, pendingId: uuid(7), platformMessageId: IDS.msg2, textDigest: DIGEST, draft: ourDraft },
       // 1.21.0 (X48): a PPV the person sent themselves, its id from its own response.
       { ...accFan, pendingId: uuid(7), platformMessageId: IDS.msg2, textDigest: DIGEST, draft: humanDraft, cargo: { priced: true, media: true } },
+      // The sign-in its Send was pressed under.
+      { ...accFan, pendingId: uuid(7), platformMessageId: IDS.msg2, textDigest: DIGEST, draft: humanDraft, signInEpoch: 7 },
     ],
     invalid: [
       { ...accFan, pendingId: uuid(7), platformMessageId: null, textDigest: DIGEST, draft: humanDraft, text: 'hey' },
