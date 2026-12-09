@@ -46,6 +46,15 @@ export type UiTextSize = (typeof UI_TEXT_SIZES)[number];
 export const COACH_AUTO_RECAP = ['off', 'short', 'full'] as const;
 /** 2026-10-27: Coach reads the chat's latest 300 messages unless the person chose otherwise (100 before, the quick window). */
 export const COACH_WINDOW_DEFAULT = 300;
+/**
+ * The revision of the generation defaults a store took. 1 (owner, 2026-12-09): Fix reads the chat's latest 50 messages,
+ * as Reply does (25 before). A store still on the old 25 takes 50 once on load (`takeGenerationDefaults`); a window the
+ * person chose stays.
+ */
+export const GENERATION_DEFAULTS_REVISION = 1;
+export const FIX_WINDOW_DEFAULT = 50;
+/** Fix's default window before revision 1: a store holding exactly it never chose it. */
+export const FIX_WINDOW_DEFAULT_BEFORE = 25;
 export type CoachAutoRecap = (typeof COACH_AUTO_RECAP)[number];
 
 /** Inclusive ranges of the numeric settings (ST-090…ST-096, ST-130). */
@@ -157,6 +166,12 @@ export const SettingsV1Schema = z.strictObject({
       improve: intIn(SETTINGS_RANGES.windowImprove),
       deep: intIn(SETTINGS_RANGES.windowDeep),
     }),
+    /**
+     * The revision of the generation defaults the store took (`GENERATION_DEFAULTS_REVISION`). Optional, so a store
+     * written before reads as unmarked and takes the new Fix window once; a build before it drops the key (its repair
+     * keeps only the fields it knows).
+     */
+    defaultsTaken: z.optional(z.literal(GENERATION_DEFAULTS_REVISION)),
     coach: z.strictObject({
       historyLimit: intIn(SETTINGS_RANGES.coachHistoryLimit),
       autoRecap: z.enum(COACH_AUTO_RECAP),
@@ -228,7 +243,8 @@ export const DEFAULT_SETTINGS: SettingsV1 = {
     split: false,
     rememberTone: true,
     recap: true,
-    windows: { quick: 100, ping: 100, improve: 25, deep: 3000 },
+    windows: { quick: 100, ping: 100, improve: FIX_WINDOW_DEFAULT, deep: 3000 },
+    defaultsTaken: GENERATION_DEFAULTS_REVISION,
     coach: { historyLimit: 10, autoRecap: 'off', window: COACH_WINDOW_DEFAULT },
   },
   sound: {
