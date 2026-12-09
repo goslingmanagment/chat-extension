@@ -14,13 +14,27 @@
 //   ours — and for a human send once more at the end of the stack, should the
 //   queue's action ever stop being synchronous.
 // - A human send queued behind another (its entry still PENDING after the
-//   call) has its request made later, on the stack where the queue turns that
-//   entry SENDING. While such sends wait, the queue's state is watched; at
-//   that turn the observer goes in for that one stack, as above (never over
-//   another observer of ours), and only a request that took it can give the
-//   receipt. An entry that fails, goes away or waits longer than QUEUED_MS
-//   before its turn, and one pushed out by MAX_QUEUED newer ones, is a fact
-//   without a receipt.
+//   call, or its account's queue already sending or holding a message that
+//   waits: then no observer goes in on its own stack) has its request made
+//   later, on the stack where the queue turns that entry SENDING. While such
+//   sends wait, the queue's state is watched; at that turn the observer goes
+//   in for that one stack, as above (never over another observer of ours),
+//   and the first request that takes it puts the page's fetch back at once:
+//   another account's queue turning on the same tick finds the page's own
+//   function. Only a request that took it can give the receipt. An entry that
+//   fails, goes away or is not SENDING before QUEUED_MS ran out (one timer
+//   for the nearest deadline ends it even when the queue is silent), and one
+//   pushed out by MAX_QUEUED newer ones, is a fact without a receipt.
+// - The page's `fetch` has one owner here: observers of ours stand in its
+//   place as a stack, each with what it found there, and leave it from the
+//   innermost: one that ended never comes back into the page's place because
+//   an inner one ended after it, and a function someone else put there stays.
+// - A human send belongs to the person signed in to the hub when its Send was
+//   pressed (the isolated side tells the session's epoch with the flags). When
+//   another sign-in comes («Войти заново» in the same browser), every human
+//   send still waiting for its turn, its response or its echo ends at once
+//   without an id, and each fact carries the epoch it was pressed under: a
+//   late echo never names a message for the next person (decision X48).
 // - The observer passes EVERY call through to the previous function with the
 //   same `this` and arguments and returns its result as is. It never calls
 //   fetch on its own, never delays, repeats or changes a request or a
@@ -60,7 +74,8 @@
 //   no assignment) has no observable send path: X8 is refused there before
 //   anything is queued (CG-SEND-RECEIPT, the preflight says so too).
 // - The queue's state is watched (`$subscribe`, only while a send is
-//   followed or waits for its turn) for the end of the native chain:
+//   followed or waits for its turn, and never after the tap is switched off)
+//   for the end of the native chain:
 //   FAILED, or the entry gone — `cancel`, a reset, a sign-out, or a success
 //   whose receipt was not seen. None of the queue's actions is ever called
 //   from here (§6.10).
@@ -143,6 +158,9 @@ export const cargoOf = (args: Plain): { readonly priced: boolean; readonly media
   };
 };
 
+/** Who was signed in to the hub when a human send's Send was pressed: the session's epoch; null — nobody; undefined — not told. */
+type SignIn = number | null | undefined;
+
 /** A send whose native chain has not ended. */
 interface Followed {
   readonly chat: string;
@@ -154,13 +172,27 @@ interface Followed {
   readonly others: Map<string, number>;
   /** «The queue changed». */
   readonly decide: () => void;
+  /** A human send's sign-in; X8's is never asked. */
+  readonly epoch: SignIn;
+  /** A human send ends without an id (another sign-in, the tap switched off); null — an X8 send, which has its own end. */
+  readonly drop: (() => void) | null;
+}
+
+/** A receipt whose outgoing echo has not come. */
+interface Awaited {
+  /** The echo came: the pair is whole. */
+  readonly paired: (content: unknown) => void;
+  /** A human send's sign-in; X8's is never asked. */
+  readonly epoch: SignIn;
+  /** A human send's: it ends without an id; null — X8. */
+  readonly drop: (() => void) | null;
 }
 
 /** A human send waiting in its account's queue behind another: its request is made at its turn. */
 interface Queued {
   readonly acc: string;
   /** Its follow: the observer for its turn, and the entry to follow from there. */
-  readonly followed: { capture(): () => void; bind(entryId: string): boolean };
+  readonly followed: { capture(releaseOnTake?: boolean): () => void; bind(entryId: string): boolean; drop(entryId: string): void; readonly epoch: SignIn };
   /** Until when (local clock) its turn is waited for. */
   readonly until: number;
 }
@@ -175,18 +207,39 @@ interface Watched {
   readonly trip: Trip;
 }
 
+/** One observer of ours in the page's place, with what it found there. */
+interface Lease {
+  readonly observer: unknown;
+  readonly previous: unknown;
+  done: boolean;
+}
+
+export interface Receipts extends SendObserver {
+  /** The queue's send action (§6.6): a human send of the open chat's composer is followed from here. */
+  readonly send: QueueListener;
+  /** An outgoing or incoming message frame of the tap (the echo of a receipt, the fuse). */
+  readonly echo: (fact: Fact, content?: unknown) => void;
+  /**
+   * Who is signed in to the hub now, as the isolated side said with the flags (the session's epoch; null — nobody). Another
+   * one than before: every human send of the one before ends at once without an id (decision X48).
+   */
+  readonly signIn: (epoch: number | null) => void;
+  /** The tap is switched off (§6.8 п. 10): the queue is not watched any more, nothing new is followed, a human send waiting ends without an id. */
+  readonly dispose: () => void;
+}
+
 export function createReceipts(
   win: Window & typeof globalThis,
   host: LiveHost,
   { guard, fail }: Pick<Tap, 'guard' | 'fail'>,
   /** The hub records who sent each message (decision X48): every human send of the composer is followed, not only ours. */
   attributes: () => boolean = () => false,
-): SendObserver & { readonly send: QueueListener; readonly echo: (fact: Fact, content?: unknown) => void } {
+): Receipts {
   const open = new Set<Followed>();
   /** «The queue changed» for each send followed; one that fails leaves the others theirs. */
   const decideOne = guard('decide', (each: Followed) => each.decide());
   /** `acc:fan:id` of a receipt → what its outgoing echo completes (with that echo's text). */
-  const awaiting = new Map<string, (content: unknown) => void>();
+  const awaiting = new Map<string, Awaited>();
   /** X8 sends whose chat is watched for a second message with their text. */
   const watched: Watched[] = [];
   /** The id of an X8 receipt → its chat and its fuse: the echo of that id must come in that chat. */
@@ -195,35 +248,104 @@ export function createReceipts(
   const queuedOpen = new Map<string, Queued>();
   /** Our observers: one in the page's place is never wrapped by another. */
   const observers = new WeakSet<object>();
+  /** Observers of ours in the page's place, the innermost last. */
+  const leases: Lease[] = [];
   let broken = false;
   let stop: unknown = null;
+  /** The person signed in now, as the isolated side said; undefined — not told (an older isolated side): nothing is stamped. */
+  let signInEpoch: SignIn;
+  /** The tap is switched off. */
+  let disposed = false;
+  /** The one timer for the nearest deadline among the sends waiting for their turn. */
+  let timer: ReturnType<typeof win.setTimeout> | null = null;
 
   /** The page's fetch cannot be put aside for one stack: none, or its own property takes no assignment (not writable, a getter alone). */
   const fixed = (): boolean => {
     const own = Object.getOwnPropertyDescriptor(win, 'fetch');
     return typeof win.fetch !== 'function' || !(!own || own.writable || own.set);
   };
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- only compared, never called
+  const oursInPlace = (): boolean => observers.has(win.fetch);
+
+  /**
+   * Puts `observer` in the page's place (an assignment that throws leases nothing). The returned function ends the lease;
+   * the page's place is given back from the innermost lease out, each one only while the global is still its own
+   * observer: an outer one that ended is never put back by an inner one ending after it, and a function someone else put
+   * there stays.
+   */
+  const lease = (observer: typeof win.fetch, previous: unknown): (() => void) => {
+    win.fetch = observer;
+    const held: Lease = { observer, previous, done: false };
+    leases.push(held);
+    return () => {
+      if (held.done) return;
+      held.done = true;
+      for (let top = leases.at(-1); top?.done; top = leases.at(-1)) {
+        leases.pop();
+        if (win.fetch === top.observer) win.fetch = top.previous as typeof win.fetch;
+      }
+    };
+  };
+
+  const clearTimer = (): void => {
+    if (timer === null) return;
+    win.clearTimeout(timer);
+    timer = null;
+  };
+  /** The waiting sends whose time ran out end without an id, even when the queue says nothing; the timer moves to the next deadline. */
+  const expire = guard('queuedExpire', () => {
+    timer = null;
+    const now = Date.now();
+    for (const [entryId, queued] of [...queuedOpen]) {
+      if (now < queued.until) continue;
+      queuedOpen.delete(entryId);
+      queued.followed.bind(entryId);
+    }
+    schedule();
+    unwatch();
+  });
+  /** One timer, for the nearest deadline among the sends waiting for their turn; none while nothing waits. */
+  function schedule(): void {
+    clearTimer();
+    if (disposed || queuedOpen.size === 0) return;
+    let next = Number.POSITIVE_INFINITY;
+    for (const queued of queuedOpen.values()) next = Math.min(next, queued.until);
+    timer = win.setTimeout(expire, Math.max(0, next - Date.now()));
+  }
+  const unqueue = (entryId: string): void => {
+    queuedOpen.delete(entryId);
+    if (queuedOpen.size === 0) clearTimer();
+  };
 
   /**
    * A waiting send's entry at a change of the queue. The queue makes its request on the stack that turns the entry
-   * SENDING: the observer goes in right there, for that stack alone. Failed, gone or waited too long: no receipt.
+   * SENDING: the observer goes in right there, for that stack alone, and leaves the page's place as soon as a request
+   * took it. Failed, gone or past its time (whatever the queue says now): no receipt.
    */
   const turn = guard('queued', (queued: Queued, entryId: string) => {
-    const status = host.entries(queued.acc).find((item) => item['id'] === entryId)?.['status'];
-    if (status === ENTRY_PENDING && Date.now() < queued.until) return;
-    queuedOpen.delete(entryId);
-    // eslint-disable-next-line @typescript-eslint/unbound-method -- only looked up, never called
-    const release = status === ENTRY_SENDING && !fixed() && !observers.has(win.fetch) ? queued.followed.capture() : null;
+    const status = Date.now() >= queued.until ? null : host.entries(queued.acc).find((item) => item['id'] === entryId)?.['status'];
+    if (status === ENTRY_PENDING) return;
+    unqueue(entryId);
+    let release: (() => void) | null = null;
+    try {
+      if (status === ENTRY_SENDING && !disposed && !fixed() && !oursInPlace()) release = queued.followed.capture(true);
+    } catch {
+      // The page's fetch took no assignment: nothing of this send can be seen.
+      fail('queued');
+    }
     if (!release) return void queued.followed.bind(entryId);
+    const end = release;
+    // Should no request take it on this stack (a build that requests a tick later), it leaves the page's place here.
     queueMicrotask(
       guard('release', () => {
-        release();
+        end();
         queued.followed.bind(entryId);
       }),
     );
   });
   /** The queue's state is watched while a send is followed or waits; inside ChatSpace's own state change a failure of ours stays here. */
   const watchQueue = (): void => {
+    if (disposed) return;
     stop ??=
       host.queue()?.$subscribe?.(
         guard('queueState', () => {
@@ -233,10 +355,26 @@ export function createReceipts(
         { detached: true, flush: 'sync' },
       ) ?? null;
   };
-  const unwatch = (): void => {
-    if (open.size > 0 || queuedOpen.size > 0 || typeof stop !== 'function') return;
+  function unwatch(): void {
+    if ((!disposed && (open.size > 0 || queuedOpen.size > 0)) || typeof stop !== 'function') return;
     (stop as () => void)();
     stop = null;
+  }
+  /** Every human send that `gone` says is not to be followed any more ends at once without an id (X8 sends are not touched). */
+  const endHuman = (gone: (epoch: SignIn) => boolean): void => {
+    for (const [entryId, queued] of [...queuedOpen]) {
+      if (!gone(queued.followed.epoch)) continue;
+      queuedOpen.delete(entryId);
+      queued.followed.drop(entryId);
+    }
+    for (const each of [...open]) if (each.drop && gone(each.epoch)) each.drop();
+    for (const [tag, waiting] of [...awaiting]) {
+      if (!waiting.drop || !gone(waiting.epoch)) continue;
+      awaiting.delete(tag);
+      waiting.drop();
+    }
+    schedule();
+    unwatch();
   };
 
   /**
@@ -248,6 +386,8 @@ export function createReceipts(
     let pendingId: string | null = null;
     /** Our part as ChatSpace would show it (X8 only): what the fuse compares. */
     const forms = attempt ? shownForms(text) : null;
+    /** Who pressed a human send's Send: its fact is that person's, and goes with their epoch. */
+    const epoch = signInEpoch;
     let tripped = false;
     /** The fuse, once per attempt (decision X25); a human send is not ours to judge. */
     const trip: Trip = (reason, where, seenChars) => {
@@ -283,15 +423,27 @@ export function createReceipts(
     let odd = false;
     /** The native chain ended: an outcome was said, the queue is no longer watched for it. */
     let done = false;
+    /** A human send's one fact was said. */
+    let told = false;
 
     const say = (state: string, extra: Plain): void => host.post('previewSendState', { view: { attemptId: attempt, state, ...extra } });
-    const human = (platformMessageId: string | null): void => host.post('humanSend', { ...fact, pendingId, platformMessageId });
+    /** A human send's one fact: with the epoch its Send was pressed under, once that is known. */
+    const human = (platformMessageId: string | null): void => {
+      if (told) return;
+      told = true;
+      host.post('humanSend', { ...fact, pendingId, platformMessageId, ...(epoch === undefined ? {} : { signInEpoch: epoch }) });
+    };
     /** The chain ended: with a receipt the chat is watched a little longer (a second echo may follow the first), else no more. */
     const close = (receipt = false): void => {
       done = true;
       if (watch) watch.until = receipt ? Date.now() + ECHO_TAIL_MS : 0;
       open.delete(self);
       unwatch();
+    };
+    /** A human send ends without an id: whatever its chain still brings (a response, an echo) names nothing. */
+    const drop = (): void => {
+      close();
+      human(null);
     };
 
     /** The receipt of exactly this send; with its outgoing echo it is the linked pair (§6.6 п. 4, §6.7.6 п. 6). */
@@ -316,16 +468,16 @@ export function createReceipts(
         if (other !== undefined) trip('text', 'echo', other);
         return attempt ? say('sentObserved', view) : human(receipt);
       }
-      awaiting.set(`${self.chat}:${receipt}`, paired);
+      awaiting.set(`${self.chat}:${receipt}`, { paired, epoch, drop: attempt ? null : () => human(null) });
       if (awaiting.size > MAX_AWAITING) awaiting.delete(awaiting.keys().next().value as string);
     };
 
     /**
      * One outcome per send, and only once the queue gave its entry (a send that was never bound says nothing): after an
-     * outcome nothing calls this again (the queue is no longer watched for it, the one read has ended).
+     * outcome nothing of it is said again — the queue is no longer watched for it, and a read that ends later is late.
      */
     const decide = (): void => {
-      if (reading || !pendingId) return;
+      if (done || reading || !pendingId) return;
       if (id && !odd) return accept(id);
       const entry = host.entries(acc).find((item) => item['id'] === pendingId);
       const failed = entry?.['status'] === ENTRY_FAILED;
@@ -386,17 +538,27 @@ export function createReceipts(
       decide();
     };
 
-    const self: Followed = { chat: `${acc}:${fan}`, forms, seen: [], others: new Map(), decide };
+    const self: Followed = { chat: `${acc}:${fan}`, forms, seen: [], others: new Map(), decide, epoch, drop: attempt ? null : drop };
     return {
       trip,
-      /** Puts the observer in place of the page's fetch; the returned function puts the previous value back if the global is still ours. */
-      capture(): () => void {
+      epoch,
+      /**
+       * Puts the observer in place of the page's fetch; the returned function ends its lease (lease above). `releaseOnTake`
+       * (a queued send's turn): the first request that takes it puts the page's fetch back at once, before anything else
+       * on that tick can take it.
+       */
+      capture(releaseOnTake = false): () => void {
         // eslint-disable-next-line @typescript-eslint/unbound-method -- the page's function, only ever called with its caller's own `this`
         const previous = win.fetch;
+        let end: (() => void) | null = null;
+        const taking = guard('release', () => {
+          taken = true;
+          if (releaseOnTake) end?.();
+        });
         const observer = function (this: unknown, ...args: unknown[]): unknown {
           let copy: Request | undefined;
           let hit = false;
-          taken = true;
+          taking();
           try {
             const target = done ? null : sendTarget(args[0], args[1]);
             if (target) {
@@ -430,14 +592,13 @@ export function createReceipts(
         // eslint-disable-next-line @typescript-eslint/unbound-method -- applied to the observer right below
         const bind = observer.bind;
         (observer as { bind: unknown }).bind = (...args: [unknown, ...unknown[]]): unknown => {
-          taken = true;
+          taking();
           return bind.apply(observer, args);
         };
-        win.fetch = observer as typeof win.fetch;
+        // Known as ours before it goes in: an assignment that throws leaves nothing of ours in the page's place.
         observers.add(observer);
-        return () => {
-          if (win.fetch === observer) win.fetch = previous;
-        };
+        end = lease(observer as typeof win.fetch, previous);
+        return end;
       },
       /**
        * The queue gave its entry: its chain is followed in the queue's own state until it ends. False — its request
@@ -457,9 +618,20 @@ export function createReceipts(
         decide();
         return true;
       },
+      /** A human send ends without an id before or after its entry was bound (another sign-in, the tap switched off). */
+      drop: (entryId: string): void => {
+        pendingId ??= entryId;
+        drop();
+      },
       /** The client took the observer (or called it): its request was made while the observer was in place. */
       taken: (): boolean => taken,
     };
+  };
+
+  /** The account's queue is sending, or holds a message that waits or goes: a send queued now is requested at its turn, not on its own stack. */
+  const queueTaken = (acc: string): boolean => {
+    const processing = host.queue()?.['processingByAccountId'];
+    return (isPlain(processing) && !!processing[acc]) || host.entries(acc).some((item) => item['status'] === ENTRY_PENDING || item['status'] === ENTRY_SENDING);
   };
 
   return {
@@ -482,14 +654,22 @@ export function createReceipts(
       for (const each of watched) if (each.chat === `${acc ?? ''}:${fan ?? ''}` && Number.isFinite(each.until) && each.until > now) each.until = 0;
       const queue = host.queue();
       // The draft is read here, before the send clears the field.
-      const from = acc && fan && queue && isPlain(args['composerContent']) ? host.draft(acc, fan) : null;
+      const from = acc && fan && queue && !disposed && isPlain(args['composerContent']) ? host.draft(acc, fan) : null;
       if (!acc || !fan || !queue || !from) return;
       const followed = follow(acc, fan, args['text'], null, { acc, fan, textDigest: from.digest, draft: from.draft, cargo: cargoOf(args) });
-      // The observer goes in only when there is something to attribute: a draft from our insert, or any draft while
-      // the hub records who sent each message (X48). On a free queue the request is created on this stack; on a busy
-      // one nothing here calls fetch, and the send waits for its turn. Another draft takes no observer: its fact goes
-      // out without a receipt — attribution unknown.
-      const release = (from.draft.insertIntentId || attributes()) && !fixed() ? followed.capture() : null;
+      // Followed only when there is something to attribute: a draft from our insert, or any draft while the hub records
+      // who sent each message (X48). Another draft: its fact goes out without a receipt — attribution unknown.
+      const want = !!(from.draft.insertIntentId || attributes()) && !fixed();
+      // On a free queue the request is created on this stack, and the observer goes in for it. On a queue that is sending
+      // or holds a message that waits nothing here calls fetch for this send: it waits for its turn, observed there. Never
+      // over another observer of ours.
+      let release: (() => void) | null = null;
+      try {
+        if (want && !queueTaken(acc) && !oursInPlace()) release = followed.capture();
+      } catch {
+        // The page's fetch took no assignment: the send is followed from its turn, if it waits for one.
+        fail('send');
+      }
       const restore = guard('release', () => release?.());
       // The observer never outlives this synchronous stack, even if the queue's action stopped being synchronous.
       if (release) queueMicrotask(restore);
@@ -501,7 +681,7 @@ export function createReceipts(
           if (!isPlain(entry) || !isRef(entry['id'])) return;
           const entryId = entry['id'];
           // Its request was not made here and the queue's own entry still waits: it is followed from its turn on.
-          if (!release || followed.taken() || !host.entries(acc).some((item) => item['id'] === entryId && item['status'] === ENTRY_PENDING)) return void followed.bind(entryId);
+          if (!want || disposed || followed.taken() || !host.entries(acc).some((item) => item['id'] === entryId && item['status'] === ENTRY_PENDING)) return void followed.bind(entryId);
           queuedOpen.set(entryId, { acc, followed, until: Date.now() + QUEUED_MS });
           if (queuedOpen.size > MAX_QUEUED) {
             const [oldest, out] = queuedOpen.entries().next().value as [string, Queued];
@@ -509,6 +689,7 @@ export function createReceipts(
             out.followed.bind(oldest);
           }
           watchQueue();
+          schedule();
         }),
       );
       onError(restore);
@@ -535,7 +716,21 @@ export function createReceipts(
       }
       const tag = `${chat}:${fact.msgId}`;
       const paired = awaiting.get(tag);
-      if (paired && awaiting.delete(tag)) paired(content);
+      if (paired && awaiting.delete(tag)) paired.paired(content);
+    },
+    signIn(epoch) {
+      if (disposed || epoch === signInEpoch) return;
+      signInEpoch = epoch;
+      // A human send pressed under another sign-in — or before any was told — is never said under this one.
+      endHuman((pressed) => pressed !== epoch);
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      // Nothing watches the queue any more: a human send that waits for its turn, its response or its echo ends now.
+      endHuman(() => true);
+      clearTimer();
+      unwatch();
     },
   };
 }

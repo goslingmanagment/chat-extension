@@ -418,6 +418,7 @@ export function createTap(win: Window & typeof globalThis): Tap & { readonly con
       feed.off();
       if (win.WebSocket === Tapped) win.WebSocket = Native;
       lose('off');
+      sink?.off?.();
       sink?.changed();
     },
   };

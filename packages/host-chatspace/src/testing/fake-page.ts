@@ -93,6 +93,8 @@ export interface FakeStore {
   $subscribe(listener: () => void, options?: unknown): () => void;
   /** Test side: the store's state changed. */
   $changed(): void;
+  /** Test side: state subscribers that have not stopped. */
+  $subscribers(): number;
   [member: string]: unknown;
 }
 
@@ -118,6 +120,7 @@ export function fakeStore(id: string, members: Record<string, unknown>, actions:
     $changed() {
       for (const subscriber of [...subscribers]) subscriber();
     },
+    $subscribers: () => subscribers.size,
     ...members,
   };
   for (const name of actions) {

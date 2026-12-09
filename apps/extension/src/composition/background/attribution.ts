@@ -28,6 +28,15 @@ export type AttributionTarget =
   | { readonly ok: true; readonly pageLabel: string; readonly source: string }
   | { readonly ok: false; readonly reason: 'signed_out' | 'site' | 'unbound' | 'not_admitted' };
 
+/**
+ * A send that names the sign-in its Send was pressed under (`signInEpoch`, ChatSpace) is owed only while that sign-in is
+ * still the one now: «Войти заново» between the Send and its report never hands it to the next person. One that names
+ * none (Fansly, an older page) is the person signed in now's, as it always was.
+ */
+export function pressedUnderSignIn(fact: { readonly signInEpoch?: number | null | undefined }, session: { readonly epoch: number } | null): boolean {
+  return fact.signInEpoch === undefined || fact.signInEpoch === (session?.epoch ?? null);
+}
+
 /** `pageId` — the page the send's account is bound to; null — none can be told (not reported, two pages, no creator id yet). */
 export function attributionTarget(host: HostKind, pageId: number | null, bootstrap: Bootstrap | null, features: (host: HostKind) => FeatureSlice | null): AttributionTarget {
   if (bootstrap === null) return { ok: false, reason: 'signed_out' };

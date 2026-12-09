@@ -256,9 +256,10 @@ export interface SiteAppEnv<P extends HostPort = HostPort> {
 export interface HostAppAdapter<P extends HostPort = HostPort, C = unknown> {
   /**
    * What the bootstrap and the browser's X8 fuse (decision X25; null — not read yet) switch in the site's host port.
-   * `bootstrap` null — nobody is signed in: the owner's switches went with the sign-in.
+   * `bootstrap` null — nobody is signed in: the owner's switches went with the sign-in. `signInEpoch` — who is signed in
+   * now (the session's epoch; undefined — not known yet): a site whose page follows human sends stamps each with it.
    */
-  liveConfigOf(bootstrap: Bootstrap | null, fuse: SendFuseState | null): C;
+  liveConfigOf(bootstrap: Bootstrap | null, fuse: SendFuseState | null, signInEpoch?: number | null): C;
   /** Applies it to the port; the tab applies only a value that differs from the last one. */
   configure(host: P, config: C): Promise<unknown>;
   /**

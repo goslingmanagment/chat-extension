@@ -221,10 +221,12 @@ export const TO_MAIN = {
    * The owner's switches MAIN keeps a latch of. 1.21.0 (X48): `attribution` — the hub records who sent each message
    * (`send-attribution-v1`): MAIN follows the receipt of every human send of the composer, not only of a draft of
    * ours. Absent — off. 2026-11-01 (hub #953): `ofFeed` — the OnlyFans feed: MAIN passes on what the page received
-   * (`ofFeed` events). Absent — off.
+   * (`ofFeed` events). Absent — off. `signInEpoch` — who is signed in to the hub now (the session's epoch; null —
+   * nobody): a human send belongs to the sign-in its Send was pressed under, and one of another sign-in ends without an
+   * id. Absent — not told (an older isolated side).
    */
   flags: {
-    payload: z.strictObject({ wsTap: z.boolean(), previewSend: z.boolean(), attribution: z.optional(z.boolean()), ofFeed: z.optional(z.boolean()) }),
+    payload: z.strictObject({ wsTap: z.boolean(), previewSend: z.boolean(), attribution: z.optional(z.boolean()), ofFeed: z.optional(z.boolean()), signInEpoch: z.optional(z.nullable(CountSchema)) }),
     data: z.strictObject({ wsTap: z.boolean(), previewSend: z.boolean(), attribution: z.optional(z.boolean()), ofFeed: z.optional(z.boolean()) }),
     write: false,
     timeout: 'call',
@@ -365,6 +367,8 @@ export const FROM_MAIN = {
     draft: SentDraftSchema,
     /** 1.21.0 (X48): a price and media, as the queue action named them; marks only. */
     cargo: z.optional(SendCargoSchema),
+    /** Who was signed in to the hub when its Send was pressed, as MAIN was told (flags `signInEpoch`); absent — not told. */
+    signInEpoch: z.optional(z.nullable(CountSchema)),
   }),
   /**
    * 2026-11-01 (hub #953): the OnlyFans feed — records of what the page received for one OnlyFans account (its socket's

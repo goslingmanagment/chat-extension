@@ -48,7 +48,15 @@ export interface LiveHarness {
 export function startLive(options: { readonly queue?: FakeQueueOptions; readonly flags?: boolean } = {}): LiveHarness {
   FakeSocket.made = [];
   const net = scriptedFetch();
-  const win = { WebSocket: FakeSocket, fetch: net.fetch, setInterval: (cb: () => void, ms: number) => setInterval(cb, ms), clearInterval: (id: number) => clearInterval(id) } as unknown as LiveWindow;
+  // The timers are the global ones at the moment of each call: a test's fake timers drive them too.
+  const win = {
+    WebSocket: FakeSocket,
+    fetch: net.fetch,
+    setInterval: (cb: () => void, ms: number) => setInterval(cb, ms),
+    clearInterval: (id: number) => clearInterval(id),
+    setTimeout: (cb: () => void, ms: number) => setTimeout(cb, ms),
+    clearTimeout: (id: number) => clearTimeout(id),
+  } as unknown as LiveWindow;
   const handle = installWsTap(win);
   if (!handle) throw new Error('tap already installed');
   const live = fakeLive();

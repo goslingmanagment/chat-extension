@@ -12,7 +12,7 @@ import { composedWithOf, composedWithOfFeature } from '@cg/core/domain/send';
 import { BOOTSTRAP_PILOT_PAGES, WORLD, pageFeaturesOff } from '@cg/testing/hub';
 import { describe, expect, it } from 'vitest';
 
-import { COMPOSED_WAIT_MS, ComposedWithMemory, attributionTarget } from '../src/composition/background/attribution.ts';
+import { COMPOSED_WAIT_MS, ComposedWithMemory, attributionTarget, pressedUnderSignIn } from '../src/composition/background/attribution.ts';
 import { CHATSPACE_FEATURE_SLICE } from '../src/composition/features/chatspace.ts';
 
 const FANSLY_SLICE = featureSlice(FEATURES_COMMON, FANSLY_FEATURES);
@@ -25,6 +25,17 @@ const PILOT = withCapability(BOOTSTRAP_PILOT_PAGES, true);
 const ONE = WORLD.pages.one;
 
 describe('[X48] what the background owes the hub of a send', () => {
+  it('a send pressed under a sign-in is owed only while that sign-in is the one now: «Войти заново» never hands it to the next person', () => {
+    const a = { epoch: 7 };
+    const b = { epoch: 8 };
+    expect(pressedUnderSignIn({ signInEpoch: 7 }, a)).toBe(true);
+    expect(pressedUnderSignIn({ signInEpoch: 7 }, b)).toBe(false);
+    expect(pressedUnderSignIn({ signInEpoch: 7 }, null)).toBe(false);
+    expect(pressedUnderSignIn({ signInEpoch: null }, b)).toBe(false);
+    // A fact that names no sign-in (Fansly, an older page) is the person's signed in now, as before.
+    expect(pressedUnderSignIn({}, b)).toBe(true);
+  });
+
   it('a ChatSpace send of a granted page that has the feature: its page label and the extension as the observer', () => {
     expect(attributionTarget('chatspace', ONE.pageId, PILOT, slices)).toEqual({ ok: true, pageLabel: ONE.pageLabel, source: 'chatspace-extension' });
   });

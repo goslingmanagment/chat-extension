@@ -851,6 +851,9 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
   let signedIn: number | null | undefined = undefined;
   const onEnvironment = (): void => {
     const session = ai.workspace.env.session;
+    // Who is signed in goes first, even before this sign-in's bootstrap is read: a send pressed under the sign-in
+    // before is never said under this one, and the page stamps every later send with it (decision X48).
+    if (session !== undefined) facts.signIn(session?.epoch ?? null);
     // Only what is known: while the sign-in or its bootstrap is still being read the adapter keeps what it has.
     const known = knownBootstrap(session, ai.workspace.env.bootstrap);
     if (known !== undefined) facts.configure(known);

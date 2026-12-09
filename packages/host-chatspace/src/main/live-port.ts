@@ -8,7 +8,11 @@
 // the `previewSend` flag is on, and it closes at once when the flag goes off
 // (§6.7.11). `wsTap: false` is the «выключись» command of §6.8 п. 10.
 // `attribution` (decision X48) starts off too: while it is on, every human send
-// of the composer is followed to its receipt, not only a draft of ours.
+// of the composer is followed to its receipt, not only a draft of ours. The
+// flags also say who is signed in to the hub now (`signInEpoch`): a human send
+// belongs to the sign-in its Send was pressed under, and one of another
+// sign-in ends without an id (receipt.ts). Switched off, the tap stops the
+// receipt observer with it.
 
 import { type LiveHost, type LivePort, type Tap } from './live';
 import { ERR_DISABLED } from '@cg/host-kit/main/protocol';
@@ -42,6 +46,8 @@ export function createLivePort(win: Window & typeof globalThis, tap: Tap, host: 
     notes: (acc, fan) => host.post(EVT_FAN_NOTES, { acc, fan }),
     // 2026-11-01: the socket's own state and ChatSpace's subscriptions, never coalesced (the always-on tab's report).
     socket: (state) => host.post('socket', { ...state, subscribed: [...state.subscribed] }),
+    // «Выключись»: nothing watches the queue or the page's fetch for a send any more.
+    off: receipts.dispose,
   });
 
   return {
@@ -49,6 +55,9 @@ export function createLivePort(win: Window & typeof globalThis, tap: Tap, host: 
       if (t === 'flags') {
         sendOn = payload['previewSend'] === true;
         attributeOn = payload['attribution'] === true;
+        // An older isolated side does not name the sign-in: what MAIN knows of it stays.
+        const epoch = payload['signInEpoch'];
+        if (epoch === null || typeof epoch === 'number') receipts.signIn(epoch);
         if (!payload['wsTap']) switchOff();
         // An older isolated side does not name the feed: it stays off, and its answer names none.
         tap.feed.latch(payload['ofFeed'] === true && tap.on());

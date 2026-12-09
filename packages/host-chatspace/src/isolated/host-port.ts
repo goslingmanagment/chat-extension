@@ -151,6 +151,11 @@ export interface ChatSpaceLiveConfig {
   readonly onlyfansFeed?: boolean;
   /** What the background said of the X8 fuse (decision X25): it holds nothing any more; kept for the wiring. */
   readonly fuse?: SendFuseState | null;
+  /**
+   * Who is signed in to the hub now (the session's epoch; null — nobody): MAIN stamps each human send with the sign-in
+   * its Send was pressed under and ends the ones of another sign-in without an id (decision X48). Absent — not told.
+   */
+  readonly signInEpoch?: number | null;
 }
 
 /** Spends one action token for one intent (`token.redeem`); false — not redeemed, nothing is written. */
@@ -995,7 +1000,9 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
       refreshReceipt();
       // MAIN's latch follows the flag at once (§6.7.11); `wsTap: false` switches the tap off for this document.
       tap = bridge
-        ? await bridge.request('flags', { wsTap: config.wsTap, previewSend: config.previewSend, attribution: config.attribution === true, ofFeed: config.onlyfansFeed === true }).then((flags) => flags.wsTap, () => false)
+        ? await bridge
+            .request('flags', { wsTap: config.wsTap, previewSend: config.previewSend, attribution: config.attribution === true, ofFeed: config.onlyfansFeed === true, ...(config.signInEpoch === undefined ? {} : { signInEpoch: config.signInEpoch }) })
+            .then((flags) => flags.wsTap, () => false)
         : false;
       tapKnown = true;
       recompute();

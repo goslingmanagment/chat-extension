@@ -87,14 +87,14 @@ describe('§12 п. 4 on the wired extension — the person’s own Send: `sent` 
     await waitForComposerText(ACC, fan, reply(fan), 'the part is in the field');
     return done.result?.opId ?? '';
   };
-  /** The platform's ids of the messages ChatSpace sent to a chat since `mark`, with their texts (a send the platform never answered has none). */
-  const sent = async (mark: number, fan: string): Promise<Array<{ readonly id: string; readonly plain: string }>> => {
-    const entries = await serverSince(mark);
-    const ids = entries.filter((entry) => entry.kind === 'http' && entry.method === 'POST' && entry.chatId === fan && entry.status === 200).map((entry) => String(entry.detail?.['id']));
-    return sendsOf(entries, fan)
-      .filter((entry) => entry.detail?.['outcome'] === 'ok')
-      .map((entry, index) => ({ id: ids[index] ?? '', plain: String(entry.detail?.['plain']) }));
-  };
+  /**
+   * The platform's ids of the messages ChatSpace sent to a chat since `mark`, with their texts: each from the one record of
+   * a send the platform answered (a send still waiting for its answer, or never answered, has none yet).
+   */
+  const sent = async (mark: number, fan: string): Promise<Array<{ readonly id: string; readonly plain: string }>> =>
+    (await serverSince(mark))
+      .filter((entry) => entry.kind === 'http' && entry.method === 'POST' && entry.chatId === fan && entry.status === 200 && entry.detail?.['outcome'] === 'ok' && String(entry.detail['id'] ?? '') !== '')
+      .map((entry) => ({ id: String(entry.detail?.['id']), plain: String(entry.detail?.['plain']) }));
 
   before(async () => {
     await standServer.reset();
@@ -249,7 +249,7 @@ describe('§12 п. 4 on the wired extension — the person’s own Send: `sent` 
       await callStand('setQueueTimeoutMs', 30_000);
     }
   });
-  it('[TL-004] [X48] who sent each message: the hub is told every send whose own response named it — the parts of ours and the person’s own texts, ids and two marks, never a text; the send whose request came later is not', async () => {
+  it('[TL-004] [X48] who sent each message: the hub is told every send whose own response named it and no other — the parts of ours, the person’s own texts and the part that waited in a busy queue, ids and two marks, never a text', async () => {
     const told = async (): Promise<Array<{ readonly pageLabel: string; readonly source: string; readonly fact: SendAttributionsRequest['facts'][number] }>> =>
       callsTo((await hub().journal(hubStart)).entries, 'clientSendAttributions')
         .filter((call) => call.status === 200)
@@ -281,8 +281,9 @@ describe('§12 п. 4 on the wired extension — the person’s own Send: `sent` 
     expect(factOf(a2)).toMatchObject({ composedWith: 'reply', edited: true });
     expect(factOf(a4)).toMatchObject({ composedWith: 'hand' });
     expect(factOf(a6)).toMatchObject({ composedWith: 'reply', edited: false });
-    // Once each, and never a text.
-    expect(facts.filter((each) => expected.has(each.fact.platformMessageId))).toHaveLength(expected.size);
+    // Once each and nothing more: every message told in this scenario is one of these sends, with its own chat; never a text.
+    const pairs = (list: ReadonlyArray<readonly [string, string]>): string[] => list.map(([fan, id]) => `${fan}:${id}`).sort();
+    expect(pairs(facts.map((each) => [each.fact.fanRef, each.fact.platformMessageId] as const))).toEqual(pairs([...expected].map(([id, fan]) => [fan, id] as const)));
     expect(JSON.stringify(facts)).not.toMatch(/typed by the person|Hey you|holds the queue/);
   });
 });

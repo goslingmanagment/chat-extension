@@ -119,7 +119,7 @@ const turns = async (): Promise<void> => {
 };
 
 const humanSend = (
-  over: { platformMessageId?: string | null; insertIntentId?: string | null; edited?: boolean | null; cargo?: { priced: boolean; media: boolean }; provenance?: string; conversationRef?: string } = {},
+  over: { platformMessageId?: string | null; insertIntentId?: string | null; edited?: boolean | null; cargo?: { priced: boolean; media: boolean }; provenance?: string; conversationRef?: string; signInEpoch?: number } = {},
 ): HostEvent => ({
   type: 'humanSend',
   fact: {
@@ -130,6 +130,7 @@ const humanSend = (
     draft: { revision: 4, provenance: over.provenance ?? 'our-insert-edited', insertIntentId: over.insertIntentId === undefined ? 'intent-1' : over.insertIntentId, editedSinceInsert: over.edited === undefined ? true : over.edited },
     ...(over.cargo === undefined ? {} : { cargo: over.cargo }),
     ...(over.conversationRef === undefined ? {} : { conversationRef: over.conversationRef }),
+    ...(over.signInEpoch === undefined ? {} : { signInEpoch: over.signInEpoch }),
   } as never,
 });
 
@@ -337,6 +338,38 @@ describe('facts of the page → the background', () => {
     ]);
     // The part's own report is the one it always was.
     expect(w.sent).toEqual([['op.reportSent', { opId: 'op-1', part: { index: 1 }, pendingId: 'pending-1', platformMessageId: '9001', edited: true }]]);
+  });
+
+  it('[X48] another sign-in in the tab («Войти заново»): the page learns it at once, and nothing of a send pressed under the sign-in before is said for the next person', async () => {
+    const w = world();
+    w.facts.signIn(7);
+    w.facts.configure(bootstrap({ capabilities: ['send-attribution-v1'] }));
+    expect(w.configured.at(-1)).toMatchObject({ attribution: true, signInEpoch: 7 });
+    // The first person's send: its report is lost under the port, and waits to be said again.
+    w.attributions.answers.push({ ok: false, error: { code: 'CG-RUNTIME-UNREACHABLE', detail: 'port lost' } });
+    w.setState('reconnecting');
+    w.emit(humanSend({ platformMessageId: '9301', insertIntentId: null, edited: null, signInEpoch: 7 }));
+    await turns();
+    expect(w.attributions.sent).toHaveLength(1);
+    // Another person signs in: the page is told before this sign-in's bootstrap is read (the switches it has stay).
+    w.facts.signIn(8);
+    expect(w.configured.at(-1)).toMatchObject({ attribution: true, signInEpoch: 8 });
+    w.setState('ready');
+    await turns();
+    expect(w.attributions.sent).toHaveLength(1);
+    // A late word of the first person's send (its echo came now): no who-sent fact, no part's `sent`.
+    w.facts.noteInsert('intent-1', 'op-1', { index: 0 });
+    w.emit(humanSend({ platformMessageId: '9302', signInEpoch: 7 }));
+    await turns();
+    expect(w.attributions.sent).toHaveLength(1);
+    expect(w.sent).toEqual([]);
+    // The next person's own send is theirs, with their sign-in for the background to check.
+    w.emit(humanSend({ platformMessageId: '9303', insertIntentId: null, edited: null, signInEpoch: 8 }));
+    expect(w.attributions.sent.at(-1)).toEqual({ fact: { chat: CHAT, platformMessageId: '9303', observedAt: '2026-10-17T12:00:00.000Z', priced: false, media: false, wrote: 'unknown', signInEpoch: 8 } });
+    // The same sign-in told again changes nothing in the page.
+    const configured = w.configured.length;
+    w.facts.signIn(8);
+    expect(w.configured).toHaveLength(configured);
   });
 
   it('Chat Memory week 1: a page’s send seen only by its receipt goes to the background at once, as a receipt — a tab closed a moment later loses nothing; its humanSend after tells the draft', () => {
