@@ -403,6 +403,18 @@ describe('facts of the page → the background', () => {
     expect(w.attributions.sent).toHaveLength(2);
   });
 
+  it('[X48] an attribution queued before the tab’s first sign-in is known is dropped once the first sign-in arrives', async () => {
+    const w = world('reconnecting');
+    w.attributions.answers.push({ ok: false, error: { code: 'CG-RUNTIME-UNREACHABLE', detail: 'port lost' } });
+    w.emit({ type: 'pageSent', fact: { chat: CHAT, conversationRef: '810000000000000001', platformMessageId: '9405', media: false } });
+    await turns();
+    expect(w.attributions.sent).toHaveLength(1);
+    w.facts.signIn(8);
+    w.setState('ready');
+    await turns();
+    expect(w.attributions.sent).toHaveLength(1);
+  });
+
   it('Chat Memory week 1: a page’s send seen only by its receipt goes to the background at once, as a receipt — a tab closed a moment later loses nothing; its humanSend after tells the draft', () => {
     const w = world();
     const pageSent = (platformMessageId: string, media = false): HostEvent => ({ type: 'pageSent', fact: { chat: CHAT, conversationRef: '810000000000000001', platformMessageId, media } });

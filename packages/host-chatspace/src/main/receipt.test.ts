@@ -1059,6 +1059,34 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           ]);
         });
 
+        it('a failing fetch setter in a turn’s release microtask still settles the send without an id and unwatches', async () => {
+          const live = attributing();
+          live.queue.lateRequest = true;
+          let current = live.nativeFetch;
+          let failOnce = true;
+          Object.defineProperty(live.win, 'fetch', {
+            configurable: true,
+            get: () => current,
+            set: (next: typeof fetch) => {
+              if (next === live.nativeFetch && failOnce) {
+                failOnce = false;
+                throw new Error('transient');
+              }
+              current = next;
+            },
+          });
+          const first = composerSend(live, OPEN_FAN, '<p>first</p>');
+          const second = composerSend(live, OPEN_FAN, '<p>second</p>');
+          await live.settle();
+          live.calls[0]?.respond(200, { id: '8495' });
+          await live.settle();
+          expect(told(live)).toEqual([
+            [first?.id, null],
+            [second?.id, null],
+          ]);
+          expect(live.queue.store.$subscribers()).toBe(0);
+        });
+
         it('sign-in change or dispose before an async Pinia after drops the human send without an id', async () => {
           const live = attributing();
           // Before the first epoch is told (`undefined → 8`), an async action's `after` sees the new sign-in and drops it.

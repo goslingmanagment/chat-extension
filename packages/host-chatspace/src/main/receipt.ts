@@ -337,7 +337,11 @@ export function createReceipts(
     // Should no request take it on this stack (a build that requests a tick later), it leaves the page's place here.
     queueMicrotask(
       guard('release', () => {
-        end();
+        try {
+          end();
+        } catch {
+          fail('release');
+        }
         if (disposed || queued.followed.epoch !== signInEpoch) return void queued.followed.drop(entryId);
         queued.followed.bind(entryId);
       }),

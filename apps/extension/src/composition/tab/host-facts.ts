@@ -342,12 +342,11 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
     },
     signIn(epoch) {
       if (epoch === signInEpoch) return;
-      const before = signInEpoch;
       signInEpoch = epoch;
-      // Who-sent facts said again after the port came back would go under the person signed in by then: the ones of the
-      // sign-in before are dropped (in-flight retries see the bumped version and stop too).
+      // Who-sent facts queued or in flight before this sign-in (including before any sign-in was known) have no proven
+      // author under this sign-in: none is retried for it.
       signInVersion += 1;
-      if (before !== undefined) attributionsWaiting.length = 0;
+      attributionsWaiting.length = 0;
       // The port keeps the bootstrap it has until this sign-in's is read; its page learns the sign-in at once.
       apply();
     },
