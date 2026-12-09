@@ -372,6 +372,37 @@ describe('facts of the page → the background', () => {
     expect(w.configured).toHaveLength(configured);
   });
 
+  it('[X48] an in-flight attribution RPC without a page epoch (Fansly pageSent/humanSend) is stamped with the tab’s sign-in and never retried after «Войти заново»', async () => {
+    const w = world();
+    w.facts.signIn(7);
+    let resolvePageSent!: (value: unknown) => void;
+    let resolveHuman!: (value: unknown) => void;
+    w.attributions.answers.push(
+      new Promise((resolve) => {
+        resolvePageSent = resolve;
+      }),
+      new Promise((resolve) => {
+        resolveHuman = resolve;
+      }),
+    );
+    const pageSent: HostEvent = { type: 'pageSent', fact: { chat: CHAT, conversationRef: '810000000000000001', platformMessageId: '9401', media: false } };
+    w.emit(pageSent);
+    w.emit(humanSend({ platformMessageId: '9402', insertIntentId: null, edited: null, provenance: 'human-or-unknown', conversationRef: '810000000000000001' }));
+    expect(w.attributions.sent).toEqual([
+      { fact: expect.objectContaining({ platformMessageId: '9401', receipt: true, signInEpoch: 7 }) },
+      { fact: expect.objectContaining({ platformMessageId: '9402', wrote: 'hand', signInEpoch: 7 }) },
+    ]);
+    // Another person signs in BEFORE the first person's in-flight RPCs return CG-RUNTIME-UNREACHABLE.
+    w.facts.signIn(8);
+    resolvePageSent({ ok: false, error: { code: 'CG-RUNTIME-UNREACHABLE', detail: 'port lost' } });
+    resolveHuman({ ok: false, error: { code: 'CG-RUNTIME-UNREACHABLE', detail: 'port lost' } });
+    await turns();
+    w.setState('ready');
+    await turns();
+    // Neither fact is re-queued or retried under sign-in 8.
+    expect(w.attributions.sent).toHaveLength(2);
+  });
+
   it('Chat Memory week 1: a page’s send seen only by its receipt goes to the background at once, as a receipt — a tab closed a moment later loses nothing; its humanSend after tells the draft', () => {
     const w = world();
     const pageSent = (platformMessageId: string, media = false): HostEvent => ({ type: 'pageSent', fact: { chat: CHAT, conversationRef: '810000000000000001', platformMessageId, media } });

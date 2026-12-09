@@ -1001,6 +1001,99 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           expect(states(live, 90)).toEqual(['nativeAccepted', 'sentObserved']);
           expect(facts(live)).toHaveLength(1);
         });
+
+        it('an in-flight X8 send still reports its Message Guard refusal after wsTap switches off, then stops watching the queue', async () => {
+          const live = attributing();
+          live.live.route = { name: 'chat', acc: ACC, fan: OPEN_FAN };
+          const { call } = await sent(live, 91);
+          expect(live.port.handle('flags', { wsTap: false, previewSend: false })).toMatchObject({ wsTap: false });
+          expect(live.queue.store.$subscribers()).toBe(1);
+          call.respond(422, { code: 'MESSAGE_GUARD_VIOLATION', topic_matches: [{ topic: 'off-platform' }] });
+          await live.settle();
+          expect(states(live, 91)).toEqual(['rejected']);
+          expect(live.queue.store.$subscribers()).toBe(0);
+        });
+
+        it('an orphan SENDING entry with processing false does not stop the next send from taking an observer on its own stack', async () => {
+          const live = attributing();
+          (live.queue.store['messagesByAccountId'] as Record<string, unknown[]>)[ACC] = [
+            { id: 'orphan-1', accountId: ACC, chatId: '2009', platform: 'onlyfans', status: 'sending', error: null, createdAt: '2026-12-09T10:00:00.000Z', payload: { text: '<p>old</p>' } },
+          ];
+          const entry = composerSend(live, OPEN_FAN, '<p>fresh</p>');
+          await live.settle();
+          live.calls[0]?.respond(200, { id: '8481' });
+          await live.settle();
+          live.socket.receive(frames.message(ACC, OPEN_FAN, '8481', false));
+          expect(told(live)).toEqual([[entry?.id, '8481']]);
+        });
+
+        it('a one-shot failing fetch setter on restore is recovered on the fallback microtask', async () => {
+          const live = attributing();
+          let current = live.nativeFetch;
+          let failOnce = true;
+          Object.defineProperty(live.win, 'fetch', {
+            configurable: true,
+            get: () => current,
+            set: (next: typeof fetch) => {
+              if (next === live.nativeFetch && failOnce) {
+                failOnce = false;
+                throw new Error('transient');
+              }
+              current = next;
+            },
+          });
+          const first = composerSend(live, OPEN_FAN, '<p>one</p>');
+          // Synchronous restore in `after` threw once; the fallback microtask puts nativeFetch back.
+          await live.settle();
+          expect(live.win.fetch).toBe(live.nativeFetch);
+          live.calls[0]?.respond(200, { id: '8491' });
+          await live.settle();
+          const second = composerSend(live, OPEN_FAN, '<p>two</p>');
+          await live.settle();
+          live.calls[1]?.respond(200, { id: '8492' });
+          await live.settle();
+          for (const id of ['8491', '8492']) live.socket.receive(frames.message(ACC, OPEN_FAN, id, false));
+          expect(told(live)).toEqual([
+            [first?.id, '8491'],
+            [second?.id, '8492'],
+          ]);
+        });
+
+        it('sign-in change or dispose before an async Pinia after drops the human send without an id', async () => {
+          const live = attributing();
+          // Before the first epoch is told (`undefined → 8`), an async action's `after` sees the new sign-in and drops it.
+          const afters: Array<(entry: unknown) => void> = [];
+          live.port.sent(
+            { accountId: ACC, chatId: OPEN_FAN, platform: 'onlyfans', text: '<p>early</p>', hasAttachments: false, platformMetadata: {}, composerContent: { html: '<p>early</p>', media: null, gif: null, taggedCreators: [] } },
+            (cb) => afters.push(cb),
+            () => undefined,
+          );
+          const obs = live.win.fetch;
+          const bound = obs.bind(live.win);
+          void bound(new Request(`https://api.example.test/api/v0/accounts/${ACC}/chats/${OPEN_FAN}/messages`, { method: 'POST', body: JSON.stringify({ text: '<p>early</p>' }) }), {});
+          await live.settle();
+          signIn(live, 8);
+          afters.shift()?.({ id: 'async-1' });
+          live.calls[0]?.respond(200, { id: '8501' });
+          await live.settle();
+          live.socket.receive(frames.message(ACC, OPEN_FAN, '8501', false));
+          expect(told(live)).toEqual([['async-1', null]]);
+          expect(live.queue.store.$subscribers()).toBe(0);
+          // Same for `dispose()` before an async `after`.
+          live.port.sent(
+            { accountId: ACC, chatId: OPEN_FAN, platform: 'onlyfans', text: '<p>late</p>', hasAttachments: false, platformMetadata: {}, composerContent: { html: '<p>late</p>', media: null, gif: null, taggedCreators: [] } },
+            (cb) => afters.push(cb),
+            () => undefined,
+          );
+          await live.settle();
+          live.port.handle('flags', { wsTap: false, previewSend: false });
+          afters.shift()?.({ id: 'async-2' });
+          expect(told(live)).toEqual([
+            ['async-1', null],
+            ['async-2', null],
+          ]);
+          expect(live.queue.store.$subscribers()).toBe(0);
+        });
       });
     });
   });

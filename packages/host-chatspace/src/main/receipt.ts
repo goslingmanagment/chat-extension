@@ -278,11 +278,10 @@ export function createReceipts(
     const held: Lease = { observer, previous, done: false };
     leases.push(held);
     return () => {
-      if (held.done) return;
       held.done = true;
       for (let top = leases.at(-1); top?.done; top = leases.at(-1)) {
-        leases.pop();
         if (win.fetch === top.observer) win.fetch = top.previous as typeof win.fetch;
+        leases.pop();
       }
     };
   };
@@ -339,6 +338,7 @@ export function createReceipts(
     queueMicrotask(
       guard('release', () => {
         end();
+        if (disposed || queued.followed.epoch !== signInEpoch) return void queued.followed.drop(entryId);
         queued.followed.bind(entryId);
       }),
     );
@@ -356,7 +356,7 @@ export function createReceipts(
       ) ?? null;
   };
   function unwatch(): void {
-    if ((!disposed && (open.size > 0 || queuedOpen.size > 0)) || typeof stop !== 'function') return;
+    if (open.size > 0 || queuedOpen.size > 0 || typeof stop !== 'function') return;
     (stop as () => void)();
     stop = null;
   }
@@ -628,10 +628,10 @@ export function createReceipts(
     };
   };
 
-  /** The account's queue is sending, or holds a message that waits or goes: a send queued now is requested at its turn, not on its own stack. */
+  /** The account's queue is sending, or holds a message that waits: a send queued now is requested at its turn, not on its own stack. */
   const queueTaken = (acc: string): boolean => {
     const processing = host.queue()?.['processingByAccountId'];
-    return (isPlain(processing) && !!processing[acc]) || host.entries(acc).some((item) => item['status'] === ENTRY_PENDING || item['status'] === ENTRY_SENDING);
+    return (isPlain(processing) && !!processing[acc]) || host.entries(acc).some((item) => item['status'] === ENTRY_PENDING);
   };
 
   return {
@@ -680,8 +680,10 @@ export function createReceipts(
           // No entry — the queue refused: nothing was sent. A failure here loses the send's fact; the send went on.
           if (!isPlain(entry) || !isRef(entry['id'])) return;
           const entryId = entry['id'];
+          // Sign-in changed or the tap switched off before Pinia settled `after`: end without an id.
+          if (disposed || followed.epoch !== signInEpoch) return void followed.drop(entryId);
           // Its request was not made here and the queue's own entry still waits: it is followed from its turn on.
-          if (!want || disposed || followed.taken() || !host.entries(acc).some((item) => item['id'] === entryId && item['status'] === ENTRY_PENDING)) return void followed.bind(entryId);
+          if (!want || followed.taken() || !host.entries(acc).some((item) => item['id'] === entryId && item['status'] === ENTRY_PENDING)) return void followed.bind(entryId);
           queuedOpen.set(entryId, { acc, followed, until: Date.now() + QUEUED_MS });
           if (queuedOpen.size > MAX_QUEUED) {
             const [oldest, out] = queuedOpen.entries().next().value as [string, Queued];

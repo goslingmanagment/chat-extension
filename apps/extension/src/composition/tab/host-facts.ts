@@ -186,6 +186,8 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
   const receiptsSent = new Set<string>();
   /** The sign-in now (the session's epoch; null — nobody); undefined — not told yet. */
   let signInEpoch: number | null | undefined;
+  /** Incremented on every sign-in change so an in-flight attribution RPC from the previous sign-in is never retried. */
+  let signInVersion = 0;
 
   const apply = (): void => {
     if (bootstrapNow === undefined) return;
@@ -231,10 +233,10 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
   function flush(): void {
     for (const { report, tries } of waiting.splice(0)) reportSent(report, tries);
   }
-  /** Who sent a message (X48): the background owes it to the hub. Said again only when nobody answered. */
-  const reportAttribution = (fact: SendAttributionFact, tries = 1): void => {
+  /** Who sent a message (X48): the background owes it to the hub. Said again only when nobody answered under the same sign-in. */
+  const reportAttribution = (fact: SendAttributionFact, tries = 1, version = signInVersion): void => {
     void rpc.request('attribution.report', { fact }).then((answer) => {
-      if (answer.ok || answer.error.code !== 'CG-RUNTIME-UNREACHABLE' || tries >= SENT_REPORT_TRIES) return;
+      if (answer.ok || answer.error.code !== 'CG-RUNTIME-UNREACHABLE' || tries >= SENT_REPORT_TRIES || version !== signInVersion) return;
       attributionsWaiting.push({ fact, tries: tries + 1 });
       if (attributionsWaiting.length > ATTRIBUTIONS_KEPT) attributionsWaiting.shift();
       if (rpc.state() === 'ready') flushAttributions();
@@ -283,7 +285,17 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
       if (humanSent.has(id) || receiptsSent.has(id)) return;
       receiptsSent.add(id);
       if (receiptsSent.size > HUMAN_SENDS_KEPT) receiptsSent.delete(receiptsSent.values().next().value ?? '');
-      reportAttribution({ chat: fact.chat, platformMessageId: id, observedAt: new Date(now()).toISOString(), priced: false, media: fact.media, conversationRef: fact.conversationRef, wrote: 'unknown', receipt: true });
+      reportAttribution({
+        chat: fact.chat,
+        platformMessageId: id,
+        observedAt: new Date(now()).toISOString(),
+        priced: false,
+        media: fact.media,
+        conversationRef: fact.conversationRef,
+        wrote: 'unknown',
+        receipt: true,
+        ...(signInEpoch === undefined ? {} : { signInEpoch }),
+      });
       return;
     }
     if (event.type !== 'humanSend') return;
@@ -295,6 +307,7 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
       humanSent.add(platformMessageId);
       if (humanSent.size > HUMAN_SENDS_KEPT) humanSent.delete(humanSent.values().next().value ?? '');
       const { conversationRef } = event.fact;
+      const factEpoch = event.fact.signInEpoch !== undefined ? event.fact.signInEpoch : signInEpoch;
       reportAttribution({
         chat: event.fact.chat,
         platformMessageId,
@@ -303,7 +316,7 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
         media: cargo?.media ?? false,
         ...(conversationRef === undefined ? {} : { conversationRef }),
         wrote: wroteOf(draft),
-        ...(event.fact.signInEpoch === undefined ? {} : { signInEpoch: event.fact.signInEpoch }),
+        ...(factEpoch === undefined ? {} : { signInEpoch: factEpoch }),
       });
     }
     // §6.6 п. 5: no id from the send's own response, or a draft that is not our insert — no `sent`, no greeting.
@@ -332,7 +345,8 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
       const before = signInEpoch;
       signInEpoch = epoch;
       // Who-sent facts said again after the port came back would go under the person signed in by then: the ones of the
-      // sign-in before are dropped (a fact still on its way is checked by the background against its own sign-in).
+      // sign-in before are dropped (in-flight retries see the bumped version and stop too).
+      signInVersion += 1;
       if (before !== undefined) attributionsWaiting.length = 0;
       // The port keeps the bootstrap it has until this sign-in's is read; its page learns the sign-in at once.
       apply();
