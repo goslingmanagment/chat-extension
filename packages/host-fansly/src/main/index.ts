@@ -16,6 +16,8 @@
 // - the page's video (vhs-requests.ts, 2026-11-27): VHS's range-less probe of a
 //   track gets a `Range`, its DASH requests `ngsw-bypass`, through VHS's own
 //   request hook — whatever the observation does, after `dispose()` too;
+// - the legacy profile statistics (profile-stats.ts, 2026-12-10): the Direct rows of a bucket summed in
+//   `/it/amoie/stats` at `load`, the instance's own `response` until `loadend`;
 // - every frame read, three levels, packages, its completeness sign
 //   (frame-parse.ts); the response table and its bounded deferred queue
 //   (responses.ts);
@@ -66,6 +68,7 @@ import { createIdentity, type Identity } from './identity';
 import { createLastWords, type LastWords } from './last-word';
 import { createMemory } from './memory';
 import { createObservation, type Observation } from './observation';
+import { createProfileStatsFix } from './profile-stats';
 import {
   ANCHOR_NOT_YET,
   ANCHOR_OK,
@@ -211,6 +214,14 @@ export function createFanslyRuntime(context: MainContext, network: FanslyNetwork
   const vhs = stopped
     ? { attach: () => false, restore: () => undefined }
     : installVhsRequests(win, network.mediaOrigins, { ...natives, Url, unlistenOn: (target, type, listener) => remove.call(target, type, listener, CAPTURE) });
+  const stats = createProfileStatsFix(network.apiOrigins, {
+    parse,
+    stringify,
+    listenOn: natives.listenOn,
+    unlistenOn: (target, type, listener) => remove.call(target, type, listener),
+    guard,
+    active: () => !stopped && !disposed && !hasLegacy(win),
+  });
   let fbuddy = readFBuddy(win);
   /** The page's sockets so far; the newest one's epoch. */
   let epoch = 0;
@@ -709,7 +720,12 @@ export function createFanslyRuntime(context: MainContext, network: FanslyNetwork
       seq += 1;
       return { seq, epoch, confirmed, gesture: sends.mark() };
     },
+    load(request) {
+      if (!stopped && !disposed) stats.load(request);
+    },
     end(request, stamp) {
+      // Whatever MAIN does now: a folded answer never outlives its request.
+      stats.release(request);
       refreshNeighbors();
       if (stopped || disposed) return;
       const call = classifyAddress(request.responseURL, network.apiOrigins);
