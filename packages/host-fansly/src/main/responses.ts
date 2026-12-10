@@ -91,11 +91,10 @@ const param = (query: string, name: string): string | null => {
 };
 
 /**
- * The kind of an answer by its address: the table's, `other` — the API's but not the table's, null — not the API (a
- * string comparison, ≤ 0.01 ms: §5.4). `origins` — the API's origins; one matches with a port after it too (the
- * stand's loopback API).
+ * The address's part after the API's `/api/v1/` (path and query); null — the address is not the API's. `origins` — the
+ * API's origins; one matches with a port after it too (the stand's loopback API).
  */
-export function classifyAddress(url: string, origins: readonly string[]): ApiCall | null {
+export function apiRest(url: string, origins: readonly string[]): string | null {
   for (const origin of origins) {
     if (!url.startsWith(origin)) continue;
     let at = origin.length;
@@ -103,52 +102,60 @@ export function classifyAddress(url: string, origins: readonly string[]): ApiCal
       at += 1;
       while (url.charCodeAt(at) >= 48 && url.charCodeAt(at) <= 57) at += 1;
     }
-    if (!url.startsWith(API_PATH, at)) continue;
-    const rest = url.slice(at + API_PATH.length);
-    const cut = rest.indexOf('?');
-    const path = cut < 0 ? rest : rest.slice(0, cut);
-    const query = cut < 0 ? '' : rest.slice(cut + 1);
-    switch (path) {
-      case 'message': {
-        const group = param(query, 'groupId');
-        if (group === null) return { kind: 'receipt', groupId: null };
-        const groupId = idOf(group);
-        const limit = Number(param(query, 'limit') ?? NaN);
-        return groupId === null ? OTHER : { kind: param(query, 'before') === null ? 'history' : 'older', groupId, limit: Number.isSafeInteger(limit) && limit > 0 ? limit : null };
-      }
-      case 'messages':
-        return param(query, 'ids') === null ? OTHER : { kind: 'byIds', groupId: null };
-      case 'message/unread': {
-        const before = param(query, 'before');
-        return { kind: 'unread', groupId: null, first: before === null || before === '' || before === '0' };
-      }
-      case 'settings':
-        return { kind: 'settings', groupId: null };
-      case 'account/wallets/earnings/transactions':
-        return { kind: 'wallet', groupId: null };
-      case 'messaging/groups':
-        return { kind: 'groups', groupId: null };
-      case 'account/me':
-        return { kind: 'me', groupId: null };
-      case 'account':
-        return param(query, 'ids') === null ? OTHER : { kind: 'accounts', groupId: null };
-      case 'message/automated':
-        return { kind: 'automated', groupId: null };
-      case 'vault/albums/media':
-        return { kind: 'vault', groupId: null };
-      case 'media/vaultnew': {
-        const album = param(query, 'albumId');
-        const albumId = album === null ? null : idOf(album);
-        return album !== null && albumId === null ? OTHER : { kind: 'vaultLoad', groupId: null, albumId };
-      }
-      default: {
-        if (UPLOAD_PATH.test(path)) return { kind: 'upload', groupId: null };
-        const groupId = idOf(GROUP_PATH.exec(path)?.[1]);
-        return groupId === null ? OTHER : { kind: 'group', groupId };
-      }
-    }
+    if (url.startsWith(API_PATH, at)) return url.slice(at + API_PATH.length);
   }
   return null;
+}
+
+/**
+ * The kind of an answer by its address: the table's, `other` — the API's but not the table's, null — not the API (a
+ * string comparison, ≤ 0.01 ms: §5.4). `origins` — as `apiRest`'s.
+ */
+export function classifyAddress(url: string, origins: readonly string[]): ApiCall | null {
+  const rest = apiRest(url, origins);
+  if (rest === null) return null;
+  const cut = rest.indexOf('?');
+  const path = cut < 0 ? rest : rest.slice(0, cut);
+  const query = cut < 0 ? '' : rest.slice(cut + 1);
+  switch (path) {
+    case 'message': {
+      const group = param(query, 'groupId');
+      if (group === null) return { kind: 'receipt', groupId: null };
+      const groupId = idOf(group);
+      const limit = Number(param(query, 'limit') ?? NaN);
+      return groupId === null ? OTHER : { kind: param(query, 'before') === null ? 'history' : 'older', groupId, limit: Number.isSafeInteger(limit) && limit > 0 ? limit : null };
+    }
+    case 'messages':
+      return param(query, 'ids') === null ? OTHER : { kind: 'byIds', groupId: null };
+    case 'message/unread': {
+      const before = param(query, 'before');
+      return { kind: 'unread', groupId: null, first: before === null || before === '' || before === '0' };
+    }
+    case 'settings':
+      return { kind: 'settings', groupId: null };
+    case 'account/wallets/earnings/transactions':
+      return { kind: 'wallet', groupId: null };
+    case 'messaging/groups':
+      return { kind: 'groups', groupId: null };
+    case 'account/me':
+      return { kind: 'me', groupId: null };
+    case 'account':
+      return param(query, 'ids') === null ? OTHER : { kind: 'accounts', groupId: null };
+    case 'message/automated':
+      return { kind: 'automated', groupId: null };
+    case 'vault/albums/media':
+      return { kind: 'vault', groupId: null };
+    case 'media/vaultnew': {
+      const album = param(query, 'albumId');
+      const albumId = album === null ? null : idOf(album);
+      return album !== null && albumId === null ? OTHER : { kind: 'vaultLoad', groupId: null, albumId };
+    }
+    default: {
+      if (UPLOAD_PATH.test(path)) return { kind: 'upload', groupId: null };
+      const groupId = idOf(GROUP_PATH.exec(path)?.[1]);
+      return groupId === null ? OTHER : { kind: 'group', groupId };
+    }
+  }
 }
 
 /** Whether `response` has the form the table asks of its kind (the header of this file). */

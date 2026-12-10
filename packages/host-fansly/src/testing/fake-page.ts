@@ -56,16 +56,23 @@ export class FakeWebSocket extends EventTarget {
   }
 }
 
-/** The page's XHR: `send()` fires `loadstart` within it; `respond` fires `load`, then `loadend` (after every `load` listener). */
+/**
+ * The page's XHR: `open()` moves `readyState` to 1 with a `readystatechange` inside it (as the native's, a reopened
+ * request's too); `send()` fires `loadstart` within it; `respond` sets DONE (4), then fires `load`, then `loadend`
+ * (after every `load` listener). `response` is the prototype's getter, the text for `''` and `'text'`, as the native's.
+ */
 export class FakeXMLHttpRequest extends EventTarget {
   static readonly DONE = 4;
   responseURL = '';
   status = 0;
+  readyState = 0;
   responseType: XMLHttpRequestResponseType = '';
   private body = '';
   private address = '';
   open(_method: string, url: string): void {
     this.address = url;
+    this.readyState = 1;
+    this.dispatchEvent(new Event('readystatechange'));
   }
   send(): void {
     this.dispatchEvent(new Event('loadstart'));
@@ -74,10 +81,14 @@ export class FakeXMLHttpRequest extends EventTarget {
     if (this.responseType !== '' && this.responseType !== 'text') throw new Error('InvalidStateError');
     return this.body;
   }
+  get response(): unknown {
+    return this.responseType === '' || this.responseType === 'text' ? this.body : null;
+  }
   respond(status: number, body: string): void {
     this.responseURL = this.address;
     this.status = status;
     this.body = body;
+    this.readyState = 4;
     this.dispatchEvent(new Event('load'));
     this.dispatchEvent(new Event('loadend'));
   }

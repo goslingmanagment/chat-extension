@@ -8,7 +8,9 @@
 //   observations, its socket epoch — §5.6 — and, from P7f, the person's
 //   gesture, §5.9) and `loadend` (the answer, read by the response table:
 //   responses.ts). `loadend` comes after every `load` listener — Angular's and
-//   FBuddy's — in the same task: the page has the answer already.
+//   FBuddy's — in the same task: the page has the answer already. A sink with
+//   `load` also gets the instance's `load`, before the page's own listeners
+//   (ours is the instance's first: profile-stats.ts).
 // - NEVER our own `open`, `send` or `setRequestHeader` on an instance, and no
 //   call of the prototype's: FBuddy hooks those methods on the prototype after
 //   us (S5 §2.3), and a call around its hooks would switch its word filter and
@@ -22,6 +24,8 @@ import type { Tap, TapNatives } from './ws-tap';
 export interface RequestSink<S> {
   start(): S;
   end(request: XMLHttpRequest, stamp: S | undefined): void;
+  /** The answer at `load`, before every listener of the page's (profile-stats.ts); none — no `load` listener at all. */
+  load?(request: XMLHttpRequest): void;
 }
 
 export function installXhrTap<S>(win: Window & typeof globalThis, natives: TapNatives, sink: RequestSink<S>): Tap {
@@ -31,6 +35,9 @@ export function installXhrTap<S>(win: Window & typeof globalThis, natives: TapNa
 
   const onStart = guard('xhrStart', (event: Event) => {
     stamps.set(event.target as XMLHttpRequest, sink.start());
+  });
+  const onLoad = guard('xhrLoad', (event: Event) => {
+    sink.load?.(event.target as XMLHttpRequest);
   });
   const onEnd = guard('xhrEnd', (event: Event) => {
     const request = event.target as XMLHttpRequest;
@@ -44,6 +51,7 @@ export function installXhrTap<S>(win: Window & typeof globalThis, natives: TapNa
       const request = construct(target, args, newTarget) as XMLHttpRequest;
       try {
         listenOn(request, 'loadstart', onStart);
+        if (sink.load !== undefined) listenOn(request, 'load', onLoad);
         listenOn(request, 'loadend', onEnd);
       } catch {
         fault('xhrNew');
