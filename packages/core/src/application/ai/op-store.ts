@@ -42,6 +42,8 @@ type OpUpdate = TabEventPayload<'op.update'>;
 
 /** What the tab remembers about a start beyond the view (never sent anywhere). */
 export interface StartMemo {
+  /** Counts only, from this admission. Never retain the images in the tab's result store. */
+  readonly draftPhotos?: { readonly attached: number; readonly total: number };
   /** The Split snapshot of the start (a Hi result does not carry it). */
   readonly split: boolean;
   /** Fix: the person's draft the request was made from (text, revision, fingerprint). */
@@ -229,7 +231,7 @@ export class OpStore {
 
   // ── commands ─────────────────────────────────────────────────────────────
 
-  async start(start: StartOp, memo: Omit<StartMemo, 'split'>): Promise<StartOutcome> {
+  async start(start: StartOp, memo: Omit<StartMemo, 'split' | 'draftPhotos'>): Promise<StartOutcome> {
     const chatKey = chatKeyOf(start.target.chat);
     this.watch(chatKey);
     this.inFlight.set(chatKey, (this.inFlight.get(chatKey) ?? 0) + 1);
@@ -249,7 +251,7 @@ export class OpStore {
     }
   }
 
-  private async runStart(start: StartOp, memo: Omit<StartMemo, 'split'>, chatKey: ChatKey, earlier: Promise<void> | null): Promise<StartOutcome> {
+  private async runStart(start: StartOp, memo: Omit<StartMemo, 'split' | 'draftPhotos'>, chatKey: ChatKey, earlier: Promise<void> | null): Promise<StartOutcome> {
     let answer: RpcAnswer<Admission>;
     try {
       answer = await this.rpc.request('op.start', start);
@@ -268,8 +270,10 @@ export class OpStore {
       return { kind: 'refused', admission };
     }
     const opId = admission.opId;
-    // Only what «Ещё раз» and Fix read of the start: the request itself (its fresh page text above all) is not kept.
-    const fullMemo: StartMemo = { ...memo, split: start.split };
+    // Count only the request's photos, never a video cover or a live image. The composer may already have changed.
+    const photos = start.draftMedia?.items.filter((item) => item.type === 'photo') ?? [];
+    const attached = photos.filter((photo) => photo.image !== undefined).length;
+    const fullMemo: StartMemo = { ...memo, split: start.split, ...(attached < photos.length ? { draftPhotos: { attached, total: photos.length } } : {}) };
     // The admission is for this very request — its persona included: whatever dropped the operation before, it is valid again.
     this.tombstones.delete(opId);
     // Nothing announced this operation yet and an earlier start of this chat is still being handled (a double

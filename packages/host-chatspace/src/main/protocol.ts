@@ -135,7 +135,7 @@ export const CHAT_READ_HISTORY_LIMIT = 5;
 export const LIVE_IMAGE_WINDOW = 10;
 export const LIVE_IMAGE_PER_MESSAGE = 4;
 export const LIVE_IMAGE_URL_MAX = 2048;
-export const PHOTO_URL = /^https:\/\/[a-z0-9-]+\.ompcdn\.com\/[^\s"'<>\\]+$/;
+export const PHOTO_URL = /^https:\/\/(?:[a-z0-9-]+\.)*ompcdn\.com\/[^\s"'<>\\]+$/;
 /** contracts MEDIA_LIMITS, MEDIA_TYPES (decision X53). */
 export const MEDIA_FOLDERS_PAGE = 10;
 export const MEDIA_ITEMS_PAGE = 40;

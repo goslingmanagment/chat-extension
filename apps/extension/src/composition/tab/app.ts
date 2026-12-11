@@ -65,6 +65,7 @@ import type { TabProbe } from './probe';
 import { panelGeometryOf, toastPlaceOf, type DockBox } from './panel-geometry';
 import { startTabJournal, type TabJournal } from './journal';
 import { followRecapTab } from './recap-tab';
+import { photoCounter } from './photo-health';
 import { createPinState, mountSurfaces, OVERLAY_MOUNTS, overlayRoot } from './surfaces';
 import { toastOfTab, type ToastFacts } from './toast-events';
 import { Value } from './values';
@@ -231,15 +232,22 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
   const capture = installErrorCapture(win, logger, { ownOrigin: env.ownOrigin, everythingIsOurs: false }, () => Date.now());
   offs.push(capture.uninstall);
   logEvent(logger, 'tabStarted', { fields: { lateInjection: env.lateInjection, staleHosts: env.staleHosts, contractsVersion: env.contractsVersion } });
+  // Diagnostics may already be buffered when the app arrives. Keep only fixed counts until tab-health loads.
+  let health: HealthChunk.TabHealth | null = null;
+  const earlyPhotos = new Map<string, number>();
   const onDiagnostic = (diagnostic: HostDiagnostic): void => {
+    if (diagnostic.event === 'ai-photo') {
+      const name = photoCounter(diagnostic.detail);
+      if (name === null) return;
+      if (health === null) earlyPhotos.set(name, (earlyPhotos.get(name) ?? 0) + 1);
+      else health.count(name);
+      return;
+    }
     const { code, count } = diagnostic;
     const detail = diagnostic.detail ?? (count === undefined ? undefined : { count });
     logger.info('tab.host', diagnostic.event, { ...(code === undefined ? {} : { code }), ...(detail === undefined ? {} : { fields: detail }) });
   };
   for (const diagnostic of env.takeDiagnostics(onDiagnostic)) onDiagnostic(diagnostic);
-
-  // ── client_health: its own chunk, once the dock is on screen (§9.6) ────────
-  let health: HealthChunk.TabHealth | null = null;
 
   // ── the AppClient: a router of surface controllers ─────────────────────────
   const router = createAppRouter({
@@ -1086,6 +1094,8 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
         setInterval: (fn, ms) => win.setInterval(fn, ms),
         clearInterval: (handle) => win.clearInterval(handle as number),
       });
+      for (const [name, count] of earlyPhotos) health.count(name, count);
+      earlyPhotos.clear();
     })
     .catch(() => undefined);
   offs.push(() => health?.dispose());

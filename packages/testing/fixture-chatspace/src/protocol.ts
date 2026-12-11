@@ -267,6 +267,8 @@ export interface StandControl {
   composers(): readonly ComposerSnapshot[];
   composerState(accountId: string, chatId: string): { readonly text: string; readonly html: string; readonly marks: Readonly<Record<string, boolean>> } | null;
   draft(accountId: string, chatId: string): unknown;
+  /** Seed the saved media without making a native tile request in the page. */
+  draftPhoto(accountId: string, chatId: string, imageUrl: string): void;
   messageList(): MessageListState | null;
   queryState(key: readonly string[]): QueryObserverState;
   queryData(key: readonly string[]): unknown;

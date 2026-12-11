@@ -257,6 +257,7 @@ export const RU: I18nCatalog<'ru'> = {
   'result.stage.saving': 'Сохраняю в хаб…',
   'result.stale.title': 'Фан написал новое',
   'result.stale.body': 'после генерации. Ответ его не учитывает.',
+  'result.draftPhotos': 'К запросу ИИ приложено {attached} из {total} фото',
   'result.splitOne.title': 'Split не сработал:',
   'result.splitOne.body': 'пришло одно сообщение. «Ещё раз» попробует разбить ответ снова.',
   'result.keys.part': 'часть',

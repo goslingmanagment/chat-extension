@@ -249,6 +249,7 @@ export const EN: I18nCatalog<'en'> = {
   'result.stage.saving': 'Saving to the hub…',
   'result.stale.title': 'The fan wrote something new',
   'result.stale.body': 'after generation. The answer does not reflect it.',
+  'result.draftPhotos': 'Photos attached to the AI request ({attached} of {total})',
   'result.splitOne.title': 'Split did not work:',
   'result.splitOne.body': 'one message came. «Again» tries to split the answer once more.',
   'result.keys.part': 'part',

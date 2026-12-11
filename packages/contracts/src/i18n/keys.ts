@@ -95,7 +95,7 @@ export const UI_TEXT_KEYS = [
   'result.stage.fillForm', 'result.stale.title',
   'result.stale.body', 'result.keys.part',
   // 2026-10-22: Split was asked and one message came (the old Fansly extension's note).
-  'result.splitOne.title', 'result.splitOne.body',
+  'result.splitOne.title', 'result.splitOne.body', 'result.draftPhotos',
   'result.keys.variant', 'result.keys.insert', 'result.keys.copy', 'result.keys.collapse', 'result.keys.hideTooltip',
   'result.expand', 'result.collapse', 'result.announce.stage', 'result.announce.canRetry',
   'part.aria', 'part.ariaSent', 'part.insert', 'part.insertTooltip', 'part.insertAgain', 'part.copyN', 'part.edit', 'part.editTooltip', 'part.revert', 'part.editAria', 'part.inserted', 'part.variant',

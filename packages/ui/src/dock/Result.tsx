@@ -108,6 +108,12 @@ export function ResultContent(props: ResultContentProps): JSX.Element | null {
   useReadyAnnouncement(said, running, result.state === 'done', () => spokenReady(i18n, result));
   const again = (): void => void dispatch({ type: 'Regenerate', operationId: result.opId });
   const againReason = result.canRegenerate ? null : result.regenerateReason === null ? i18n.t('common.unknown') : i18n.text(result.regenerateReason.text);
+  const photoHint = result.draftPhotoHint === undefined ? null : (
+    <div class="cg-stale cg-stale--split" role="status">
+      <span class="cg-gut"><Dot kind="ring" /></span>
+      <span class="cg-stale__t">{i18n.text(result.draftPhotoHint)}</span>
+    </div>
+  );
   const debug = result.debug === null ? null : <DebugSlot loader={props.debugPart} debug={result.debug} startedAt={result.startedAt} running={running} />;
 
   if (running) {
@@ -123,6 +129,7 @@ export function ResultContent(props: ResultContentProps): JSX.Element | null {
           {result.phase === null ? null : <StageLine phase={result.phase} startedAt={result.startedAt} />}
         </Head>
         <div class="cg-body" aria-busy="true">
+          {photoHint}
           <div class="cg-stream">
             <span />
             <div class="cg-part__t">
@@ -186,6 +193,7 @@ export function ResultContent(props: ResultContentProps): JSX.Element | null {
         </Meta>
       </Head>
       <div class="cg-body">
+        {photoHint}
         {result.stale === null ? null : <StaleRow mark={result.stale} onAgain={board ? null : again} reason={againReason} />}
         {splitMissed ? <SplitNote onAgain={board || replaced ? null : again} reason={againReason} /> : null}
         {fix !== null ? (

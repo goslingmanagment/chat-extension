@@ -138,6 +138,8 @@ const FEED_FILE = 'packages/host-chatspace/src/main/feed.ts';
  * address on `cdn*.fansly.com`) for an AI start, by the click. The global `fetch` stays banned there too.
  */
 const FANSLY_CDN_FILE = 'packages/host-fansly/src/isolated/cdn-photos.ts';
+// ChatSpace: the same isolated-world exception for the credentialless GET of an OnlyMonster CDN photo.
+const CHATSPACE_CDN_FILE = 'packages/host-chatspace/src/isolated/cdn-photos.ts';
 /**
  * The one read of the page's own storage in Fansly's isolated world: Fansly's «Copied …» list (`media_service_copied_media`)
  * for Spenders' «Рассылка», read only — the attach menu keeps it nowhere else. The rest of the page's storage stays banned.
@@ -395,7 +397,7 @@ export default defineConfig(
     },
   },
   {
-    files: [FANSLY_CDN_FILE],
+    files: [FANSLY_CDN_FILE, CHATSPACE_CDN_FILE],
     rules: {
       'no-restricted-properties': ['error', ...BANNED_GLOBAL_PROPERTIES, ...hostNetworkProperties(['fetch'])],
     },

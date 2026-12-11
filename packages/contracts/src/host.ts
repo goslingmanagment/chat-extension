@@ -541,7 +541,7 @@ export const OPEN_CHAT_PRICE_MAX = 10_000;
 /** A photo's address on the host's media proxy (ChatSpace: OnlyMonster's signed `*.ompcdn.com`), the one the page loads. */
 export const HostPhotoUrlSchema = z.string().check(
   z.maxLength(LIVE_IMAGE_LIMITS.urlMaxChars),
-  z.regex(/^https:\/\/[a-z0-9-]+\.ompcdn\.com\/[^\s"'<>\\]+$/),
+  z.regex(/^https:\/\/(?:[a-z0-9-]+\.)*ompcdn\.com\/[^\s"'<>\\]+$/),
 );
 
 /**

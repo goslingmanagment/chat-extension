@@ -320,6 +320,20 @@ export async function startStandServer(options: StandServerOptions = {}): Promis
     const method = request.method ?? 'GET';
     const classified = classify(request, response, nativeIds);
 
+    // A real, unprivileged origin on this listener. No cache: a fallback or retry must be visible in the journal.
+    if (request.headers.host === `media.localhost:${request.socket.localPort}`) {
+      const valid = method === 'GET' && /^\/photos\/(ok|cors-denied)\/(draft|live)\.png$/.test(path);
+      const status = valid ? 200 : 404;
+      journal.record({
+        kind: 'http', origin: valid && classified.origin === 'foreign' && request.headers.origin === pageOrigin ? 'ours' : classified.origin, method, path, status,
+        detail: { requestOrigin: request.headers.origin ?? null, referrer: !!request.headers.referer, credentials: !!(request.headers.cookie || request.headers.authorization) },
+      });
+      if (valid && path.startsWith('/photos/ok/')) response.setHeader('access-control-allow-origin', pageOrigin);
+      const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+      response.writeHead(status, { 'content-type': 'image/png', 'cache-control': 'no-store' }).end(valid ? pixel : undefined);
+      return;
+    }
+
     // The page's own Sentry, on its own origin (no CORS): kept as sent, never journaled.
     if (path.startsWith(STAND_SENTRY_PREFIX)) {
       const inside = path.slice(STAND_SENTRY_PREFIX.length);

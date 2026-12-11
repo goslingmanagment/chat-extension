@@ -15,7 +15,7 @@ import { holdObserver, releaseObserver } from './query/use-query';
 import { useChatsStore } from './stores/chats';
 import { useComposerTranslator } from './stores/composer';
 import { usePendingMessages } from './stores/pending-messages';
-import { draftKey } from './ui/bridge';
+import { draftKey, emptyDraft, type DraftBody } from './ui/bridge';
 import { FANS_ONLINE_TIMINGS_EVENT } from './ui/fans-online';
 import { remountComposers } from './ui/composer';
 import type { Navigation } from './ui/navigation';
@@ -66,6 +66,10 @@ export function installControl(nav: Navigation): { readonly markReady: () => voi
     draft: (accountId, chatId) => {
       const raw = localStorage.getItem(draftKey(accountId, chatId));
       return raw === null ? null : (JSON.parse(raw) as unknown);
+    },
+    draftPhoto: (accountId, chatId, imageUrl) => {
+      const body: DraftBody = { ...emptyDraft(), media: { price: null, lockedText: false, medias: [{ id: '110', type: 'image', isFree: true, imageUrl }] } };
+      localStorage.setItem(draftKey(accountId, chatId), JSON.stringify({ body, updatedAt: Date.now() }));
     },
     messageList: () => messageListState(),
     queryState: (key): QueryObserverState => {
