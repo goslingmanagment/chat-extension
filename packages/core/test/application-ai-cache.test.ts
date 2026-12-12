@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DRAFT_MEDIA_CAPABILITY, LIVE_IMAGES_CAPABILITY, LIVE_PPV_CAPABILITY, chatKeyOf, type AiStartFields, type DraftMedia, type UserOptions } from '@cg/contracts';
 import { CHATSPACE_AI } from '@cg/core/application/hosts/chatspace/ai';
 import { createFakeCatalog, ctxOf } from '@cg/testing/app-client';
-import { FakeHostPort, memory, openChat, startSnapshot } from '@cg/testing/host';
+import { FakeHostPort, memory, openChat, previewChat, startSnapshot } from '@cg/testing/host';
 import { BOOTSTRAP_PILOT_PAGES, meta, resolveHubErrorReference } from '@cg/testing/hub';
 
 import { OTHER_TAB } from './support/ai-background';
@@ -170,5 +170,44 @@ describe('spent answers belong to their own request cache entry', () => {
       }
       expect((h.bg.callsOf('op.start') as { force?: boolean }[]).slice(0, 3).map((call) => call.force === true)).toEqual([false, false, used === 'first']);
     }
+  });
+});
+
+describe('draft photo hint belongs to the individual request', () => {
+  it.each<{ media: DraftMedia | null; attached?: number; total?: number }>([
+    { media: null },
+    { media: MEDIA },
+    { media: { ...MEDIA, items: [{ type: 'audio' }, { type: 'video' }, { type: 'gif' }] } },
+    { media: { ...MEDIA, items: [{ type: 'photo' }, { type: 'video', image: MEDIA.items[0]!.image }] }, attached: 0, total: 1 },
+    { media: { ...MEDIA, items: [MEDIA.items[0]!, { type: 'photo' }, MEDIA.items[0]!, { type: 'audio' }] }, attached: 2, total: 3 },
+  ])('counts only draft photos (attached $attached of $total), including on a cache hit', async ({ media, attached, total }) => {
+    const h = await harness({ media, fields: { liveImages: IMAGES } });
+    const first = await reply(h);
+    const expected = total === undefined ? undefined : { key: 'result.draftPhotos', params: { attached, total } };
+    expect(h.dock().result?.draftPhotoHint).toEqual(expected);
+    expect(await h.generate('reply')).toMatchObject({ ok: true, opId: first });
+    expect(h.dock().result?.draftPhotoHint).toEqual(expected);
+  });
+
+  it('switching chats and regenerating never carry over a previous count', async () => {
+    const sources: Sources = { media: { ...MEDIA, items: [{ type: 'photo' }] }, fields: {} };
+    const h = await harness(sources);
+    const first = await reply(h);
+    h.host.setWindow({ ...memory.chatWindows[0]!, chat: previewChat }, previewChat);
+    h.host.openChat(previewChat);
+    await h.settle();
+    expect(h.dock().result).toBeNull();
+    sources.media = MEDIA;
+    await reply(h);
+    expect(h.dock().result?.draftPhotoHint).toBeUndefined();
+    h.host.openChat(openChat);
+    await h.settle();
+    expect(h.dock().result?.draftPhotoHint?.params).toEqual({ attached: 0, total: 1 });
+    h.script(h.streamOf('fast-reply', ['another answer']));
+    expect(await h.dispatch({ type: 'Regenerate', operationId: first })).toMatchObject({ ok: true, outcome: 'started' });
+    expect(h.dock().result?.draftPhotoHint).toBeUndefined();
+    await h.finish();
+    expect(h.dock().result?.state).toBe('done');
+    expect(h.dock().result?.draftPhotoHint).toBeUndefined();
   });
 });

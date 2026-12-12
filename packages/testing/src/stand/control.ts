@@ -125,7 +125,11 @@ export async function handleControl(context: ControlContext, request: IncomingMe
       return;
     }
     const text = asString(body['text']) ?? 'Синтетическое новое сообщение';
-    const message: StandMessage = { id: asString(body['id']) ?? state.nextMessageId(), content: `<p>${text}</p>`, sentAt: new Date().toISOString(), isFromFan: true };
+    const photoUrl = asString(body['photoUrl']);
+    const message: StandMessage = {
+      id: asString(body['id']) ?? state.nextMessageId(), content: `<p>${text}</p>`, sentAt: new Date().toISOString(), isFromFan: true,
+      ...(photoUrl === null ? {} : { photoUrl }),
+    };
     state.appendMessage(accountId, fanId, message);
     const delivered = hub.deliverNewMessage(newMessageFrame(account, fanId, message), accountId);
     ok({ id: message.id, delivered });

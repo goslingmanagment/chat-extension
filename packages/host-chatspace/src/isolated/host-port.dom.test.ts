@@ -6,7 +6,7 @@ import type { AttachIntent, ComposerState, HostEvent, HostTheme, InsertIntent, M
 import { InsertReceiptSchema, NavigationReceiptSchema } from '@cg/contracts/host';
 import type { HostIdentity } from '@cg/contracts/ids';
 import { ATTACH_LIMITS } from '@cg/contracts/limits';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BridgeCallError, type BridgeEvent, type MainBridgeClient } from './bridge-client';
 import { createChatSpaceHostPort, HostContractError, type ChatSpaceHostPort, type HostDiagnostic } from './host-port';
@@ -449,5 +449,47 @@ describe('the open fan’s OnlyMonster notes', () => {
     off?.();
     bridge.emit({ t: 'fanNotesChanged', payload: { acc: ACC, fan: FAN } });
     expect(heard).toEqual([chat(OTHER)]);
+  });
+});
+
+describe('AI photos from ChatSpace', () => {
+  const url = (id: number) => `https://pw365.ompcdn.com/${id}.jpg?sig=private`;
+  const wait = { waitMs: 1000 };
+  const image = { mediaType: 'image/jpeg', data: 'AAAA' };
+  const photos = (events: HostDiagnostic[]) => events.filter((event) => event.event === 'ai-photo');
+
+  beforeEach(() => {
+    vi.stubGlobal('createImageBitmap', () => Promise.resolve({ width: 2, height: 2, close: () => undefined }));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ fillRect: vi.fn(), drawImage: vi.fn() } as never);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,AAAA');
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps metadata and order, accounts for missing and capped photos, and never reports site data', async () => {
+    const medias = [
+      { type: 'audio', duration: 9 }, { type: 'image' }, { type: 'photo', imageUrl: 'https://example.invalid/leak' },
+      ...[1, 2, 3, 4, 5].map((id) => ({ type: 'photo', imageUrl: url(id) })),
+    ];
+    const drafts = storage({ [`chat-space:draft:of:${ACC}:${FAN}`]: JSON.stringify({ body: { media: { price: 10, medias } } }) });
+    const { host, diagnostics } = await port({}, { drafts });
+    const get = vi.spyOn(window, 'fetch').mockImplementation(() => Promise.resolve(new Response('png', { headers: { 'content-type': 'image/png' } })));
+    const media = await host.readDraftMedia!(host.identity()!, wait);
+    expect(media?.priceUsd).toBe(10);
+    expect(media?.items).toEqual([{ type: 'audio', durationSec: 9 }, { type: 'photo' }, { type: 'photo' }, ...Array.from({ length: 4 }, () => ({ type: 'photo', image })), { type: 'photo' }]);
+    expect(get.mock.calls.map(([address]) => address)).toEqual([1, 2, 3, 4].map(url));
+    expect(photos(diagnostics)).toEqual(['no_url', 'host_rejected', 'limit_skipped', 'ok', 'ok', 'ok', 'ok'].map((outcome) => ({ event: 'ai-photo', detail: { source: 'draft', outcome } })));
+  });
+
+  it('omits unreadable live photos and keeps the selected message and media ids', async () => {
+    const { host, diagnostics } = await port();
+    const get = vi.spyOn(window, 'fetch').mockRejectedValueOnce(new TypeError('private')).mockResolvedValue(new Response('png', { headers: { 'content-type': 'image/png' } }));
+    const message = { platformMessageId: '51', sentAt: '2026-10-28T10:00:00Z' };
+    const refs = [url(1), 'https://untrusted.invalid/leak', url(3), url(4)].map((address, i) => ({ ...message, mediaId: String(i + 1), url: address }));
+    expect(await host.loadImages!(refs, wait)).toEqual([{ ...message, mediaId: '3', ...image }]);
+    expect(get.mock.calls.map(([address]) => address)).toEqual([url(1), url(3)]);
+    expect(photos(diagnostics)).toEqual(['limit_skipped', 'host_rejected', 'read_failed', 'ok'].map((outcome) => ({ event: 'ai-photo', detail: { source: 'live', outcome } })));
   });
 });

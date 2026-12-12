@@ -5,8 +5,8 @@
 // layers, the registry of their roots, keep-bottom, the key probe), whose
 // names this entry keeps exporting for the code that starts the ChatSpace
 // host. Imports only @cg/host-kit and @cg/contracts (and may use
-// @cg/core/domain/text). Never receives the hub token, never touches the
-// network or page storage itself (the draft key comes through a port).
+// @cg/core/domain/text). Never receives the hub token. Only
+// cdn-photos.ts reads the network, and the draft key comes through a port.
 
 export { BridgeCallError, type BridgeEvent, type BridgeFailure, type BridgeStats, type ChatSpaceBridge, type MainBridgeClient } from './bridge-client';
 export { loadValidation, type Validation, type ValidationLoader } from './validation';

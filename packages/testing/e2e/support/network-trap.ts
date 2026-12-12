@@ -24,7 +24,7 @@ export interface TrappedRequest {
 }
 
 const NON_NETWORK_SCHEMES = new Set(['moz-extension:', 'about:', 'data:', 'blob:', 'chrome:', 'resource:', 'javascript:']);
-const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', 'media.localhost']);
 
 /**
  * Hosts Firefox itself still reaches with the quiet prefs of

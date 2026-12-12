@@ -195,6 +195,7 @@ export function resultVm(ws: AiWorkspace, record: OpRecord, options: ResultVmOpt
     variants: result?.kind === 'variants' ? variantVms(ws, record, result.variants) : null,
     // Once a part is delivered the head counts the delivered ones — «вставлено N из M» would say the lesser thing next to it.
     meta: sent === null ? meta : [...meta.filter((item) => item.key !== 'result.meta.inserted'), msg('result.meta.sentProgress', sent)],
+    ...(record.memo.draftPhotos === undefined ? {} : { draftPhotoHint: msg('result.draftPhotos', record.memo.draftPhotos) }),
     splitRequested: result?.kind === 'parts' ? result.splitRequested : record.memo.split,
     targetName: sameChat ? situation.fanName : (ws.ports.host.fan(view.target.chat)?.displayName ?? null),
     // A draft is never mistaken for a sent message; after Fix replaced the draft it is in the field already.

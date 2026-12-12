@@ -1,10 +1,7 @@
 // The photos a page already shows, as the hub takes them (`liveImages`), encoded as JPEG of at most `maxEdgePx` on the
 // long edge. Two ways to read one:
-// - drawn from an image the page's own media proxy lets the page read (ChatSpace's `*.ompcdn.com` answers
-//   `access-control-allow-origin: *`), so the canvas stays readable;
-// - fetched as the page (`fetchAsPage`: in Firefox MV3 a content script's `fetch` runs in the page's context, its origin
-//   and CORS) where the CDN lets only the site read it (Fansly's CDN answers `access-control-allow-origin:
-//   https://fansly.com`), decoded from the bytes.
+// - drawn from an image the page already shows or a same-origin upload blob;
+// - fetched with the page's origin and CORS in Firefox MV3, decoded from bounded bytes.
 // No request of ours beyond the CDN's image the page itself loads; nothing is kept.
 
 import { type DraftMedia, type DraftMediaType, type LiveImage, type LiveImageRef } from '@cg/contracts/host';
@@ -60,29 +57,56 @@ export type PageFetch = (url: string, init: RequestInit) => Promise<Response>;
 /** Bytes of one image read as the page, at most this many (a fan's original photo is a few MB). */
 const FETCH_MAX_BYTES = 20 * 1024 * 1024;
 
-/** One photo fetched as the page and decoded from its bytes; null — it did not come in time, was refused, or does not decode. */
+/** Bound the decoded stream too: Content-Length can be missing or cover only compressed bytes. */
+async function imageBlob(response: Response): Promise<Blob | null> {
+  const type = response.headers.get('content-type') ?? '';
+  const body = response.body;
+  if (body === null) return null;
+  if (!response.ok || !type.startsWith('image/') || Number(response.headers.get('content-length')) > FETCH_MAX_BYTES) {
+    void body.cancel().catch(() => undefined);
+    return null;
+  }
+  const reader = body.getReader();
+  const chunks: BlobPart[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) return size === 0 ? null : new Blob(chunks, { type });
+      size += chunk.value.byteLength;
+      if (size > FETCH_MAX_BYTES) {
+        void reader.cancel().catch(() => undefined);
+        return null;
+      }
+      chunks.push(chunk.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+/** One photo fetched as the page and decoded from its bytes, within a single deadline including bitmap decoding. */
 export async function fetchedPhotoAsJpeg(doc: Document, url: string, waitMs: number, setTimer: Timer, fetchAsPage: PageFetch): Promise<string | null> {
   const win = doc.defaultView;
   if (win === null) return null;
   const controller = new AbortController();
-  let late = false;
-  setTimer(() => {
-    late = true;
+  const { signal } = controller;
+  const timeout = new Promise<null>((resolve) => setTimer(() => {
     controller.abort();
-  }, waitMs);
-  let bitmap: ImageBitmap | null = null;
-  try {
-    const response = await fetchAsPage(url, { mode: 'cors', credentials: 'omit', signal: controller.signal });
-    if (!response.ok || !(response.headers.get('content-type') ?? '').startsWith('image/')) return null;
-    const blob = await response.blob();
-    if (late || blob.size === 0 || blob.size > FETCH_MAX_BYTES) return null;
-    bitmap = await win.createImageBitmap(blob);
-    return late ? null : drawJpeg(doc, bitmap, bitmap.width, bitmap.height);
-  } catch {
-    return null;
-  } finally {
-    bitmap?.close();
-  }
+    resolve(null);
+  }, waitMs));
+  const read = async (): Promise<string | null> => {
+    const response = await fetchAsPage(url, { mode: 'cors', credentials: 'omit', signal });
+    const blob = await imageBlob(response);
+    if (signal.aborted || blob === null) return null;
+    const bitmap = await win.createImageBitmap(blob);
+    try {
+      return signal.aborted ? null : drawJpeg(doc, bitmap, bitmap.width, bitmap.height);
+    } finally {
+      bitmap.close();
+    }
+  };
+  return Promise.race([timeout, read().catch(() => null)]);
 }
 
 /**
@@ -98,6 +122,11 @@ export async function photosAsLiveImages(doc: Document, refs: readonly LiveImage
     const left = waitMs - (Date.now() - started);
     return fetched ?? (left > 0 ? await photoAsJpeg(doc, url, left, setTimer).catch(() => null) : null);
   };
+  return drawLiveImages(refs, one);
+}
+
+/** Keep message identity and order even when only some of the requested images could be read. */
+export async function drawLiveImages(refs: readonly LiveImageRef[], one: (url: string) => Promise<string | null>): Promise<readonly LiveImage[]> {
   const drawn = await Promise.all(
     refs.slice(0, LIVE_IMAGE_LIMITS.maxImages).map(async (ref) => {
       const data = await one(ref.url);
@@ -130,6 +159,7 @@ export interface ComposerMedium {
   readonly durationSec?: number | undefined;
   readonly free?: boolean | undefined;
   readonly draw: (() => Promise<string | null>) | null;
+  readonly onLimit?: () => void;
 }
 
 /**
@@ -143,7 +173,11 @@ export async function composerMedia(capturedAt: string, priceUsd: number | null 
   let pictures = 0;
   const drawn = await Promise.all(
     kept.map(async (medium) => {
-      if (medium.draw === null || pictures >= DRAFT_MEDIA_LIMITS.imagesMax) return null;
+      if (medium.draw === null) return null;
+      if (pictures >= DRAFT_MEDIA_LIMITS.imagesMax) {
+        medium.onLimit?.();
+        return null;
+      }
       pictures += 1;
       return medium.draw().catch(() => null);
     }),

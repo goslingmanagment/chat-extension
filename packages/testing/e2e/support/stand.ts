@@ -142,8 +142,8 @@ export const standServer = {
   script: async (accountId: string, chatId: string, outcomes: readonly SendOutcome[]): Promise<void> => {
     await control('/__stand/script/send', { body: { accountId, chatId, outcomes } });
   },
-  fanMessage: async (accountId: string, fanId: string, text?: string): Promise<string> =>
-    ((await control('/__stand/fan-message', { body: { accountId, fanId, ...(text !== undefined ? { text } : {}) } })) as { id: string }).id,
+  fanMessage: async (accountId: string, fanId: string, text?: string, photoUrl?: string): Promise<string> =>
+    ((await control('/__stand/fan-message', { body: { accountId, fanId, text, photoUrl } })) as { id: string }).id,
   /** The model's message in a chat, not yet seen by the fan; returns its id. */
   modelMessage: async (accountId: string, fanId: string, text?: string): Promise<string> =>
     ((await control('/__stand/model-message', { body: { accountId, fanId, ...(text !== undefined ? { text } : {}) } })) as { id: string }).id,

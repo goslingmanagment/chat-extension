@@ -316,6 +316,8 @@ export interface ResultVM {
   readonly variants: readonly VariantVM[] | null;
   /** Header meta: «тон: Flirt», «3 части», «вставлено 1 из 3», «3 варианта по 2 части», «по вашему черновику»… */
   readonly meta: readonly Msg[];
+  /** Shown above the text when some draft photos were missing from this request. */
+  readonly draftPhotoHint?: Msg;
   /** Split was on at the start (Б7): one part reads «получилась одна часть» instead of «одним сообщением» (AI-011). */
   readonly splitRequested: boolean;
   /** «для Tomasz»: the fan's display name; null — unknown, no meta. */

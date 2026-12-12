@@ -26,6 +26,7 @@ export function rawAccount(account: StandAccount): Record<string, unknown> {
 export function messageMetadata(message: StandMessage): Record<string, unknown> {
   const paid = (message.price ?? 0) > 0;
   const media = [
+    ...(message.photoUrl === undefined ? [] : [{ id: Number(message.id), type: 'photo', canView: true, preview: message.photoUrl }]),
     ...(paid ? [{ id: Number(message.id), type: 'video', canView: message.isOpened === true }] : []),
     ...(message.audio ? [{ id: Number(message.audio.id), type: 'audio', canView: true, duration: message.audio.duration }] : []),
   ];

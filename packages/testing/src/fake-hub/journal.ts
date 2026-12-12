@@ -51,6 +51,20 @@ const KEPT_KEY = /^[A-Za-z_$][\w$.:-]{0,63}$/;
 
 const chars = (text: string): string => `‹${text.length} chars›`;
 
+/** Inspect the JPEG before redacting it. Keep no image bytes or fingerprint, only the validation result. */
+function isJpeg(data: string): boolean {
+  try {
+    const bytes = atob(data);
+    if (!bytes.startsWith('\xff\xd8\xff') || !bytes.endsWith('\xff\xd9')) return false;
+    const frame = bytes.search(/\xff[\xc0-\xc2]/); // Baseline, extended or progressive JPEG.
+    const scan = bytes.indexOf('\xff\xda', frame + 10);
+    const word = (offset: number) => bytes.charCodeAt(offset) * 256 + bytes.charCodeAt(offset + 1);
+    return frame > 0 && word(frame + 5) > 0 && word(frame + 7) > 0 && scan > frame && scan + 2 + word(scan + 2) < bytes.length - 2;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * A deep copy for the journal: numbers, booleans and null stay; a string
  * stays only under a kept key and only when it looks like a token; every
@@ -60,7 +74,10 @@ export function redact(value: unknown, key: string | null = null): unknown {
   if (typeof value === 'string') return key !== null && JOURNAL_KEPT_STRING_KEYS.has(key) && KEPT_VALUE.test(value) ? value : chars(value);
   if (Array.isArray(value)) return value.map((item) => redact(item, key));
   if (typeof value === 'object' && value !== null) {
-    return Object.fromEntries(Object.entries(value).map(([k, v], index) => (KEPT_KEY.test(k) ? [k, redact(v, k)] : [`‹key ${index}: ${k.length} chars›`, redact(v, null)])));
+    const copy = Object.fromEntries(Object.entries(value).map(([k, v], index) => (KEPT_KEY.test(k) ? [k, redact(v, k)] : [`‹key ${index}: ${k.length} chars›`, redact(v, null)])));
+    const photo = value as { mediaType?: unknown; data?: unknown };
+    if (photo.mediaType === 'image/jpeg' && typeof photo.data === 'string') copy['jpeg'] = isJpeg(photo.data);
+    return copy;
   }
   return value;
 }

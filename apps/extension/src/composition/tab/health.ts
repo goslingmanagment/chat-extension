@@ -50,7 +50,7 @@ export interface TabHealth {
   /** RenderMarks.painted: the UI's end of a metric. */
   painted(metric: UiPaintMetric, mark: string): void;
   record(metric: PerfMetric, ms: number): void;
-  count(name: string): void;
+  count(name: string, by?: number): void;
   /** Hands the window to the background now (a contract change, the page going away). */
   report(force?: boolean): void;
   dispose(): void;
@@ -120,7 +120,7 @@ export function startTabHealth(env: TabHealthEnv): TabHealth {
       if (ms >= 0 && ms <= MARK_MAX_AGE_MS) collector.record(metric, ms);
     },
     record: (metric, ms) => collector.record(metric, ms),
-    count: (name) => collector.count(name),
+    count: (name, by) => collector.count(name, by),
     report,
     dispose() {
       env.clearInterval(timer);

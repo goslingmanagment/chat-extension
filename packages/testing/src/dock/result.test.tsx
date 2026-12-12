@@ -239,3 +239,29 @@ describe('Fix', () => {
     expect(held.defaultPrevented).toBe(true);
   });
 });
+
+describe('draft photos in the result body', () => {
+  it.each([
+    { language: 'ru' as const, attached: 0, total: 1, expected: 'К запросу ИИ приложено 0 из 1 фото' },
+    { language: 'en' as const, attached: 2, total: 3, expected: 'Photos attached to the AI request (2 of 3)' },
+  ])('shows a status before the stream and parts without blocking insertion ($language)', async ({ language, attached, total, expected }) => {
+    const draftPhotoHint = { key: 'result.draftPhotos' as const, params: { attached, total } };
+    const step = (value: ResultVM) => entry({ of: 'dock' }, dockVm('ready', { result: value }));
+    kit = mountDock({
+      ...withResult(reply({ state: 'streaming', streamText: 'hey', draftPhotoHint })),
+      steps: [
+        { label: 'done', at: 10, views: [step(reply({ draftPhotoHint }))] },
+        { label: 'new operation', at: 20, views: [step(reply({ opId: uuid(102) }))] },
+      ],
+    }, { language });
+    const status = '.cg-body > [role="status"]:first-child';
+    expect(text(kit.$(status))).toBe(expected);
+    expect(kit.$(`${status} + .cg-stream`)).not.toBeNull();
+    await flush(() => kit?.client.goTo(0));
+    expect(text(kit.$(status))).toBe(expected);
+    await flush(() => partRows()[0]?.click());
+    expect(kit.client.dispatched).toEqual([{ type: 'InsertPart', operationId: OP, part: 0 }]);
+    await flush(() => kit?.client.goTo(1));
+    expect(kit.$(status)).toBeNull();
+  });
+});

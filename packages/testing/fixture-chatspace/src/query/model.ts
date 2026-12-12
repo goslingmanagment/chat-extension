@@ -38,7 +38,7 @@ export interface OnlyFansMessageMetadata {
   readonly gifUrl: string | null;
   readonly giphyId?: string;
   readonly replyToMessage?: { readonly id: string };
-  readonly mediaItems?: ReadonlyArray<{ readonly id: string; readonly type: string; readonly isFree: boolean }>;
+  readonly mediaItems?: ReadonlyArray<{ readonly id: string; readonly type: string; readonly isFree: boolean; readonly imageUrl?: string }>;
   /** Audio the viewer may play; `duration` — seconds, when the platform says. */
   readonly audioItems?: ReadonlyArray<{ readonly id: string; readonly isFree: boolean; readonly duration?: number }>;
   readonly storyImageUrl?: string;
@@ -170,7 +170,7 @@ const isNumber = (value: unknown): value is number => typeof value === 'number';
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 const nonEmpty = <T>(items: readonly T[]): readonly T[] | undefined => (items.length > 0 ? items : undefined);
 
-/** Raw OnlyFans message metadata → the cache's metadata (own derivation; the stand's media are a PPV video and voice notes). */
+/** Raw OnlyFans message metadata → the cache's metadata (own derivation; photos, a PPV video and voice notes). */
 export function mapOnlyFansMetadata(raw: Raw): OnlyFansMessageMetadata {
   const media = Array.isArray(raw['media']) ? (raw['media'] as unknown[]).map(record) : [];
   const freeIds = new Set((Array.isArray(raw['previews']) ? (raw['previews'] as unknown[]) : []).map((id) => String(id)));
@@ -183,7 +183,10 @@ export function mapOnlyFansMetadata(raw: Raw): OnlyFansMessageMetadata {
   const replyTo = record(raw['replyToMessage']);
   const tipText = strOrNull(raw['tipText']);
   const lockedCounts = locked.length > 0 && isFree !== true && raw['isOpened'] !== true ? { images: countOf('photo'), videos: countOf('video'), gifs: countOf('gif'), audios: countOf('audio') } : undefined;
-  const mediaItems = nonEmpty(viewable.filter((item) => item['type'] !== 'audio').map((item) => ({ id: str(item['id']), type: str(item['type']), isFree: freeIds.has(str(item['id'])) })));
+  const mediaItems = nonEmpty(viewable.filter((item) => item['type'] !== 'audio').map((item) => ({
+    id: str(item['id']), type: str(item['type']), isFree: freeIds.has(str(item['id'])),
+    ...(typeof item['preview'] === 'string' ? { imageUrl: item['preview'] } : {}),
+  })));
   const audioItems = nonEmpty(
     viewable
       .filter((item) => item['type'] === 'audio')

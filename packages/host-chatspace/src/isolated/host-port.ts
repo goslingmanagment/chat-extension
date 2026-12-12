@@ -109,14 +109,15 @@ import type { CgCode } from '@cg/contracts/errors';
 import type { ReceiptProfile } from '@cg/contracts/hub';
 import type { DispatchTicket, FreshnessCheckpoint, PreviewSendCommit, PreviewSendPort, PreviewSendPreflight, PreviewSendRequest, SendAttemptView, SendFuseState } from '@cg/contracts/send';
 import { PREVIEW_SEND_CONDITION_CODES, type PreviewSendConditionCode } from '@cg/contracts/send-rules';
-import { ATTACH_LIMITS, BRIDGE_LIMITS, CHAT_READ_LIMITS, FAN_NOTES_LIMITS, LIVE_TEXT_LIMITS, MEDIA_LIMITS, ONLINE_SOURCE_LIMITS, OPEN_CHAT_LIMITS } from '@cg/contracts/limits';
+import { ATTACH_LIMITS, BRIDGE_LIMITS, CHAT_READ_LIMITS, DRAFT_MEDIA_LIMITS, FAN_NOTES_LIMITS, LIVE_IMAGE_LIMITS, LIVE_TEXT_LIMITS, MEDIA_LIMITS, ONLINE_SOURCE_LIMITS, OPEN_CHAT_LIMITS } from '@cg/contracts/limits';
 import type { MediaFanState, MediaFoldersPage, MediaItemsPage, MediaRead, MediaRequest } from '@cg/contracts/media';
 import type { MediaTags } from '@cg/contracts/send-media';
 
 import { BridgeCallError, type BridgeEvent, type MainBridgeClient } from './bridge-client';
+import { photoReader, type PhotoOutcome } from './cdn-photos';
 import { buildContractReport, type ContractWireInput } from './contract';
 import { createSiteLauncher, type SiteLauncher } from '@cg/host-kit/isolated/launcher';
-import { composerMedia, photoAsJpeg, photosAsLiveImages } from '@cg/host-kit/isolated/photos';
+import { composerMedia, drawLiveImages } from '@cg/host-kit/isolated/photos';
 import { sameReport } from '@cg/host-kit/isolated/report';
 import { readDraftMediaView, readStoredDraft, readStoredMedia, storedDraftAgrees, type DraftStorage, type StoredMedia } from './draft-store';
 import { createHeaderSlots, type HeaderSlots } from './header-slot';
@@ -269,6 +270,7 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
     return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : BRIDGE_LIMITS.navInsertTimeoutDefaultMs;
   };
   const diag = (diagnostic: HostDiagnostic): void => options.onDiagnostic?.(diagnostic);
+  const photoReport = (source: 'draft' | 'live') => (outcome: PhotoOutcome): void => diag({ event: 'ai-photo', detail: { source, outcome } });
   const clock = (): number => Date.now();
 
   let route: RouteState = { epoch: 0, name: 'other', account: null, chat: null };
@@ -1031,28 +1033,28 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
     /** The photos of the open chat the page shows, drawn from OnlyMonster's media proxy (it lets the page read them). */
     async loadImages(refs: readonly LiveImageRef[], wait: { readonly waitMs: number }): Promise<readonly LiveImage[]> {
       if (disposed || refs.length === 0) return [];
-      const { win } = options;
-      return photosAsLiveImages(win.document, refs, wait.waitMs, (callback, ms) => win.setTimeout(callback, ms)).catch(() => []);
+      const select = photoReader(options.win, wait.waitMs);
+      const report = photoReport('live');
+      for (let i = LIVE_IMAGE_LIMITS.maxImages; i < refs.length; i++) report('limit_skipped');
+      return drawLiveImages(refs, async (url) => select(url, report)?.() ?? null).catch(() => []);
     },
 
-    /**
-     * The media of the message being written, as the target chat's own draft key holds it (ChatSpace keeps the
-     * composer's media there: its kind, length, free preview, the message's price and the picture it shows), the
-     * pictures drawn from the addresses the composer shows — OnlyMonster's media proxy lets the page read them. The key
-     * is the chat's own, so a start whose chat is no longer open still reads its own draft. No request of ours.
-     */
+    /** Read only the target chat's draft key, even if the person has already changed chats. */
     async readDraftMedia(expected: HostIdentity, wait: { readonly waitMs: number }): Promise<DraftMedia | null> {
       const chat = expected.chat;
       if (disposed || !drafts || !chat) return null;
       const view = readDraftMediaView(drafts, chat);
       if (view === null) return null;
-      const { win } = options;
-      const timer = (callback: () => void, ms: number) => win.setTimeout(callback, ms);
-      return composerMedia(
-        new Date(clock()).toISOString(),
-        view.priceUsd,
-        view.items.map((item) => ({ ...item, draw: item.imageUrl === null ? null : () => photoAsJpeg(win.document, item.imageUrl as string, wait.waitMs, timer) })),
-      ).catch(() => null);
+      const select = photoReader(options.win, wait.waitMs);
+      const report = photoReport('draft');
+      const onLimit = () => report('limit_skipped');
+      const media = view.items.slice(0, DRAFT_MEDIA_LIMITS.itemsMax).map((item) => {
+        // Video covers and GIFs can still have pictures, but they are not draft photos.
+        return item.type === 'photo'
+          ? { ...item, draw: select(item.imageUrl, report), onLimit }
+          : { ...item, draw: select(item.imageUrl) };
+      });
+      return composerMedia(new Date(clock()).toISOString(), view.priceUsd, media).catch(() => null);
     },
 
     async openChatMessages(chat: ChatRef, options: OpenChatReadOptions): Promise<OpenChatRead> {
