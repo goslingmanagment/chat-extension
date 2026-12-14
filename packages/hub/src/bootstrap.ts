@@ -69,7 +69,7 @@ const CompatPagesSchema = z.array(
 /**
  * How long after its expiry a cached bootstrap still admits a generation, in
  * ttls: a refresh that hangs on the network path must not cost every quick
- * feature its whole 30 s until-meta deadline with no request sent at all.
+ * feature its whole until-meta deadline with no request sent at all.
  */
 export const GENERATION_GRACE_TTLS = 2;
 
