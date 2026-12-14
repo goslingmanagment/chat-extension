@@ -373,7 +373,8 @@ const thinking = (untilMetaSec: number, maxSec: number): OpTimeouts => ({
   silenceMs: s(maxSec),
   maxMs: s(maxSec),
 });
-const QUICK: OpTimeouts = { untilMetaMs: s(30), firstChunkAfterMetaMs: s(30), silenceMs: s(30), maxMs: s(60) };
+// A slow provider or a fallback can stay silent for over 30 s. Keep one minute total, not per phase.
+const QUICK: OpTimeouts = thinking(60, 60);
 const DEEP: OpTimeouts = thinking(180, 300);
 /**
  * Coach runs on the Fansly extension's deep stream budget: its answer may take 300 s (old `shared/constants.ts:226`,

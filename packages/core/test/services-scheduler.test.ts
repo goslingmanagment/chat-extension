@@ -268,6 +268,23 @@ describe('[RB-002] [RB-003] [RB-004] [RB-005] [RB-006] [AI-132] how an operation
     return { h, view: h.scheduler.view(op) };
   };
 
+  it('[RB-002] Reply accepts a first chunk after 45 seconds without retrying', async () => {
+    const { h, view } = await ended([{ kind: 'stream', steps: [metaStep(), deltaStep('Hello', 45_000), doneStep] }], startOf(), 46_000);
+    expect(view).toMatchObject({ state: 'done', result: { parts: ['Hello'] } });
+    expect(h.hub.streams).toHaveLength(1);
+  });
+
+  it('[RB-002] a late chunk does not restart the one-minute Reply deadline', async () => {
+    const h = harness();
+    h.hub.streamScript.push(...forOp([{ kind: 'stream', steps: [metaStep(), deltaStep('Hello', 45_000), deltaStep(' again', 20_000), doneStep] }], h.nextOp()));
+    const op = opIdOf(await h.start(TAB, startOf()));
+    await h.clock.advance(59_999);
+    expect(h.events.of('op.done')).toHaveLength(0);
+    await h.clock.advance(1);
+    expect(h.scheduler.view(op)).toMatchObject({ state: 'failed', error: { code: 'CG-HUB-TIMEOUT' } });
+    expect(h.hub.streams).toHaveLength(1);
+  });
+
   it('[RB-004] EOF without done is CG-STREAM-TRUNCATED and the partial text is never a result', async () => {
     for (const name of ['truncated-mid-stream', 'truncated-before-meta']) {
       const { view } = await ended(scenario(name));
