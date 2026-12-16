@@ -226,6 +226,30 @@ describe('the report to the hub', () => {
     expect(before.hub.claims.at(-1)?.body).toMatchObject({ action: 'registerNativeSend', attemptId: first, platformMessageId: MESSAGE });
   });
 
+  it('keeps an unreadable journal and merges it on the next save without replaying old registrations', async () => {
+    const before = world();
+    const { store, hub } = before;
+    const part = { variant: 0, index: 0 };
+    const unauthorized = { kind: 'http', status: 401, error: 'unauthorized' } as const;
+    hub.claimScript.push(unauthorized, unauthorized, unauthorized);
+    await before.registrar.register(view(), part, MESSAGE);
+    const saved = owedIn(store);
+    const writes = store.writes;
+
+    const { registrar, log } = world({ now: OWNER }, before);
+    store.failReads = true;
+    expect(await registrar.register(view(), part, '4101')).toBe('undelivered');
+    expect(store.writes).toBe(writes);
+    expect(owedIn(store)).toEqual(saved);
+    expect(log.entries.filter((entry) => entry.code !== undefined)).toMatchObject([{ level: 'warn', code: 'CG-STORAGE-READ' }]);
+
+    store.failReads = false;
+    expect(await registrar.register(view(), part, '4102')).toBe('undelivered');
+    expect(owedIn(store)).toEqual([...saved, expect.objectContaining({ op: hub.claims[1] }), expect.objectContaining({ op: hub.claims[2] })]);
+    expect(hub.claims).toHaveLength(3);
+    expect(registrar.pending).toBe(3);
+  });
+
   it('the tab repeats a report the lost port never acknowledged: the same registration, not a second one', async () => {
     const w = world();
     for (let i = 0; i <= REPORT_RETRY_DELAYS_MS.length; i += 1) w.hub.claimScript.push({ kind: 'transport', failure: 'network' });
