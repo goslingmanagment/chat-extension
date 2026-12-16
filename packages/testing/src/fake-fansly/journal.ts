@@ -101,6 +101,8 @@ export type FanslyViolationReason =
   | 'ngsw-bypass'
   /** A cookie came with the request: it was not `credentials: 'omit'`. */
   | 'credentials'
+  /** An extension-specific header escaped onto the wire. */
+  | 'custom-header'
   /** A socket of our own to Fansly. */
   | 'socket';
 
@@ -160,6 +162,7 @@ export function classifyCaller(facts: CallerFacts, pageOrigin: string): FanslyCa
 export interface RequestFacts {
   readonly ngswBypass: boolean;
   readonly cookie: boolean;
+  readonly customHeader?: boolean;
 }
 
 /** Whether an address carries `ngsw-bypass=true` (the page adds it to every API address, main:25694-25697). */
@@ -176,6 +179,7 @@ export function violationsOf(entry: FanslyJournalEntry, facts: RequestFacts | nu
   else if (entry.route === null || entry.route === undefined || !FS_NET_1.has(entry.route)) reasons.push('not-allowlisted');
   if (facts !== null && !facts.ngswBypass && (entry.path ?? '').startsWith(FANSLY_API_PATH)) reasons.push('ngsw-bypass');
   if (facts !== null && facts.cookie) reasons.push('credentials');
+  if (facts?.customHeader === true) reasons.push('custom-header');
   return reasons.map((reason) => ({ seq: entry.seq, reason, what }));
 }
 

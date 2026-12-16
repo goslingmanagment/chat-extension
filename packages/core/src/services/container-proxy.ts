@@ -260,8 +260,8 @@ export function createContainerProxy(deps: ContainerProxyDeps): ContainerProxy {
   const rowOfLabel = (label: string | undefined): ContainerProxyRow | null => (label === undefined ? null : rows.find((row) => row.pageLabel === label) ?? null);
   const rowOfAccount = (id: string | null): ContainerProxyRow | null => (id === null ? null : rows.find((row) => row.platformAccountId === id) ?? null);
   const rowOfToken = (token: string): ContainerProxyRow | null => {
-    const legacy = deps.accountOfToken(token);
-    return legacy === null ? null : rowOfAccount(legacy) ?? rowOfAccount(deps.canonicalOf(legacy));
+    const { legacy, canonical } = creatorsOf(token);
+    return rowOfAccount(canonical ?? legacy);
   };
   const container = (store: string | null | undefined): store is string => typeof store === 'string' && store.startsWith(CONTAINER_PREFIX);
 
@@ -296,8 +296,8 @@ export function createContainerProxy(deps: ContainerProxyDeps): ContainerProxy {
       const row = rowOfLabel(containers.get(store));
       if (row !== null && token !== undefined) {
         // A token whose proven creator is not the container's page: never that page's proxy, and nothing without a tab.
-        const { legacy, canonical } = creatorsOf(token);
-        if (canonical !== null && canonical !== row.platformAccountId && legacy !== row.platformAccountId) {
+        const { canonical } = creatorsOf(token);
+        if (canonical !== null && canonical !== row.platformAccountId) {
           bind(store, '', true);
           return request.tabId === -1 ? REFUSED : undefined;
         }
@@ -502,9 +502,9 @@ export function createContainerProxy(deps: ContainerProxyDeps): ContainerProxy {
       if (!container(store)) return 'no-container';
       if (account === null) return 'no-page-proxy';
       const row = rowOfAccount(account) ?? rowOfAccount(deps.canonicalOf(account));
-      if (row === null || !routable(row)) return 'no-page-proxy';
+      if (row === null || row.platformAccountId === null || !routable(row)) return 'no-page-proxy';
       // The tab names its creator now: its container is that page's, as a tab's report makes it.
-      await service.learnTab(tabId, [account]);
+      await service.learnTab(tabId, [row.platformAccountId]);
       const bound = rowOfLabel(containers.get(store));
       return bound !== null && bound.pageLabel === row.pageLabel && routable(bound) ? 'ok' : 'no-page-proxy';
     },

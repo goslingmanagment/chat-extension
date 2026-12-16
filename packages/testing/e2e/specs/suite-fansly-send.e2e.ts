@@ -243,17 +243,19 @@ describe('Fansly greeting send: FS-NEW-3 — one click, the hub’s custody, the
     const result = await settled((await answered(await click(3, [attempt])))[0]);
     const requestId = (await journal(attempt))?.requestId;
     expect(requestId).toMatch(/^[0-9a-f-]{36}$/);
-    // A reset before response bytes can make Firefox resend the SAME fetch. Raw hits are transport evidence,
-    // not extension attempts. A second extension fetch has a NEW id and must still fail NF-022.
+    // A Firefox resend keeps the same method, path and client timestamp. The UUID stays in the extension.
     const seen = (await fakeFansly().calls('ours', mark)).filter((entry) => entry.route === 'message.send');
-    expect([...new Set(seen.map((entry) => entry.detail?.['requestId']))]).toEqual([requestId]);
+    const wire = seen[0]?.detail?.['wire'];
+    expect(wire).toMatch(/^[0-9a-f]{16}$/);
+    expect([...new Set(seen.map((entry) => entry.detail?.['wire']))]).toEqual([wire]);
+    expect(await fakeFansly().violations(mark)).toEqual([]);
     expect(seen[0]).toMatchObject({ status: 0, detail: { outcome: 'drop', effect: true } });
     const messageIds = seen.flatMap((entry) => typeof entry.detail?.['messageId'] === 'string' ? [entry.detail['messageId']] : []);
     if (seen.length === 2) {
       // The accepted X41 duplicate window: both POSTs took effect, not merely two HTTP hits.
       expect(messageIds).toHaveLength(2);
       expect(new Set(messageIds).size).toBe(2);
-      expect(seen[1]).toMatchObject({ status: 200, detail: { requestId, groupId: fanOf(3).group, senderId: creator } });
+      expect(seen[1]).toMatchObject({ status: 200, detail: { wire, groupId: fanOf(3).group, senderId: creator } });
     } else {
       expect(seen).toHaveLength(1);
       expect(messageIds).toHaveLength(1);

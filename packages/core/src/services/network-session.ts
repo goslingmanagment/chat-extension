@@ -6,6 +6,7 @@ import { createWriteChain, type KeyValuePort } from './storage/ports';
 export interface RequestFact {
   readonly phase: 'headers' | 'completed' | 'error';
   readonly requestId: string;
+  readonly method?: string;
   readonly url: string;
   readonly tabId: number;
   readonly frameId: number;
@@ -20,6 +21,25 @@ export interface OwnRequestObservation {
   readonly phase: RequestFact['phase'];
   readonly statusCode?: number;
 }
+export interface TrackedOwnRequest {
+  readonly clientRequestId: string;
+  readonly method: string;
+  readonly url: string;
+  readonly legacyId: string;
+  readonly transport?: 'direct' | 'tab';
+  readonly originUrl?: string;
+  readonly clientTs?: string;
+}
+export interface OwnRequestHandle {
+  finish(sent: boolean): void;
+}
+interface OwnAttempt extends TrackedOwnRequest {
+  readonly startedAt: number;
+  readonly originUrl: string;
+  boundRequestId: string | null;
+  settledAt: number | null;
+  errored: boolean;
+}
 export interface SessionTemplate {
   readonly legacyId: string;
   canonicalId: string | null;
@@ -31,7 +51,7 @@ export interface SessionTemplate {
   connected: boolean;
 }
 export interface RateLimitFact {
-  /** Opaque client id captured only on a request from our extension origin. */
+  /** Opaque client id matched internally for our extension origin only. */
   readonly clientRequestId?: string;
   readonly requestId: string;
   readonly at: number;
@@ -65,7 +85,7 @@ export interface NetworkSessionDeps {
   readonly ownOrigin: string;
   readonly requiredHeaders: readonly string[];
   readonly checkHeader: string;
-  readonly requestIdHeader?: string;
+  readonly timestampHeader?: string;
   /** Stable session identity: changes reset route checks and require persistence. */
   readonly materialHeaders: readonly string[];
   readonly accountOf: (authorization: string) => string | null;
@@ -75,6 +95,11 @@ export interface NetworkSessionDeps {
 const MAX_PENDING = 256;
 const MAX_ACCOUNTS = 128;
 const PENDING_MS = 120_000;
+const SETTLED_GRACE_MS = 5_000;
+const CLIENT_REQUEST_ID = /^[a-zA-Z0-9-]{1,64}$/;
+const normalizeUrl = (url: string): string => {
+  try { return new URL(url).href; } catch { return url; }
+};
 const FACT_MS = 24 * 60 * 60_000;
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const id = (value: unknown): value is string => typeof value === 'string' && /^[1-9][0-9]{0,39}$/.test(value);
@@ -91,6 +116,38 @@ export function createNetworkSession(deps: NetworkSessionDeps) {
   const tabTimes = new Map<number, number>();
   const pending = new Map<string, Candidate>();
   const own = new Map<string, { legacyId: string; clientRequestId?: string }>();
+  // Only in this event page. Once bound, the browser ID suffices for late answers.
+  const activeOwn: OwnAttempt[] = [];
+  const pruneAttempts = (now: number): void => {
+    for (let i = activeOwn.length - 1; i >= 0; i--) {
+      const attempt = activeOwn[i]!;
+      const expiresAt = attempt.settledAt === null ? attempt.startedAt + PENDING_MS : attempt.settledAt + SETTLED_GRACE_MS;
+      if (now >= expiresAt) activeOwn.splice(i, 1);
+    }
+  };
+  const dropAttempt = (attempt: OwnAttempt): void => {
+    const index = activeOwn.indexOf(attempt);
+    if (index >= 0) activeOwn.splice(index, 1);
+  };
+  const bindAttempt = (fact: RequestFact, legacyId: string | null, clientTs?: string): OwnAttempt | undefined => {
+    const method = fact.method?.toUpperCase();
+    if (method === undefined || method === 'OPTIONS') return;
+    const url = normalizeUrl(fact.url);
+    const transport = fact.tabId < 0 ? 'direct' : 'tab';
+    const origin = fact.originUrl ?? fact.documentUrl;
+    const matches = (entry: OwnAttempt): boolean =>
+      origin?.startsWith(entry.originUrl) === true && entry.method === method && entry.url === url && entry.transport === transport &&
+      (legacyId === null || entry.legacyId === legacyId) && (clientTs === undefined || entry.clientTs === undefined || entry.clientTs === clientTs);
+    // FIFO for indistinguishable calls. Firefox can also retry a lost fetch with a new browser ID (X41).
+    const attempt = activeOwn.find((entry) => entry.boundRequestId === null && matches(entry))
+      ?? activeOwn.find((entry) => entry.errored && entry.settledAt === null && matches(entry));
+    if (attempt !== undefined) {
+      attempt.boundRequestId = fact.requestId;
+      attempt.errored = false;
+      if (attempt.settledAt !== null) dropAttempt(attempt);
+    }
+    return attempt;
+  };
   const ownListeners = new Set<(fact: OwnRequestObservation) => void>();
   const notifyOwn = (fact: OwnRequestObservation): void => {
     for (const listener of ownListeners) {
@@ -106,6 +163,7 @@ export function createNetworkSession(deps: NetworkSessionDeps) {
   const snapshot = (): Snapshot => ({ v: 1, templates: [...templates.values()].map(copy), tabs: [...tabs], registered: [...registered], tabTimes: [...tabTimes], limits: [...limits] });
   const canonical = (legacy: string): string => templates.get(legacy)?.canonicalId ?? legacy;
   const prune = (): void => {
+    pruneAttempts(deps.now());
     for (const [key, value] of pending) if (value.at < deps.now() - PENDING_MS) pending.delete(key);
     while (pending.size > MAX_PENDING) pending.delete(pending.keys().next().value as string);
     while (own.size > MAX_PENDING) own.delete(own.keys().next().value as string);
@@ -157,30 +215,52 @@ export function createNetworkSession(deps: NetworkSessionDeps) {
         if (!value) {
           dirty ||= templates.size > 0 || tabs.size > 0 || registered.size > 0;
           templates.clear(); tabs.clear(); tabTimes.clear(); registered.clear(); pending.clear(); own.clear();
+          activeOwn.length = 0;
         }
         // Keep 429 facts across a revoke/regrant; an unchanged enable is read-only.
       });
     },
+    /** Registered synchronously immediately before dispatch, without adding anything to the request. */
+    trackOwnRequest(input: TrackedOwnRequest): OwnRequestHandle {
+      if (!enabled || !CLIENT_REQUEST_ID.test(input.clientRequestId)) return { finish() {} };
+      const startedAt = deps.now();
+      pruneAttempts(startedAt);
+      const attempt: OwnAttempt = {
+        ...input, method: input.method.toUpperCase(), url: normalizeUrl(input.url),
+        originUrl: input.originUrl ?? deps.ownOrigin, transport: input.transport ?? 'direct',
+        startedAt, boundRequestId: null, settledAt: null, errored: false,
+      };
+      if (activeOwn.length >= MAX_PENDING) activeOwn.shift();
+      activeOwn.push(attempt);
+      return {
+        finish(sent) {
+          if (attempt.settledAt !== null) return;
+          attempt.settledAt = deps.now();
+          // A fast response can beat delivery of the browser's headers event.
+          if (!sent || attempt.boundRequestId !== null) dropAttempt(attempt);
+        },
+      };
+    },
     accept(fact: RequestFact): Promise<void> {
-      if (!enabled || !deps.apiRequest(fact.url)) return Promise.resolve();
+      if (!enabled || !deps.apiRequest(fact.url) || fact.method?.toUpperCase() === 'OPTIONS') return Promise.resolve();
       return run(() => {
         if (!enabled) return;
         prune();
-        const isOwn = fact.originUrl?.startsWith(deps.ownOrigin) === true || fact.documentUrl?.startsWith(deps.ownOrigin) === true;
+        const isOwn = (fact.originUrl ?? fact.documentUrl)?.startsWith(deps.ownOrigin) === true;
         if (fact.phase === 'headers') {
           pending.delete(fact.requestId);
           const headers: Record<string, string> = {};
           const names = [...deps.requiredHeaders, deps.checkHeader];
           for (const header of fact.requestHeaders ?? []) {
             const name = header.name.toLowerCase();
-            if (names.includes(name) && header.value !== undefined && header.value.length <= 8192) headers[name] = header.value;
+            if ((names.includes(name) || (isOwn && name === deps.timestampHeader)) && header.value !== undefined && header.value.length <= 8192) headers[name] = header.value;
           }
           const legacyId = deps.accountOf(headers['authorization'] ?? '');
           if (legacyId !== null && isOwn) {
-            const clientRequestId = fact.requestHeaders?.find((header) => header.name.toLowerCase() === deps.requestIdHeader)?.value;
-            own.set(fact.requestId, { legacyId, ...(clientRequestId !== undefined && /^[a-zA-Z0-9-]{1,64}$/.test(clientRequestId) ? { clientRequestId } : {}) });
-            const known = own.get(fact.requestId)?.clientRequestId;
-            if (known !== undefined) notifyOwn({ clientRequestId: known, phase: 'headers' });
+            const clientTs = deps.timestampHeader === undefined ? undefined : headers[deps.timestampHeader];
+            const clientRequestId = own.get(fact.requestId)?.clientRequestId ?? bindAttempt(fact, legacyId, clientTs)?.clientRequestId;
+            own.set(fact.requestId, { legacyId, ...(clientRequestId === undefined ? {} : { clientRequestId }) });
+            if (clientRequestId !== undefined) notifyOwn({ clientRequestId, phase: 'headers' });
           }
           if (!isOwn && legacyId !== null && deps.pageRequest(fact) && deps.requiredHeaders.every((name) => !!headers[name])) {
             sequenceAt = Math.max(deps.now(), sequenceAt + 0.001);
@@ -190,14 +270,28 @@ export function createNetworkSession(deps: NetworkSessionDeps) {
         }
         const candidate = pending.get(fact.requestId);
         pending.delete(fact.requestId);
+        // A proxy can refuse a connection before the browser emits any headers.
+        if (isOwn && !own.has(fact.requestId)) {
+          const attempt = bindAttempt(fact, null);
+          if (attempt !== undefined) own.set(fact.requestId, { legacyId: attempt.legacyId, clientRequestId: attempt.clientRequestId });
+        }
+        const ownEntry = own.get(fact.requestId);
         if (fact.phase === 'completed' && fact.statusCode === 429 && !limits.some((value) => value.requestId === fact.requestId)) {
-          const legacy = isOwn && fact.tabId < 0 ? own.get(fact.requestId)?.legacyId : registered.has(fact.tabId) ? tabs.get(fact.tabId) : undefined;
+          const tabLegacy = registered.has(fact.tabId) ? tabs.get(fact.tabId) : undefined;
+          const legacy = isOwn ? ownEntry?.legacyId ?? tabLegacy : tabLegacy;
           dirty = true;
-          const clientRequestId = isOwn ? own.get(fact.requestId)?.clientRequestId : undefined;
+          const clientRequestId = isOwn ? ownEntry?.clientRequestId : undefined;
           limits.push({ ...(clientRequestId === undefined ? {} : { clientRequestId }), requestId: fact.requestId, at: deps.now(), accountId: legacy === undefined ? null : canonical(legacy), source: isOwn ? 'own' : deps.pageRequest(fact) ? 'page' : 'unknown' });
         }
-        const clientRequestId = own.get(fact.requestId)?.clientRequestId;
-        if (clientRequestId !== undefined) notifyOwn({ clientRequestId, phase: fact.phase, ...(fact.statusCode === undefined ? {} : { statusCode: fact.statusCode }) });
+        const clientRequestId = ownEntry?.clientRequestId;
+        if (clientRequestId !== undefined) {
+          const attempt = activeOwn.find((entry) => entry.boundRequestId === fact.requestId);
+          if (attempt !== undefined) {
+            if (fact.phase === 'error') attempt.errored = true;
+            else dropAttempt(attempt);
+          }
+          notifyOwn({ clientRequestId, phase: fact.phase, ...(fact.statusCode === undefined ? {} : { statusCode: fact.statusCode }) });
+        }
         // Keep a lost request's correlation for a late browser answer; `own` is bounded by MAX_PENDING.
         if (fact.phase === 'completed') own.delete(fact.requestId);
         if (candidate !== undefined && fact.phase === 'completed' && fact.tabId === candidate.tabId && deps.pageRequest(fact) && (fact.statusCode ?? 0) >= 200 && (fact.statusCode ?? 0) < 300) {
@@ -262,6 +356,10 @@ export function createNetworkSession(deps: NetworkSessionDeps) {
       if (!enabled) return null;
       const value = [...templates.values()].find((entry) => entry.connected && (entry.legacyId === accountId || entry.canonicalId === accountId));
       return value === undefined ? null : copy(value);
+    },
+    /** A token's proven creator, even before capture resumes or after disconnect. No session credentials. */
+    canonicalOf(legacyId: string): string | null {
+      return templates.get(legacyId)?.canonicalId ?? null;
     },
     /** Connected sessions no `/account/me` has tied to their creator yet (AU-032): the API asks it with each. */
     unidentified(): SessionTemplate[] {

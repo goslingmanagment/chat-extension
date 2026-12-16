@@ -21,6 +21,7 @@
 // `POST /media/upload/create`, `/complete`, the poll `GET /media/upload/<id>`
 // (`mediav2` on the site, this origin on the stand), without the parts' PUTs.
 
+import { createHash } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { FANSLY_CONTROL_HEADER, FANSLY_CONTROL_PATH, type ApiOutcome, type FakeFanslyCommand } from '../../fixture-fansly/src/server-protocol';
@@ -578,12 +579,18 @@ export async function handleFanslyApi(state: FanslyState, hub: FanslySocketHub, 
 
   const found = routeOf(method, url.pathname);
   const route = found?.route.name ?? null;
-  const facts: RequestFacts = { ngswBypass: hasNgswBypass(url), cookie: (headerText(request.headers.cookie) ?? '').includes(`${STAND_COOKIE}=`) };
+  const facts: RequestFacts = {
+    ngswBypass: hasNgswBypass(url),
+    cookie: (headerText(request.headers.cookie) ?? '').includes(`${STAND_COOKIE}=`),
+    customHeader: Object.keys(request.headers).some((name) => name.toLowerCase().startsWith('x-cg-')),
+  };
   // Which of Fansly's session headers the request carries — their names, never their values.
   const headers = FANSLY_SESSION_HEADERS.filter((name) => request.headers[name] !== undefined);
-  // The client's per-fetch UUID distinguishes a transport replay from another call of ours; no session value.
-  const requestId = headerText(request.headers['x-cg-request-id']);
-  const correlation = requestId !== undefined && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ? { requestId } : {};
+  // X41 replays the original timestamp. Only the fingerprint of the POST reaches the stand journal.
+  const clientTs = headerText(request.headers['fansly-client-ts']);
+  const correlation = caller === 'ours' && route === 'message.send' && clientTs !== undefined && /^\d+$/.test(clientTs)
+    ? { wire: createHash('sha256').update(`${method}\n${path}\n${clientTs}`).digest('hex').slice(0, 16) }
+    : {};
   const log = (status: number, detail: Record<string, unknown> = {}): void => {
     state.journal.record({ kind: 'http', caller, via, method, path, route, status, detail: { ...detail, headers, ...correlation } }, facts);
   };

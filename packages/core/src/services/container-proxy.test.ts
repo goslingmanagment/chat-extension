@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { createContainerProxy, type ContainerProxyDeps, type ContainerProxyList, type ContainerProxyRow, type ProxyAnswer, type ProxyInfoAnswer } from './container-proxy';
+import { createNetworkSession } from './network-session';
+import { createMemoryKv } from './test-support/memory-kv';
 
 const MIA: ContainerProxyRow = { pageLabel: 'model-two-fansly', platformAccountId: '737', scheme: 'socks5', host: '203.0.113.1', port: 12324, username: 'model-one-user', password: 'model-one-pass' };
 const SOFIA: ContainerProxyRow = { pageLabel: 'model-three-fansly', platformAccountId: '890', scheme: 'socks5', host: '203.0.113.2', port: 12324, username: 'model-three-user', password: 'model-three-pass' };
@@ -297,6 +299,56 @@ describe('container proxy: our own line', () => {
     some.proxy.setActive(true);
     expect(await some.proxy.needed()).toBe(false);
     expect(await world({}, []).proxy.needed()).toBe(false);
+  });
+});
+
+describe('[CE-BG-01] proven token owners', () => {
+  it.each(['wake', 'disconnect'])('routes the first request and rebinds its container on %s', async (state) => {
+    const { proxy: before, deps } = world();
+    await before.refresh(true);
+    await before.learnTab(6, ['737']);
+    const store = createMemoryKv();
+    store.external('session', { v: 1, templates: [
+      { legacyId: 'b-legacy', canonicalId: '890' },
+      { legacyId: 'c-legacy', canonicalId: '999' },
+    ].map((ids) => ({ ...ids, headers: {}, checks: {}, observedAt: 1, connected: true })) });
+    const session = createNetworkSession({
+      storage: store.open(), key: 'session', now: deps.now, ownOrigin: OWN, apiRequest: deps.siteApi,
+      accountOf: deps.accountOfToken, pageRequest: () => false, familyOf: () => null,
+      requiredHeaders: ['authorization'], materialHeaders: ['authorization'], checkHeader: 'check',
+    });
+    if (state === 'disconnect') {
+      await session.setEnabled(true);
+      await session.disconnect('890');
+      await session.disconnect('999');
+    }
+    const proxy = createContainerProxy({ ...deps, canonicalOf: session.canonicalOf, sessionReady: session.ready });
+    const request = tabless('firefox-container-6', API);
+    expect(first(await proxy.answer({ ...request, requestHeaders: bearer('b-legacy:token') }))?.host).toBe(SOFIA.host);
+    expect(first(await proxy.answer(request))?.host).toBe(SOFIA.host);
+    for (const tabId of [-1, 6]) {
+      await proxy.learnTab(6, ['737']);
+      const answer = await proxy.answer({ ...request, tabId, requestHeaders: bearer('c-legacy:token') });
+      if (tabId < 0) expect(refused(answer)).toBe(true);
+      else expect(answer).toBeUndefined();
+      expect(refused(await proxy.answer(request))).toBe(true);
+    }
+    proxy.setActive(true);
+    expect(await proxy.tabRoute(6, 'b-legacy')).toBe('ok');
+    expect(first(await proxy.answer(request))?.host).toBe(SOFIA.host);
+  });
+
+  it('a legacy key equal to another creator ID never overrides the proven creator', async () => {
+    let creator = '890';
+    const { proxy } = world({ canonicalOf: (legacy) => legacy === '737' ? creator : null });
+    await proxy.refresh(true);
+    const request = tabless('firefox-container-6', API);
+    const withToken = { ...request, requestHeaders: bearer('737:token') };
+    expect(first(await proxy.answer(withToken))?.host).toBe(SOFIA.host);
+    creator = '999';
+    await proxy.learnTab(6, ['737']);
+    expect(refused(await proxy.answer(withToken))).toBe(true);
+    expect(refused(await proxy.answer(request))).toBe(true);
   });
 });
 

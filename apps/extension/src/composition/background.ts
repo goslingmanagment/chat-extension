@@ -393,7 +393,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     apiRequest: apiAddress, ownOrigin: api.runtime.getURL(''),
     requiredHeaders: ['authorization', 'fansly-client-id', 'fansly-client-ts', 'fansly-session-id'],
     materialHeaders: ['authorization', 'fansly-client-id', 'fansly-session-id'],
-    requestIdHeader: 'x-cg-request-id',
+    timestampHeader: 'fansly-client-ts',
     settleObservations: async () => {
       let seen: Promise<void>;
       do { seen = observations; await seen; } while (seen !== observations);
@@ -418,7 +418,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     },
     grant: () => proxyAccess.has(),
     accountOfToken: legacyAccount,
-    canonicalOf: (legacyId) => networkSession.forAccount(legacyId)?.canonicalId ?? null,
+    canonicalOf: (legacyId) => networkSession.canonicalOf(legacyId),
     sessionReady: networkSession.ready,
     containerOfTab: async (tabId) => (await api.tabs.get(tabId)).cookieStoreId ?? null,
     ownOrigin: api.runtime.getURL(''),
