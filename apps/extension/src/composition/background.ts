@@ -418,7 +418,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     },
     grant: () => proxyAccess.has(),
     accountOfToken: legacyAccount,
-    canonicalOf: (legacyId) => networkSession.forAccount(legacyId)?.canonicalId ?? null,
+    canonicalOf: (legacyId) => networkSession.canonicalOf(legacyId),
     sessionReady: networkSession.ready,
     containerOfTab: async (tabId) => (await api.tabs.get(tabId)).cookieStoreId ?? null,
     ownOrigin: api.runtime.getURL(''),

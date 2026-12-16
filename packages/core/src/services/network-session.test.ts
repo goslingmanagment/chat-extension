@@ -104,6 +104,29 @@ it('[host:fansly] [LG-026] [FS-PRIV-2] page snapshot keeps only header names, ow
 });
 
 describe('review regression: session response identity', () => {
+  it('[CE-BG-01] keeps only proven creator IDs available on wake and after 401/403 until revoked', async () => {
+    const { service, store } = setup();
+    await service.setEnabled(true);
+    const fact = request('capture');
+    await service.accept(fact);
+    await service.accept(complete(fact));
+    expect(service.canonicalOf(account)).toBeNull();
+    await service.resolveIdentity(account, other, service.forTab(1)!);
+
+    const restored = setup(store).service;
+    await restored.ready;
+    expect(restored.forAccount(account)).toBeNull();
+    expect(restored.canonicalOf(account)).toBe(other);
+    expect(restored.canonicalOf(other)).toBeNull();
+    await restored.setEnabled(true);
+    expect(restored.forAccount(account)?.connected).toBe(true);
+    await restored.disconnect(other);
+    expect(restored.forAccount(account)).toBeNull();
+    expect(restored.canonicalOf(account)).toBe(other);
+    await restored.setEnabled(false);
+    expect(restored.canonicalOf(account)).toBeNull();
+  });
+
   it('a late 401/403 cannot disconnect a recaptured session, including an identical token', async () => {
     const { service } = setup();
     await service.setEnabled(true);

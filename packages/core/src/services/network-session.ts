@@ -263,6 +263,10 @@ export function createNetworkSession(deps: NetworkSessionDeps) {
       const value = [...templates.values()].find((entry) => entry.connected && (entry.legacyId === accountId || entry.canonicalId === accountId));
       return value === undefined ? null : copy(value);
     },
+    /** A token's proven creator, even before capture resumes or after disconnect. No session credentials. */
+    canonicalOf(legacyId: string): string | null {
+      return templates.get(legacyId)?.canonicalId ?? null;
+    },
     /** Connected sessions no `/account/me` has tied to their creator yet (AU-032): the API asks it with each. */
     unidentified(): SessionTemplate[] {
       return enabled ? [...templates.values()].filter((entry) => entry.connected && entry.canonicalId === null).map(copy) : [];
