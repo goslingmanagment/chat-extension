@@ -138,6 +138,26 @@ describe('creator aliases across an event page restart (AU-031)', () => {
 });
 
 describe('the pace (E130, E133)', () => {
+  it.each(['queue', 'queue-or-refuse'] as const)('a click during routing moves the %s start without cooling the creator', async (mode) => {
+    const { pacer } = rig();
+    const pass = await pacer.enter(A, MESSAGE, mode);
+    await startedAt(pacer, A, GROUP, 'check');
+    expect(() => pass.start()).toThrow(PacerEarly);
+    expect(pacer.coolingUntil(A)).toBe(0);
+    pass.release();
+    expect(await settle(startedAt(pacer, A, MESSAGE, mode))).toBe(T0 + 400);
+  });
+
+  it.each(['queue', 'queue-or-refuse', 'poll'] as const)('an own 429 takes precedence over a shifted %s start', async (mode) => {
+    const { pacer, facts } = rig();
+    const pass = await pacer.enter(A, ACCOUNT, mode);
+    await startedAt(pacer, A, ACCOUNT, 'check');
+    facts.push(fact(A.legacyId, 'own'));
+    expect(() => pass.start()).toThrow(PacerCooling);
+    expect(pacer.coolingUntil(A)).toBe(T0 + 30_000);
+    pass.release();
+  });
+
   it('[NF-037] [RB-023] one creator: a 400 ms lane gap between any two starts, 500 ms per key, 5 s on the /account* family; another creator runs apart', async () => {
     const { pacer } = rig();
     const first = await startedAt(pacer, A, GROUP);
