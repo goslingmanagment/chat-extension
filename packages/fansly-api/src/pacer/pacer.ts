@@ -34,6 +34,7 @@ import {
   extendCooldown,
   freshLane,
   heal,
+  isPacerAlias,
   limitLane,
   readLane,
   restIfIdle,
@@ -252,7 +253,7 @@ export function createFanslyPacer(deps: PacerDeps) {
       for (const item of value['requests']) {
         if (typeof item !== 'object' || item === null) throw new Error('invalid request');
         const r = item as OwnRequest;
-        if (typeof r.id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(r.id) || !Array.isArray(r.aliases) || !r.aliases.every((id) => typeof id === 'string' && /^[1-9][0-9]{0,39}$/.test(id)) || (r.paceKey !== null && (typeof r.paceKey !== 'string' || r.paceKey.length > 80)) || !Number.isFinite(r.at) || (r.limitedAt !== null && !Number.isFinite(r.limitedAt)) || (r.purpose !== undefined && !isFanslyPurpose(r.purpose))) throw new Error('invalid request');
+        if (typeof r.id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(r.id) || !Array.isArray(r.aliases) || !r.aliases.every((id) => typeof id === 'string' && isPacerAlias(id)) || (r.paceKey !== null && (typeof r.paceKey !== 'string' || r.paceKey.length > 80)) || !Number.isFinite(r.at) || (r.limitedAt !== null && !Number.isFinite(r.limitedAt)) || (r.purpose !== undefined && !isFanslyPurpose(r.purpose))) throw new Error('invalid request');
         if (at - r.at < PACE_RULES.badMemoryMs) requests.set(r.id, r);
       }
       if (lanes.length > MAX_LANES || requests.size > MAX_APPLIED) throw new Error('state too large');

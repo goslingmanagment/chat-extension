@@ -6,7 +6,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FanslyObservation } from '../observe';
-import { createFanslyPacer, PacerCooling, PacerEarly, type PacerCreator, type PacerStorage, type RateLimitFactLike } from './pacer';
+import { freshLane, readLane, storeLane } from './lane';
+import { createFanslyPacer, PACER_KEY, PacerCooling, PacerEarly, type PacerCreator, type PacerStorage, type RateLimitFactLike } from './pacer';
+import { PACE_RULES } from './rules';
 
 const T0 = Date.UTC(2026, 9, 15, 12, 0, 0);
 const A: PacerCreator = { legacyId: '300000000000000001', canonicalId: null };
@@ -95,6 +97,44 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('creator aliases across an event page restart (AU-031)', () => {
+  it.each([
+    ['Ab_c-9', true], ['0', true], ['007', true], ['a'.repeat(64), true],
+    ['a'.repeat(65), false], ['', false], ['a/b', false], ['a b', false],
+  ] as const)('checks alias "%s" in both lanes and pending requests', async (alias, valid) => {
+    const aliases = [alias, A.legacyId];
+    const lane = readLane(storeLane(freshLane(aliases)), T0, true);
+    expect(lane?.aliases ?? null).toEqual(valid ? aliases : null);
+
+    // A clean lane is absent from the snapshot. Only the request can fail restoration.
+    const { pacer, storage, wake } = rig();
+    const pass = await pacer.enter({ legacyId: alias, canonicalId: A.legacyId }, GROUP, 'check');
+    pass.start('req-1');
+    await pacer.flush();
+    expect(storage.data.get(PACER_KEY)).toMatchObject({ lanes: [], requests: [{ aliases }] });
+    const restored = wake();
+    await restored.ready;
+    expect(restored.coolingUntil(B)).toBe(valid ? 0 : T0 + PACE_RULES.retryAfterMaxMs);
+    pass.release();
+  });
+
+  it('restores a limited request and its lane under both ids without cooling another creator', async () => {
+    const { pacer, wake, facts } = rig();
+    const legacy = { legacyId: 'Ab_c-9', canonicalId: null };
+    const pass = await pacer.enter({ ...legacy, canonicalId: A.legacyId }, MESSAGE, 'check');
+    pass.start('req-1');
+    const until = await pass.limited(35_000);
+    pass.release();
+    await pacer.flush();
+    const restored = wake();
+    await restored.ready;
+    facts.push({ ...fact(A.legacyId, 'own'), clientRequestId: 'req-1' });
+    expect(restored.coolingUntil(legacy)).toBe(until);
+    expect(restored.view(A)).toMatchObject({ cooldownUntil: until, level: 1 });
+    expect(restored.coolingUntil(B)).toBe(0);
+  });
 });
 
 describe('the pace (E130, E133)', () => {

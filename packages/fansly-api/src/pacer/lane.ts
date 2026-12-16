@@ -199,7 +199,12 @@ export function storeLane(lane: LaneState): StoredLane {
 
 const time = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0);
 const count = (value: unknown, max: number): number => Math.min(max, Math.round(time(value)));
-const ID = /^[1-9][0-9]{0,39}$/;
+
+/** A numeric creator id or the compact key of a session token (network-session ACCOUNT_KEY, AU-031). */
+export const ALIAS_KEY = /^[\w-]{1,64}$/;
+export function isPacerAlias(value: string): boolean {
+  return ALIAS_KEY.test(value);
+}
 
 /** Reject an unreadable lane; finite out-of-range values are bounded below. */
 export function readLane(raw: unknown, now: number, withAliases: boolean): LaneState | null {
@@ -207,10 +212,10 @@ export function readLane(raw: unknown, now: number, withAliases: boolean): LaneS
   const value = raw as Record<string, unknown>;
   const numeric = ['usedAt', 'cooldownUntil', 'level', 'gapLevel', 'healFrom', 'clean', 'answered'];
   if (!numeric.every((name) => typeof value[name] === 'number' && Number.isFinite(value[name]) && value[name] >= 0)) return null;
-  if (!Array.isArray(value['aliases']) || !value['aliases'].every((alias) => typeof alias === 'string' && ID.test(alias))) return null;
+  if (!Array.isArray(value['aliases']) || !value['aliases'].every((alias) => typeof alias === 'string' && isPacerAlias(alias))) return null;
   if (typeof value['keys'] !== 'object' || value['keys'] === null || Array.isArray(value['keys'])) return null;
   if (!Object.entries(value['keys']).every(([key, entry]) => key.length <= 80 && Array.isArray(entry) && entry.length === 3 && entry.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0))) return null;
-  const aliases = Array.isArray(value['aliases']) ? value['aliases'].filter((alias): alias is string => typeof alias === 'string' && ID.test(alias)).slice(0, 4) : [];
+  const aliases = value['aliases'].filter((alias): alias is string => typeof alias === 'string' && isPacerAlias(alias)).slice(0, 4);
   if (withAliases && aliases.length === 0) return null;
   const lane = freshLane(aliases);
   lane.usedAt = time(value['usedAt']);
