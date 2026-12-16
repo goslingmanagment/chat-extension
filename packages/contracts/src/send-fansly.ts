@@ -409,7 +409,7 @@ export const FANSLY_SEND_TRANSPORTS = ['direct', 'tab'] as const;
 
 const JournalBase = {
   attemptId: UuidSchema,
-  /** The client's one fetch, also carried by x-cg-request-id; absent in older records. */
+  /** Internal ID for the client's one fetch, including any browser resend. Absent in older records. */
   requestId: z.optional(UuidSchema),
   /** Passive observation of a repeated/late browser response; never permission to send again (X41). */
   browserResend: z.optional(z.literal(true)),

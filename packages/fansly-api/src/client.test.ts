@@ -156,7 +156,7 @@ describe('a request of ours', () => {
     expect(sent[0]).toEqual({
       url: `${FANSLY_API_BASE}group/${GROUP}/?ngsw-bypass=true`,
       method: 'GET',
-      headers: { 'x-cg-request-id': expect.any(String) as string, authorization: 'token-1', 'fansly-client-id': 'client-1', 'fansly-session-id': 'session-1', 'fansly-client-ts': String(T0 + 1234), 'fansly-client-check': 'check-group' },
+      headers: { authorization: 'token-1', 'fansly-client-id': 'client-1', 'fansly-session-id': 'session-1', 'fansly-client-ts': String(T0 + 1234), 'fansly-client-check': 'check-group' },
       body: undefined,
       credentials: 'omit',
       redirect: 'error',
@@ -295,7 +295,7 @@ describe('a write the hub\'s custody guards (§8.6)', () => {
     // fetch ran inside start(), before any await.
     expect(made.sent).toHaveLength(1);
     expect(made.sent[0]?.headers['authorization']).toBe('token-2');
-    expect(made.sent[0]?.headers['x-cg-request-id']).toBe(prepared.requestId);
+    expect(Object.keys(made.sent[0]?.headers ?? {}).filter((key) => /^x-cg-/i.test(key))).toEqual([]);
     await settle(started);
     await expect(prepared.start()).rejects.toMatchObject({ kind: 'aborted', sent: false });
     expect(made.sent).toHaveLength(1);
@@ -382,5 +382,45 @@ describe('the creator of a session (AU-032)', () => {
     expect(await failure(made.api.client.call(registration))).toMatchObject({ kind: 'session', sent: false });
     expect(paths(made)).toEqual(['/api/v1/account/me']);
     expect(made.session.forAccount(CREATOR)).toBeNull();
+  });
+});
+
+describe('[EXT-02] internal request IDs', () => {
+  it('registers the prepared UUID synchronously before dispatch and sends only the standard POST headers', async () => {
+    const made = world();
+    const finish = vi.fn();
+    const track = vi.fn(() => {
+      expect(made.sent).toHaveLength(0);
+      return { finish };
+    });
+    made.session.trackOwnRequest = track;
+    const prepared = await settle(made.api.client.prepare(greeting()));
+    expect(track).not.toHaveBeenCalled();
+    const now = String(Date.now());
+    const started = prepared.start();
+    expect(track).toHaveBeenCalledExactlyOnceWith({
+      clientRequestId: prepared.requestId, method: 'POST', url: `${FANSLY_API_BASE}message?ngsw-bypass=true`,
+      legacyId: CREATOR, transport: 'direct', clientTs: now,
+    });
+    expect(made.sent[0]?.headers).toEqual({
+      authorization: 'token-1', 'fansly-client-id': 'client-1', 'fansly-session-id': 'session-1',
+      'fansly-client-ts': now, 'fansly-client-check': 'check-message', 'content-type': 'application/json',
+    });
+    expect(JSON.stringify(made.sent)).not.toContain(prepared.requestId);
+    await settle(started);
+    expect(finish).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it.each(['throw', 'network', 'http'])('finishes once on %s and drops a synchronous refusal immediately', async (outcome) => {
+    const made = world();
+    const finish = vi.fn();
+    made.session.trackOwnRequest = () => ({ finish });
+    if (outcome === 'throw') {
+      made.api.client.transport.route = async () => ({ transport: 'direct', holds: () => true, send: () => { throw new Error('not dispatched'); } });
+    } else {
+      made.replies.push(outcome === 'network' ? 'network' : { status: 429 });
+    }
+    await failure(made.api.client.call(greeting()));
+    expect(finish).toHaveBeenCalledExactlyOnceWith(outcome !== 'throw');
   });
 });

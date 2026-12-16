@@ -9,6 +9,7 @@ import { addressOf, FANSLY_API_BASE, FANSLY_ROUTE_NAMES, FANSLY_ROUTES } from '@
 import { describe, expect, it } from 'vitest';
 
 import { routeOf } from './api';
+import { startFakeFansly } from './index';
 import { FS_NET_1 } from './journal';
 
 describe('FS-NET-1 on both sides', () => {
@@ -22,5 +23,22 @@ describe('FS-NET-1 on both sides', () => {
     }
     expect([...FS_NET_1].sort()).toEqual([...FANSLY_ROUTE_NAMES].sort());
     expect(FS_NET_1.has('message.ack')).toBe(false);
+  });
+
+  it('[EXT-02] flags any extension header on the wire without logging its value', async () => {
+    const stand = await startFakeFansly({ pageOrigin: 'http://localhost:3000' });
+    try {
+      for (const name of ['x-cg-request-id', 'X-Cg-Other']) {
+        const response = await fetch(`${stand.apiOrigin}/api/v1/account/me?ngsw-bypass=true`, {
+          headers: { authorization: stand.token, [name]: 'private-id' },
+        });
+        expect(response.status).toBe(200);
+        await response.text();
+      }
+      expect(stand.journal.violations().map((entry) => entry.reason)).toEqual(['custom-header', 'custom-header']);
+      expect(JSON.stringify(stand.journal.read())).not.toContain('private-id');
+    } finally {
+      await stand.close();
+    }
   });
 });

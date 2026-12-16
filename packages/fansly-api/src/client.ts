@@ -62,6 +62,10 @@ export interface FanslySessionTemplate {
   readonly observedAt: number;
 }
 
+interface OwnRequestHandle {
+  finish(sent: boolean): void;
+}
+
 /** The core's session owner, as the client uses it (`BackgroundKit.networkSession`, structurally). */
 export interface FanslySessionPort {
   /** The restoration barrier after the event page wakes. */
@@ -74,6 +78,15 @@ export interface FanslySessionPort {
   unidentified?(): readonly FanslySessionTemplate[];
   /** AU-032: `/account/me` asked with `expected` named `canonicalId` (bound while its material headers are unchanged). */
   resolveIdentity?(legacyId: string, canonicalId: string, expected: FanslySessionTemplate): Promise<void>;
+  /** Binds the prepared id to the browser's observations without exposing it to the server. */
+  trackOwnRequest?(input: {
+    readonly clientRequestId: string;
+    readonly method: string;
+    readonly url: string;
+    readonly legacyId: string;
+    readonly transport: 'direct' | 'tab';
+    readonly clientTs: string;
+  }): OwnRequestHandle;
 }
 
 export interface FanslyCall extends FanslyAddressParts {
@@ -129,8 +142,6 @@ export interface FanslyClientDeps {
 }
 
 /** The session headers a request carries from the template (the page's own names, lower case). */
-export const REQUEST_ID_HEADER = 'x-cg-request-id';
-
 const SESSION_HEADERS = ['authorization', 'fansly-client-id', 'fansly-session-id'] as const;
 
 const sleepFor = (ms: number, signal?: AbortSignal): Promise<void> =>
@@ -285,7 +296,7 @@ export function createFanslyClient(deps: FanslyClientDeps) {
           pass.release();
           return Promise.reject(notSent('tab'));
         }
-        const headers: Record<string, string> = { [REQUEST_ID_HEADER]: requestId };
+        const headers: Record<string, string> = {};
         for (const name of SESSION_HEADERS) {
           const value = live.headers[name];
           if (value !== undefined) headers[name] = value;
@@ -319,13 +330,19 @@ export function createFanslyClient(deps: FanslyClientDeps) {
           return Promise.reject(notSent('aborted'));
         }
         let request: Promise<FanslyHttpResponse>;
+        let track = deps.session.trackOwnRequest?.({
+          clientRequestId: requestId, method: spec.method, url, legacyId: live.legacyId,
+          transport: route.transport === 'direct' ? 'direct' : 'tab', clientTs: headers['fansly-client-ts'],
+        });
         try {
           // `credentials: 'omit'`, `cache: 'no-store'`, `redirect: 'error'`, `referrerPolicy: 'no-referrer'` — the route's (the relay frame's too).
           request = route.send({ url, path: url.slice(base.length), method: spec.method, headers, ...(body === undefined ? {} : { body }), signal: controller.signal });
         } catch {
+          track?.finish(false);
+          track = undefined;
           request = Promise.reject(new TypeError('send threw'));
         }
-        return answerOf(request, () => timedOut, live, pass, spec, call.purpose, route.transport === 'direct', call.signal).finally(() => {
+        return answerOf(request, () => timedOut, live, pass, spec, call.purpose, route.transport === 'direct', call.signal, track).finally(() => {
           finish();
           pass.release();
         });
@@ -334,7 +351,7 @@ export function createFanslyClient(deps: FanslyClientDeps) {
   }
 
   /** Reads the answer of a request; the pass learns what Fansly said of the pace. */
-  async function answerOf(request: Promise<FanslyHttpResponse>, timedOut: () => boolean, template: FanslySessionTemplate, pass: PacerPass, spec: FanslyRouteSpec, purpose: FanslyPurpose, direct: boolean, signal?: AbortSignal): Promise<FanslyAnswer> {
+  async function answerOf(request: Promise<FanslyHttpResponse>, timedOut: () => boolean, template: FanslySessionTemplate, pass: PacerPass, spec: FanslyRouteSpec, purpose: FanslyPurpose, direct: boolean, signal?: AbortSignal, track?: OwnRequestHandle): Promise<FanslyAnswer> {
     let response: FanslyHttpResponse;
     let text: string;
     /** No answer: the direct route tells its transport (the next requests try the tab), unless the caller gave up. */
@@ -346,10 +363,12 @@ export function createFanslyClient(deps: FanslyClientDeps) {
       response = await request;
     } catch (error) {
       // The route took nothing (no frame took the post, or the frame's own check refused): provably no request.
+      track?.finish(!(error instanceof FanslyRouteRefused));
       if (error instanceof FanslyRouteRefused) throw notSent('tab');
       tell(deps.observe, { kind: 'sent', purpose });
       throw unanswered();
     }
+    track?.finish(true);
     tell(deps.observe, { kind: 'sent', purpose });
     const status = response.status;
     if (status === 429) {

@@ -177,6 +177,7 @@ export interface TabsApi {
 
 export interface WebRequestDetailsApi {
   readonly requestId: string;
+  readonly method?: string;
   readonly url: string;
   readonly tabId: number;
   readonly frameId: number;

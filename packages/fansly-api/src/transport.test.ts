@@ -77,7 +77,7 @@ const wire = (overrides: Partial<FanslyWireRequest> = {}): FanslyWireRequest => 
   url: `${FANSLY_API_BASE}group/${GROUP}/?ngsw-bypass=true`,
   path: `group/${GROUP}/?ngsw-bypass=true`,
   method: 'GET',
-  headers: { authorization: 'token-1', 'x-cg-request-id': 'r-1' },
+  headers: { authorization: 'token-1' },
   signal: new AbortController().signal,
   ...overrides,
 });
@@ -110,6 +110,7 @@ function clientWorld(extra: Partial<RelayTransportPorts> = {}) {
     ...core,
     hub,
     api,
+    session,
     setTemplate(next: FanslySessionTemplate | null) {
       template = next;
     },
@@ -180,6 +181,12 @@ describe('[host:fansly] the route of a request (R20 P9c, FS-NET-4)', () => {
 describe('[host:fansly] the client through the tab (R20 P9c, FS-NET-4, FX-001)', () => {
   it('[FX-001] [FS-NET-4] prepare routes before the custody: the frame raised and up, the transport named; start sends through it and reads Fansly’s answer', async () => {
     const w = clientWorld();
+    const finish = vi.fn();
+    const track = vi.fn(() => {
+      expect(w.posted).toHaveLength(0);
+      return { finish };
+    });
+    w.session.trackOwnRequest = track;
     const preparing = w.api.client.prepare(registration);
     await vi.advanceTimersByTimeAsync(0);
     expect(w.opened).toEqual([TAB.tabSessionId]);
@@ -189,10 +196,18 @@ describe('[host:fansly] the client through the tab (R20 P9c, FS-NET-4, FX-001)',
     const started = prepared.start();
     const [sent] = w.fetches();
     expect(sent?.url).toBe(`${FANSLY_RELAY_TARGET}group/${GROUP}/?ngsw-bypass=true`);
-    expect(Object.fromEntries(sent?.headers ?? [])).toMatchObject({ authorization: 'token-1', 'fansly-client-id': 'client-1', 'fansly-session-id': 'session-1', 'fansly-client-check': 'check-group' });
+    expect(track).toHaveBeenCalledExactlyOnceWith({
+      clientRequestId: prepared.requestId, method: 'GET', url: sent?.url, legacyId: CREATOR, transport: 'tab', clientTs: String(Date.now()),
+    });
+    expect(Object.fromEntries(sent?.headers ?? [])).toEqual({
+      authorization: 'token-1', 'fansly-client-id': 'client-1', 'fansly-session-id': 'session-1',
+      'fansly-client-check': 'check-group', 'fansly-client-ts': String(Date.now()),
+    });
+    expect(JSON.stringify(sent)).not.toContain(prepared.requestId);
     w.hub.head(FRAME, { requestId: sent?.requestId ?? '', status: 200, headers: [['content-type', 'application/json']] });
     w.hub.body(FRAME, { requestId: sent?.requestId ?? '', body: JSON.stringify({ success: true, response: { id: GROUP } }) });
     expect(await settle(started)).toEqual({ response: { id: GROUP }, status: 200 });
+    expect(finish).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it('[FS-NET-4] no frame in time: refused before the custody, provably unsent, the pacer’s turn given back — and no direct request', async () => {
@@ -230,14 +245,18 @@ describe('[host:fansly] the client through the tab (R20 P9c, FS-NET-4, FX-001)',
 
   it('[FS-NET-4] the frame refused by its own check: provably unsent; a frame lost after the post: sent, its outcome unknown', async () => {
     const w = clientWorld();
+    const finish = vi.fn();
+    w.session.trackOwnRequest = () => ({ finish });
     w.hub.hello(FRAME, hello);
     const refused = (await settle(w.api.client.prepare(greeting))).start();
     w.hub.failure(FRAME, { requestId: w.fetches()[0]?.requestId ?? '', reason: 'refused' });
     expect(await failure(refused)).toMatchObject({ kind: 'tab', sent: false });
+    expect(finish).toHaveBeenCalledExactlyOnceWith(false);
     const lost = (await settle(w.api.client.prepare(greeting))).start();
     w.hub.gone(FRAME);
     // Through the tab already: no pointer to «Fansly через вкладку» (CG-FAN-NETWORK is the direct route's).
     expect(await failure(lost)).toMatchObject({ kind: 'network', code: 'CG-FAN-REQUEST', sent: true });
+    expect(finish.mock.calls).toEqual([[false], [true]]);
   });
 });
 
