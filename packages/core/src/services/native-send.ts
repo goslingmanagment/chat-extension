@@ -127,7 +127,7 @@ export class NativeSendRegistrar {
   /** What the hub already answered, while this event page lives: a late repeat of the same report asks nothing again. */
   private readonly answered = new Map<string, NativeSendOutcome>();
   private readonly writes = new WriteQueue();
-  /** The previous instance's journal, read once (`load`): every write of this one waits for it. */
+  /** Every write waits for the previous instance's journal. Only a successful read is cached. */
   private loaded: Promise<Journal> | null = null;
   private readonly log: LogSink;
 
@@ -151,13 +151,15 @@ export class NativeSendRegistrar {
   }
 
   /**
-   * The previous instance's journal, read once and merged under what this one registered before it (that wins on its
+   * The previous instance's journal, once readable, merged under what this one registered before it (that wins on its
    * key, its delivery may be on its way with its attempt id, and goes after it): a registration made before `restore`
    * never writes over what the previous instance owed. Never rejects.
    */
-  private load(): Promise<Journal> {
-    this.loaded ??= this.read();
-    return this.loaded;
+  private async load(): Promise<Journal> {
+    const pending = (this.loaded ??= this.read());
+    const journal = await pending;
+    if (journal === 'unreadable' && this.loaded === pending) this.loaded = null;
+    return journal;
   }
 
   private async read(): Promise<Journal> {
@@ -302,7 +304,11 @@ export class NativeSendRegistrar {
     void this.writes
       .run(async () => {
         // Never over the previous instance's journal unread: what it owed is merged in first.
-        await this.load();
+        const journal = await this.load();
+        if (journal === 'unreadable') {
+          this.log.write({ level: 'warn', scope: 'bg.send', msg: 'owed native sends not saved: the journal could not be read', code: 'CG-STORAGE-READ' });
+          return;
+        }
         await store.set(NATIVE_SENDS_KEY, { v: 1, owed: [...this.owed.values()] });
       })
       .catch(() => this.log.write({ level: 'warn', scope: 'bg.send', msg: 'owed native sends not saved', code: 'CG-STORAGE-WRITE' }));

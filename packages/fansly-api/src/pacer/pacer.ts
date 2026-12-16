@@ -34,6 +34,7 @@ import {
   extendCooldown,
   freshLane,
   heal,
+  isPacerAlias,
   limitLane,
   readLane,
   restIfIdle,
@@ -101,14 +102,15 @@ export class PacerCooling extends Error {
 }
 
 /**
- * A poll came before the key's spacing or the lane gap since the creator's last start ran out: not made, and it may start
- * at `until` (epoch ms). Not a cooldown and not a limit: nothing of the creator's pace changes.
+ * A poll or queued call reached its start before the key's spacing or the lane gap ran out. It may start at
+ * `until` (epoch ms). The creator's pace is unchanged.
  */
 export class PacerEarly extends Error {
   override readonly name = 'PacerEarly';
+  readonly sent = false;
   readonly until: number;
   constructor(until: number) {
-    super('fansly pacer: too early for a poll');
+    super('fansly pacer: too early to start');
     this.until = until;
   }
 }
@@ -252,7 +254,7 @@ export function createFanslyPacer(deps: PacerDeps) {
       for (const item of value['requests']) {
         if (typeof item !== 'object' || item === null) throw new Error('invalid request');
         const r = item as OwnRequest;
-        if (typeof r.id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(r.id) || !Array.isArray(r.aliases) || !r.aliases.every((id) => typeof id === 'string' && /^[1-9][0-9]{0,39}$/.test(id)) || (r.paceKey !== null && (typeof r.paceKey !== 'string' || r.paceKey.length > 80)) || !Number.isFinite(r.at) || (r.limitedAt !== null && !Number.isFinite(r.limitedAt)) || (r.purpose !== undefined && !isFanslyPurpose(r.purpose))) throw new Error('invalid request');
+        if (typeof r.id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(r.id) || !Array.isArray(r.aliases) || !r.aliases.every((id) => typeof id === 'string' && isPacerAlias(id)) || (r.paceKey !== null && (typeof r.paceKey !== 'string' || r.paceKey.length > 80)) || !Number.isFinite(r.at) || (r.limitedAt !== null && !Number.isFinite(r.limitedAt)) || (r.purpose !== undefined && !isFanslyPurpose(r.purpose))) throw new Error('invalid request');
         if (at - r.at < PACE_RULES.badMemoryMs) requests.set(r.id, r);
       }
       if (lanes.length > MAX_LANES || requests.size > MAX_APPLIED) throw new Error('state too large');
@@ -421,16 +423,12 @@ export function createFanslyPacer(deps: PacerDeps) {
         // old tails cannot revoke them: claim the merged lane synchronously here.
         if (unlock !== null && lane.inFlight > 0) throw new PacerAborted();
         const at = now();
-        if (mode === 'poll') {
-          // Between `enter` and here the client awaited its route: another call (a poll prepared beside it, a click)
-          // may have started meanwhile. Checked again with nothing awaited before the request.
-          const cooling = coolingOf(lane);
-          if (cooling > at) throw new PacerCooling(cooling);
+        const cooling = coolingOf(lane);
+        if (cooling > at) throw new PacerCooling(cooling);
+        // A click or poll may have moved the next start while the client awaited its route.
+        if (mode === 'poll' || mode === 'queue' || mode === 'queue-or-refuse') {
           const spacing = spacingDeadline(lane, paceKey);
           if (spacing > at) throw new PacerEarly(spacing);
-        } else {
-          const until = Math.max(coolingOf(lane), mode === 'queue' || mode === 'queue-or-refuse' ? spacingDeadline(lane, paceKey) : 0);
-          if (until > at) throw new PacerCooling(until);
         }
         dispatched = true;
         if (unlock !== null) lane.inFlight += 1;

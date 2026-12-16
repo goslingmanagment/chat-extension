@@ -209,6 +209,101 @@ describe('a request of ours', () => {
   });
 });
 
+describe('spacing that moves while the client awaits its route', () => {
+  const createGroup: FanslyCall = { purpose: 'newcomers', route: 'group.create', account: CREATOR, body: { users: [{ userId: CREATOR }] } };
+
+  /** Start a click in the same lane after admission, before route() returns. */
+  function raceRoutes({ api }: ReturnType<typeof world>, count = 1) {
+    const transport = api.client.transport;
+    const route = transport.route.bind(transport);
+    const routes = vi.spyOn(transport, 'route');
+    for (let i = 0; i < count; i++) {
+      routes.mockImplementationOnce(async (request) => {
+        const click = await api.pacer.enter(request, 'GET /group/:id', 'check');
+        click.start();
+        click.release();
+        return route(request);
+      });
+    }
+    return routes;
+  }
+
+  it.each([passRead, { ...passRead, purpose: 'greeting' } as const, createGroup])('requeues $purpose $route and sends it once', async (request) => {
+    const made = world();
+    const routes = raceRoutes(made);
+    expect(await settle(made.api.client.call(request))).toMatchObject({ status: 200 });
+    expect(routes).toHaveBeenCalledTimes(2);
+    expect(made.sent).toMatchObject([{ at: T0 + 400, body: JSON.stringify(request.body) }]);
+    expect(made.told).toEqual([{ kind: 'sent', purpose: request.purpose }]);
+  });
+
+  it('keeps the original body across re-entry and never repeats a POST whose answer was lost', async () => {
+    const made = world();
+    const toJSON = vi.fn(() => createGroup.body);
+    raceRoutes(made, 2);
+    made.replies.push('network');
+    expect(await failure(made.api.client.call({ ...createGroup, body: { toJSON } }))).toMatchObject({ kind: 'network', sent: true });
+    expect(toJSON).toHaveBeenCalledTimes(1);
+    expect(made.sent).toMatchObject([{ at: T0 + 800, method: 'POST', body: JSON.stringify(createGroup.body) }]);
+  });
+
+  it('never identifies a replacement session while waiting for spacing', async () => {
+    const made = world();
+    const identify = vi.spyOn(made.session, 'unidentified');
+    raceRoutes(made);
+    // The session disappears just after its live check, as the first start loses the race.
+    const cooling = made.api.pacer.coolingUntil;
+    vi.spyOn(made.api.pacer, 'coolingUntil').mockImplementationOnce((creator) => {
+      made.setTemplate(null);
+      return cooling(creator);
+    });
+    expect(await failure(made.api.client.call(createGroup))).toMatchObject({ kind: 'session', sent: false });
+    expect(identify).not.toHaveBeenCalled();
+    expect(made.sent).toEqual([]);
+  });
+
+  it('retains the last queued read attempt and the 1, 2 and 4 second delays after three 5xx answers', async () => {
+    const made = world();
+    made.replies.push({ status: 502 }, { status: 503 }, { status: 500, beforeResponse: () => { raceRoutes(made); } });
+    expect(await settle(made.api.client.call(passRead))).toMatchObject({ status: 200 });
+    expect(made.sent.map(({ at }) => at - T0)).toEqual([0, 1000, 3000, 7400]);
+  });
+
+  it.each([passRead, createGroup])('gives up after six re-entries for $route and leaves the queue free', async (request) => {
+    const made = world();
+    const routes = raceRoutes(made, 7);
+    expect(await failure(made.api.client.call(request))).toMatchObject({ kind: 'early', sent: false, retryAt: T0 + 2800 });
+    expect(routes).toHaveBeenCalledTimes(7);
+    expect(made.sent).toEqual([]);
+    expect(made.told).toEqual([]);
+    expect(await settle(made.api.client.call(passRead))).toMatchObject({ status: 200 });
+  });
+
+  it('refuses the POST if a real 429 arrives while it waits for the gap on re-entry', async () => {
+    const made = world();
+    const routes = raceRoutes(made);
+    setTimeout(() => made.facts.push({ requestId: 'own-1', at: Date.now(), accountId: CREATOR, source: 'own' }), 100);
+    expect(await failure(made.api.client.call(createGroup))).toMatchObject({ kind: 'cooling', sent: false, retryAt: T0 + 30_100 });
+    expect(routes).toHaveBeenCalledTimes(1);
+    expect(made.sent).toEqual([]);
+    expect(made.told).toEqual([{ kind: 'limited', source: 'own', purpose: null }, { kind: 'refused', purpose: 'newcomers' }]);
+  });
+
+  it('returns early immediately to a poll and never repeats a public prepared start', async () => {
+    const made = world();
+    const enter = vi.spyOn(made.api.pacer, 'enter');
+    raceRoutes(made);
+    const poll: FanslyCall = { purpose: 'badges', route: 'account.byIds', account: CREATOR, query: { ids: GROUP } };
+    expect(await failure(made.api.client.call(poll))).toMatchObject({ kind: 'early', sent: false, retryAt: T0 + 400 });
+    expect(enter.mock.calls.map((args) => args[2])).toEqual(['poll', 'check']);
+    const prepared = await settle(made.api.client.prepare(createGroup));
+    await made.api.client.call(registration);
+    await expect(prepared.start()).rejects.toMatchObject({ kind: 'early', sent: false });
+    await expect(prepared.start()).rejects.toMatchObject({ kind: 'aborted', sent: false });
+    expect(made.sent).toMatchObject([{ method: 'GET' }]);
+  });
+});
+
 describe('repeats and parallelism (RB-023)', () => {
   it('[RB-023] a read of a pass is asked again after 1, 2 and 4 s on a 5xx — four attempts at most; a click\'s read and a write once', async () => {
     const made = world();

@@ -164,6 +164,36 @@ describe('a send seen only by its receipt (Fansly `pageSent`)', () => {
     expect(reporter.pending).toBe(0);
   });
 
+  it('leaves an unreadable journal intact and wakes a held receipt recovered by a later save', async () => {
+    const first = world();
+    const held = receipt();
+    first.reporter.report(held);
+    await first.reporter.idle();
+    const { store, hub } = first;
+    const writes = store.writes;
+    // The first instance's timers are gone with it.
+    const { clock, reporter, log } = world({ now: OWNER }, { store, hub, clock: new FakeClock(NOW_MS) });
+    const one = send();
+    const two = send();
+    store.failReads = true;
+    reporter.report(one);
+    await reporter.idle();
+    expect(store.writes).toBe(writes);
+    expect(owedIn(store).map((fact) => fact.platformMessageId)).toEqual([held.platformMessageId]);
+    expect(log.entries).toMatchObject([{ level: 'warn', code: 'CG-STORAGE-READ' }]);
+
+    store.failReads = false;
+    reporter.report(two);
+    await reporter.idle();
+    expect(owedIn(store).map((fact) => fact.platformMessageId)).toEqual([held.platformMessageId, one.platformMessageId, two.platformMessageId]);
+    expect(hub.calls).toEqual([]);
+    await clock.advance(SEND_ATTRIBUTION_RECEIPT_HOLD_MS - 1);
+    expect(owedIn(store).map((fact) => fact.platformMessageId)).toEqual([held.platformMessageId]);
+    await clock.advance(1);
+    expect(hub.calls.at(-1)?.facts).toMatchObject([{ platformMessageId: held.platformMessageId }]);
+    expect(owedIn(store)).toEqual([]);
+  });
+
   it('a held receipt survives the event page: the next instance keeps its hold and its sender', async () => {
     const { clock, hub, reporter, store } = world();
     const media = receipt();

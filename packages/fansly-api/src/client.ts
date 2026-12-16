@@ -10,8 +10,8 @@
 //    a creator asks `/account/me` first (X62, AU-032); still none, `session`
 //    (no old headers, no fallback, §8.2);
 // 2. the pacer, by the call's mode (pacer/pacer.ts): it may wait (a queued
-//    read) or refuse (`cooling`; a poll before the key's spacing, `early`, with
-//    the moment it may start) — no request then;
+//    read) or refuse (`cooling` or `early`, with the moment it may start).
+//    A queued call whose spacing moved while routing takes a new turn.
 // 3. the request, built synchronously from the template as it is NOW: its
 //    `authorization`, `fansly-client-id`, `fansly-session-id`, a fresh
 //    `fansly-client-ts` and the accepted `fansly-client-check` of the route's
@@ -153,6 +153,8 @@ const isAborted = (signal?: AbortSignal): boolean => signal?.aborted === true;
 
 /** How long a session whose `/account/me` failed waits before it is asked again. */
 const IDENTIFY_RETRY_MS = 60_000;
+/** Bound re-entry when other starts repeatedly move the gap while the route is chosen. */
+const MAX_SPACING_RETRIES = 6;
 
 /** `account.id` of an `/account/me` answer. */
 const creatorIdOf = (response: unknown): string | null => {
@@ -205,7 +207,7 @@ export function createFanslyClient(deps: FanslyClientDeps) {
   async function prepare(call: FanslyCall): Promise<PreparedFanslyCall> {
     let prepared: PreparedFanslyCall;
     try {
-      prepared = await admitted(call);
+      prepared = await admitted(await resolveCall(call));
     } catch (error) {
       ended(call.purpose, error);
       throw error;
@@ -220,38 +222,45 @@ export function createFanslyClient(deps: FanslyClientDeps) {
     };
   }
 
-  /** Admission, the session and the pacer: everything that may wait or refuse before a request. */
-  async function admitted(call: FanslyCall): Promise<PreparedFanslyCall> {
-    const admission = admit(call.purpose, call.route);
+  /** Resolve the request and its creator once. A new turn must use the same address, body and session. */
+  async function resolveCall(call: FanslyCall) {
+    const { purpose, route, account, signal, via } = call;
+    const admission = admit(purpose, route);
     if (admission === null) throw notSent('not-admitted');
-    const spec: FanslyRouteSpec = FANSLY_ROUTES[call.route];
-    const url = addressOf(base, call.route, call);
+    const spec: FanslyRouteSpec = FANSLY_ROUTES[route];
+    const url = addressOf(base, route, call);
     if (url === null || (call.body !== undefined) !== spec.write) throw notSent('not-admitted');
     let body: string | undefined;
     if (spec.write) {
       body = JSON.stringify(call.body);
       if (body.length > REQUEST_RULES.bodyMaxChars) throw notSent('not-admitted');
     }
-    if (call.signal?.aborted === true) throw notSent('aborted');
+    if (signal?.aborted === true) throw notSent('aborted');
     await deps.session.ready.catch(() => { throw notSent('session'); });
     await deps.pacer.ready;
-    const template = deps.session.forAccount(call.account) ?? (call.purpose === 'identity' ? null : await identify(call.account, call.signal));
+    const template = deps.session.forAccount(account) ?? (purpose === 'identity' ? null : await identify(account, signal));
     // The identity's own questions may have outlived the caller.
-    if (template === null && isAborted(call.signal)) throw notSent('aborted');
+    if (template === null && isAborted(signal)) throw notSent('aborted');
     if (template === null || !template.connected) throw notSent('session');
+    return { purpose, account, signal, via, admission, spec, url, body, creator: creatorOf(template) } as const;
+  }
+
+  /** One turn and a fresh route, both good for a single start. */
+  async function admitted(call: Awaited<ReturnType<typeof resolveCall>>): Promise<PreparedFanslyCall> {
+    const { admission, spec, url, body, creator } = call;
     let pass: PacerPass;
     try {
-      pass = await deps.pacer.enter(creatorOf(template), spec.pace, admission.mode, call.signal);
+      pass = await deps.pacer.enter(creator, spec.pace, admission.mode, call.signal);
     } catch (error) {
       if (error instanceof PacerCooling) throw new FanslyApiError('cooling', { sent: false, retryAt: error.until });
-      if (error instanceof PacerEarly) throw new FanslyApiError('early', { sent: false, retryAt: error.until });
+      if (error instanceof PacerEarly) throw new FanslyApiError('early', { sent: error.sent, retryAt: error.until });
       if (error instanceof PacerAborted) throw notSent('aborted');
       throw error;
     }
     // The route after the pacer's turn, before anything is handed to the custody: a frame raised now serves the request at once.
     let route: FanslyRoute;
     try {
-      route = await transport.route({ legacyId: template.legacyId, canonicalId: template.canonicalId, ...(call.via === 'tab' ? { tab: true } : {}), ...(call.signal === undefined ? {} : { signal: call.signal }) });
+      route = await transport.route({ ...creator, ...(call.via === 'tab' ? { tab: true } : {}), ...(call.signal === undefined ? {} : { signal: call.signal }) });
     } catch (error) {
       pass.release();
       throw notSent(error instanceof FanslyRouteUnavailable && error.reason === 'aborted' ? 'aborted' : 'tab');
@@ -276,7 +285,7 @@ export function createFanslyClient(deps: FanslyClientDeps) {
           return Promise.reject(notSent('aborted'));
         }
         const live = deps.session.forAccount(call.account);
-        if (live === null || !live.connected || live.legacyId !== template.legacyId) {
+        if (live === null || !live.connected || live.legacyId !== creator.legacyId) {
           pass.release();
           return Promise.reject(notSent('session'));
         }
@@ -315,7 +324,7 @@ export function createFanslyClient(deps: FanslyClientDeps) {
           finish();
           pass.release();
           if (error instanceof PacerCooling) return Promise.reject(new FanslyApiError('cooling', { sent: false, retryAt: error.until }));
-          if (error instanceof PacerEarly) return Promise.reject(new FanslyApiError('early', { sent: false, retryAt: error.until }));
+          if (error instanceof PacerEarly) return Promise.reject(new FanslyApiError('early', { sent: error.sent, retryAt: error.until }));
           return Promise.reject(notSent('aborted'));
         }
         let request: Promise<FanslyHttpResponse>;
@@ -375,21 +384,33 @@ export function createFanslyClient(deps: FanslyClientDeps) {
 
   /** A call made through: one attempt, or for a read of a pass up to its admission's attempts (RB-023). */
   async function call(request: FanslyCall): Promise<FanslyAnswer> {
-    const admission = admit(request.purpose, request.route);
-    if (admission === null) throw notSent('not-admitted');
-    const attempts = FANSLY_ROUTES[request.route].write ? 1 : admission.attempts;
-    for (let attempt = 0; ; attempt++) {
+    const inputs = await resolveCall(request);
+    const { admission, purpose, signal } = inputs;
+    const attempts = inputs.spec.write ? 1 : admission.attempts;
+    const queued = admission.mode === 'queue' || admission.mode === 'queue-or-refuse';
+    let attempt = 0;
+    let spacingRetries = 0;
+    for (;;) {
+      let prepared: PreparedFanslyCall | undefined;
       try {
-        return await (await admitted(request)).start();
+        prepared = await admitted(inputs);
+        return await prepared.start();
       } catch (error) {
+        // A start refused for spacing already released its turn. Even a one-attempt POST can still be sent.
+        if (prepared !== undefined && queued && error instanceof FanslyApiError && error.kind === 'early' && error.sent === false) {
+          if (spacingRetries >= MAX_SPACING_RETRIES) throw error;
+          spacingRetries += 1;
+          continue;
+        }
         if (!(error instanceof FanslyApiError) || attempt + 1 >= attempts) {
-          ended(request.purpose, error);
+          ended(purpose, error);
           throw error;
         }
+        attempt += 1;
         // A 429: the next turn waits out the cooldown in the queue. A 5xx: a short pause first.
         if (error.kind === 'http' && (error.httpStatus ?? 0) >= 500) {
           try {
-            await sleep(REQUEST_RULES.retryDelaysMs[Math.min(attempt, REQUEST_RULES.retryDelaysMs.length - 1)] ?? 0, request.signal);
+            await sleep(REQUEST_RULES.retryDelaysMs[Math.min(attempt - 1, REQUEST_RULES.retryDelaysMs.length - 1)] ?? 0, signal);
           } catch {
             // The earlier attempt did leave.
             throw new FanslyApiError('aborted', { sent: true });
@@ -397,7 +418,7 @@ export function createFanslyClient(deps: FanslyClientDeps) {
           continue;
         }
         if (error.kind !== 'rate-limited') {
-          ended(request.purpose, error);
+          ended(purpose, error);
           throw error;
         }
       }
