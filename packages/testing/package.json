@@ -41,7 +41,7 @@
     "@wdio/spec-reporter": "9.32.0",
     "pinia": "3.0.4",
     "tsx": "4.23.15",
-    "vite": "8.3.2",
+    "vite": "8.3.7",
     "vue": "3.5.43",
     "vue-router": "4.6.4",
     "webdriverio": "9.32.0",
