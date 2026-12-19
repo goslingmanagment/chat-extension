@@ -440,7 +440,9 @@ export function createReceipts(
       if (!attempt) return human(null);
       const error = failed && isPlain(entry['error']) ? entry['error'] : {};
       const blocked = error['kind'] === ERROR_BLOCKED;
-      const refused = status >= 400 && status < 500 && status !== 401;
+      // A 429 is rate limiting, not a proven refusal: ChatSpace may still send the message, and «Не отправлено» with
+      // a retry would send it to a live fan twice.
+      const refused = status >= 400 && status < 500 && status !== 401 && status !== 429;
       const upstream = status ? `HTTP ${status} ${code}`.trim() : 'no receipt';
       if (failed && !odd && (refused || blocked)) {
         say('rejected', {
