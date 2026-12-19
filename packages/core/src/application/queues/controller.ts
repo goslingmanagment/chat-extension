@@ -1112,6 +1112,13 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       const fan = passOf(item.fanRef);
       // A template queue's text stands at once: nothing is written, the guide's (or the asker's) words are there.
       if (fan.chosen === null && fan.clickedAt === null && (item.act === 'template_a' || item.act === 'template_b' || item.act === 'template_q') && templatesOf(groupFor(item)).length > 0) fan.chosen = 'template';
+      // The asker wrote this fan's message (a list with texts): it stands at once in the message box, as it was written,
+      // to edit or send. Once it went (or the fan was written to from the chat), it never comes back by itself.
+      const written = typeof item.text === 'string' && item.text.trim().length > 0 ? item.text.slice(0, QUEUES_TEXT_MAX) : null;
+      if (written !== null && fan.chosen === null && fan.clickedAt === null && fan.sent === null && fan.chatAt === null) {
+        fan.chosen = 'own';
+        if (fan.edit === null) fan.edit = written;
+      }
     }
     if (list !== null) list = { ...list, queues: list.queues.map((queue) => (queue.queueId === next.queueId ? { ...queue, today: next.today, pending: next.pending, leasedToMe: next.items.length } : queue)) };
   }

@@ -104,6 +104,8 @@ const LIST: FanQueues = {
   ],
   serverNow: iso(NOW_MS),
 };
+/** A test's own queues in place of the list's (null: the list's). */
+const LIST_OVERRIDE: { queues: FanQueues['queues'] | null } = { queues: null };
 const TAKE: FanQueueTake = { queueId: 1, items: [item(0), item(1), item(2)], stopped: null, today: { mine: 12, page: 61 }, pending: 1_945, dropped: 0, left: [], results: { sent: 0, answered: 0, spentMills: 0 }, serverNow: iso(NOW_MS) };
 
 function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => ({ ok: true, messageId: '700000000000000099' })) {
@@ -121,7 +123,7 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
   const rpc = {
     request(type: string, payload: Record<string, unknown>) {
       if (type === 'token.issue') return Promise.resolve({ ok: true, payload: { actionToken: TOKEN, expiresAt: clock.now() + 10_000 } });
-      if (type === 'queues.list') return Promise.resolve({ ok: true, payload: LIST });
+      if (type === 'queues.list') return Promise.resolve({ ok: true, payload: LIST_OVERRIDE.queues === null ? LIST : { ...LIST, queues: LIST_OVERRIDE.queues } });
       if (type === 'queues.take') {
         takes.push(payload);
         return Promise.resolve({ ok: true, payload: take });
@@ -198,6 +200,30 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
 }
 
 describe('[host:fansly] «Очереди»: what goes, to whom, and what the hub hears', () => {
+  it('a list with the asker\'s own message: it stands in the box as written, goes as it is, once, and is the person\'s own', async () => {
+    const message = "hey Mike 🙃 little christmas favor to ask\nyou're one of the first people I thought of\n\nI'd love to watch the bar move 👀";
+    const w = world();
+    const own = { ...LIST.queues[0]!, name: 'Санта лично', scenario: { action: 'own', sendMode: 'one', templates: null, texts: null, hint: null } } as FanQueues['queues'][number];
+    const first = { ...item(0), act: 'own', templateId: null, text: message } as FanQueueItem;
+    const second = { ...item(1), act: 'own', templateId: null, text: null } as FanQueueItem;
+    w.answerTakes({ ...TAKE, items: [first, second] });
+    LIST_OVERRIDE.queues = [own];
+    try {
+      await w.opened();
+      // The text is there at once, untouched: line breaks kept, no name put in for «love».
+      expect(w.vm().portion.map((row) => row.version)).toEqual([message, null]);
+      expect(w.sent).toEqual([]);
+      expect(await w.act({ type: 'SendOnline', targetHandle: w.handle(FANS[0]) })).toMatchObject({ ok: true });
+      expect(w.sent.map((request) => [request.fanRef, request.text])).toEqual([[FANS[0], message]]);
+      expect(w.done).toEqual([expect.objectContaining({ itemId: 100, outcome: 'sent', act: 'own' })]);
+      // Nothing goes twice from the card.
+      expect((await w.act({ type: 'SendOnline', targetHandle: w.handle(FANS[0]) })).ok).toBe(false);
+      expect(w.sent).toHaveLength(1);
+    } finally {
+      LIST_OVERRIDE.queues = null;
+    }
+  });
+
   it('«Отправить всем»: each fan his own guide text with his name, one at a time, a second apart, each reported once', async () => {
     const w = world((request) => (request.fanRef === FANS[1] ? { ok: false, code: 'CG-SEND-UNCERTAIN' } : { ok: true, messageId: '700000000000000099' }));
     await w.opened();
