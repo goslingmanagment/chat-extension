@@ -249,6 +249,20 @@ describe('[X8-06] what is not a receipt (§6.7.6 п. 4, §6.7.8)', () => {
   });
 
   it.each([
+    [429, { attemptId: uuid(28), state: 'uncertain', code: 'CG-SEND-UNCERTAIN', detail: { upstream: 'HTTP 429 RATE_LIMITED' } }],
+    [400, { attemptId: uuid(28), state: 'rejected', code: 'CG-SEND-REJECTED', httpStatus: 400, detail: { upstream: 'HTTP 400 RATE_LIMITED' } }],
+    [403, { attemptId: uuid(28), state: 'rejected', code: 'CG-SEND-REJECTED', httpStatus: 403, detail: { upstream: 'HTTP 403 RATE_LIMITED' } }],
+  ])('a failed entry after HTTP %i: a 429 is rate limiting, uncertain and never «not sent»; another 4xx stays a refusal', async (status, view) => {
+    const live = start();
+    const { call } = await sent(live, 28);
+    call.respond(status, { code: 'RATE_LIMITED' });
+    await live.settle();
+    expect(live.queue.entries(ACC).map((entry) => entry.status)).toEqual(['failed']);
+    expect(live.states(uuid(28))).toEqual([view]);
+    valid(live);
+  });
+
+  it.each([
     ['a 5xx', (call: { respond(status: number, body?: unknown): void }) => call.respond(502, { code: 'INTERNAL_ERROR' }), 'HTTP 502'],
     ['a network failure', (call: { fail(): void }) => call.fail(), 'no receipt'],
   ])('%s is uncertain, never a refusal', async (_name, end, upstream) => {
