@@ -318,31 +318,24 @@ describe('[X8-03] one attempt, one queue call (§6.7.7)', () => {
   });
 
   it('the observer cannot be put in place (the page’s fetch refuses the assignment): held, never «uncertain» — nothing reached the queue', () => {
-    const live = start();
-    Object.defineProperty(live.win, 'fetch', {
-      configurable: true,
-      get: () => live.nativeFetch,
-      set: () => {
-        throw new Error('not yours');
-      },
-    });
+    const live = start({ fixed: true });
     const req = live.request(4);
-    expect(live.commit(req)).toEqual({ state: 'held', code: 'CG-SEND-HOST' });
-    expect(live.commit(req)).toEqual({ state: 'held', code: 'CG-SEND-HOST' });
+    expect(live.commit(req)).toEqual({ state: 'held', code: 'CG-SEND-RECEIPT' });
+    expect(live.commit(req)).toEqual({ state: 'held', code: 'CG-SEND-RECEIPT' });
     expect(live.queue.sends).toEqual([]);
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
   });
 
   it('the queue returns null (the call boundary intact): notEnqueued; it throws, or returns no entry id: uncertain — the page’s fetch is back in both', async () => {
     const live = start();
     live.queue.refuseNext();
     expect(live.commit(live.request(22))).toEqual({ state: 'notEnqueued', code: 'CG-SEND-QUEUE' });
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     // A refusal of the queue is its own answer: the next send is not closed by it.
     expect(live.preflight(live.request(27))).toEqual({ ok: true });
     live.queue.throwNext();
     expect(live.commit(live.request(23))).toEqual({ state: 'uncertain', code: 'CG-SEND-UNCERTAIN' });
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     const odd = startLive();
     odd.live.stores.set('pendingMessages', fakeStore('pendingMessages', { messagesByAccountId: {}, processingByAccountId: {}, [QUEUE_SEND]: () => ({ id: 17 }) }));
     expect(odd.commit(odd.request(24))).toEqual({ state: 'uncertain', code: 'CG-SEND-UNCERTAIN' });
@@ -358,7 +351,7 @@ describe('[X8-03] one attempt, one queue call (§6.7.7)', () => {
     const live = start();
     breakIt(live);
     expect(live.commit(live.request(50))).toEqual({ state: 'uncertain', code: 'CG-SEND-UNCERTAIN' });
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     live.queue.reshape = null;
     // Its chain could not be read to its end, so nothing is said of it — and nothing more is sent this way.
     await live.settle();

@@ -81,12 +81,7 @@ const ENTRY_KEYS = 'id,accountId,chatId,platform,status,error,createdAt,payload'
 
 /** What the receipt observer does around the one queue call (receipt.ts). */
 export interface SendWatch {
-  /** Right after the queue call returned or threw: the page's fetch is the page's again. */
-  readonly release: () => void;
-  /**
-   * The queue gave its entry: its chain is followed to the receipt. False — its request did not take the observer:
-   * nothing of it can be seen. Never called (the queue refused, or gave no entry we know) — nothing is followed or said.
-   */
+  /** Follow the entry when the queue accepts it. */
   readonly bind: (pendingId: string) => boolean;
   /** The fuse (decision X25): what this send did is not what one click of ours does; once per attempt. */
   readonly trip: (reason: 'count' | 'target', where: 'queue') => void;
@@ -94,7 +89,7 @@ export interface SendWatch {
 export interface SendObserver {
   /** No send path that can be observed: one did not behave as its profile says (§6.7.6), or the page's fetch cannot be put aside. */
   readonly broken: () => boolean;
-  /** Puts the observer onto the current synchronous stack for one queue call of ours. */
+  /** Prepares the receipt for one queue entry. */
   readonly open: (attemptId: string, acc: string, fan: string, html: string) => SendWatch;
 }
 
@@ -303,8 +298,7 @@ export function createSendPort(host: LiveHost, tap: Tap, observer: SendObserver,
       });
     } catch {
       // The call boundary is not intact: the queue may hold the entry.
-    } finally {
-      watch.release();
+
     }
     if (before !== null) added(req, entry, before, watch);
     if (entry === null) return { state: 'notEnqueued', code: CG_SEND_QUEUE };

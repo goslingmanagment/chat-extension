@@ -194,7 +194,12 @@ export function fakeQueue(win: { fetch: typeof fetch }, options: FakeQueueOption
 
   /** One HTTP request of the client: fetch is taken here, synchronously; the call comes after the token. */
   const request = (entry: QueueEntry, signal: AbortSignal, bare: boolean): Promise<Response> => {
-    const captured = early ?? win.fetch.bind(globalThis);
+    const captured = self.lateRequest
+      ? async (...args: Parameters<typeof fetch>) => {
+          await Promise.resolve();
+          return win.fetch(...args);
+        }
+      : early ?? win.fetch.bind(globalThis);
     const made = new Request(`${apiBase}api/v0/accounts/${entry.accountId}/chats/${entry.chatId}/messages`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

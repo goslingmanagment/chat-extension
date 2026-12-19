@@ -70,7 +70,7 @@ export const HealthCodeSchema = z.string().check(z.regex(HEALTH_CODE_PATTERN));
 
 /** P1 incident counters (§0.4) and the prevented-insert counter, always present in `counters`. */
 export const P1_COUNTERS = ['p1.insert-misplaced', 'p1.send-without-human', 'p1.read-without-human'] as const;
-export const SAFETY_COUNTERS = ['insert.prevented', 'send.held', 'send.uncertain'] as const;
+export const SAFETY_COUNTERS = ['insert.prevented', 'send.held', 'send.uncertain', 'send.attributed', 'send.unattributed'] as const;
 
 /**
  * Performance metrics with FIXED histogram bounds, ms (§11; names and bounds

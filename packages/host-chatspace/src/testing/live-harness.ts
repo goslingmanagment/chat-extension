@@ -23,6 +23,7 @@ export interface LiveHarness {
   readonly win: LiveWindow;
   /** The page's own fetch: what reaches it is what really went out. */
   readonly calls: FetchCall[];
+  readonly pageFetch: typeof fetch;
   readonly nativeFetch: typeof fetch;
   readonly live: FakeLive;
   readonly queue: FakeQueue;
@@ -45,18 +46,19 @@ export interface LiveHarness {
   dispose(): void;
 }
 
-export function startLive(options: { readonly queue?: FakeQueueOptions; readonly flags?: boolean } = {}): LiveHarness {
+export function startLive(options: { readonly queue?: FakeQueueOptions; readonly flags?: boolean; readonly fetch?: typeof fetch; readonly fixed?: boolean } = {}): LiveHarness {
   FakeSocket.made = [];
   const net = scriptedFetch();
   // The timers are the global ones at the moment of each call: a test's fake timers drive them too.
   const win = {
     WebSocket: FakeSocket,
-    fetch: net.fetch,
+    fetch: options.fetch ?? net.fetch,
     setInterval: (cb: () => void, ms: number) => setInterval(cb, ms),
     clearInterval: (id: number) => clearInterval(id),
     setTimeout: (cb: () => void, ms: number) => setTimeout(cb, ms),
     clearTimeout: (id: number) => clearTimeout(id),
   } as unknown as LiveWindow;
+  if (options.fixed) Object.defineProperty(win, 'fetch', { writable: false });
   const handle = installWsTap(win);
   if (!handle) throw new Error('tap already installed');
   const live = fakeLive();
@@ -79,6 +81,8 @@ export function startLive(options: { readonly queue?: FakeQueueOptions; readonly
   return {
     win,
     calls: net.calls,
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- identity check only
+    pageFetch: win.fetch,
     nativeFetch: net.fetch,
     live,
     queue,

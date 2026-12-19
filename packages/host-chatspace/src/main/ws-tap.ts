@@ -59,6 +59,7 @@
 import { idOf, isPlain } from '@cg/host-kit/main/check';
 import { guardWith } from '@cg/host-kit/main/guard';
 import { createFeed, messageRecord, socketRecord } from './feed';
+import { installReceiptFetch } from './receipt';
 import { createLivePort } from './live-port';
 import { type Checkpoint, type LiveHost, type SocketState, type Tap, type TapSink, type WsTapHandle } from './live';
 import { iso } from './page';
@@ -429,6 +430,7 @@ export function installWsTap(win: Window & typeof globalThis = window): WsTapHan
   const key = Symbol.for(WS_TAP_KEY);
   if (key in win) return null;
   const tap = createTap(win);
+  const fetchTap = installReceiptFetch(win, tap);
   let taken = false;
   const page = win as unknown as Record<symbol, unknown>;
   const dispose = (): void => {
@@ -442,7 +444,7 @@ export function installWsTap(win: Window & typeof globalThis = window): WsTapHan
     attach: (host: LiveHost) => {
       if (taken || !tap.on()) return null;
       taken = true;
-      return createLivePort(win, tap, host, dispose);
+      return createLivePort(win, tap, host, dispose, fetchTap);
     },
     dispose,
   };

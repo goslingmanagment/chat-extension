@@ -77,7 +77,9 @@ async function startChatSpace(kit: BackgroundKit): Promise<BackgroundHostHandle>
       return install.instanceId();
     },
     log: log.sink,
+    onUncertain: () => telemetry.count('send.uncertain'),
     onSent: (fact) => {
+      telemetry.count('send.attributed');
       void telemetry.report('sent', ops.view(fact.opId), fact.opId, { part: fact.part, variant: fact.variant }, { via: 'preview', platformMessageId: fact.platformMessageId, attemptId: fact.attemptId });
       // A manual preview has no scheduler operation. Its journaled sign-in, captured before dispatch, must still
       // match; an attempt can outlive a sign-out or background restart and is never the next person's to report.

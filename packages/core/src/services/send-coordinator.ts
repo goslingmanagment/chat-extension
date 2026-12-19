@@ -119,6 +119,7 @@ export interface SendCoordinatorDeps {
   /** This install's id (H-7 `instanceId`). */
   readonly instanceId: string;
   readonly log?: LogSink;
+  readonly onUncertain?: () => void;
   /** sentObserved: telemetry `sent` via preview, «поприветствован» (R18, R12), who sent the message (X48). */
   readonly onSent?: (fact: {
     readonly attemptId: string;
@@ -596,6 +597,7 @@ export class SendCoordinator {
   private commit(attempt: Attempt, track: AttemptTrack): void {
     const before = attempt.track.view.state;
     const now = this.deps.clock.now();
+    if (track.view.state === 'uncertain' && attempt.track.view.state !== 'uncertain') this.deps.onUncertain?.();
     attempt.track = track;
     attempt.updatedAt = now;
     const state = track.view.state;
