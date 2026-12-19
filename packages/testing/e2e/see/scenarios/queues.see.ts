@@ -26,7 +26,7 @@ async function crop(s: See, name: string, where: 'dock' | 'modal', selector: str
   await s.shot(name, { clip: around([box], pad), file: `${name}-${s.site}` });
 }
 
-/** A chip of the window's queues, by its id (fan-queues.ts: 1 cold, 2 paid, 3 paused, 4 the chatter's own, 5 thanks). */
+/** A chip of the window's queues, by its id (fan-queues.ts: 1 cold, 2 paid, 3 paused, 4 the chatter's own, 5 thanks, 6 the asker's message per fan). */
 async function chooseQueue(s: See, queueId: number): Promise<void> {
   await s.h.ours('modal', `.qu-chip[data-cg-queue="${queueId}"]`).click();
   await s.browser.pause(1_200);
@@ -143,6 +143,13 @@ scenario(
     await s.browser.waitUntil(() => s.has('modal', '[data-cg-queue-end="portion"]'), { timeout: 15_000, interval: 300, timeoutMsg: 'the portion did not end' });
     await s.browser.pause(600);
     await shot(s, 'queues-portion-done');
+
+    // «Санта лично»: the asker wrote each fan his own message; it stands in the box as it was written, line breaks kept.
+    await chooseQueue(s, 6);
+    await firstOfPortion(s);
+    await s.browser.pause(600);
+    await shot(s, 'queues-text');
+    await crop(s, 'queues-text-box', 'modal', '.ol-text', 8);
   },
   {
     sites: ['chatspace', 'fansly'],

@@ -50,7 +50,7 @@ const COLD: readonly { readonly name: string | null; readonly username: string }
  * Where the board's fans stand in the queues (the showcase's: Chris, Ryan and Tyler went quiet, Ben answered, Daniel and
  * Marco are the chatter's, Ethan and Liam get the thanks of a month).
  */
-const BOARD_AT = { paid: [7, 8, 9], mine: [1, 2], thanks: [3, 4], answered: 11 } as const;
+const BOARD_AT = { paid: [7, 8, 9], mine: [1, 2], thanks: [3, 4], santa: [5, 6], answered: 11 } as const;
 /** A paid fan's chat that went quiet: twelve lines, the model's last (Ping needs ten of the chat). */
 const PAID_CHAT: readonly (readonly ['fan' | 'model', string])[] = [
   ['fan', 'hey gorgeous 😍 just saw your new post'],
@@ -72,6 +72,12 @@ const THANKS = [
   "{name}, it's been a month since you joined 🥹 thank you, really. anything you'd love to see next?",
 ] as const;
 
+/** «Санта лично»: the asker's own message for each fan, written for him, sent as it is (line breaks kept). */
+const SANTA = [
+  "hey {who} 🙃 little christmas favor to ask 👉👈\nyou're one of the first people I thought of\n\nmy christmas wish is in my new post, with a little bar under it 🎅\n\ntip right on the bar so it counts, I'd love to watch it move 👀",
+  "{who}, remember the snow pics you sent me? 😏 I'm looking for a santa this year 🎅\n\nit's all in my new post. tip on the bar under it so it counts 💕",
+] as const;
+
 /** What a scenario says of a page's queues: the prototype's set over the board fans, or none. */
 export type FanQueuesSet = 'stand' | null;
 
@@ -90,6 +96,8 @@ interface QueueFan {
   readonly rank: number;
   readonly facts: OnlineFacts;
   readonly why: string | null;
+  /** The asker's own message for the fan (a list with texts); null: none. */
+  readonly text: string | null;
   readonly followedAt: number | null;
   readonly mass: { readonly count: number; readonly lastAt: number | null };
   state: 'pending' | 'leased' | 'sent' | 'skipped';
@@ -181,13 +189,14 @@ export class FanQueuesModel {
     return this.journal.map((row) => ({ ...row }));
   }
 
-  private item(rank: number, facts: OnlineFacts, extra: Partial<Pick<QueueFan, 'why' | 'followedAt' | 'mass'>> = {}): QueueFan {
+  private item(rank: number, facts: OnlineFacts, extra: Partial<Pick<QueueFan, 'why' | 'text' | 'followedAt' | 'mass'>> = {}): QueueFan {
     this.nextItemId += 1;
     return {
       itemId: this.nextItemId,
       rank,
       facts,
       why: extra.why ?? null,
+      text: extra.text ?? null,
       followedAt: extra.followedAt ?? null,
       mass: extra.mass ?? { count: 0, lastAt: null },
       state: 'pending',
@@ -276,6 +285,11 @@ export class FanQueuesModel {
     }
     // The chatter's own: their spenders for the shift, written as the hub advises.
     const mineFans = mine.map((facts, index) => this.item(index, { ...facts, seenAt: now - (25 + 20 * index) * MINUTE }, { why: `спендер ${dollars(Math.max(facts.lifetimeGrossMills, 100_000))} · на эту смену` }));
+    // Christmas: the asker wrote each fan his own message; it stands in the box as written.
+    const santaFans = pick(BOARD_AT.santa).map((facts, index) => this.item(index, { ...facts, seenAt: now - (2 + index) * HOUR }, {
+      why: `кит ${dollars(Math.max(facts.lifetimeGrossMills, 600_000))} · рассылка про сбор не ушла`,
+      text: (SANTA[index % SANTA.length] ?? SANTA[0]).replace('{who}', greetingNameOf(facts.displayName, facts.username) ?? 'you'),
+    }));
     // A month with the page: the asker's own words, one by one.
     const thanksFans = pick(BOARD_AT.thanks).map((facts, index) => this.item(index, { ...facts, seenAt: now - (5 + 3 * index) * HOUR }, { why: `подписан месяц назад · платил ${dollars(Math.max(facts.lifetimeGrossMills, 10_000))}` }));
 
@@ -378,6 +392,26 @@ export class FanQueuesModel {
         before: { mine: 0, page: 2 },
         more: 6,
         fans: thanksFans,
+        left: [],
+      },
+      {
+        queueId: 6,
+        name: 'Санта лично',
+        goal: 'Личная просьба про рождественский сбор: под фаном готовый текст, проверь чат и отправь.',
+        kind: 'campaign',
+        status: 'active',
+        distribution: 'pool',
+        people: [],
+        scenario: scenario('own', 'one'),
+        ruleText: ['список из 2 фанов', 'в порядке списка'],
+        requestedBy: 'Роман',
+        pausedAt: null,
+        pausedBy: null,
+        perPerson: 20,
+        dailyLimit: null,
+        before: { mine: 0, page: 0 },
+        more: 0,
+        fans: santaFans,
         left: [],
       },
     ];
@@ -483,6 +517,7 @@ export class FanQueuesModel {
       itemId: fan.itemId,
       queueId: queue.queueId,
       why: fan.why,
+      text: fan.text,
       leaseUntil: iso(until),
       templateId,
       followedAt: fan.followedAt === null ? null : iso(fan.followedAt),

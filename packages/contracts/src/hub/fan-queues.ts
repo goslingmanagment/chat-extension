@@ -130,6 +130,8 @@ export const FanQueueItemSchema = z.extend(OnlineItemSchema, {
   queueId: z.number(),
   /** Why the fan is in the queue, as the asker or the hub put it. */
   why: z.nullable(z.string()),
+  /** The asker's own message for this fan, to send as it is (line breaks kept); absent or null: none (an older hub). */
+  text: z.optional(z.nullable(z.string())),
   leaseUntil: Time,
   /** With a template: the text the hub picked for this fan (neighbours get different ones). */
   templateId: z.nullable(z.string()),
