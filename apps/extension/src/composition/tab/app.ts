@@ -909,6 +909,7 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
   offs.push(
     host.subscribe((event) => {
       if (event.type === 'route') health?.routeChanged();
+      if (event.type === 'humanSend') health?.count(event.fact.platformMessageId ? 'send.attributed' : 'send.unattributed');
     }),
     rpc.onEvent('op.update', (update) => {
       if (update.firstChunkAt !== undefined) health?.firstChunk(update.opId, update.firstChunkAt);

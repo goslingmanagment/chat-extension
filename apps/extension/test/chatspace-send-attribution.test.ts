@@ -58,7 +58,7 @@ async function harness() {
     },
     storage: { local, localKeys: keys, sessionKeys: keys },
     log: { sink: { write: vi.fn() }, service: vi.fn() },
-    telemetry: { report: vi.fn(), countCode: vi.fn() },
+    telemetry: { report: vi.fn(), count: vi.fn(), countCode: vi.fn() },
     router: { events: { emit: vi.fn() }, tabs: () => [TAB] },
     ops: {
       environment,

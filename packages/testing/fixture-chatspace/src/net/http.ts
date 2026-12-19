@@ -36,7 +36,7 @@ export interface RequestOptions {
   readonly signal?: AbortSignal;
   /** ms; the client default is 40 s. */
   readonly timeout?: number;
-  /** Ky's `fetch` option. The app never sets it: the global is taken at creation. */
+  /** Ky's `fetch` option. ChatSpace 0.449 uses an async wrapper. */
   readonly fetch?: typeof globalThis.fetch;
   /** false: a bare request without the token hook, the 401 handler or retries. */
   readonly hooks?: boolean;
@@ -66,8 +66,14 @@ function createRequest(method: string, url: URL, options: RequestOptions, attemp
   // ── Synchronous part: the request object and its fetch are fixed here. ──
   requestSeq += 1;
   const seq = requestSeq;
-  const fetchCapture = options.fetch !== undefined ? 'option' : globalThis.fetch === BOOT_FETCH ? 'native' : 'substituted';
-  const fetchFn = options.fetch ?? globalThis.fetch.bind(globalThis);
+  const custom = options.fetch ?? (typeof location !== 'undefined' && !new URLSearchParams(location.search).has('stand-legacy-fetch')
+    ? async (...args: Parameters<typeof fetch>) => {
+        await Promise.resolve();
+        return globalThis.fetch(...args);
+      }
+    : undefined);
+  const fetchCapture = custom !== undefined ? 'option' : globalThis.fetch === BOOT_FETCH ? 'native' : 'substituted';
+  const fetchFn = custom ?? globalThis.fetch.bind(globalThis);
   if (options.searchParams) for (const [name, value] of options.searchParams) url.searchParams.append(name, value);
   const timeoutController = new AbortController();
   const signal = options.signal ? AbortSignal.any([options.signal, timeoutController.signal]) : timeoutController.signal;

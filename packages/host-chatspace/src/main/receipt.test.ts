@@ -47,18 +47,18 @@ async function sent(live: LiveHarness, n: number, over: Parameters<LiveHarness['
 }
 
 describe('[X8-06] the observer only watches (§6.7.6 п. 1–3, §14)', () => {
-  it('is in place only for the synchronous queue call, and the native request passes through it untouched', async () => {
+  it('stays in place across the queue call, and the native request passes through it untouched', async () => {
     const live = start();
     let during: unknown = null;
     live.queue.during = () => {
       during = live.win.fetch;
     };
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     const { call } = await sent(live, 1);
-    // Inside the queue call the global was the observer; right after it the page's own function is back.
-    expect(during).not.toBe(live.nativeFetch);
+    expect(live.pageFetch).not.toBe(live.nativeFetch);
+    expect(during).toBe(live.pageFetch);
     expect(typeof during).toBe('function');
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     // The page's fetch got exactly the client's own request object, its options object and its `this`.
     expect(live.calls).toHaveLength(1);
     expect(call.input).toBe(live.queue.requests[0]);
@@ -71,10 +71,9 @@ describe('[X8-06] the observer only watches (§6.7.6 п. 1–3, §14)', () => {
 
   it('never touches headers or cookies, never reads the page’s own request or response body', async () => {
     // The client took the observer and waits for its token: the test calls it, with an instrumented request and response.
-    const quiet = start();
-    holdToken(quiet);
     const answer = new Response('{"id":"8001"}', { status: 200 });
-    quiet.win.fetch = () => Promise.resolve(answer);
+    const quiet = start({ fetch: () => Promise.resolve(answer) });
+    holdToken(quiet);
     let observer: ((...args: unknown[]) => unknown) | null = null;
     quiet.queue.during = () => {
       observer = quiet.win.fetch as unknown as (...args: unknown[]) => unknown;
@@ -204,21 +203,20 @@ describe('[X8-06] receipt and echo are linked by id, never by text (§6.7.6 п. 
 });
 
 describe('[X8-06] what is not a receipt (§6.7.6 п. 4, §6.7.8)', () => {
-  it('a 401 is not an outcome: nothing is said at the 401, and the native re-run that succeeds leaves the attempt uncertain', async () => {
+  it('a 401 is not an outcome: nothing is said at the 401, and only the final native response can give the id', async () => {
     const live = start();
     const { call } = await sent(live, 20);
     call.respond(401, { code: 'UNAUTHORIZED' });
     await live.settle();
-    // The native client refreshed its token and re-ran the request — outside the observer.
+    // The native client refreshed its token and re-ran the request.
     expect(live.calls).toHaveLength(2);
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     expect(states(live, 20)).toEqual([]);
     live.calls[1]?.respond(200, { id: '8001' });
     await live.settle();
-    expect(live.states(uuid(20))).toEqual([{ attemptId: uuid(20), state: 'uncertain', code: 'CG-SEND-UNCERTAIN', detail: { upstream: 'HTTP 401' } }]);
-    // Its echo cannot complete what was never linked.
+    expect(states(live, 20)).toEqual(['nativeAccepted']);
     live.socket.receive(frames.message(ACC, FAN, '8001', false));
-    expect(states(live, 20)).toEqual(['uncertain']);
+    expect(states(live, 20)).toEqual(['nativeAccepted', 'sentObserved']);
     valid(live);
   });
 
@@ -326,9 +324,8 @@ describe('[X8-06] what is not a receipt (§6.7.6 п. 4, §6.7.8)', () => {
   });
 
   it('a request of another chat through the observer is not this send’s, whatever it carries', async () => {
-    const quiet = start();
+    const quiet = start({ fetch: () => Promise.resolve(new Response('{"id":"8001"}', { status: 200 })) });
     holdToken(quiet);
-    quiet.win.fetch = () => Promise.resolve(new Response('{"id":"8001"}', { status: 200 }));
     let observer: ((...args: unknown[]) => unknown) | null = null;
     quiet.queue.during = () => {
       observer = quiet.win.fetch as unknown as (...args: unknown[]) => unknown;
@@ -338,23 +335,16 @@ describe('[X8-06] what is not a receipt (§6.7.6 п. 4, §6.7.8)', () => {
     // The same text, answered 200 with an id — for another chat of the account.
     void (observer as unknown as (...args: unknown[]) => unknown)(new Request(`https://api.example.test/api/v0/accounts/${ACC}/chats/2004/messages`, { method: 'POST', body: JSON.stringify({ text: toHtml(req.plainText) }) }), {});
     await quiet.settle();
-    expect(quiet.states(uuid(34))).toEqual([{ attemptId: uuid(34), state: 'uncertain', code: 'CG-SEND-UNCERTAIN', detail: { upstream: 'no receipt' } }]);
+    expect(quiet.states(uuid(34))).toEqual([]);
   });
 
-  it('a send whose request did not take the observer closes X8 for the document (the send path is not the profile’s)', async () => {
+  it('also observes a client which binds fetch before the queue action', async () => {
     const live = start({ queue: { earlyFetch: true } });
-    // The client took fetch when it was built, not for this request: the message is queued, and nothing of it can be seen.
-    expect(live.commit(live.request(32))).toEqual({ state: 'uncertain', code: 'CG-SEND-UNCERTAIN' });
-    expect(live.win.fetch).toBe(live.nativeFetch);
-    await live.settle();
-    live.calls[0]?.respond(200, { id: '8001' });
+    const { call } = await sent(live, 32);
+    call.respond(200, { id: '8001' });
     await live.settle();
     live.socket.receive(frames.message(ACC, FAN, '8001', false));
-    expect(live.states()).toEqual([]);
-    const next = live.request(33, { fan: '2004' });
-    expect(live.preflight(next)).toEqual({ ok: false, code: 'CG-SEND-RECEIPT' });
-    expect(live.commit(next)).toEqual({ state: 'held', code: 'CG-SEND-RECEIPT' });
-    expect(live.queue.sends).toHaveLength(1);
+    expect(states(live, 32)).toEqual(['nativeAccepted', 'sentObserved']);
   });
 });
 
@@ -374,8 +364,8 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
       during = live.win.fetch;
     };
     const entry = composerSend(live);
-    expect(during).not.toBe(live.nativeFetch);
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(during).toBe(live.pageFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     expect(facts(live)).toEqual([]);
     await live.settle();
     live.calls[0]?.respond(200, { id: '8101' });
@@ -419,7 +409,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
       during = live.win.fetch;
     };
     const entry = composerSend(live);
-    expect(during).toBe(live.nativeFetch);
+    expect(during).toBe(live.pageFetch);
     expect(facts(live)).toEqual([{ acc: ACC, fan: OPEN_FAN, pendingId: entry?.id, platformMessageId: null, textDigest: 'feedbeef00000063', draft: live.live.draft.draft, cargo: NONE }]);
   });
 
@@ -432,7 +422,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
     };
     // A notification's quick reply passes no composer content.
     live.queue.send({ accountId: ACC, chatId: OPEN_FAN, platform: 'onlyfans', text: 'quick', platformMetadata: {} });
-    expect(during).toBe(live.nativeFetch);
+    expect(during).toBe(live.pageFetch);
     live.calls.at(-1);
     await live.settle();
     live.calls[0]?.respond(200, { id: '8105' });
@@ -445,10 +435,10 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
     // The queue refuses, then throws: nothing was sent, and fetch is the page's again.
     live.queue.refuseNext();
     composerSend(live);
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     live.queue.throwNext();
     expect(() => composerSend(live)).toThrow('queue failed');
-    expect(live.win.fetch).toBe(live.nativeFetch);
+    expect(live.win.fetch).toBe(live.pageFetch);
     // The same for the person's own text, which nothing watches.
     live.live.draft = { digest: 'feedbeef00000064', draft: { revision: 2, provenance: 'human-or-unknown', insertIntentId: null, editedSinceInsert: null } };
     live.queue.refuseNext();
@@ -478,8 +468,8 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         during = live.win.fetch;
       };
       const entry = composerSend(live, OPEN_FAN, '<p>my own words</p>');
-      expect(during).not.toBe(live.nativeFetch);
-      expect(live.win.fetch).toBe(live.nativeFetch);
+      expect(during).toBe(live.pageFetch);
+      expect(live.win.fetch).toBe(live.pageFetch);
       await live.settle();
       live.calls[0]?.respond(200, { id: '8201' });
       await live.settle();
@@ -535,7 +525,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         const second = composerSend(live, OPEN_FAN, two);
         // The second waits behind the first; nothing of ours stays in the page's place meanwhile.
         expect([statusOf(live, first?.id), statusOf(live, second?.id)]).toEqual(['sending', 'pending']);
-        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(live.win.fetch).toBe(live.pageFetch);
         await live.settle();
         expect(live.calls).toHaveLength(1);
         live.calls[0]?.respond(200, { id: '8301' });
@@ -543,7 +533,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         // Its turn: the client's own request reached the page's own fetch, and fetch is the page's again.
         expect(live.calls).toHaveLength(2);
         expect(live.calls[1]?.input).toBe(live.queue.requests[1]);
-        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(live.win.fetch).toBe(live.pageFetch);
         live.calls[1]?.respond(200, { id: '8302' });
         await live.settle();
         live.socket.receive(frames.message(ACC, OPEN_FAN, '8302', false, { content: two }));
@@ -603,8 +593,8 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           during = live.win.fetch;
         };
         const entry = composerSend(live);
-        expect(during).not.toBe(live.nativeFetch);
-        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(during).toBe(live.pageFetch);
+        expect(live.win.fetch).toBe(live.pageFetch);
         await live.settle();
         live.calls[0]?.respond(200, { id: '8331' });
         await live.settle();
@@ -612,29 +602,19 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         expect(told(live)).toEqual([[entry?.id, '8331']]);
       });
 
-      it('a build that makes the request a tick after SENDING: no receipt, on a free queue or at a turn, and an echo of the same text is never taken for it', async () => {
+      it.each([false, true])('links both turns by exact id, async fetch = %s', async (late) => {
         const live = attributing();
-        live.queue.lateRequest = true;
+        live.queue.lateRequest = late;
         const first = composerSend(live, OPEN_FAN, '<p>same words</p>');
-        // A free queue: the entry is SENDING when the call returns, and its request is not made yet.
-        expect(told(live)).toEqual([[first?.id, null]]);
         const second = composerSend(live, OPEN_FAN, '<p>same words</p>');
         await live.settle();
         live.calls[0]?.respond(200, { id: '8341' });
         await live.settle();
-        // The second's request came a tick after its turn: the page's own fetch, untouched, with nothing of ours in place.
-        expect(told(live)).toEqual([
-          [first?.id, null],
-          [second?.id, null],
-        ]);
-        expect(live.calls).toHaveLength(2);
-        expect(live.calls[1]?.input).toBe(live.queue.requests[1]);
-        expect(live.win.fetch).toBe(live.nativeFetch);
         live.calls[1]?.respond(200, { id: '8342' });
         await live.settle();
-        // Their echoes, and the same text from another tab: nothing more is told.
-        for (const id of ['8341', '8342', '8343']) live.socket.receive(frames.message(ACC, OPEN_FAN, id, false, { content: '<p>same words</p>' }));
-        expect(facts(live)).toHaveLength(2);
+        expect(told(live)).toEqual([]);
+        for (const id of ['8343', '8341', '8342']) live.socket.receive(frames.message(ACC, OPEN_FAN, id, false, { content: '<p>same words</p>' }));
+        expect(told(live)).toEqual([[first?.id, '8341'], [second?.id, '8342']]);
       });
 
       it('one that never gets its turn (failed when Mimic took the chat, cancelled, a reset) is told without an id', async () => {
@@ -659,7 +639,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           [first?.id, null],
           [dropped?.id, null],
         ]);
-        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(live.win.fetch).toBe(live.pageFetch);
         expect(live.calls).toHaveLength(1);
       });
 
@@ -709,33 +689,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           [b1?.id, '9101'],
           [a1?.id, '8351'],
         ]);
-        expect(live.win.fetch).toBe(live.nativeFetch);
-      });
-
-      it('a turn that comes while another observer of ours is in place goes without an id: observers never wrap one another', async () => {
-        const live = attributing();
-        const other = '1005';
-        live.live.subscribed?.add(other);
-        sendTo(live, other, '2020', '<p>b1</p>');
-        const b2 = sendTo(live, other, '2020', '<p>b2</p>');
-        // The other account's entry turns SENDING on the stack of this account's own send.
-        live.queue.during = () => {
-          live.queue.during = null;
-          const entry = live.queue.entries(other).find((item) => item.id === b2?.id);
-          if (entry) entry.status = 'sending';
-          live.queue.store.$changed();
-        };
-        const a1 = sendTo(live, ACC, OPEN_FAN, '<p>a1</p>');
-        expect(told(live)).toEqual([[b2?.id, null]]);
-        expect(live.win.fetch).toBe(live.nativeFetch);
-        await live.settle();
-        live.calls.find((call) => call.url.includes(`/accounts/${ACC}/`))?.respond(200, { id: '8361' });
-        await live.settle();
-        live.socket.receive(frames.message(ACC, OPEN_FAN, '8361', false));
-        expect(told(live)).toEqual([
-          [b2?.id, null],
-          [a1?.id, '8361'],
-        ]);
+        expect(live.win.fetch).toBe(live.pageFetch);
       });
 
       it('two accounts whose first sends are answered on the same tick: each waiting send is told with its own id', async () => {
@@ -752,7 +706,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         live.calls[0]?.respond(200, { id: '8411' });
         await live.settle();
         expect(live.calls).toHaveLength(4);
-        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(live.win.fetch).toBe(live.pageFetch);
         const answer = (acc: string, id: string): void => live.calls.slice(2).find((call) => call.url.includes(`/accounts/${acc}/`))?.respond(200, { id });
         answer(ACC, '8412');
         answer(other, '9112');
@@ -784,7 +738,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         live.calls[0]?.respond(200, { id: '8421' });
         await live.settle();
         expect(live.calls).toHaveLength(3);
-        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(live.win.fetch).toBe(live.pageFetch);
         live.calls.slice(1).find((call) => call.url.includes(`/accounts/${other}/`))?.respond(200, { id: '9121' });
         live.calls.slice(1).find((call) => call.url.includes(`/accounts/${ACC}/`))?.respond(200, { id: '8422' });
         await live.settle();
@@ -825,35 +779,11 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           const entry = live.queue.entries(ACC).find((item) => item.id === late?.id);
           if (entry) entry.status = 'sending';
           live.queue.store.$changed();
-          expect(live.win.fetch).toBe(live.nativeFetch);
+          expect(live.win.fetch).toBe(live.pageFetch);
           expect(told(live)).toEqual([[late?.id, null]]);
         } finally {
           vi.restoreAllMocks();
         }
-      });
-
-      it('a page whose fetch refuses the assignment: each send is told without an id, and nothing is left watching the queue', async () => {
-        const live = attributing();
-        Object.defineProperty(live.win, 'fetch', {
-          configurable: true,
-          get: () => live.nativeFetch,
-          set: () => {
-            throw new Error('not yours');
-          },
-        });
-        const first = composerSend(live, OPEN_FAN, '<p>first</p>');
-        const second = composerSend(live, OPEN_FAN, '<p>second</p>');
-        expect(told(live)).toEqual([[first?.id, null]]);
-        await live.settle();
-        live.calls[0]?.respond(200, { id: '8431' });
-        await live.settle();
-        // The turn: the observer could not go in, and the send says so at once.
-        expect(told(live)).toEqual([
-          [first?.id, null],
-          [second?.id, null],
-        ]);
-        expect(live.queue.store.$subscribers()).toBe(0);
-        expect(live.live.faults).toContain('queued');
       });
 
       it('a send into a queue that holds a message waiting before it takes no observer on its own stack: that message’s request never reaches it', async () => {
@@ -868,7 +798,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           during = live.win.fetch;
         };
         const entry = composerSend(live, OPEN_FAN, '<p>mine</p>');
-        expect(during).toBe(live.nativeFetch);
+        expect(during).toBe(live.pageFetch);
         await live.settle();
         live.calls[0]?.respond(200, { id: '8441' });
         await live.settle();
@@ -886,13 +816,13 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         const action = (text: string): void => live.port.sent({ accountId: ACC, chatId: OPEN_FAN, platform: 'onlyfans', text, hasAttachments: false, platformMetadata: {}, composerContent: { html: text, media: null, gif: null, taggedCreators: [] } }, (cb) => afters.push(cb), () => undefined);
         action('<p>outer</p>');
         const outer = live.win.fetch;
-        expect(outer).not.toBe(live.nativeFetch);
+        expect(outer).toBe(live.pageFetch);
         action('<p>inner</p>');
         expect(live.win.fetch).toBe(outer);
         await live.settle();
-        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(live.win.fetch).toBe(live.pageFetch);
         for (const after of afters.splice(0)) after(null);
-        expect(live.win.fetch).toBe(live.nativeFetch);
+        expect(live.win.fetch).toBe(live.pageFetch);
       });
 
       it('a function another script puts over ours stays in the page’s place, and an observer of ours under it leaves in order', async () => {
@@ -907,7 +837,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         } as typeof fetch;
         live.win.fetch = theirs;
         action('<p>inner</p>');
-        expect(live.win.fetch).not.toBe(theirs);
+        expect(live.win.fetch).toBe(theirs);
         await live.settle();
         for (const after of afters.splice(0)) after(null);
         expect(live.win.fetch).toBe(theirs);
@@ -932,7 +862,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
         await live.settle();
         live.calls[0]?.respond(200, { id: '8451' });
         await live.settle();
-        expect(during).toBe(live.nativeFetch);
+        expect(during).toBe(live.pageFetch);
         expect(facts(live)).toHaveLength(2);
       });
 
@@ -966,7 +896,7 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           live.calls[0]?.respond(200, { id: '8461' });
           await live.settle();
           expect(live.calls).toHaveLength(3);
-          expect(live.win.fetch).toBe(live.nativeFetch);
+          expect(live.win.fetch).toBe(live.pageFetch);
           live.calls[2]?.respond(200, { id: '8462' });
           await live.settle();
           for (const [acc, fan, id] of [[ACC, OPEN_FAN, '8461'], [ACC, OPEN_FAN, '8462'], [other, '2020', '9131']] as const) live.socket.receive(frames.message(acc, fan, id, false));
@@ -1025,66 +955,6 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
           await live.settle();
           live.socket.receive(frames.message(ACC, OPEN_FAN, '8481', false));
           expect(told(live)).toEqual([[entry?.id, '8481']]);
-        });
-
-        it('a one-shot failing fetch setter on restore is recovered on the fallback microtask', async () => {
-          const live = attributing();
-          let current = live.nativeFetch;
-          let failOnce = true;
-          Object.defineProperty(live.win, 'fetch', {
-            configurable: true,
-            get: () => current,
-            set: (next: typeof fetch) => {
-              if (next === live.nativeFetch && failOnce) {
-                failOnce = false;
-                throw new Error('transient');
-              }
-              current = next;
-            },
-          });
-          const first = composerSend(live, OPEN_FAN, '<p>one</p>');
-          // Synchronous restore in `after` threw once; the fallback microtask puts nativeFetch back.
-          await live.settle();
-          expect(live.win.fetch).toBe(live.nativeFetch);
-          live.calls[0]?.respond(200, { id: '8491' });
-          await live.settle();
-          const second = composerSend(live, OPEN_FAN, '<p>two</p>');
-          await live.settle();
-          live.calls[1]?.respond(200, { id: '8492' });
-          await live.settle();
-          for (const id of ['8491', '8492']) live.socket.receive(frames.message(ACC, OPEN_FAN, id, false));
-          expect(told(live)).toEqual([
-            [first?.id, '8491'],
-            [second?.id, '8492'],
-          ]);
-        });
-
-        it('a failing fetch setter in a turn’s release microtask still settles the send without an id and unwatches', async () => {
-          const live = attributing();
-          live.queue.lateRequest = true;
-          let current = live.nativeFetch;
-          let failOnce = true;
-          Object.defineProperty(live.win, 'fetch', {
-            configurable: true,
-            get: () => current,
-            set: (next: typeof fetch) => {
-              if (next === live.nativeFetch && failOnce) {
-                failOnce = false;
-                throw new Error('transient');
-              }
-              current = next;
-            },
-          });
-          const first = composerSend(live, OPEN_FAN, '<p>first</p>');
-          const second = composerSend(live, OPEN_FAN, '<p>second</p>');
-          await live.settle();
-          live.calls[0]?.respond(200, { id: '8495' });
-          await live.settle();
-          expect(told(live)).toEqual([
-            [first?.id, null],
-            [second?.id, null],
-          ]);
-          expect(live.queue.store.$subscribers()).toBe(0);
         });
 
         it('sign-in change or dispose before an async Pinia after drops the human send without an id', async () => {
@@ -1161,9 +1031,8 @@ describe('[X8-06] the fuse after a send (decision X25)', () => {
   });
 
   it('[a] the request ChatSpace put on the wire carries another text: uncertain as before, and the fuse trips', async () => {
-    const quiet = start();
+    const quiet = start({ fetch: () => Promise.resolve(new Response('{"id":"8741"}', { status: 200 })) });
     holdToken(quiet);
-    quiet.win.fetch = () => Promise.resolve(new Response('{"id":"8741"}', { status: 200 }));
     let observer: ((...args: unknown[]) => unknown) | null = null;
     quiet.queue.during = () => {
       observer = quiet.win.fetch as unknown as (...args: unknown[]) => unknown;
@@ -1211,10 +1080,9 @@ describe('[X8-06] the fuse after a send (decision X25)', () => {
     expect(fuses(live)).toEqual([{ attemptId: uuid(78), reason: 'count', where: 'request' }]);
   });
 
-  it('[c] a POST through the observer for another chat: uncertain as before, and the fuse trips with `target`', async () => {
-    const quiet = start();
+  it('[c] a POST for an unrelated chat does not trip the fuse', async () => {
+    const quiet = start({ fetch: () => Promise.resolve(new Response('{"id":"8821"}', { status: 200 })) });
     holdToken(quiet);
-    quiet.win.fetch = () => Promise.resolve(new Response('{"id":"8821"}', { status: 200 }));
     let observer: ((...args: unknown[]) => unknown) | null = null;
     quiet.queue.during = () => {
       observer = quiet.win.fetch as unknown as (...args: unknown[]) => unknown;
@@ -1223,8 +1091,8 @@ describe('[X8-06] the fuse after a send (decision X25)', () => {
     expect(quiet.commit(req).state).toBe('nativeEnqueued');
     void (observer as unknown as (...args: unknown[]) => unknown)(new Request(`https://api.example.test/api/v0/accounts/${ACC}/chats/2004/messages`, { method: 'POST', body: JSON.stringify({ text: toHtml(req.plainText) }) }), {});
     await quiet.settle();
-    expect(states(quiet, 82)).toEqual(['uncertain']);
-    expect(fuses(quiet)).toEqual([{ attemptId: uuid(82), reason: 'target', where: 'request' }]);
+    expect(states(quiet, 82)).toEqual([]);
+    expect(fuses(quiet)).toEqual([]);
   });
 
   it('[c] the echo of our receipt’s id comes in another chat: `target`, and the attempt is not completed by it (an account the page does not serve never reaches the tap)', async () => {

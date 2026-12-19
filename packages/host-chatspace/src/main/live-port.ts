@@ -17,11 +17,11 @@
 import { type LiveHost, type LivePort, type Tap } from './live';
 import { ERR_DISABLED } from '@cg/host-kit/main/protocol';
 import { EVT_FAN_NOTES } from './protocol';
-import { createReceipts } from './receipt';
+import { createReceipts, type installReceiptFetch } from './receipt';
 import { type SendRequest } from './requests';
 import { createSendPort } from './send-port';
 
-export function createLivePort(win: Window & typeof globalThis, tap: Tap, host: LiveHost, switchOff: () => void): LivePort {
+export function createLivePort(win: Window & typeof globalThis, tap: Tap, host: LiveHost, switchOff: () => void, fetchTap: ReturnType<typeof installReceiptFetch>): LivePort {
   /** The local latch of the `previewSend` flag (§6.7.11). */
   let sendOn = false;
   /** The local latch of the hub's `send-attribution-v1` (decision X48): who sent each message is recorded. */
@@ -29,7 +29,7 @@ export function createLivePort(win: Window & typeof globalThis, tap: Tap, host: 
   // The OnlyFans feed (hub #953) leaves MAIN through the bridge's never-coalesced events, for an OnlyFans account the
   // page has loaded: its creator names the page the background reports it for.
   tap.feed.connect({ creator: (acc) => host.account(acc)?.platformAccountId ?? null, post: host.post });
-  const receipts = createReceipts(win, host, tap, () => attributeOn && tap.on());
+  const receipts = createReceipts(win, host, tap, fetchTap, () => attributeOn && tap.on());
   const port = createSendPort(host, tap, receipts, () => sendOn && tap.on());
   tap.connect({
     fact(fact, content) {
