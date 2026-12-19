@@ -15,7 +15,6 @@ import { type FanQueueLeftReason } from '../hub/fan-queues';
 import { type IsoTimestamp } from '../primitives';
 import { type Msg } from './i18n';
 import { type OnlineCardVM, type OnlineRowVM } from './online';
-import { type QueueSkipReason } from './queues-ids';
 import { type TargetHandle } from './selectors';
 import { type DataStamp, type VmView } from './view';
 
@@ -113,7 +112,8 @@ export interface QueueWalkVM {
     readonly why: string | null;
     /** `todo` — not written yet; `written` — a message went from here; `skipped`; `answered` — he answered a message from a queue. */
     readonly state: 'todo' | 'written' | 'skipped' | 'answered';
-    readonly skips: readonly QueueSkipReason[];
+    /** A reversible skip of this answer only. Null for a portion with the usual menu of reasons. */
+    readonly answeredAt: IsoTimestamp | null;
   } | null;
   /** The open chat's fan left the portion since it was taken. */
   readonly gone: QueueGoneVM | null;

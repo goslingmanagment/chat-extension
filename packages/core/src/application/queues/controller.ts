@@ -29,7 +29,6 @@ import { type IsoTimestamp } from '@cg/contracts/primitives';
 import {
   BATCH_LIMITS,
   ONLINE_CHOICES,
-  QUEUE_SKIP_REASONS,
   type ActionReceipt,
   type I18n,
   type OnlineAct,
@@ -153,6 +152,8 @@ interface TextOp {
 interface PassFan {
   /** The person skipped the fan, and the hub took it: why (never undone here). */
   skipped: QueueSkipReason | null;
+  /** «Ответили»: skip just this answer in this pass. A later message is a new turn. */
+  skippedAnswerAt: IsoTimestamp | null;
   /** The skip is on its way to the hub. */
   skipping: boolean;
   /** The template's turn: «Другой шаблон» moves it on. */
@@ -361,7 +362,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
   const passOf = (fanRef: string): PassFan => {
     let fan = pass.get(fanRef);
     if (fan === undefined) {
-      fan = { skipped: null, skipping: false, template: null, chosen: null, textOp: null, making: false, edit: null, own: null, ownText: null, sent: null, chatAt: null, clickedAt: null, advanced: false, reported: false, group: null, aiKey: null, manualFailedAt: null, clickAct: null };
+      fan = { skipped: null, skippedAnswerAt: null, skipping: false, template: null, chosen: null, textOp: null, making: false, edit: null, own: null, ownText: null, sent: null, chatAt: null, clickedAt: null, advanced: false, reported: false, group: null, aiKey: null, manualFailedAt: null, clickAct: null };
       pass.set(fanRef, fan);
     }
     return fan;
@@ -602,13 +603,6 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     }
   }
 
-  /** Done in this pass: it went (and the fan has not answered), it may have, or the hub took his skip. */
-  function doneOf(fanRef: string, fan: PassFan | undefined, facts: Facts): boolean {
-    if (fan?.skipped !== null && fan?.skipped !== undefined) return true;
-    if (answeredNow(fanRef)) return false;
-    return WENT.includes(facts.state) || MOVING.includes(facts.state);
-  }
-
   // ── view models ──
 
   interface Entry {
@@ -619,7 +613,9 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     readonly reason: OnlineReasonVM;
     readonly done: boolean;
     readonly name: string;
-    readonly answered: boolean;
+    readonly answer: FanQueueAnswered | null;
+    readonly replied: OnlineRowVM['replied'];
+    readonly skipped: boolean;
   }
 
   const nameOf = (item: FanQueueItem): string => item.alias ?? item.displayName ?? item.username ?? `#${item.fanRef}`;
@@ -627,10 +623,15 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
   function entryOf(fanRef: string): Entry | null {
     const entry = known.get(fanRef);
     if (entry === undefined) return null;
-    const item = entry.item;
+    const { item, answered: answer } = entry;
     const fan = pass.get(fanRef);
-    const facts = factsOf(fanRef, item);
-    return { fanRef, item, fan, facts, reason: reasonOf(fanRef, item), done: doneOf(fanRef, fan, facts), name: nameOf(item), answered: entry.answered !== null };
+    const waiting = answeredNow(fanRef);
+    const skipped = answer === null ? (fan?.skipped ?? null) !== null : waiting && fan?.skippedAnswerAt === answer.answeredAt;
+    const replied = answer !== null && waiting && !skipped ? { at: answer.answeredAt, text: answer.answerText } : null;
+    // Keep an unsent draft for «Вернуть» without showing its actions or status on the skipped answer.
+    const facts = answer !== null && skipped ? NONE : factsOf(fanRef, item);
+    const done = skipped || (!waiting && (WENT.includes(facts.state) || MOVING.includes(facts.state)));
+    return { fanRef, item, fan, facts, reason: reasonOf(fanRef, item), done, name: nameOf(item), answer, replied, skipped };
   }
 
   /** «Ответили» first (the newest answer on top), then the portion in the queue's order. */
@@ -638,7 +639,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     const answered: Entry[] = [];
     for (const answer of list?.answered ?? []) {
       const entry = entryOf(answer.fanRef);
-      if (entry !== null && entry.answered) answered.push(entry);
+      if (entry !== null && entry.answer !== null) answered.push(entry);
     }
     const portion: Entry[] = [];
     for (const fanRef of order) {
@@ -668,8 +669,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
   }
 
   function rowOf(entry: Entry, open: string | null): OnlineRowVM {
-    const { item, fan, facts } = entry;
-    const answer = known.get(entry.fanRef)?.answered ?? null;
+    const { item, fan, facts, answer, skipped } = entry;
     return {
       handle: handleOf(entry.fanRef),
       name: entry.name,
@@ -686,10 +686,10 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       version: facts.version,
       sentAct: fan?.sent?.act ?? (answer === null ? null : sentActOf(answer.act)),
       sentAt: fan?.sent === null || fan?.sent === undefined ? null : iso(fan.sent.at),
-      skipped: fan?.skipped !== null && fan?.skipped !== undefined,
+      skipped,
       selected: entry.fanRef === (pending ?? open),
       arrived: false,
-      replied: answer === null || !answeredNow(entry.fanRef) ? null : { at: answer.answeredAt, text: answer.answerText },
+      replied: entry.replied,
       code: facts.code,
     };
   }
@@ -705,7 +705,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
   const sentActOf = (act: string | null): OnlineAct | null => (act === 'reply' || act === 'hi' || act === 'ping' || act === 'template' || act === 'own' || act === 'fix' ? act : null);
 
   function cardOf(entry: Entry, entries: { readonly answered: Entry[]; readonly portion: Entry[] }): OnlineCardVM {
-    const { item, fan, facts } = entry;
+    const { item, fan, facts, answer, skipped } = entry;
     const how = howOf(entry.fanRef, item);
     const nextRef = nextTodo(entry.fanRef, entries);
     const next = nextRef === null ? null : (all(entries).find((other) => other.fanRef === nextRef) ?? null);
@@ -717,7 +717,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     const ownQueue = item.act === 'own';
     const offered = (choice: OnlineChoice): boolean => (choice === 'template' ? hasTemplates && !ownQueue : choice === 'hi' ? !ownQueue || item.messageCount === 0 : true);
     const choices =
-      batchPort === null || went || fan?.skipped !== null && fan?.skipped !== undefined
+      batchPort === null || went || skipped
         ? []
         : ONLINE_CHOICES.filter(offered).map((choice) => ({ act: choice, suggested: choice === advice, current: choice === fan?.chosen && facts.state !== 'idle' }));
     const group = how.template?.group ?? null;
@@ -734,7 +734,6 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
             ...(ownTexts === null ? {} : { own: { n: Math.max(1, ownTexts.findIndex((one) => one.id === how.template?.id) + 1), of: ownTexts.length } }),
           };
     const noChat = own !== null && item.conversationRef === null && (fan?.group ?? null) === null;
-    const answer = known.get(entry.fanRef)?.answered ?? null;
     return {
       handle: handleOf(entry.fanRef),
       name: entry.name,
@@ -765,12 +764,12 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       clickedAt: facts.clickedAt,
       failedAt: facts.failedAt,
       code: facts.code,
-      replied: answer === null || !answeredNow(entry.fanRef) ? null : { at: answer.answeredAt, text: answer.answerText },
-      skipped: fan?.skipped !== null && fan?.skipped !== undefined,
+      replied: entry.replied,
+      skipped,
       dismiss: 'dismiss',
       noChat,
       next: next === null ? null : { handle: handleOf(next.fanRef), name: next.name },
-      queue: { skips: entry.answered ? [] : QUEUE_SKIP_REASONS, skipped: fan?.skipped ?? null, ownText: item.act === 'template_q' },
+      queue: { answeredAt: answer?.answeredAt ?? null, skipped: answer === null ? fan?.skipped ?? null : null, ownText: item.act === 'template_q' },
     };
   }
 
@@ -853,8 +852,8 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     const next = nextRef === null ? undefined : all(entries).find((one) => one.fanRef === nextRef);
     const left = entries.portion.filter((one) => !one.done).length;
     const stateOf = (one: Entry): NonNullable<QueueWalkVM['here']>['state'] => {
-      if (one.fan?.skipped !== null && one.fan?.skipped !== undefined) return 'skipped';
-      if (one.answered && answeredNow(one.fanRef)) return 'answered';
+      if (one.skipped) return 'skipped';
+      if (one.replied !== null) return 'answered';
       return one.done ? 'written' : 'todo';
     };
     const nobodyLeft = next === undefined && (entry === undefined || entry.done);
@@ -865,9 +864,9 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       goal: queue.goal,
       left,
       today: queue.today.mine,
-      here: entry === undefined ? null : { handle: handleOf(entry.fanRef), name: entry.name, why: entry.item.why, state: stateOf(entry), skips: entry.answered ? [] : QUEUE_SKIP_REASONS },
+      here: entry === undefined ? null : { handle: handleOf(entry.fanRef), name: entry.name, why: entry.item.why, state: stateOf(entry), answeredAt: entry.answer?.answeredAt ?? null },
       gone: here === null ? null : (gone.get(here) ?? null),
-      next: next === undefined ? null : { handle: handleOf(next.fanRef), name: next.name, answered: next.answered },
+      next: next === undefined ? null : { handle: handleOf(next.fanRef), name: next.name, answered: next.answer !== null },
       end: nobodyLeft && left === 0 ? { written: tally.sent, skipped: tally.skipped, more: queue.pending > 0 } : null,
     };
   }
@@ -1573,6 +1572,18 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     return done(type);
   }
 
+  /** The queue item was already sent. Pass over this answer locally, never finish the item a second time. */
+  function skipAnswer(type: UiActionType, fanRef: string, answeredAt: IsoTimestamp, on: boolean): ActionReceipt {
+    const entry = known.get(fanRef);
+    if (entry?.answered?.answeredAt !== answeredAt || !answeredNow(fanRef)) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
+    const state = factsOf(fanRef, entry.item).state;
+    if (MOVING.includes(state) || WENT.includes(state) || pass.get(fanRef)?.own?.state === 'sending') return refused(type, localError('CG-SEND-BUSY', i18n));
+    passOf(fanRef).skippedAnswerAt = on ? answeredAt : null;
+    if (on && openFan() === fanRef) advance(fanRef);
+    changed();
+    return done(type);
+  }
+
   /** «Пропустить ▾»: one report to the hub, never repeated; the skip stands once the hub took it, and the next card opens. */
   async function skip(type: UiActionType, fanRef: string, reason: QueueSkipReason): Promise<ActionReceipt> {
     const id = pageId();
@@ -1800,7 +1811,8 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       if (action.type === 'SendOnline') return action.own === undefined ? send(action.type, fanRef, action.anyway === true) : sendWords(action.type, fanRef, action.own);
       if (action.type === 'RewriteOnline') return Promise.resolve(rewrite(action.type, fanRef, action.act));
       if (action.type === 'EditOnline') return Promise.resolve(edit(action.type, fanRef, action.text));
-      // «Пропустить» (S) of the card is «Позже» here, «Не предлагать» the team's mark: both are a skip of the queue.
+      if (action.type === 'SkipOnline' && action.answeredAt !== undefined) return Promise.resolve(skipAnswer(action.type, fanRef, action.answeredAt, action.skip));
+      // For a fan still in the portion «Пропустить» (S) is «Позже», «Не предлагать» the team's mark.
       if (action.type === 'SkipOnline') return action.skip ? skip(action.type, fanRef, 'later') : Promise.resolve(done(action.type, 'noop'));
       return action.dismiss ? skip(action.type, fanRef, 'dismiss') : Promise.resolve(done(action.type, 'noop'));
     }

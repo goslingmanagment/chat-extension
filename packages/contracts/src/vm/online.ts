@@ -214,11 +214,11 @@ export interface OnlineCardVM {
   /** Fansly: the fan's blue card and FBuddy's gem; absent or null — none known. */
   readonly badges?: FanBadges | null;
   /**
-   * 2026-10-29: the card of «Очереди» — «Пропустить ▾» with its reasons instead of «Пропустить» and «Не предлагать»
-   * (a skip is the hub's, never undone here); `skipped` — why the fan was skipped. Absent — «Онлайн»'s card.
+   * «Очереди»: a portion skip has a reason recorded by the hub. An answer can be skipped and restored in this
+   * pass only (the card's boolean `skipped`). Absent on «Онлайн»'s card.
    */
   readonly queue?: {
-    readonly skips: readonly QueueSkipReason[];
+    readonly answeredAt: IsoTimestamp | null;
     readonly skipped: QueueSkipReason | null;
     /** The asker's own message stands for this fan: the strip's chip says so, it is no template of the guide. */
     readonly ownText: boolean;

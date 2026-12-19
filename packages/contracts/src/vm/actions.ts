@@ -11,7 +11,7 @@ import { CgCodeSchema, SettingsRouteSchema } from '../errors';
 import { FAN_BADGE_MARKS } from '../fan-badges';
 import { FeatureIdSchema, RecapReaderSchema, ToneSchema } from '../features';
 import { MediaFolderIdSchema } from '../send-media';
-import { HubIntIdSchema, NativeIdSchema, PersonaKeySchema, UuidSchema, boundedText, displayText } from '../primitives';
+import { HubIntIdSchema, IsoTimestampSchema, NativeIdSchema, PersonaKeySchema, UuidSchema, boundedText, displayText } from '../primitives';
 import { SETTINGS_RANGES, SettingsV1Schema, UI_TEXT_SIZES } from '../settings';
 import type { VoiceTone } from '../voice';
 import { AI_REQUEST_LIMITS, COACH_LIMITS, PART_LIMITS, SEND_LIMITS, SIGN_IN_LIMITS } from '../limits';
@@ -501,8 +501,8 @@ export const UiActionSchema = z.discriminatedUnion('type', [
   act('RewriteOnline', { targetHandle: HandleSchema, act: z.optional(z.enum(ONLINE_CHOICES)) }),
   /** 1.65.0: «Править» — the person's own words for the fan's text (null — back to the AI's or the guide's). Nothing is sent. */
   act('EditOnline', { targetHandle: HandleSchema, text: z.nullable(z.string().check(z.maxLength(5_000))) }),
-  /** 1.65.0: «Пропустить» (S) — the fan leaves this pass; `skip: false` — «Вернуть». Nothing is told to anyone. */
-  act('SkipOnline', { targetHandle: HandleSchema, skip: z.boolean() }),
+  /** «Пропустить» for this pass, `skip: false` for «Вернуть». In «Ответили» the click belongs to that answer only. */
+  act('SkipOnline', { targetHandle: HandleSchema, skip: z.boolean(), answeredAt: z.optional(IsoTimestampSchema) }),
   /** 1.65.0: «Не предлагать» for the page's whole team (the hub keeps it); `dismiss: false` — «Вернуть». Nothing is sent. */
   act('DismissOnline', { targetHandle: HandleSchema, dismiss: z.boolean() }),
   /**
