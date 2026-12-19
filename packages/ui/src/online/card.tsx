@@ -287,7 +287,7 @@ function Calm({ card, preview }: { readonly card: OnlineCardVM; readonly preview
 function PassButtons({ card, busy }: { readonly card: OnlineCardVM; readonly busy: boolean }): JSX.Element {
   const i18n = useI18n();
   const dispatch = useDispatch();
-  if (card.queue !== undefined) return <QueueSkip handle={card.handle} skips={card.queue.skips} busy={busy ? i18n.t('outreach.card.going') : null} />;
+  if (card.queue !== undefined) return <QueueSkip handle={card.handle} answeredAt={card.queue.answeredAt} busy={busy ? i18n.t('outreach.card.going') : null} />;
   return (
     <>
       <Button label={i18n.t('online.card.skip')} variant="quiet" size="sm" trailing={<kbd>S</kbd>} tooltip={i18n.t('online.card.skipTooltip')} reason={busy ? i18n.t('outreach.card.going') : null} onClick={() => void dispatch({ type: 'SkipOnline', targetHandle: card.handle, skip: true })} />
@@ -666,12 +666,16 @@ function Zone({ card, preview }: { readonly card: OnlineCardVM; readonly preview
       <div class="cg-ow__dzone is-empty" data-cg-zone={skipped ? 'skipped' : 'dismissed'}>
         <span>{i18n.t(skipped ? 'online.card.skipped' : 'online.card.dismissed')}</span>
         <span class="cg-nw__grow" />
-        <Button
-          label={i18n.t('online.card.back')}
-          variant="line"
-          size="sm"
-          onClick={() => void dispatch(skipped ? { type: 'SkipOnline', targetHandle: card.handle, skip: false } : { type: 'DismissOnline', targetHandle: card.handle, dismiss: false })}
-        />
+        {card.queue !== undefined && card.queue.answeredAt !== null ? (
+          <QueueSkip handle={card.handle} answeredAt={card.queue.answeredAt} skipped />
+        ) : (
+          <Button
+            label={i18n.t('online.card.back')}
+            variant="line"
+            size="sm"
+            onClick={() => void dispatch(skipped ? { type: 'SkipOnline', targetHandle: card.handle, skip: false } : { type: 'DismissOnline', targetHandle: card.handle, dismiss: false })}
+          />
+        )}
       </div>
     );
   }

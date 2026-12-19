@@ -116,6 +116,7 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
   const released: unknown[] = [];
   const takes: unknown[] = [];
   let take: FanQueueTake = TAKE;
+  let answers: FanQueues['answered'] = [];
   let here: string | null = null;
   let strip: QueueWalkVM | null = null;
   let onRoute: () => void = () => undefined;
@@ -123,7 +124,7 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
   const rpc = {
     request(type: string, payload: Record<string, unknown>) {
       if (type === 'token.issue') return Promise.resolve({ ok: true, payload: { actionToken: TOKEN, expiresAt: clock.now() + 10_000 } });
-      if (type === 'queues.list') return Promise.resolve({ ok: true, payload: LIST_OVERRIDE.queues === null ? LIST : { ...LIST, queues: LIST_OVERRIDE.queues } });
+      if (type === 'queues.list') return Promise.resolve({ ok: true, payload: { ...LIST, queues: LIST_OVERRIDE.queues ?? LIST.queues, answered: answers } });
       if (type === 'queues.take') {
         takes.push(payload);
         return Promise.resolve({ ok: true, payload: take });
@@ -193,6 +194,9 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
     clock, sent, sentAt, done, released, takes, queues, vm, handle, act, opened, route,
     strip: (): QueueWalkVM | null => strip,
     sentFromChat: (fanRef: string): void => onSent(fanRef),
+    setAnswers(next: FanQueues['answered']): void {
+      answers = next;
+    },
     answerTakes(next: FanQueueTake): void {
       take = next;
     },
@@ -272,6 +276,54 @@ describe('[host:fansly] «Очереди»: what goes, to whom, and what the hub
 
     await w.act({ type: 'SetQueues', open: false });
     expect(w.released).toEqual([{ pageId: PAGE_ID, queueId: 1 }]);
+  });
+
+  it('«Ответили»: skip just this answer, keep it skipped across reads, undo it and let a new answer through', async () => {
+    const w = world();
+    const answer = { ...item(2), sentAt: iso(NOW_MS - 120_000), answeredAt: iso(NOW_MS - 60_000), answerText: 'good night' };
+    const targetHandle = w.handle(answer.fanRef);
+    const skip = { type: 'SkipOnline', targetHandle, answeredAt: answer.answeredAt, skip: true } as const;
+    w.setAnswers([answer]);
+    w.answerTakes({ ...TAKE, items: [item(0), item(1)] });
+    await w.opened();
+    expect(w.vm().card).toMatchObject({ handle: targetHandle, advice: 'reply', queue: { answeredAt: answer.answeredAt } });
+    expect((await w.act({ type: 'SkipQueue', targetHandle, reason: 'later' })).ok).toBe(false);
+    expect((await w.act(skip)).ok).toBe(true);
+    expect(w.vm().card?.handle).toBe(w.handle(FANS[0]));
+    expect(w.vm().left).toBe(2);
+    await w.clock.advance(QUEUES_POLL_MS);
+    expect(w.vm().answered[0]).toMatchObject({ skipped: true, replied: null });
+    await w.act({ type: 'SelectOnline', targetHandle });
+    expect(w.vm().card).toMatchObject({ skipped: true, send: null, queue: { skipped: null } });
+    await w.act({ ...skip, skip: false });
+    expect(w.vm().card).toMatchObject({ skipped: false, replied: { text: 'good night' } });
+
+    await w.act(skip);
+    w.setAnswers([{ ...answer, answeredAt: iso(w.clock.now()), answerText: 'one more thing' }]);
+    await w.act({ type: 'SetQueues', refresh: true });
+    expect((await w.act(skip)).ok).toBe(false);
+    expect(w.vm().answered[0]).toMatchObject({ skipped: false, replied: { text: 'one more thing' } });
+    expect(w.vm().card?.next?.handle).toBe(targetHandle);
+    expect(w.done).toEqual([]);
+    expect(w.sent).toEqual([]);
+  });
+
+  it('skipping the only answer after the portion is done returns to the summary without counting an extra skip', async () => {
+    const w = world();
+    const targetHandle = w.handle(FANS[0]);
+    w.answerTakes({ ...TAKE, items: [item(0)] });
+    await w.opened();
+    await w.act({ type: 'SendOnline', targetHandle });
+    await w.clock.advance(1_000);
+    const answeredAt = iso(w.clock.now());
+    w.setAnswers([{ ...item(0), sentAt: iso(NOW_MS), answeredAt, answerText: 'good night' }]);
+    await w.act({ type: 'SetQueues', refresh: true });
+    await w.act({ type: 'SelectOnline', targetHandle });
+    expect(w.vm().card).toMatchObject({ handle: targetHandle, advice: 'reply' });
+    expect((await w.act({ type: 'SkipOnline', targetHandle, answeredAt, skip: true })).ok).toBe(true);
+    expect(w.vm()).toMatchObject({ card: null, end: { kind: 'portion', sent: 1, skipped: 0 }, left: 0 });
+    expect(w.done).toEqual([expect.objectContaining({ itemId: 100, outcome: 'sent' })]);
+    expect(w.sent).toHaveLength(1);
   });
 
   it('the queue in the chat: «Открыть чат» starts the walk, a send from the chat is seen at once and left to the hub to count', async () => {
