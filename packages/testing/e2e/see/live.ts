@@ -249,6 +249,7 @@ async function signInToFansly(): Promise<{ readonly id: string; readonly usernam
   await browser.pause(3000);
   // The age gate and the cookie banner come once per profile.
   await clickText('Enter');
+  await clickText('Enter – essential cookies only');
   await clickText('Essential Only');
   const already = await signedInAccount();
   if (already !== null) return already;
