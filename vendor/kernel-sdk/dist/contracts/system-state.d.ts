@@ -159,10 +159,10 @@ export declare const systemStateRoutineSchema: z.ZodObject<{
     reportedBy: z.ZodNullable<z.ZodString>;
     state: z.ZodEnum<{
         pending: "pending";
+        skipped: "skipped";
         unchecked: "unchecked";
         silent: "silent";
         empty: "empty";
-        skipped: "skipped";
         ok: "ok";
         failing: "failing";
         empty_long: "empty_long";
@@ -190,8 +190,8 @@ export declare const systemStateCopySchema: z.ZodObject<{
     reportedAt: z.ZodString;
     reportedBy: z.ZodNullable<z.ZodString>;
     state: z.ZodEnum<{
-        unchecked: "unchecked";
         stale: "stale";
+        unchecked: "unchecked";
         fresh: "fresh";
     }>;
     level: z.ZodEnum<{
@@ -226,8 +226,8 @@ export declare const systemStateServerSchema: z.ZodObject<{
         role: z.ZodString;
         state: z.ZodEnum<{
             active: "active";
-            missing: "missing";
             stale: "stale";
+            missing: "missing";
         }>;
         lastSeenAt: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>;
@@ -245,8 +245,8 @@ export declare const systemStateResponseSchema: z.ZodObject<{
             role: z.ZodString;
             state: z.ZodEnum<{
                 active: "active";
-                missing: "missing";
                 stale: "stale";
+                missing: "missing";
             }>;
             lastSeenAt: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
@@ -302,10 +302,10 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         reportedBy: z.ZodNullable<z.ZodString>;
         state: z.ZodEnum<{
             pending: "pending";
+            skipped: "skipped";
             unchecked: "unchecked";
             silent: "silent";
             empty: "empty";
-            skipped: "skipped";
             ok: "ok";
             failing: "failing";
             empty_long: "empty_long";
@@ -333,8 +333,8 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         reportedAt: z.ZodString;
         reportedBy: z.ZodNullable<z.ZodString>;
         state: z.ZodEnum<{
-            unchecked: "unchecked";
             stale: "stale";
+            unchecked: "unchecked";
             fresh: "fresh";
         }>;
         level: z.ZodEnum<{

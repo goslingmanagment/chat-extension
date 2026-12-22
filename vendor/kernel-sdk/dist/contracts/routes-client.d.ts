@@ -90,13 +90,16 @@ export type ClientCursorRefusalReason = (typeof CLIENT_CURSOR_REFUSAL_REASONS)[n
  * `onlineProbe` (the page's one bounded probe of who is online,
  * `clientOnlineProbe`), `ofFeed` (the OnlyFans feed from ChatSpace,
  * `clientOnlyfansFeed`) and `ofPoll` (its light reads of ChatSpace,
- * `clientOnlyfansPoll`) exist on OnlyFans only; every other flag on both. A
+ * `clientOnlyfansPoll`) exist on OnlyFans only; every other flag on both. The
+ * bootstrap offers `ofPoll` (and lists `onlyfans-poll-v1`) to the agency's
+ * always-on ChatSpace tab alone: to every other login it reads
+ * `hub_not_ready`, whatever the owner's switch says. A
  * Fansly page is switched on by its own row of the owner's switches alone,
  * never by the `"*"` row, so the top-level `flags` (the `"*"` row) say nothing
  * about a Fansly page.
  */
 export declare const CLIENT_FEATURE_FLAG_NAMES: readonly ["insertion", "freshText", "newcomers", "spenders", "stats", "preview", "previewSend", "previewSendMarkAiGenerated", "fanPanel", "navigation", "wsTap", "sound", "coach", "recap", "review", "splitAll", "drafts", "voice", "notesFill", "notes", "vault", "registration", "onlineProbe", "ofFeed", "ofPoll"];
-export declare const CLIENT_HUB_CAPABILITY_NAMES: readonly ["context-v1", "live-text-v1", "split-all-v1", "shared-recaps-v1", "recap-profile-v1", "archive-feed-v1", "spenders-stats-v1", "awaiting-reply-v1", "audience-new-v1", "preview-send-custody-v1", "client-health-perf-v1", "ai-usage-v1", "manual-greeting-v1", "coverage-check-v1", "conversation-recaps-v1", "hi-start-proof-v1", "voice-notes-v1", "send-attribution-v1", "note-attribution-v1", "note-attribution-read-v1", "message-authors-v1", "deleted-messages-v1", "fansly-proxies-v1", "live-ppv-v1", "live-text-review-coach-v1", "live-text-recap-v1", "live-text-fansly-tools-v1", "live-ppv-fansly-v1", "live-images-v1", "draft-media-v1", "recap-off-v1", "outreach-fix-v1", "chatter-activity-v1", "in-conversation-v1", "fan-card-v1", "win-back-v1", "handoff-v1", "fan-customs-v1", "online-v1", "hi-fan-account-v1", "coach-depth-v1", "fan-marks-v1", "other-pages-v1", "telegram-ai-v1", "fan-queues-v1", "fan-custom-name-v1", "ai-limit-v1", "onlyfans-feed-v1", "onlyfans-poll-v1", "chatspace-tab-state-v1", "chatspace-tab-state-v2", "outreach-store-v1", "fan-badges-v1", "fan-account-state-v1", "web-link-v1", "customs-frame-v1", "onlyfans-registration-v1"];
+export declare const CLIENT_HUB_CAPABILITY_NAMES: readonly ["context-v1", "live-text-v1", "split-all-v1", "shared-recaps-v1", "recap-profile-v1", "archive-feed-v1", "spenders-stats-v1", "awaiting-reply-v1", "audience-new-v1", "preview-send-custody-v1", "client-health-perf-v1", "ai-usage-v1", "manual-greeting-v1", "coverage-check-v1", "conversation-recaps-v1", "hi-start-proof-v1", "voice-notes-v1", "send-attribution-v1", "note-attribution-v1", "note-attribution-read-v1", "message-authors-v1", "deleted-messages-v1", "fansly-proxies-v1", "live-ppv-v1", "live-text-review-coach-v1", "live-text-recap-v1", "live-text-fansly-tools-v1", "live-ppv-fansly-v1", "live-images-v1", "draft-media-v1", "recap-off-v1", "outreach-fix-v1", "chatter-activity-v1", "in-conversation-v1", "fan-card-v1", "win-back-v1", "handoff-v1", "fan-customs-v1", "online-v1", "hi-fan-account-v1", "coach-depth-v1", "fan-marks-v1", "other-pages-v1", "telegram-ai-v1", "fan-queues-v1", "fan-custom-name-v1", "ai-limit-v1", "onlyfans-feed-v1", "onlyfans-poll-v1", "chatspace-tab-state-v1", "chatspace-tab-state-v2", "outreach-store-v1", "fan-badges-v1", "fan-account-state-v1", "web-link-v1", "customs-frame-v1", "onlyfans-registration-v1", "connectivity-reports-v1"];
 /**
  * Append-only. `client_outdated` (the caller's `x-client-version` is below the
  * owner's minimum, or unreadable) is answered by the server-side check of
@@ -1010,8 +1013,8 @@ export declare const clientFanClaimResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             none: "none";
             expired: "expired";
-            owned: "owned";
             held: "held";
+            owned: "owned";
             released: "released";
         }>;
         leaseToken: z.ZodNullable<z.ZodString>;
@@ -1256,8 +1259,8 @@ export declare const clientClaimSummarySchema: z.ZodObject<{
     lease: z.ZodEnum<{
         none: "none";
         expired: "expired";
-        owned: "owned";
         held: "held";
+        owned: "owned";
         released: "released";
     }>;
     heldBy: z.ZodNullable<z.ZodEnum<{
@@ -1320,8 +1323,8 @@ export declare const clientAudienceNewItemSchema: z.ZodObject<{
         lease: z.ZodEnum<{
             none: "none";
             expired: "expired";
-            owned: "owned";
             held: "held";
+            owned: "owned";
             released: "released";
         }>;
         heldBy: z.ZodNullable<z.ZodEnum<{
@@ -1404,8 +1407,8 @@ export declare const clientAudienceNewResponseSchema: z.ZodObject<{
             lease: z.ZodEnum<{
                 none: "none";
                 expired: "expired";
-                owned: "owned";
                 held: "held";
+                owned: "owned";
                 released: "released";
             }>;
             heldBy: z.ZodNullable<z.ZodEnum<{
@@ -2203,9 +2206,9 @@ export declare const CHATTER_SHIFT_SLOT_PAUSE_SINCE = "2026-11-19T00:00:00+03:00
  * (fixes return-minute / missed-beat false pauses without retroactively moving historical shifts).
  */
 export declare const CHATTER_SHIFT_SEND_ACTIVE_SINCE = "2026-11-26T00:00:00+03:00";
-/** Less work than this is a visit, not a shift. */
+/** Minutes required for automatic recognition without a hand-in. */
 export declare const CHATTER_SHIFT_MIN_WORKED_MINUTES = 120;
-/** Fewer messages than this is a visit, not a shift, however long the extension was in use. */
+/** Messages required for automatic recognition without a hand-in. */
 export declare const CHATTER_SHIFT_MIN_MESSAGES = 50;
 /** A piece of work (between two pauses) with fewer messages is a look-in: at a shift's start or end it is not the shift. */
 export declare const CHATTER_SHIFT_PIECE_MIN_MESSAGES = 5;
@@ -2276,8 +2279,8 @@ export declare const clientChatspaceTabStateBodySchema: z.ZodObject<{
     socket: z.ZodOptional<z.ZodObject<{
         state: z.ZodEnum<{
             closed: "closed";
-            connecting: "connecting";
             open: "open";
+            connecting: "connecting";
         }>;
         since: z.ZodString;
         authed: z.ZodBoolean;
@@ -3309,9 +3312,14 @@ export declare const chatterNumbersSchema: z.ZodObject<{
     fansWritten: z.ZodNumber;
     fansPaid: z.ZodNumber;
     messages: z.ZodNumber;
+    paceMessages: z.ZodOptional<z.ZodNumber>;
+    paceMinutes: z.ZodOptional<z.ZodNumber>;
+    paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
     ppvSent: z.ZodNumber;
     ppvBought: z.ZodNumber;
     ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+    ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+    abandonedPpv: z.ZodNumber;
     ppvShare: z.ZodNullable<z.ZodNumber>;
     replies: z.ZodNumber;
     replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -3343,8 +3351,11 @@ export declare const periodQualitySchema: z.ZodObject<{
     aiUneditedShare: z.ZodNullable<z.ZodNumber>;
 }, z.core.$strip>;
 export declare const accountShiftNumbersQuerySchema: z.ZodObject<{
+    groupBy: z.ZodOptional<z.ZodLiteral<"day">>;
     from: z.ZodOptional<z.ZodString>;
     to: z.ZodOptional<z.ZodString>;
+    days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+    until: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 /**
  * The signed-in person's own numbers (products plan §5, package N): every login of theirs, all pages. Beside each
@@ -3353,6 +3364,44 @@ export declare const accountShiftNumbersQuerySchema: z.ZodObject<{
  * rule only: the reports' sums stay the reports' (`accountReports`). No pay here.
  */
 export declare const accountShiftNumbersResponseSchema: z.ZodObject<{
+    daily: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        date: z.ZodString;
+        numbers: z.ZodObject<{
+            workedMinutes: z.ZodNumber;
+            revenueMills: z.ZodNullable<z.ZodNumber>;
+            revenuePerHourMills: z.ZodNullable<z.ZodNumber>;
+            fansWritten: z.ZodNumber;
+            fansPaid: z.ZodNumber;
+            messages: z.ZodNumber;
+            paceMessages: z.ZodOptional<z.ZodNumber>;
+            paceMinutes: z.ZodOptional<z.ZodNumber>;
+            paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+            ppvSent: z.ZodNumber;
+            ppvBought: z.ZodNumber;
+            ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+            ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+            abandonedPpv: z.ZodNumber;
+            ppvShare: z.ZodNullable<z.ZodNumber>;
+            replies: z.ZodNumber;
+            replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+            repliesWithinHour: z.ZodNumber;
+            waitingAtEnd: z.ZodNumber;
+            composed: z.ZodObject<{
+                hand: z.ZodNumber;
+                reply: z.ZodNumber;
+                fix: z.ZodNumber;
+                other: z.ZodNumber;
+            }, z.core.$strip>;
+            textMessages: z.ZodNumber;
+            aiUnedited: z.ZodNumber;
+        }, z.core.$strip>;
+        quality: z.ZodObject<{
+            shifts: z.ZodNumber;
+            replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+            unansweredAtEnd: z.ZodNullable<z.ZodNumber>;
+            aiUneditedShare: z.ZodNullable<z.ZodNumber>;
+        }, z.core.$strip>;
+    }, z.core.$strip>>>;
     from: z.ZodString;
     to: z.ZodString;
     personId: z.ZodNullable<z.ZodNumber>;
@@ -3372,9 +3421,14 @@ export declare const accountShiftNumbersResponseSchema: z.ZodObject<{
             fansWritten: z.ZodNumber;
             fansPaid: z.ZodNumber;
             messages: z.ZodNumber;
+            paceMessages: z.ZodOptional<z.ZodNumber>;
+            paceMinutes: z.ZodOptional<z.ZodNumber>;
+            paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
             ppvSent: z.ZodNumber;
             ppvBought: z.ZodNumber;
             ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+            ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+            abandonedPpv: z.ZodNumber;
             ppvShare: z.ZodNullable<z.ZodNumber>;
             replies: z.ZodNumber;
             replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -3416,9 +3470,14 @@ export declare const accountShiftNumbersResponseSchema: z.ZodObject<{
             fansWritten: z.ZodNumber;
             fansPaid: z.ZodNumber;
             messages: z.ZodNumber;
+            paceMessages: z.ZodOptional<z.ZodNumber>;
+            paceMinutes: z.ZodOptional<z.ZodNumber>;
+            paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
             ppvSent: z.ZodNumber;
             ppvBought: z.ZodNumber;
             ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+            ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+            abandonedPpv: z.ZodNumber;
             ppvShare: z.ZodNullable<z.ZodNumber>;
             replies: z.ZodNumber;
             replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -3451,9 +3510,14 @@ export declare const teamChatterNumbersResponseSchema: z.ZodObject<{
             fansWritten: z.ZodNumber;
             fansPaid: z.ZodNumber;
             messages: z.ZodNumber;
+            paceMessages: z.ZodOptional<z.ZodNumber>;
+            paceMinutes: z.ZodOptional<z.ZodNumber>;
+            paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
             ppvSent: z.ZodNumber;
             ppvBought: z.ZodNumber;
             ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+            ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+            abandonedPpv: z.ZodNumber;
             ppvShare: z.ZodNullable<z.ZodNumber>;
             replies: z.ZodNumber;
             replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -3484,9 +3548,14 @@ export declare const teamChatterNumbersResponseSchema: z.ZodObject<{
                 fansWritten: z.ZodNumber;
                 fansPaid: z.ZodNumber;
                 messages: z.ZodNumber;
+                paceMessages: z.ZodOptional<z.ZodNumber>;
+                paceMinutes: z.ZodOptional<z.ZodNumber>;
+                paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
                 ppvSent: z.ZodNumber;
                 ppvBought: z.ZodNumber;
                 ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                abandonedPpv: z.ZodNumber;
                 ppvShare: z.ZodNullable<z.ZodNumber>;
                 replies: z.ZodNumber;
                 replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -4399,8 +4468,8 @@ export declare const clientRouteSchemas: {
                     state: z.ZodEnum<{
                         none: "none";
                         expired: "expired";
-                        owned: "owned";
                         held: "held";
+                        owned: "owned";
                         released: "released";
                     }>;
                     leaseToken: z.ZodNullable<z.ZodString>;
@@ -4505,8 +4574,8 @@ export declare const clientRouteSchemas: {
                     state: z.ZodEnum<{
                         none: "none";
                         expired: "expired";
-                        owned: "owned";
                         held: "held";
+                        owned: "owned";
                         released: "released";
                     }>;
                     leaseToken: z.ZodNullable<z.ZodString>;
@@ -5313,8 +5382,8 @@ export declare const clientRouteSchemas: {
             socket: z.ZodOptional<z.ZodObject<{
                 state: z.ZodEnum<{
                     closed: "closed";
-                    connecting: "connecting";
                     open: "open";
+                    connecting: "connecting";
                 }>;
                 since: z.ZodString;
                 authed: z.ZodBoolean;
@@ -7039,11 +7108,52 @@ export declare const clientRouteSchemas: {
         readonly summary: "The caller's own shift numbers, with the team's average beside each quality number";
         readonly description: string;
         readonly querystring: z.ZodObject<{
+            groupBy: z.ZodOptional<z.ZodLiteral<"day">>;
             from: z.ZodOptional<z.ZodString>;
             to: z.ZodOptional<z.ZodString>;
+            days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            until: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>;
         readonly response: {
             readonly 200: z.ZodObject<{
+                daily: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    date: z.ZodString;
+                    numbers: z.ZodObject<{
+                        workedMinutes: z.ZodNumber;
+                        revenueMills: z.ZodNullable<z.ZodNumber>;
+                        revenuePerHourMills: z.ZodNullable<z.ZodNumber>;
+                        fansWritten: z.ZodNumber;
+                        fansPaid: z.ZodNumber;
+                        messages: z.ZodNumber;
+                        paceMessages: z.ZodOptional<z.ZodNumber>;
+                        paceMinutes: z.ZodOptional<z.ZodNumber>;
+                        paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+                        ppvSent: z.ZodNumber;
+                        ppvBought: z.ZodNumber;
+                        ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                        ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                        abandonedPpv: z.ZodNumber;
+                        ppvShare: z.ZodNullable<z.ZodNumber>;
+                        replies: z.ZodNumber;
+                        replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+                        repliesWithinHour: z.ZodNumber;
+                        waitingAtEnd: z.ZodNumber;
+                        composed: z.ZodObject<{
+                            hand: z.ZodNumber;
+                            reply: z.ZodNumber;
+                            fix: z.ZodNumber;
+                            other: z.ZodNumber;
+                        }, z.core.$strip>;
+                        textMessages: z.ZodNumber;
+                        aiUnedited: z.ZodNumber;
+                    }, z.core.$strip>;
+                    quality: z.ZodObject<{
+                        shifts: z.ZodNumber;
+                        replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+                        unansweredAtEnd: z.ZodNullable<z.ZodNumber>;
+                        aiUneditedShare: z.ZodNullable<z.ZodNumber>;
+                    }, z.core.$strip>;
+                }, z.core.$strip>>>;
                 from: z.ZodString;
                 to: z.ZodString;
                 personId: z.ZodNullable<z.ZodNumber>;
@@ -7063,9 +7173,14 @@ export declare const clientRouteSchemas: {
                         fansWritten: z.ZodNumber;
                         fansPaid: z.ZodNumber;
                         messages: z.ZodNumber;
+                        paceMessages: z.ZodOptional<z.ZodNumber>;
+                        paceMinutes: z.ZodOptional<z.ZodNumber>;
+                        paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
                         ppvSent: z.ZodNumber;
                         ppvBought: z.ZodNumber;
                         ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                        ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                        abandonedPpv: z.ZodNumber;
                         ppvShare: z.ZodNullable<z.ZodNumber>;
                         replies: z.ZodNumber;
                         replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -7107,9 +7222,14 @@ export declare const clientRouteSchemas: {
                         fansWritten: z.ZodNumber;
                         fansPaid: z.ZodNumber;
                         messages: z.ZodNumber;
+                        paceMessages: z.ZodOptional<z.ZodNumber>;
+                        paceMinutes: z.ZodOptional<z.ZodNumber>;
+                        paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
                         ppvSent: z.ZodNumber;
                         ppvBought: z.ZodNumber;
                         ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                        ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                        abandonedPpv: z.ZodNumber;
                         ppvShare: z.ZodNullable<z.ZodNumber>;
                         replies: z.ZodNumber;
                         replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -7178,9 +7298,14 @@ export declare const clientRouteSchemas: {
                         fansWritten: z.ZodNumber;
                         fansPaid: z.ZodNumber;
                         messages: z.ZodNumber;
+                        paceMessages: z.ZodOptional<z.ZodNumber>;
+                        paceMinutes: z.ZodOptional<z.ZodNumber>;
+                        paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
                         ppvSent: z.ZodNumber;
                         ppvBought: z.ZodNumber;
                         ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                        ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                        abandonedPpv: z.ZodNumber;
                         ppvShare: z.ZodNullable<z.ZodNumber>;
                         replies: z.ZodNumber;
                         replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -7211,9 +7336,14 @@ export declare const clientRouteSchemas: {
                             fansWritten: z.ZodNumber;
                             fansPaid: z.ZodNumber;
                             messages: z.ZodNumber;
+                            paceMessages: z.ZodOptional<z.ZodNumber>;
+                            paceMinutes: z.ZodOptional<z.ZodNumber>;
+                            paceSeries: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
                             ppvSent: z.ZodNumber;
                             ppvBought: z.ZodNumber;
                             ppvAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                            ppvSentAveragePriceMills: z.ZodNullable<z.ZodNumber>;
+                            abandonedPpv: z.ZodNumber;
                             ppvShare: z.ZodNullable<z.ZodNumber>;
                             replies: z.ZodNumber;
                             replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -7470,8 +7600,8 @@ export declare const clientRouteSchemas: {
                         lease: z.ZodEnum<{
                             none: "none";
                             expired: "expired";
-                            owned: "owned";
                             held: "held";
+                            owned: "owned";
                             released: "released";
                         }>;
                         heldBy: z.ZodNullable<z.ZodEnum<{

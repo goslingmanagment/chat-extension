@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { fanPulsePagesSchema, fanPulseListSchema, fanPulseHistorySchema } from "./fan-pulse";
+import { fanSourceBoardSchema, fanSourceHoldBodySchema, fanSourceHoldResultSchema, fanSourceHistorySchema, fanSourceSchema, fanSourceViewSchema } from "./fan-sources";
 import { errorResponseSchema, intId, isoTimestamp, pageParamsSchema } from "./primitives";
 /**
  * «Кто с ним работал» on a fan's card (products package M): who wrote to this fan on this page and when — the
@@ -42,7 +44,46 @@ export const pageFanWorkedWithResponseSchema = z.object({
 /** How many shifts the card lists. */
 export const FAN_WORKED_WITH_SHIFTS_SHOWN = 20;
 const pageFanParamsSchema = pageParamsSchema.extend({ platformUserId: z.string().min(1) });
+const binding = z.object({ binding: z.string().regex(/^[1-9]\d{0,14}$/) });
+const readErrors = { 400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema, 404: errorResponseSchema };
 export const fanRouteSchemas = {
+    fanPulsePages: {
+        auth: { kind: "any-session" }, tags: ["fans"], summary: "Active pages the reader can review directly",
+        response: { 200: fanPulsePagesSchema, ...readErrors },
+    },
+    fanPulseList: {
+        auth: { kind: "any-session", scope: "page" }, tags: ["fans"], summary: "One page’s lifetime spenders and conversation signals, without message text",
+        params: pageParamsSchema, response: { 200: fanPulseListSchema, ...readErrors, 503: errorResponseSchema },
+    },
+    fanPulseHistory: {
+        auth: { kind: "any-session", scope: "page" }, tags: ["fans"], summary: "One authorized spender’s archived conversation, newest slice first",
+        params: pageParamsSchema.extend({ member: z.string().regex(/^[1-9]\d{0,14}$/) }),
+        querystring: z.object({ before: z.string().regex(/^[1-9]\d{0,17}$/).optional() }),
+        response: { 200: fanPulseHistorySchema, ...readErrors, 503: errorResponseSchema },
+    },
+    fanSources: {
+        auth: { kind: "any-session" }, tags: ["fans"], summary: "Reviewed traffic links on pages the reader leads or works with an explicit grant",
+        response: { 200: z.object({ sources: z.array(fanSourceSchema) }), ...readErrors },
+    },
+    fanSourceList: {
+        auth: { kind: "any-session" }, tags: ["fans"], summary: "Current membership and activity on one reviewed link, without message bodies",
+        params: binding, response: { 200: fanSourceBoardSchema, ...readErrors },
+    },
+    fanSourceHistory: {
+        auth: { kind: "any-session" }, tags: ["fans"], summary: "The archived conversation of one member of a reviewed link",
+        params: binding.extend({ member: z.string().regex(/^[1-9]\d{0,14}$/) }),
+        response: { 200: fanSourceHistorySchema, ...readErrors },
+    },
+    fanSourceHold: {
+        auth: { kind: "any-session" }, tags: ["fans"], summary: "Take a short turn on a source chat, set it aside or return it. No platform action.",
+        params: binding.extend({ member: z.string().regex(/^[1-9]\d{0,14}$/) }),
+        body: fanSourceHoldBodySchema, response: { 200: fanSourceHoldResultSchema, ...readErrors, 409: errorResponseSchema },
+    },
+    fanSourceSaveView: {
+        auth: { kind: "any-session" }, tags: ["fans"], summary: "Save the reader’s own lists, notes and checked versions for one traffic link",
+        params: binding, body: fanSourceViewSchema,
+        response: { 200: fanSourceViewSchema, ...readErrors, 409: errorResponseSchema },
+    },
     pageFanWorkedWith: {
         auth: { kind: "any-session", scope: "page" },
         tags: ["fans"],

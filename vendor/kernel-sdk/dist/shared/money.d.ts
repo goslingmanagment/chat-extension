@@ -64,6 +64,8 @@ export declare function formatUsdFromMicroUsd(value: number, options?: {
     approximate?: boolean;
 }): string;
 export declare function millsToDecimalString(value: MillsLike): string;
+/** For UI differences between two displayed dollar amounts only. Never use for an accrual or a payment. */
+export declare function displayedDifferenceMills(total: MillsLike, part: MillsLike): Mills;
 export declare function formatUsdFromMills(value: MillsLike): string;
 export declare function millsToNumber(value: MillsLike): number;
 /** Mills → float dollars (wire fields that carry dollars, e.g. snapshot prices). */
@@ -74,6 +76,8 @@ export declare function millsToRoundedDollars(value: MillsLike): number;
 export declare function millsPercentOf(value: MillsLike, percent: number): Mills;
 /** An amount rounded half away from zero to whole cents or whole dollars (a payout-sheet cell). */
 export declare function millsRoundedTo(value: MillsLike, unit: "cent" | "dollar"): Mills;
+/** An amount divided by a positive whole count (income per paying fan, average check), rounded half away from zero. */
+export declare function millsDividedBy(value: MillsLike, divisor: number): Mills;
 /**
  * What `credits` of a vendor cost at `centsPer1000` US cents a thousand (OnlyFansAPI's credits, shown
  * beside an album's price), rounded half away from zero to whole cents. Display only.

@@ -55,6 +55,8 @@ export interface PageConsent {
   check(): Promise<boolean | null>;
   /** On a user gesture only. */
   request(): Promise<boolean>;
+  /** Takes it back (E2): true — it is off now. */
+  revoke(): Promise<boolean>;
   onChange(listener: (granted: boolean) => void): () => void;
 }
 

@@ -4,7 +4,7 @@
 
 import { type HubRouteKey, type SessionIdentity } from '@cg/contracts';
 
-import { ChatExtensionHub, type AiStreamTransport, type SessionChange, type StreamNotice } from '../../src/index';
+import { ChatExtensionHub, type AiStreamTransport, type HubCallFact, type SessionChange, type StreamNotice } from '../../src/index';
 import { FakeHub, MemoryStore, counterUuid, json, memoryLog, testEnv, type TestEnv } from './fake-hub';
 
 export interface Harness {
@@ -16,6 +16,8 @@ export interface Harness {
   readonly facade: ChatExtensionHub;
   readonly changes: SessionChange[];
   readonly notices: StreamNotice[];
+  /** Every ended call (`onCallEnded`). */
+  readonly ended: HubCallFact[];
 }
 
 export interface HarnessOptions {
@@ -35,6 +37,7 @@ export function makeHarness(options: HarnessOptions): Harness {
   const session = options.session ?? new MemoryStore();
   const env = options.env ?? testEnv();
   const logs = memoryLog();
+  const ended: HubCallFact[] = [];
   const facade = new ChatExtensionHub({
     env,
     local,
@@ -42,6 +45,7 @@ export function makeHarness(options: HarnessOptions): Harness {
     fetch: hub.fetch,
     log: logs.log,
     uuid: counterUuid(),
+    onCallEnded: (fact) => ended.push(fact),
     ...(options.streamTransport === undefined ? {} : { streamTransport: options.streamTransport }),
     ...(options.compatPageAccounts === undefined ? {} : { compatPageAccounts: options.compatPageAccounts }),
     ...(options.compatPlatforms === undefined ? {} : { compatPlatforms: options.compatPlatforms }),
@@ -50,7 +54,7 @@ export function makeHarness(options: HarnessOptions): Harness {
   const notices: StreamNotice[] = [];
   facade.onSessionChange((change) => changes.push(change));
   facade.onStreamNotice((notice) => notices.push(notice));
-  return { hub, local, session, env, logs, facade, changes, notices };
+  return { hub, local, session, env, logs, facade, changes, notices, ended };
 }
 
 /** The answers a sign-in needs: the issued token, `me`, the bootstrap and the catalog. */

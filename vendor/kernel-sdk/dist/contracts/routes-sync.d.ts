@@ -573,12 +573,12 @@ export declare const syncResourceFileEnum: z.ZodEnum<{
     repair: "repair";
     probe: "probe";
     ws: "ws";
+    purchases: "purchases";
     "dm-conversations": "dm-conversations";
     "dm-messages": "dm-messages";
     "dm-live": "dm-live";
     "top-spenders": "top-spenders";
     "fan-earnings": "fan-earnings";
-    purchases: "purchases";
     "fan-profiles": "fan-profiles";
     "post-replies": "post-replies";
     "media-stats": "media-stats";
@@ -590,9 +590,9 @@ export declare const syncPagesResponseSchema: z.ZodObject<{
         pageLabel: z.ZodNullable<z.ZodString>;
         mode: z.ZodEnum<{
             off: "off";
+            live: "live";
             shadow: "shadow";
             handover: "handover";
-            live: "live";
         }>;
         owner: z.ZodObject<{
             generation: z.ZodString;
@@ -908,8 +908,8 @@ export declare const syncPageWorkQuerySchema: z.ZodObject<{
     state: z.ZodOptional<z.ZodEnum<{
         cancelled: "cancelled";
         running: "running";
-        superseded: "superseded";
         open: "open";
+        superseded: "superseded";
         done: "done";
         quarantined: "quarantined";
     }>>;
@@ -929,15 +929,15 @@ export declare const syncPageWorkResponseSchema: z.ZodObject<{
             repair: "repair";
         }>;
         class: z.ZodEnum<{
-            requests: "requests";
             planned: "planned";
+            requests: "requests";
             urgent: "urgent";
         }>;
         state: z.ZodEnum<{
             cancelled: "cancelled";
             running: "running";
-            superseded: "superseded";
             open: "open";
+            superseded: "superseded";
             done: "done";
             quarantined: "quarantined";
         }>;
@@ -1000,15 +1000,15 @@ export declare const syncPageWorkGetResponseSchema: z.ZodObject<{
             repair: "repair";
         }>;
         class: z.ZodEnum<{
-            requests: "requests";
             planned: "planned";
+            requests: "requests";
             urgent: "urgent";
         }>;
         state: z.ZodEnum<{
             cancelled: "cancelled";
             running: "running";
-            superseded: "superseded";
             open: "open";
+            superseded: "superseded";
             done: "done";
             quarantined: "quarantined";
         }>;
@@ -1068,12 +1068,12 @@ export declare const syncPageRefreshBodySchema: z.ZodObject<{
         repair: "repair";
         probe: "probe";
         ws: "ws";
+        purchases: "purchases";
         "dm-conversations": "dm-conversations";
         "dm-messages": "dm-messages";
         "dm-live": "dm-live";
         "top-spenders": "top-spenders";
         "fan-earnings": "fan-earnings";
-        purchases: "purchases";
         "fan-profiles": "fan-profiles";
         "post-replies": "post-replies";
         "media-stats": "media-stats";
@@ -1098,9 +1098,9 @@ export declare const syncRouteSchemas: {
                     pageLabel: z.ZodNullable<z.ZodString>;
                     mode: z.ZodEnum<{
                         off: "off";
+                        live: "live";
                         shadow: "shadow";
                         handover: "handover";
-                        live: "live";
                     }>;
                     owner: z.ZodObject<{
                         generation: z.ZodString;
@@ -1441,8 +1441,8 @@ export declare const syncRouteSchemas: {
             state: z.ZodOptional<z.ZodEnum<{
                 cancelled: "cancelled";
                 running: "running";
-                superseded: "superseded";
                 open: "open";
+                superseded: "superseded";
                 done: "done";
                 quarantined: "quarantined";
             }>>;
@@ -1463,15 +1463,15 @@ export declare const syncRouteSchemas: {
                         repair: "repair";
                     }>;
                     class: z.ZodEnum<{
-                        requests: "requests";
                         planned: "planned";
+                        requests: "requests";
                         urgent: "urgent";
                     }>;
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         running: "running";
-                        superseded: "superseded";
                         open: "open";
+                        superseded: "superseded";
                         done: "done";
                         quarantined: "quarantined";
                     }>;
@@ -1571,15 +1571,15 @@ export declare const syncRouteSchemas: {
                         repair: "repair";
                     }>;
                     class: z.ZodEnum<{
-                        requests: "requests";
                         planned: "planned";
+                        requests: "requests";
                         urgent: "urgent";
                     }>;
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         running: "running";
-                        superseded: "superseded";
                         open: "open";
+                        superseded: "superseded";
                         done: "done";
                         quarantined: "quarantined";
                     }>;
@@ -1678,12 +1678,12 @@ export declare const syncRouteSchemas: {
                 repair: "repair";
                 probe: "probe";
                 ws: "ws";
+                purchases: "purchases";
                 "dm-conversations": "dm-conversations";
                 "dm-messages": "dm-messages";
                 "dm-live": "dm-live";
                 "top-spenders": "top-spenders";
                 "fan-earnings": "fan-earnings";
-                purchases: "purchases";
                 "fan-profiles": "fan-profiles";
                 "post-replies": "post-replies";
                 "media-stats": "media-stats";

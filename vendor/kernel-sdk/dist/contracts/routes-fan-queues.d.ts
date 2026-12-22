@@ -79,6 +79,7 @@ export declare const fanQueueRouteSchemas: {
             fans: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
                 ref: import("zod").ZodString;
                 why: import("zod").ZodOptional<import("zod").ZodString>;
+                text: import("zod").ZodOptional<import("zod").ZodString>;
             }, import("zod/v4/core").$strict>>>;
             dailyLimit: import("zod").ZodOptional<import("zod").ZodNumber>;
         }, import("zod/v4/core").$strict>;
@@ -241,6 +242,7 @@ export declare const fanQueueRouteSchemas: {
             fans: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
                 ref: import("zod").ZodString;
                 why: import("zod").ZodOptional<import("zod").ZodString>;
+                text: import("zod").ZodOptional<import("zod").ZodString>;
             }, import("zod/v4/core").$strict>>>;
             scenario: import("zod").ZodObject<{
                 action: import("zod").ZodEnum<{
@@ -261,6 +263,7 @@ export declare const fanQueueRouteSchemas: {
                 }>>;
                 texts: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodString>>;
                 hint: import("zod").ZodOptional<import("zod").ZodString>;
+                chatterDecides: import("zod").ZodOptional<import("zod").ZodBoolean>;
             }, import("zod/v4/core").$strict>;
             distribution: import("zod").ZodDefault<import("zod").ZodEnum<{
                 people: "people";
@@ -342,6 +345,7 @@ export declare const fanQueueRouteSchemas: {
                     templates: import("zod").ZodNullable<import("zod").ZodString>;
                     texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                     hint: import("zod").ZodNullable<import("zod").ZodString>;
+                    chatterDecides: import("zod").ZodBoolean;
                 }, import("zod/v4/core").$strip>;
                 distribution: import("zod").ZodString;
                 people: import("zod").ZodArray<import("zod").ZodString>;
@@ -454,6 +458,7 @@ export declare const fanQueueRouteSchemas: {
                         templates: import("zod").ZodNullable<import("zod").ZodString>;
                         texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                         hint: import("zod").ZodNullable<import("zod").ZodString>;
+                        chatterDecides: import("zod").ZodBoolean;
                     }, import("zod/v4/core").$strip>;
                     distribution: import("zod").ZodString;
                     people: import("zod").ZodArray<import("zod").ZodString>;
@@ -563,6 +568,7 @@ export declare const fanQueueRouteSchemas: {
                     templates: import("zod").ZodNullable<import("zod").ZodString>;
                     texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                     hint: import("zod").ZodNullable<import("zod").ZodString>;
+                    chatterDecides: import("zod").ZodBoolean;
                 }, import("zod/v4/core").$strip>;
                 distribution: import("zod").ZodString;
                 people: import("zod").ZodArray<import("zod").ZodString>;
@@ -627,6 +633,13 @@ export declare const fanQueueRouteSchemas: {
         }, import("zod/v4/core").$strip>;
         readonly body: import("zod").ZodObject<{
             requestedBy: import("zod").ZodString;
+            replaceDrafts: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
+                fanRef: import("zod").ZodString;
+                expectedText: import("zod").ZodString;
+                expectedWhy: import("zod").ZodNullable<import("zod").ZodString>;
+                text: import("zod").ZodString;
+                why: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>>>;
             status: import("zod").ZodOptional<import("zod").ZodEnum<{
                 active: "active";
                 paused: "paused";
@@ -653,6 +666,7 @@ export declare const fanQueueRouteSchemas: {
                 }>>;
                 texts: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodString>>;
                 hint: import("zod").ZodOptional<import("zod").ZodString>;
+                chatterDecides: import("zod").ZodOptional<import("zod").ZodBoolean>;
             }, import("zod/v4/core").$strict>>;
             perPerson: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
             dailyLimit: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodNumber>>;
@@ -730,6 +744,7 @@ export declare const fanQueueRouteSchemas: {
                     templates: import("zod").ZodNullable<import("zod").ZodString>;
                     texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                     hint: import("zod").ZodNullable<import("zod").ZodString>;
+                    chatterDecides: import("zod").ZodBoolean;
                 }, import("zod/v4/core").$strip>;
                 distribution: import("zod").ZodString;
                 people: import("zod").ZodArray<import("zod").ZodString>;
@@ -840,6 +855,7 @@ export declare const fanQueueRouteSchemas: {
             fans: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
                 ref: import("zod").ZodString;
                 why: import("zod").ZodOptional<import("zod").ZodString>;
+                text: import("zod").ZodOptional<import("zod").ZodString>;
             }, import("zod/v4/core").$strict>>>;
         }, import("zod/v4/core").$strict>;
         readonly response: {
@@ -917,6 +933,7 @@ export declare const fanQueueRouteSchemas: {
                         templates: import("zod").ZodNullable<import("zod").ZodString>;
                         texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                         hint: import("zod").ZodNullable<import("zod").ZodString>;
+                        chatterDecides: import("zod").ZodBoolean;
                     }, import("zod/v4/core").$strip>;
                     distribution: import("zod").ZodString;
                     people: import("zod").ZodArray<import("zod").ZodString>;
@@ -1011,6 +1028,7 @@ export declare const fanQueueRouteSchemas: {
                         templates: import("zod").ZodNullable<import("zod").ZodString>;
                         texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                         hint: import("zod").ZodNullable<import("zod").ZodString>;
+                        chatterDecides: import("zod").ZodBoolean;
                     }, import("zod/v4/core").$strip>;
                     ruleText: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                     requestedBy: import("zod").ZodString;
@@ -1143,6 +1161,7 @@ export declare const fanQueueRouteSchemas: {
                     itemId: import("zod").ZodNumber;
                     queueId: import("zod").ZodNumber;
                     why: import("zod").ZodNullable<import("zod").ZodString>;
+                    text: import("zod").ZodNullable<import("zod").ZodString>;
                     leaseUntil: import("zod").ZodString;
                     templateId: import("zod").ZodNullable<import("zod").ZodString>;
                     followedAt: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1186,8 +1205,8 @@ export declare const fanQueueRouteSchemas: {
         }, import("zod/v4/core").$strip>;
         readonly body: import("zod").ZodObject<{
             outcome: import("zod").ZodEnum<{
-                sent: "sent";
                 skipped: "skipped";
+                sent: "sent";
             }>;
             act: import("zod").ZodOptional<import("zod").ZodEnum<{
                 ping: "ping";

@@ -452,6 +452,17 @@ export const UI_TEXT_KEYS = [
   'settings.diagnostics.previews.ok', 'settings.diagnostics.previews.cut', 'settings.diagnostics.previews.blocked', 'settings.diagnostics.previews.offline',
   'settings.diagnostics.previews.partly', 'settings.diagnostics.previews.server', 'settings.diagnostics.previews.site', 'settings.diagnostics.previews.tabReads',
   'settings.diagnostics.previews.tabCut', 'settings.diagnostics.previews.tabEmpty', 'settings.diagnostics.previews.tabNone', 'settings.diagnostics.previews.tabSilent',
+  // E2: «Проверить связь», ChatGoose Doctor and the consent to the named reports of the connection.
+  'settings.diagnostics.connection', 'settings.diagnostics.connection.hint', 'settings.diagnostics.connection.check', 'settings.diagnostics.connection.running',
+  'settings.diagnostics.connection.ok', 'settings.diagnostics.connection.hubError', 'settings.diagnostics.connection.hubBlocked', 'settings.diagnostics.connection.offline',
+  'settings.diagnostics.connection.adviceHubError', 'settings.diagnostics.connection.adviceHubBlocked', 'settings.diagnostics.connection.adviceOffline', 'settings.diagnostics.connection.lineHub',
+  'settings.diagnostics.connection.lineHubError', 'settings.diagnostics.connection.lineHubNone', 'settings.diagnostics.connection.lineOther', 'settings.diagnostics.connection.lineOtherNone',
+  'settings.diagnostics.connection.send', 'settings.diagnostics.connection.sent', 'settings.diagnostics.connection.queued', 'settings.diagnostics.connection.refused',
+  'settings.diagnostics.doctor', 'settings.diagnostics.doctor.hint', 'settings.diagnostics.doctor.open', 'settings.diagnostics.reports',
+  'settings.diagnostics.reports.hint', 'settings.diagnostics.reports.needTechnical', 'settings.diagnostics.reports.on', 'settings.diagnostics.reports.off', 'settings.diagnostics.reports.queued', 'settings.diagnostics.reports.example',
+  'settings.diagnostics.reports.ex.who', 'settings.diagnostics.reports.ex.when', 'settings.diagnostics.reports.ex.calls', 'settings.diagnostics.reports.ex.probes',
+  'settings.diagnostics.reports.ex.computer', 'settings.diagnostics.reports.ex.previews', 'settings.diagnostics.reports.ex.address', 'settings.diagnostics.reports.ex.never',
+  'settings.diagnostics.reports.askTitle', 'settings.diagnostics.reports.askBody', 'settings.diagnostics.reports.askYes', 'settings.diagnostics.reports.askNo',
   'settings.diagnostics.journalsOff', 'journal.kind.operations', 'journal.kind.hubCalls', 'journal.kind.sendAttempts', 'journal.kind.newcomersCheck',
   // 1.20.0 (X47): «Аккаунт → Дополнительно» (DB-027) and the AI spend by feature (DB-022), debug only.
   'settings.account.advanced.signIn', 'settings.account.advanced.signInValue', 'settings.account.advanced.noExpiry',

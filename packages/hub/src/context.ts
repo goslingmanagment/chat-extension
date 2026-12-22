@@ -4,12 +4,12 @@
 // the 401 rule (AU-010/011/014) and the dispositions that concern the hub
 // layer's own state (refresh the catalog or the bootstrap).
 
-import { type ClaimAction, type HubFailure, type HubRequestCheck, type HubRouteKey, type HubErrorResolution, type AbortSignalLike } from '@cg/contracts';
+import { type CgCode, type ClaimAction, type FailureStage, type HubFailure, type HubRequestCheck, type HubRouteKey, type HubErrorResolution, type AbortSignalLike } from '@cg/contracts';
 import { resolveHubError } from '@cg/core/domain';
 
 import { type AuthCustody } from './auth';
 import { FacadeCallError, FacadeCheckError, failureFields } from './errors';
-import { type HubClock, type HubEnvironment, type HubLog, type UuidSource } from './ports';
+import { type HubCallFact, type HubClock, type HubEnvironment, type HubLog, type UuidSource } from './ports';
 import { type SdkOperation, type SdkRawInput } from './sdk-transport';
 import { type ClientFamilyKey, type HubWire, type WireResult } from './transport';
 import { REQUEST_TIMEOUT_MS } from './wire';
@@ -55,6 +55,11 @@ export interface ContextHooks {
   refreshCatalog(): void;
   /** The hub denied a narrow token after all (bootstrap without `identity.tokenClient`): wipe and revoke it (CG-HUB-OUTDATED). */
   dropFullToken(connection: Connection): void;
+  /**
+   * Every call of the hub that ended, once: after the retries of the hub layer itself, whoever asked and however many
+   * tabs wait for the same answer. A call we cancelled (a tab, a person, the sign-in ending) is not told.
+   */
+  callEnded(fact: HubCallFact): void;
 }
 
 export class HubContext {
@@ -63,6 +68,7 @@ export class HubContext {
     refreshBootstrap: () => undefined,
     refreshCatalog: () => undefined,
     dropFullToken: () => undefined,
+    callEnded: () => undefined,
   };
 
   constructor(
@@ -115,7 +121,7 @@ export class HubContext {
     const started = this.clock.monotonic();
     const result = await this.wire.sdk(route, this.wireCall(connection, options), input);
     this.noteSlow(asRoute(route), started, result, connection);
-    return this.unwrap(asRoute(route), result, connection, options.facts);
+    return this.unwrap(asRoute(route), result, connection, options.facts, started);
   }
 
   /** A client/* route under the current sign-in (or an explicit connection). */
@@ -123,7 +129,7 @@ export class HubContext {
     const started = this.clock.monotonic();
     const result = await this.wire.client(route, this.wireCall(connection, options), request, options.check);
     this.noteSlow(route, started, result, connection);
-    return this.unwrap(route, result, connection, options.facts);
+    return this.unwrap(route, result, connection, options.facts, started);
   }
 
   /**
@@ -155,9 +161,34 @@ export class HubContext {
     return ALREADY_ABORTED;
   }
 
-  unwrap(route: HubRouteKey, result: WireResult, connection: Connection, facts: CallFacts = {}): unknown {
-    if (result.ok) return result.value;
-    throw this.failure(route, result.failure, connection, facts);
+  unwrap(route: HubRouteKey, result: WireResult, connection: Connection, facts: CallFacts = {}, started: number = this.clock.monotonic()): unknown {
+    if (result.ok) {
+      this.ended(route, facts.pageLabel ?? null, started, { ok: true, status: result.status });
+      return result.value;
+    }
+    const error = this.failure(route, result.failure, connection, facts);
+    this.ended(route, facts.pageLabel ?? null, started, { ok: false, failure: result.failure, stage: result.stage, code: error.resolution?.code ?? null });
+    throw error;
+  }
+
+  /** Says once that a call ended (`callEnded`); a cancel of ours says nothing. */
+  ended(
+    route: HubRouteKey | null,
+    pageLabel: string | null,
+    started: number,
+    end: { readonly ok: true; readonly status: number } | { readonly ok: false; readonly failure: HubFailure; readonly stage: FailureStage | null; readonly code: CgCode | null },
+  ): void {
+    if (!end.ok && end.failure.kind === 'transport' && end.failure.failure === 'aborted') return;
+    this.hooks.callEnded({
+      route,
+      pageLabel,
+      at: this.clock.now(),
+      ms: Math.max(0, Math.round(this.clock.monotonic() - started)),
+      ok: end.ok,
+      status: end.ok ? end.status : end.failure.kind === 'http' ? end.failure.status : null,
+      stage: end.ok ? null : end.stage,
+      code: end.ok ? null : end.code,
+    });
   }
 
   /** The reading of a failure, its side effects on the hub layer's state, and the error to throw. */

@@ -548,10 +548,10 @@ export declare const ofapiActionRouteSchemas: {
                 pageId: z.ZodNumber;
                 label: z.ZodString;
                 type: z.ZodEnum<{
+                    x: "x";
                     snapchat: "snapchat";
                     tiktok: "tiktok";
                     instagram: "instagram";
-                    x: "x";
                     facebook: "facebook";
                     youtube: "youtube";
                     amazon: "amazon";
@@ -1172,10 +1172,10 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     label: z.ZodString;
                     type: z.ZodEnum<{
+                        x: "x";
                         snapchat: "snapchat";
                         tiktok: "tiktok";
                         instagram: "instagram";
-                        x: "x";
                         facebook: "facebook";
                         youtube: "youtube";
                         amazon: "amazon";
@@ -1829,10 +1829,10 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     label: z.ZodString;
                     type: z.ZodEnum<{
+                        x: "x";
                         snapchat: "snapchat";
                         tiktok: "tiktok";
                         instagram: "instagram";
-                        x: "x";
                         facebook: "facebook";
                         youtube: "youtube";
                         amazon: "amazon";
@@ -2486,10 +2486,10 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     label: z.ZodString;
                     type: z.ZodEnum<{
+                        x: "x";
                         snapchat: "snapchat";
                         tiktok: "tiktok";
                         instagram: "instagram";
-                        x: "x";
                         facebook: "facebook";
                         youtube: "youtube";
                         amazon: "amazon";
@@ -3142,10 +3142,10 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     label: z.ZodString;
                     type: z.ZodEnum<{
+                        x: "x";
                         snapchat: "snapchat";
                         tiktok: "tiktok";
                         instagram: "instagram";
-                        x: "x";
                         facebook: "facebook";
                         youtube: "youtube";
                         amazon: "amazon";
@@ -3799,10 +3799,10 @@ export declare const ofapiActionRouteSchemas: {
                         pageId: z.ZodNumber;
                         label: z.ZodString;
                         type: z.ZodEnum<{
+                            x: "x";
                             snapchat: "snapchat";
                             tiktok: "tiktok";
                             instagram: "instagram";
-                            x: "x";
                             facebook: "facebook";
                             youtube: "youtube";
                             amazon: "amazon";
@@ -4457,10 +4457,10 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     label: z.ZodString;
                     type: z.ZodEnum<{
+                        x: "x";
                         snapchat: "snapchat";
                         tiktok: "tiktok";
                         instagram: "instagram";
-                        x: "x";
                         facebook: "facebook";
                         youtube: "youtube";
                         amazon: "amazon";

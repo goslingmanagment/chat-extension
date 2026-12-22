@@ -31,6 +31,10 @@ export { AI_CONTEXT_LIVE_STATUSES, AI_CONTEXT_PAIR_STATES, AI_CONTEXT_SOURCES, A
 // it rides one ingest batch of its own once the bootstrap lists
 // client-health-perf-v1, and its histograms use these fixed bucket bounds.
 export { CLIENT_HEALTH_CODE_PATTERN, CLIENT_HEALTH_INGEST_KIND, CLIENT_HEALTH_PERF_METRICS, clientHealthPerfHistogramSchema, clientHealthReportV1Schema, } from "./contracts/index";
+// The extension's named connection report (routes-connectivity.ts): the
+// body of clientConnectivityReport, shared with ChatGoose Doctor, and the
+// check of one string of it, so the client hides what the hub would refuse.
+export { CONNECTIVITY_CLOCK_STATUSES, CONNECTIVITY_PHASES, CONNECTIVITY_PLATFORMS, CONNECTIVITY_REPORT_SCHEMA_VERSION, CONNECTIVITY_VERDICT_STATUSES, connectivityReportV1Schema, connectivityTextProblem, } from "./contracts/index";
 // The caller's own AI spend (routes-client.ts, clientAiUsageDaily): its
 // limits and the known values of its open tokens and refusal reasons.
 export { CLIENT_AI_USAGE_COVERAGE, CLIENT_AI_USAGE_COVERAGE_REASONS, CLIENT_AI_USAGE_MAX_AGE_DAYS, CLIENT_AI_USAGE_MAX_DAYS, CLIENT_AI_USAGE_REFUSAL_REASONS, } from "./contracts/index";

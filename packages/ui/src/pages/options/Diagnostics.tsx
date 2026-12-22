@@ -10,6 +10,7 @@ import { type AiSpendRowVM, type AiSpendVM, type DiagnosticsBodyVM, type Journal
 
 import { Button, Dot, useI18n } from '../../kit';
 import { Card, Opt, useAct, usePageServices } from '../shared';
+import { ConnectionCheck, Consents } from './Connection';
 
 export const JOURNAL_NAME_KEYS: Readonly<Record<JournalKind, I18nKey>> = {
   operations: 'journal.kind.operations',
@@ -117,13 +118,15 @@ export function DiagnosticsSection({ body }: { readonly body: DiagnosticsBodyVM 
   };
   return (
     <Card>
+        {body.connection === undefined ? null : <ConnectionCheck connection={body.connection} />}
+        {body.previews === undefined || body.previews === null ? null : <Previews previews={body.previews} />}
+        {body.consents === undefined ? null : <Consents consents={body.consents} />}
         <Opt label={i18n.t('settings.diagnostics.exportLabel')} hint={i18n.t('settings.diagnostics.exportHint')}>
           <span class="pg-line">
             <Button label={i18n.text(body.export.label)} variant="line" onClick={() => void act(body.export.action, { success: i18n.t('settings.diagnostics.exported') })} />
             <Button label={i18n.t('settings.status.copyReport')} variant="plain" icon="copy" onClick={() => void act({ type: 'CopyReport', scope: 'status' }, { success: i18n.t('common.copied') })} />
           </span>
         </Opt>
-        {body.previews === undefined || body.previews === null ? null : <Previews previews={body.previews} />}
         <Opt label={i18n.t('settings.diagnostics.sizeLabel')} hint={i18n.t('settings.diagnostics.sizeHint')} anchor="storage">
           <span class="pg-line">
             <span class="pg-value">{i18n.t('settings.diagnostics.caches', { size: size(body.cachesKB) })}</span>

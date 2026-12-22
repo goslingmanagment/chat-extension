@@ -46,11 +46,13 @@ export declare function comparisonOf(window: Pick<OwnShiftsWindow, "days" | "pre
  * window by the middle of its work. A report without a window (a post written by hand) or an unreadable one: its date.
  */
 export declare function reportInWindow(report: AccountShiftReport, startsAt: number, endsAt: number): boolean;
+/** The key of a shift's row (`OwnShiftRow.key`): its login and its start; its start alone from an older server. Pure. */
+export declare function shiftRowKey(shift: Pick<StatsShift, "startedAt" | "userId">): string;
 /**
  * Hub's report row of a shift, when the person's switch is on and the shift began after it: the row of the same
  * shift that ran with it the longest. Null — the old way. Pure.
  */
-export declare function hubReportOf(shift: Pick<StatsShift, "startedAt" | "endedAt">, hub: ShiftReportsListResponse | null): HubShiftReport | null;
+export declare function hubReportOf(shift: Pick<StatsShift, "startedAt" | "endedAt" | "userId">, hub: ShiftReportsListResponse | null): HubShiftReport | null;
 /**
  * Which report is which shift's. The ledger dates a report by the day its shift BEGAN, while a night's own day is the
  * one holding most of it (`dayOfWork`), so the day alone puts a night's report on the night before. Hence:

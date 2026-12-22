@@ -1,4 +1,4 @@
-import { agentCustomCardsBodySchema, agentCustomCardsResponseSchema, agentCustomEventsQuerySchema, agentCustomEventsResponseSchema, agentCustomFindingActBodySchema, agentCustomFindingsBodySchema, agentCustomFindingsResponseSchema, agentCustomOrderCreateBodySchema, agentCustomOrderResponseSchema, agentCustomOrdersQuerySchema, agentCustomOrdersResponseSchema, agentCustomOrderUpdateBodySchema, customFindingActionBodySchema, customFindingActionResponseSchema, customFindingParamsSchema, customFindingsListResponseSchema, customOrderActionBodySchema, customOrderChangesResponseSchema, customOrderCreateBodySchema, customOrderDetailResponseSchema, customOrderParamsSchema, customOrdersBoardQuerySchema, customOrdersBoardResponseSchema, customOrdersDoneQuerySchema, customOrdersDoneResponseSchema, customOrderTakersQuerySchema, customOrderTakersResponseSchema, customSaleDismissResponseSchema, customSaleParamsSchema, } from "./custom-orders";
+import { agentCustomCardsBodySchema, agentCustomCardsResponseSchema, agentCustomEventsQuerySchema, agentCustomEventsResponseSchema, agentCustomFindingActBodySchema, agentCustomFindingsBodySchema, agentCustomFindingsResponseSchema, agentCustomOrderCreateBodySchema, agentCustomOrderResponseSchema, agentCustomOrdersQuerySchema, agentCustomOrdersResponseSchema, agentCustomOrderUpdateBodySchema, agentCustomStatusesQuerySchema, agentCustomStatusesResponseSchema, customFindingActionBodySchema, customFindingActionResponseSchema, customFindingParamsSchema, customFindingsListResponseSchema, customOrderActionBodySchema, customOrderChangesResponseSchema, customOrderCreateBodySchema, customOrderDetailResponseSchema, customOrderParamsSchema, customOrdersBoardQuerySchema, customOrdersBoardResponseSchema, customOrdersDoneQuerySchema, customOrdersDoneResponseSchema, customOrderTakersQuerySchema, customOrderTakersResponseSchema, customSaleDismissResponseSchema, customSaleParamsSchema, } from "./custom-orders";
 import { errorResponseSchema } from "./primitives";
 // Заказ кастома (custom-orders.ts): the board «Кастомы» of Workboard by any
 // session (the lead and the owner every order, a team lead and a chatter the
@@ -100,6 +100,12 @@ export const customOrderRouteSchemas = {
         params: customSaleParamsSchema,
         response: { 200: customSaleDismissResponseSchema, ...sessionErrors },
     },
+    agentCustomStatuses: {
+        auth: { kind: "agentKey" }, tags: ["agent"],
+        summary: "Live custom statuses or one by code on granted pages (read:work_status, plus read:money for payment and urgency)",
+        querystring: agentCustomStatusesQuerySchema,
+        response: { 200: agentCustomStatusesResponseSchema, ...agentErrors },
+    },
     agentCustomOrders: {
         auth: { kind: "agentKey" }, tags: ["agent"],
         summary: "Custom orders of the key's pages and of no known page, with the card text (needs write:customs); no money, the facts"
@@ -134,7 +140,11 @@ export const customOrderRouteSchemas = {
         auth: { kind: "agentKey" }, tags: ["agent"],
         summary: "Report the traces of a custom with no order, or a candidate that is no custom (needs write:customs, read:money and"
             + " read:messages)",
-        description: "Database only. Each once by `(source, ref)`, on the key's pages; the check's leader of the page resolves an open one.",
+        description: "Database only, on the key's pages. Each (source, ref) is unique. Sales and shift reports share a transaction key."
+            + " A fan_chat quotes its own message, a sale a tip note or fan message (proofRef). Reviews are advisory by default."
+            + " With the current revision, proofRef and resolve:true the reader can request reversible dismissal for a matching order,"
+            + " unagreed lead or confirmed delivery. Only dismissed closes the finding. A reviewed result leaves it open."
+            + " The reader cannot override a human decision or change an order or payment through this operation.",
         body: agentCustomFindingsBodySchema,
         response: { 200: agentCustomFindingsResponseSchema, ...agentErrors },
     },

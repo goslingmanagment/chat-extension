@@ -38,6 +38,7 @@ import {
   type TabResponsePayload,
 } from '@cg/contracts';
 import { type AccountAdvanced, type LocalSpendReport } from '@cg/contracts/diagnostics';
+import { CONNECTIVITY_PROBE_IDS, type ConnectivityConsent, type ConnectivityFacts, type ConnectivityProbeId } from '@cg/contracts/hub';
 import { type PageAnswer, type PageRequestType, type PageRpc } from '@cg/core/application/pages';
 import { applySettingsPatch } from '@cg/core/domain';
 
@@ -48,6 +49,18 @@ export interface SeenAccountFixture {
   readonly openTabs: number;
   /** Tabs whose route is on it (1.8.0); absent — not counted, as a background before 1.8.0 answers. */
   readonly routeTabs?: number;
+}
+
+const NO_REPORTS: ConnectivityConsent = { available: false, granted: false, answered: false, queued: 0 };
+
+/** One round of the light probes: every name answers but the ones given. */
+export function connectionFacts(at: number, silent: readonly ConnectivityProbeId[] = []): ConnectivityFacts {
+  return {
+    at,
+    online: true,
+    probes: CONNECTIVITY_PROBE_IDS.map((id) => (silent.includes(id) ? { id, outcome: 'timeout', status: null, ms: 8000 } : { id, outcome: 'ok', status: id.startsWith('hub') ? 200 : null, ms: 90 })),
+    browser: { version: '146.0', arch: 'x86-64', pool: 'unknown', isTrr: null },
+  };
 }
 
 export interface JournalFixture {
@@ -69,6 +82,12 @@ export interface BackgroundState {
   diagnostics: DiagnosticsSnapshot;
   /** What a ChatSpace tab answers to «Проверить превью»; absent — none on its screen. */
   previews?: TabResponsePayload<'previews.check'>;
+  /** The named reports of the connection (E2); absent — this hub takes none. */
+  connectivity?: ConnectivityConsent;
+  /** What «Проверить связь» finds; absent — the hub and the check server answer. */
+  connection?: ConnectivityFacts;
+  /** ChatGoose Doctor's page with a ticket; absent or null — the hub gives none (CG-HUB-CAPABILITY). */
+  doctorLink?: string | null;
   accounts: SeenAccountFixture[];
   quotas: Record<number, AiQuotaSnapshot | null>;
   /** The person's own daily AI limit (`ai-limit-v1`); absent or null — none known. */
@@ -388,6 +407,20 @@ export class FakePageBackground implements PageRpc {
       }
       case 'previews.check':
         return { ok: true, payload: state.previews ?? { state: state.diagnostics.tabs.length > 0 ? 'done' : 'no-tab', reads: [] } };
+      case 'connectivity.state':
+        return { ok: true, payload: state.connectivity ?? NO_REPORTS };
+      case 'connectivity.consent': {
+        const { granted } = payload as TabRequestPayload<'connectivity.consent'>;
+        if (state.connectivity === undefined) return refuse('CG-HUB-CAPABILITY');
+        state.connectivity = { ...state.connectivity, granted, answered: true, queued: granted ? state.connectivity.queued : 0 };
+        return { ok: true, payload: state.connectivity };
+      }
+      case 'connectivity.check':
+        return { ok: true, payload: state.connection ?? connectionFacts(this.now()) };
+      case 'connectivity.send':
+        return { ok: true, payload: { result: state.connectivity?.granted === true ? 'sent' : 'refused' } };
+      case 'connectivity.doctor':
+        return needsSession() ?? (state.doctorLink === undefined || state.doctorLink === null ? refuse('CG-HUB-CAPABILITY') : { ok: true, payload: { url: state.doctorLink } });
       case 'data.clear':
         state.diagnostics = { ...state.diagnostics, logs: { records: 0, bytes: 0, dropped: 0 }, footprint: { cachesKB: 0, logsKB: 0 } };
         return { ok: true, payload: { cleared: true } };

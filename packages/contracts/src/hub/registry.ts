@@ -39,6 +39,7 @@ import { MessageAuthorsQuerySchema, MessageAuthorsSchema, SendAttributionsReques
 import { FanNoteAttributionsQuerySchema, FanNoteAttributionsSchema, NoteAttributionsRequestSchema, NoteAttributionsResultSchema } from './note-attribution';
 import { ActivityBeatRequestSchema, ActivityBeatResultSchema, InConversationQuerySchema, InConversationResultSchema } from './conversation';
 import { ClientMattersSchema } from './matters';
+import { ConnectivityReceiptSchema, ConnectivityReportSchema, ConnectivityTicketRequestSchema, ConnectivityTicketSchema } from './connectivity';
 import { HandoffQuerySchema, HandoffSchema } from './queue';
 import { OnlineAttemptRequestSchema, OnlineAttemptResultSchema, OnlineListSchema, OnlinePresenceRequestSchema, OnlinePresenceResultSchema, OnlineProbeRequestSchema, OnlineProbeResultSchema, OnlineQuerySchema } from './online';
 import { OnlyfansFeedRequestSchema, OnlyfansFeedResultSchema, OnlyfansPollRequestSchema, OnlyfansPollResultSchema } from './onlyfans-feed';
@@ -95,6 +96,8 @@ export const HUB_ROUTE_SCHEMAS = {
   clientActivity: { request: ActivityBeatRequestSchema, response: ActivityBeatResultSchema },
   clientInConversation: { request: InConversationQuerySchema, response: InConversationResultSchema },
   clientMatters: { request: null, response: ClientMattersSchema },
+  clientConnectivityReport: { request: ConnectivityReportSchema, response: ConnectivityReceiptSchema },
+  clientConnectivityTicket: { request: ConnectivityTicketRequestSchema, response: ConnectivityTicketSchema },
   clientFanCard: { request: FanCardQuerySchema, response: FanCardSchema },
   clientFanLinkDecide: { request: FanLinkDecideRequestSchema, response: FanLinkDecideResultSchema },
   clientFanFactChange: { request: FanFactChangeRequestSchema, response: FanFactChangeResultSchema },

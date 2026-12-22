@@ -32,7 +32,8 @@ export declare const SHIFT_REVIEW_REPLY_NORM_SECONDS: number;
 /** A fan quiet this long inside a wait, who then wrote again, came back. */
 export declare const SHIFT_REVIEW_FAN_QUIET_SECONDS: number;
 /** What the rules read of a message: `teamShiftReview`'s, or the same facts the server builds for «Смены». */
-export type ShiftReviewRuleMessage = Pick<ShiftReviewMessage, "at" | "side" | "by" | "byName" | "mass" | "inShift" | "deletedAt" | "priceMills" | "bought"> & {
+export type ShiftReviewRuleMessage = Pick<ShiftReviewMessage, "at" | "side" | "by" | "byName" | "mass" | "inShift" | "deletedAt" | "priceMills" | "bought" | "hi" | "pricedHint" | "meaningful"> & {
+    ref?: string;
     mine: Pick<ShiftReviewMine, "replySeconds" | "replyTail"> | null;
 };
 export interface ShiftReviewRuleChat {
@@ -73,6 +74,22 @@ export declare function shiftReviewAiCounts(mines: Iterable<ShiftReviewOriginFac
 export declare function shiftReviewSeen(message: Pick<ShiftReviewMessage, "at" | "deletedAt">): boolean;
 /** The chatter's message of the shift that the fan could see, a mass one too. */
 export declare function shiftReviewMine(message: Pick<ShiftReviewRuleMessage, "at" | "deletedAt" | "mine">): boolean;
+/**
+ * A PPV: a page message with a price, or one the sender's extension reported priced while Hub has no price of it yet
+ * (`pricedHint`). The archive's price is `priceMills` (above 0, else null).
+ */
+export declare function shiftReviewPpv(message: Pick<ShiftReviewRuleMessage, "side" | "priceMills" | "pricedHint">): boolean;
+/**
+ * The chatter's own PPV: their message of the shift the fan could see, personal (a mailing's PPV is no one's sale),
+ * and a PPV (`shiftReviewPpv`). The one rule of every personal PPV number: «Смены», «Разбор смены» (its totals, a
+ * chat's «Платные»), the shift audit.
+ */
+export declare function shiftReviewMinePpv(message: Pick<ShiftReviewRuleMessage, "at" | "deletedAt" | "mine" | "mass" | "side" | "priceMills" | "pricedHint">): boolean;
+/**
+ * The average of prices, mills, rounded down to a whole mill in integers (never a float: money); null — none. The one
+ * average of PPV prices, the server's and a screen's alike.
+ */
+export declare function averagePriceMills(prices: readonly number[]): number | null;
 /** A fan's message the chatter could see. */
 export declare function shiftReviewFansMessage(message: Pick<ShiftReviewRuleMessage, "at" | "side" | "deletedAt">): boolean;
 export declare function shiftReviewMedian(values: readonly number[]): number | null;
@@ -131,11 +148,25 @@ export interface ShiftReviewCounts {
     unanswered: number;
     /** Fans waiting since before the shift who did not write in it and got no answer in it. */
     waitingSilently: number;
-    /** Of all the chatter's messages, the priced ones, the bought ones, and the prices of those, mills. */
+    /**
+     * Of the chatter's personal messages (mass ones are a mailing, not the chatter's sale: never here), the PPVs
+     * (`shiftReviewPpv`), the bought ones, and the prices, mills: of every PPV whose price Hub knows, and of the bought ones.
+     */
     ppvSent: number;
     ppvBought: number;
+    sentPrices: number[];
     boughtPrices: number[];
+    /** Each of `replyDelays` with when it was sent, ms: what a period of the shift (the last hour) reads its replies from. */
+    replies: Array<{
+        at: number;
+        seconds: number;
+    }>;
 }
+/** Number of buckets on the review timeline, including breaks and both partial minutes. */
+export declare function shiftPulseMinutes(start: number, end: number): number;
+/** Journal sparkline: the review's ten-minute bins from its first wall-clock
+ * minute. Store raw counts, including zeros and the last partial bucket. */
+export declare function shiftPaceBuckets(start: number, end: number, messageTimes: readonly number[]): number[];
 /** The shift's numbers, as «Разбор смены» shows them and «Смены» counts them. */
 export declare function shiftReviewCounts(data: Pick<ShiftReviewRuleData, "chats">, waits: readonly ShiftReviewWait[]): ShiftReviewCounts;
 /**

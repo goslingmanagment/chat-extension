@@ -29,6 +29,7 @@ import { teamLedgerRouteSchemas } from "./routes-team-ledger";
 import { matterRouteSchemas } from "./routes-matters";
 import { agentReportRouteSchemas } from "./routes-agent-reports";
 import { accountPayRouteSchemas } from "./routes-account-pay";
+import { connectivityRouteSchemas } from "./routes-connectivity";
 import { customOrderRouteSchemas } from "./routes-custom-orders";
 import { customCandidateRouteSchemas } from "./routes-custom-candidates";
 import { agentCustomOrderResponseSchema, agentCustomOrdersResponseSchema, customOrderCodeSchema } from "./custom-orders";
@@ -37,9 +38,12 @@ import { peopleRouteSchemas } from "./routes-people";
 import { teamRouteSchemas } from "./routes-teams";
 import { workboardTodayRouteSchemas } from "./routes-workboard-today";
 import { teamQuestionRouteSchemas } from "./routes-team-questions";
+import { forbiddenWordRouteSchemas } from "./routes-forbidden-words";
+import { pageChangeRouteSchemas } from "./routes-page-changes";
 import { learnRouteSchemas } from "./routes-learn";
 import { fanRouteSchemas } from "./routes-fans";
 import { shiftHandinRouteSchemas } from "./routes-shift-handins";
+import { shiftLiveRouteSchemas } from "./routes-shift-live";
 import { saleArbiterRouteSchemas } from "./routes-sale-arbiter";
 import { saleClaimRouteSchemas } from "./routes-sale-claims";
 import { saleChainRouteSchemas } from "./routes-sale-chain";
@@ -49,6 +53,7 @@ import { saleDecisionRouteSchemas } from "./routes-sale-decisions";
 import { saleHomesRouteSchemas } from "./routes-sale-homes";
 import { chargebackRiskSummarySchema } from "./payment-reversals";
 import { paymentReversalRouteSchemas } from "./routes-payment-reversals";
+import { reversalDeductionRouteSchemas } from "./reversal-deductions";
 import { potsRouteSchemas } from "./routes-pots";
 // One sign-in across the names Hub serves: the one-time code between names (ecosystem plan §3.2).
 import { signinRouteSchemas } from "./routes-signin";
@@ -819,6 +824,16 @@ export const modelRevenueResponseSchema = revenueWindowSchema.extend({
 });
 export const pageRevenueResponseSchema = revenueWindowSchema.extend({
     page: assignedPageSchema,
+    /** A window counted in UTC days (`utcDays`) only: its sales apart from the reversal rows beside them
+     *  (`<sale>:reversal` / `<sale>:chargeback`), so a sum of sales can be set beside Fansly's own. */
+    reversals: z.object({
+        /** Net creator sales over the exact UTC window, the reversal rows excluded. */
+        salesNetMills: mills,
+        /** The reversal rows' sum over the same window (<= 0). */
+        reversalNetMills: mills,
+        /** How many reversal rows the window holds. */
+        reversalCount: z.number().int(),
+    }).optional(),
 });
 export const transactionFanSchema = z.object({
     platformUserId: z.string(),
@@ -1424,6 +1439,8 @@ export const revenueDailyTypedItemSchema = z.object({
 export const revenueDailyResponseSchema = z.object({
     series: z.array(revenueDailyItemSchema.extend({
         canonicalType: transactionTypeEnum.optional(),
+        /** UTC days (`utcDays`) without `groupByType` only: the day's sales, its reversal rows excluded. */
+        salesNetAmountMills: mills.optional(),
     })),
 });
 export const crossPageTransactionItemSchema = z.object({
@@ -4701,8 +4718,12 @@ export const pagePromoResponseSchema = z.object({
         automationRef: z.string(),
         triggerType: z.number().int().nullable(),
         tierName: z.string().nullable(),
+        /** Fansly's raw number under the old name: MILLISECONDS despite it. Read `delayMs` first. */
         delaySeconds: z.number().int().nullable(),
         cooldownSeconds: z.number().int().nullable(),
+        /** The delay and cooldown in milliseconds; null on a row an older writer stored (the fields above hold the same units). */
+        delayMs: z.number().int().nullable(),
+        cooldownMs: z.number().int().nullable(),
         messageText: z.string().nullable(),
         attachmentCount: z.number().int(),
         missingSince: isoTimestamp.nullable(),
@@ -4768,6 +4789,13 @@ export const creatorStatsOverviewQuerySchema = z.object({
     to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected a UTC day YYYY-MM-DD").optional(),
 });
 const creatorStatsCount = z.number().int().nullable();
+/** What Hub has read of one scope of a statistics plane (`capture_coverage`). */
+const creatorStatsCoverageSchema = z.object({
+    scopeRef: z.string(),
+    oldestCapturedAt: isoTimestamp.nullable(),
+    newestCapturedAt: isoTimestamp.nullable(),
+    updatedAt: isoTimestamp,
+});
 export const creatorStatsOverviewResponseSchema = z.object({
     page: insightsPageSchema,
     window: z.object({ fromDay: z.string(), toDay: z.string(), days: z.number().int() }),
@@ -4780,7 +4808,7 @@ export const creatorStatsOverviewResponseSchema = z.object({
     views: z.array(z.object({
         day: z.string(), source: z.number().int(), views: creatorStatsCount, uniqueViewers: creatorStatsCount,
         videoViews: creatorStatsCount, completedViews: creatorStatsCount, watchMs: creatorStatsCount,
-        watchPctSum: z.number().nullable(), imageViews: creatorStatsCount,
+        watchPctSum: z.number().nullable(), imageViews: creatorStatsCount, uniqueImageViewers: creatorStatsCount,
     })),
     profile: z.array(z.object({
         day: z.string(), source: z.number().int(), profileVisits: creatorStatsCount, uniqueVisitors: creatorStatsCount,
@@ -4794,19 +4822,43 @@ export const creatorStatsOverviewResponseSchema = z.object({
     revenue: z.array(z.object({
         day: z.string(), productType: z.number().int(), productLabel: z.string(), transactions: creatorStatsCount,
         grossMills: mills.nullable(), netMills: mills.nullable(), refunds: creatorStatsCount, refundedNetMills: mills.nullable(),
+        refundedGrossMills: mills.nullable(),
     })),
     levels: z.array(z.object({ day: z.string(), followerCount: creatorStatsCount, subscriberCount: creatorStatsCount })),
     tierLevels: z.array(z.object({ day: z.string(), tierId: z.string(), subscriberCount: creatorStatsCount })),
     engagement: z.array(z.object({ day: z.string(), metric: z.string(), source: z.number().int(), value: creatorStatsCount })),
-    hourlyViews: z.array(z.object({ hour: isoTimestamp, source: z.number().int(), views: creatorStatsCount, watchMs: creatorStatsCount })),
-    hourlyRevenue: z.array(z.object({ hour: isoTimestamp, netMills: mills.nullable(), transactions: creatorStatsCount })),
+    hourlyViews: z.array(z.object({
+        hour: isoTimestamp, source: z.number().int(), views: creatorStatsCount, watchMs: creatorStatsCount, imageViews: creatorStatsCount,
+    })),
+    hourlyRevenue: z.array(z.object({
+        hour: isoTimestamp, netMills: mills.nullable(), transactions: creatorStatsCount, refunds: creatorStatsCount,
+        refundedNetMills: mills.nullable(),
+    })),
     tiers: z.array(z.object({
         tierId: z.string(), name: z.string().nullable(), color: z.string().nullable(), position: z.number().int().nullable(),
         active: z.boolean().nullable(),
     })),
-    coverage: z.array(z.object({
-        scopeRef: z.string(), oldestCapturedAt: isoTimestamp.nullable(), newestCapturedAt: isoTimestamp.nullable(), updatedAt: isoTimestamp,
+    /** Each tier's newest subscriber count from before the window: where a change over the window starts. */
+    tierLevelBaselines: z.array(z.object({ tierId: z.string(), subscriberCount: z.number().int() })),
+    /** Source 1's profile visits by the older profile stream's two codes, per closed UTC day from the page's first
+     *  10011 day: 10001 the timeline and moves inside Fansly, 10011 direct landings from outside (logged-in visitors). */
+    profileSplit: z.array(z.object({
+        day: z.string(), timelineVisits: creatorStatsCount, timelineUniques: creatorStatsCount, landingVisits: creatorStatsCount,
+        landingUniques: creatorStatsCount,
     })),
+    /** Hub's day buckets of Fansly's refunds in the window (`fansly_refund_buckets`): how many each day's
+     *  statistics name, and how many of them Hub has tied to a sale. */
+    refunds: z.array(z.object({
+        day: z.string(),
+        productType: z.string(),
+        productLabel: z.string(),
+        expectedRefunds: z.number().int(),
+        expectedNetMills: mills,
+        resolvedRefunds: z.number().int(),
+        resolvedNetMills: mills,
+        status: z.enum(["pending", "resolved", "unresolved"]),
+    })),
+    coverage: z.array(creatorStatsCoverageSchema),
 });
 const insightsMediaSalesSchema = z.object({
     count: z.number().int().nullable(),
@@ -4885,20 +4937,32 @@ export const creatorStatsAudienceResponseSchema = z.object({
     page: insightsPageSchema,
     window: z.object({ fromDay: z.string(), toDay: z.string(), days: z.number().int() }),
     countries: z.array(z.object({
-        country: z.string(), source: z.number().int(), views: creatorStatsCount, watchMs: creatorStatsCount, profileVisits: creatorStatsCount,
+        country: z.string(), source: z.number().int(), views: creatorStatsCount, imageViews: creatorStatsCount,
+        watchMs: creatorStatsCount,
+        /** The country's page-wide visits (Fansly repeats them on every source's row), once per served window. */
+        profileVisits: creatorStatsCount,
     })),
+    /** Page-wide profile visits per country over the covered windows: each window's number once, then summed. */
+    countryVisits: z.array(z.object({ country: z.string(), profileVisits: z.number().int() })),
     /** The days of the window the countries cover (served windows inside it). */
     countriesCoveredDays: z.number().int(),
     tags: z.object({
         fromDay: z.string(), toDay: z.string(),
         rows: z.array(z.object({
-            tag: z.string(), source: z.number().int(), views: creatorStatsCount, videoViews: creatorStatsCount,
-            completedViews: creatorStatsCount, liftPoints: z.number().nullable(), liftAvailable: z.boolean().nullable(),
+            tag: z.string(), source: z.number().int(), views: creatorStatsCount, imageViews: creatorStatsCount,
+            videoViews: creatorStatsCount, completedViews: creatorStatsCount, liftPoints: z.number().nullable(),
+            liftAvailable: z.boolean().nullable(),
+            /** The tag across all of Fansly (`platform_tag_daily`, the newest day read): the same on every source's row. */
+            platformViewCount: creatorStatsCount,
+            platformPostCount: creatorStatsCount,
         })),
     }).nullable(),
     activeHours: z.object({
         fromDay: z.string(), toDay: z.string(),
-        cells: z.array(z.object({ source: z.number().int(), weekday: z.number().int(), hour: z.number().int(), views: creatorStatsCount })),
+        cells: z.array(z.object({
+            source: z.number().int(), weekday: z.number().int(), hour: z.number().int(), views: creatorStatsCount,
+            imageViews: creatorStatsCount,
+        })),
     }).nullable(),
     benchmarks: z.object({
         fromDay: z.string(), toDay: z.string(),
@@ -4909,6 +4973,24 @@ export const creatorStatsAudienceResponseSchema = z.object({
         })),
     }).nullable(),
     mediaShown: z.array(z.object({ hour: isoTimestamp, source: z.number().int(), mediaShown: creatorStatsCount })),
+    /** `day`: Fansly answers one reading a day (at 00:00 UTC); `hour`: a reading every hour. */
+    mediaShownGranularity: z.enum(["day", "hour"]),
+    /** What the page's tracking links brought over the window's UTC days, by where they lead from; null: the page has
+     *  no tracking link. Built-in links count visits as `claims`, the creator's as `clicks`; money is before commission. */
+    trackingLinks: z.object({
+        fromDay: z.string(),
+        toDay: z.string(),
+        groups: z.array(z.object({
+            group: z.enum(["fyp", "suggestions", "search", "fansly_other", "own", "unknown"]),
+            links: z.number().int(),
+            clicks: creatorStatsCount,
+            claims: creatorStatsCount,
+            follows: creatorStatsCount,
+            subscriptions: creatorStatsCount,
+            grossMills: mills.nullable(),
+        })),
+    }).nullable(),
+    coverage: z.array(creatorStatsCoverageSchema),
 });
 export const statsTagsQuerySchema = z.object({
     from: insightsInstant,
@@ -7552,6 +7634,8 @@ export const routeSchemas = {
     ...teamRouteSchemas,
     ...teamQuestionRouteSchemas,
     ...learnRouteSchemas,
+    ...forbiddenWordRouteSchemas,
+    ...pageChangeRouteSchemas,
     ...fanRouteSchemas,
     ...signinRouteSchemas,
     ...systemStateRouteSchemas,
@@ -7568,7 +7652,10 @@ export const routeSchemas = {
     ...saleHomesRouteSchemas,
     ...potsRouteSchemas,
     ...workboardTodayRouteSchemas,
+    ...shiftLiveRouteSchemas,
     ...personDoorRouteSchemas,
     ...ownerAgentRouteSchemas,
     ...paymentReversalRouteSchemas,
+    ...reversalDeductionRouteSchemas,
+    ...connectivityRouteSchemas,
 };

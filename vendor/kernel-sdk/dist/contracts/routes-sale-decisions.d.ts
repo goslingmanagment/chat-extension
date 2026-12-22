@@ -96,11 +96,11 @@ export declare const agentSaleDecisionSchema: z.ZodObject<{
     }>;
     status: z.ZodEnum<{
         cancelled: "cancelled";
-        declined: "declined";
-        superseded: "superseded";
+        applied: "applied";
         held: "held";
         open: "open";
-        applied: "applied";
+        declined: "declined";
+        superseded: "superseded";
     }>;
     statusWords: z.ZodString;
     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -141,11 +141,11 @@ export declare const agentSaleDecisionsResponseSchema: z.ZodObject<{
         }>;
         status: z.ZodEnum<{
             cancelled: "cancelled";
-            declined: "declined";
-            superseded: "superseded";
+            applied: "applied";
             held: "held";
             open: "open";
-            applied: "applied";
+            declined: "declined";
+            superseded: "superseded";
         }>;
         statusWords: z.ZodString;
         supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -189,11 +189,11 @@ export declare const agentSaleDecisionWriteResponseSchema: z.ZodObject<{
         }>;
         status: z.ZodEnum<{
             cancelled: "cancelled";
-            declined: "declined";
-            superseded: "superseded";
+            applied: "applied";
             held: "held";
             open: "open";
-            applied: "applied";
+            declined: "declined";
+            superseded: "superseded";
         }>;
         statusWords: z.ZodString;
         supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -456,10 +456,10 @@ export declare const agentSaleDecisionsFeedResponseSchema: z.ZodObject<{
         seq: z.ZodNumber;
         change: z.ZodEnum<{
             cancelled: "cancelled";
-            linked: "linked";
-            superseded: "superseded";
-            changed: "changed";
             applied: "applied";
+            linked: "linked";
+            changed: "changed";
+            superseded: "superseded";
             made: "made";
         }>;
         at: z.ZodString;
@@ -651,11 +651,11 @@ export declare const saleDecisionRouteSchemas: {
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        declined: "declined";
-                        superseded: "superseded";
+                        applied: "applied";
                         held: "held";
                         open: "open";
-                        applied: "applied";
+                        declined: "declined";
+                        superseded: "superseded";
                     }>;
                     statusWords: z.ZodString;
                     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -760,11 +760,11 @@ export declare const saleDecisionRouteSchemas: {
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        declined: "declined";
-                        superseded: "superseded";
+                        applied: "applied";
                         held: "held";
                         open: "open";
-                        applied: "applied";
+                        declined: "declined";
+                        superseded: "superseded";
                     }>;
                     statusWords: z.ZodString;
                     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -868,11 +868,11 @@ export declare const saleDecisionRouteSchemas: {
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        declined: "declined";
-                        superseded: "superseded";
+                        applied: "applied";
                         held: "held";
                         open: "open";
-                        applied: "applied";
+                        declined: "declined";
+                        superseded: "superseded";
                     }>;
                     statusWords: z.ZodString;
                     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -982,11 +982,11 @@ export declare const saleDecisionRouteSchemas: {
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        declined: "declined";
-                        superseded: "superseded";
+                        applied: "applied";
                         held: "held";
                         open: "open";
-                        applied: "applied";
+                        declined: "declined";
+                        superseded: "superseded";
                     }>;
                     statusWords: z.ZodString;
                     supersededBy: z.ZodNullable<z.ZodNumber>;
@@ -1055,10 +1055,10 @@ export declare const saleDecisionRouteSchemas: {
                     seq: z.ZodNumber;
                     change: z.ZodEnum<{
                         cancelled: "cancelled";
-                        linked: "linked";
-                        superseded: "superseded";
-                        changed: "changed";
                         applied: "applied";
+                        linked: "linked";
+                        changed: "changed";
+                        superseded: "superseded";
                         made: "made";
                     }>;
                     at: z.ZodString;

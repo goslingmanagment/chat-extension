@@ -24,6 +24,7 @@ import {
   PREVIEW_COUNTER_PREFIXES,
   PerfHistogramSchema,
   SAFETY_COUNTERS,
+  isNetworkCounter,
   type ClientHealthV1,
   type PerfHistogram,
   type PerfMetric,
@@ -228,8 +229,11 @@ export class HealthWindow {
     for (const name of [...P1_COUNTERS, ...SAFETY_COUNTERS]) counters[name] = this.counters.get(name) ?? 0;
     const all = new Map(this.counters);
     if (this.domNodesMax > 0) all.set('footprint.dom-nodes-max', clampCounter(this.domNodesMax));
-    /** The previews' counters keep their place whatever else was counted (their names are a fixed few, photo-health.ts). */
-    const rank = (name: string): number => (PREVIEW_COUNTER_PREFIXES.some((prefix) => name.startsWith(prefix)) ? 0 : 1);
+    /**
+     * The previews' counters keep their place whatever else was counted (their names are a fixed few, photo-health.ts),
+     * and the codes of the connection to the hub come next: an outage is a handful of them.
+     */
+    const rank = (name: string): number => (PREVIEW_COUNTER_PREFIXES.some((prefix) => name.startsWith(prefix)) ? 0 : isNetworkCounter(name) ? 1 : 2);
     const rest = [...all.entries()]
       .filter(([name]) => !(name in counters))
       .sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1] || (a[0] < b[0] ? -1 : 1))

@@ -42,8 +42,16 @@ type HasRequestFields<K extends KernelOperationKey> = Schemas[K] extends {
 } ? true : Schemas[K] extends {
     body: unknown;
 } ? true : false;
+/**
+ * One call's options. `signal` cuts off a READ (GET, HEAD) whose answer nobody waits for any more (a screen left, a
+ * query superseded): the request is aborted and the call rejects with a `network` error of code `aborted`. A write
+ * ignores it: once sent, a write is never cut off halfway by the client.
+ */
+export interface KernelCallOptions {
+    signal?: AbortSignal | undefined;
+}
 export type KernelClient = {
-    [K in KernelSdkMethodKey]: HasRequestFields<K> extends true ? (input: KernelOperationRequest<K>) => Promise<KernelOperationResponse<K>> : () => Promise<KernelOperationResponse<K>>;
+    [K in KernelSdkMethodKey]: HasRequestFields<K> extends true ? (input: KernelOperationRequest<K>, options?: KernelCallOptions) => Promise<KernelOperationResponse<K>> : (options?: KernelCallOptions) => Promise<KernelOperationResponse<K>>;
 } & {
     /**
      * Escape hatch: send any operation (including the excluded ones) with the
@@ -90,6 +98,8 @@ export declare function executeKernelRequest(input: {
     query?: Record<string, unknown> | undefined;
     body?: unknown;
     headers?: Record<string, string> | undefined;
+    /** Aborts the request (a read's `KernelCallOptions.signal`). */
+    signal?: AbortSignal | undefined;
 }): Promise<Response>;
 export declare function createKernelClient(operations: Record<KernelOperationKey, KernelOperationDef>, options: KernelClientOptions): KernelClient;
 import { type AiFeatureStreamFrame, type AiGatewayStreamFrame } from "./routes";

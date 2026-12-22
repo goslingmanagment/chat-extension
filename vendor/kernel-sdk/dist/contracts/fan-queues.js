@@ -12,6 +12,8 @@ const count = z.number().int().nonnegative();
 const username = z.string().trim().min(1).max(64);
 /** Fans one queue holds at most, and one preview or append names at most. */
 export const FAN_QUEUE_MAX_ITEMS = 20_000;
+/** The asker's message for one fan of a list, sent as it is: characters at most. */
+export const FAN_QUEUE_TEXT_MAX = 2000;
 /** Fans one portion holds at most. */
 export const FAN_QUEUE_PORTION_MAX = 10;
 /** How long a portion stays a person's without a touch. */
@@ -88,6 +90,8 @@ export const fanQueueRuleSchema = z.strictObject({
 export const fanQueueFansSchema = z.array(z.strictObject({
     ref: z.string().trim().min(1).max(120),
     why: z.string().trim().min(1).max(300).optional(),
+    /** The message the asker wrote for this fan: the chatter's extension puts it in the message box as it is, line breaks kept. */
+    text: z.string().trim().min(1).max(FAN_QUEUE_TEXT_MAX).optional(),
 })).min(1).max(FAN_QUEUE_MAX_ITEMS);
 // ── the scenario (spec §6) ──────────────────────────────────────────────────
 export const fanQueueScenarioSchema = z.strictObject({
@@ -99,6 +103,12 @@ export const fanQueueScenarioSchema = z.strictObject({
     texts: z.array(z.string().trim().min(1).max(1000)).min(1).max(20).optional(),
     /** A hint for the AI: Hi and Ping of a fan the person holds in a portion read it. */
     hint: z.string().trim().min(1).max(600).optional(),
+    /**
+     * A live conversation is the chatter's call: the 48 hours after the page's personal message do not hold a fan back,
+     * and a fan who wrote or was written to since he was queued stays. The rest holds: a purchase since, another chatter
+     * talking to him, a send he did not answer, «Не предлагать», a page that cannot reach him.
+     */
+    chatterDecides: z.boolean().optional(),
 }).superRefine((value, ctx) => {
     if (value.sendMode === "batch" && value.action !== "template") {
         ctx.addIssue({ code: "custom", path: ["sendMode"], message: "batch sends templates only" });
@@ -117,6 +127,7 @@ export const fanQueueScenarioWireSchema = z.object({
     templates: clientOpenToken.nullable(),
     texts: z.array(z.string()).nullable(),
     hint: z.string().nullable(),
+    chatterDecides: z.boolean(),
 });
 // ── agent routes ────────────────────────────────────────────────────────────
 export const agentFanQueuePageParamsSchema = z.object({ pageLabel: z.string().min(1).max(120) });
@@ -198,8 +209,17 @@ export const agentFanQueueCreateBodySchema = z.strictObject({
         ctx.addIssue({ code: "custom", path: ["split"], message: "split goes with distribution people" });
     }
 });
+/** Exact platform IDs and previous values guard against stale lists and unintended note changes. */
+const draftReplacements = z.array(z.strictObject({
+    fanRef: clientFanRefSchema,
+    expectedText: z.string().min(1).max(FAN_QUEUE_TEXT_MAX),
+    expectedWhy: z.string().max(300).nullable(),
+    text: z.string().trim().min(1).max(FAN_QUEUE_TEXT_MAX),
+    why: z.string().trim().min(1).max(300).optional(),
+})).min(1).max(FAN_QUEUE_MAX_ITEMS).refine((items) => new Set(items.map((item) => item.fanRef)).size === items.length, { message: "one replacement per fan" });
 export const agentFanQueueUpdateBodySchema = z.strictObject({
     requestedBy: username,
+    replaceDrafts: draftReplacements.optional(),
     status: z.enum(FAN_QUEUE_STATUSES).optional(),
     name: z.string().trim().min(1).max(80).optional(),
     goal: z.string().trim().min(1).max(600).nullable().optional(),
@@ -215,7 +235,8 @@ export const agentFanQueueUpdateBodySchema = z.strictObject({
         to: username.nullable(),
         count: z.number().int().min(1).max(FAN_QUEUE_MAX_ITEMS).optional(),
     }).optional(),
-}).refine((value) => Object.keys(value).some((key) => key !== "requestedBy"), { message: "nothing to change" });
+}).refine((value) => Object.keys(value).some((key) => key !== "requestedBy"), { message: "nothing to change" })
+    .refine((value) => !value.replaceDrafts || Object.keys(value).every((key) => key === "requestedBy" || key === "replaceDrafts"), { message: "replace drafts separately from queue settings" });
 export const agentFanQueueAppendBodySchema = z.strictObject({
     requestedBy: username,
     rule: fanQueueRuleSchema.optional(),
@@ -356,6 +377,8 @@ export const clientFanQueueItemSchema = clientOnlineItemSchema.extend({
     queueId: intId,
     /** Why the fan is in the queue, as the asker or Hub put it. */
     why: z.string().nullable(),
+    /** The asker's message for this fan, to be sent as it is (line breaks kept); null: none. */
+    text: z.string().nullable(),
     leaseUntil: isoTimestamp,
     /** With a template: the text Hub picked for this fan (neighbours get different ones). */
     templateId: z.string().nullable(),

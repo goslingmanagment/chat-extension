@@ -62,8 +62,8 @@ export declare const ofLinksRouteSchemas: {
                             status: z.ZodEnum<{
                                 complete: "complete";
                                 failed: "failed";
-                                partial: "partial";
                                 skipped: "skipped";
+                                partial: "partial";
                                 truncated: "truncated";
                             }>;
                             reason: z.ZodNullable<z.ZodString>;
@@ -259,8 +259,8 @@ export declare const ofLinksRouteSchemas: {
                     runStatus: z.ZodEnum<{
                         complete: "complete";
                         failed: "failed";
-                        partial: "partial";
                         skipped: "skipped";
+                        partial: "partial";
                         truncated: "truncated";
                     }>;
                     runReason: z.ZodNullable<z.ZodString>;
@@ -287,8 +287,8 @@ export declare const ofLinksRouteSchemas: {
                     status: z.ZodEnum<{
                         complete: "complete";
                         failed: "failed";
-                        partial: "partial";
                         skipped: "skipped";
+                        partial: "partial";
                         truncated: "truncated";
                     }>;
                     reason: z.ZodNullable<z.ZodString>;
@@ -421,8 +421,8 @@ export declare const ofLinksRouteSchemas: {
                             vendorNetMills: z.ZodNumber;
                             hubMoney: z.ZodObject<{
                                 state: z.ZodEnum<{
-                                    partial: "partial";
                                     available: "available";
+                                    partial: "partial";
                                     no_data: "no_data";
                                 }>;
                                 reason: z.ZodNullable<z.ZodEnum<{
@@ -469,8 +469,8 @@ export declare const ofLinksRouteSchemas: {
                         vendorNetMills: z.ZodNumber;
                         hubMoney: z.ZodObject<{
                             state: z.ZodEnum<{
-                                partial: "partial";
                                 available: "available";
+                                partial: "partial";
                                 no_data: "no_data";
                             }>;
                             reason: z.ZodNullable<z.ZodEnum<{
@@ -578,8 +578,8 @@ export declare const ofLinksRouteSchemas: {
                         vendorNetMills: z.ZodNumber;
                         hubMoney: z.ZodObject<{
                             state: z.ZodEnum<{
-                                partial: "partial";
                                 available: "available";
+                                partial: "partial";
                                 no_data: "no_data";
                             }>;
                             reason: z.ZodNullable<z.ZodEnum<{

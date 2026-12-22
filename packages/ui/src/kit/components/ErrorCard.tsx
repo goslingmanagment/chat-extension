@@ -194,12 +194,13 @@ export const ERROR_CSS = `
   min-height: 36px; padding: 6px 4px 6px 0; font-size: var(--cg-text-sm2); line-height: 18px;
 }
 .cg-banner > .cg-gut { align-self: start; height: 18px; }
+.cg-banner__acts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .cg-banner__text { color: var(--cg-ink-2); min-width: 0; }
 .cg-banner__text b { font-weight: 600; color: var(--cg-ink); }
 .cg-banner__text .cg-code { margin-right: 6px; font-weight: 500; color: var(--cg-ink-muted); letter-spacing: 0.01em; white-space: nowrap; }
 @container cg (max-width: 420px) {
   .cg-banner { grid-template-columns: calc(var(--cg-gutter) - 1px) minmax(0, 1fr); row-gap: 6px; }
-  .cg-banner > .cg-btn { grid-column: 2; justify-self: start; }
+  .cg-banner > .cg-btn, .cg-banner > .cg-banner__acts { grid-column: 2; justify-self: start; }
   .cg-banner__text .cg-code { display: flex; white-space: normal; }
 }
 `;

@@ -48,6 +48,8 @@ export interface PopupAlertVM {
   readonly body: string | null;
   readonly fix: ActionButtonVM | null;
   readonly busy?: boolean;
+  /** E2: «Проверить связь» beside the remedy of a hub that does not answer. */
+  readonly check?: ActionButtonVM;
 }
 
 /**
@@ -62,6 +64,8 @@ export interface PopupVerdictVM {
 }
 
 export interface PopupVM {
+  /** E2: the one question about the named reports of the connection, until it is answered; null or absent — nothing to ask. */
+  readonly ask?: { readonly example: readonly Msg[] } | null;
   /** 1.35.0 (X61): the stage under the persona; absent on older producers — the popup reads `problems`. */
   readonly verdict?: PopupVerdictVM;
   /** Per-site pills; absent on older producers. */
@@ -371,6 +375,31 @@ export interface PreviewCheckVM {
   readonly result: { readonly tone: 'ok' | 'warn' | 'bad'; readonly title: Msg; readonly lines: readonly Msg[] } | null;
 }
 
+/** «Проверить связь» (E2): the probes' verdict, what may be done with it, and ChatGoose Doctor. */
+export interface ConnectionCheckVM {
+  readonly check: ActionButtonVM;
+  readonly running: boolean;
+  /** `advice` — the one thing to do about it; null — nothing. */
+  readonly result: { readonly tone: 'ok' | 'warn' | 'bad'; readonly title: Msg; readonly advice: Msg | null; readonly lines: readonly Msg[] } | null;
+  /** Only after a check and with the named consent; `sent` — how the last «Отправить» of this check ended. */
+  readonly send: { readonly button: ActionButtonVM; readonly busy: boolean; readonly sent: Msg | null } | null;
+  readonly doctor: ActionButtonVM;
+}
+
+/** A consent as a switch (E2). */
+export interface ConsentVM {
+  readonly on: boolean;
+  /** Why it cannot be moved now; null — it can. */
+  readonly reason: Msg | null;
+}
+
+export interface ConsentsVM {
+  /** Firefox's own technical consent; null — the browser could not tell. */
+  readonly technical: ConsentVM | null;
+  /** The named reports of the connection; null — this hub does not take them. `ask` — the person has not answered yet: the card. */
+  readonly connectivity: (ConsentVM & { readonly ask: boolean; readonly queued: number; readonly example: readonly Msg[] }) | null;
+}
+
 export interface DiagnosticsBodyVM {
   readonly section: 'diagnostics';
   readonly cachesKB: number | null;
@@ -378,6 +407,9 @@ export interface DiagnosticsBodyVM {
   readonly export: ActionButtonVM;
   /** Absent or null — this page cannot probe. */
   readonly previews?: PreviewCheckVM | null;
+  /** E2; absent on older producers. */
+  readonly connection?: ConnectionCheckVM;
+  readonly consents?: ConsentsVM;
   /** Asks DialogPort, then dispatches ClearLocalData. */
   readonly clear: ActionButtonVM;
   readonly counters: readonly { readonly code: CgCode; readonly count: number }[];

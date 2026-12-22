@@ -80,6 +80,16 @@ export const SAFETY_COUNTERS = ['insert.prevented', 'send.held', 'send.uncertain
 export const PREVIEW_COUNTER_PREFIXES = ['preview.page.', 'photo.read.', 'photo.cut.', 'photo.variant.', 'preview.own.'] as const;
 
 /**
+ * Counters of the connection to the hub (E2): the codes a call of ours ends with once its own retries are spent, and
+ * `hub.shared` — how many of them were the background's own, of no page. The background counts each call once, whatever
+ * tabs are open. They come next after the previews' when a report is over its cap.
+ */
+export const NETWORK_COUNTER_PREFIX = 'CG-HUB-';
+export const NETWORK_COUNTERS = ['CG-NETWORK', 'CG-TIMEOUT', 'CG-STREAM-TRUNCATED', 'hub.shared'] as const;
+/** Whether a counter (or a code) is one of them. */
+export const isNetworkCounter = (name: string): boolean => name.startsWith(NETWORK_COUNTER_PREFIX) || (NETWORK_COUNTERS as readonly string[]).includes(name);
+
+/**
  * Performance metrics with FIXED histogram bounds, ms (§11; names and bounds
  * frozen here, hub-pr-plan §4.8 proposed them). Changing a metric's bounds or
  * meaning bumps its schemaVersion. `counts` has bounds.length + 1 buckets:

@@ -188,8 +188,7 @@ export interface CustomBurn {
  * Everything an order burns by, the first being its reason (customs facts spec §7), derived at read time — the board
  * (`customOrderUrgencyOf`) and the checks' matters read the same list, so they never disagree. An open order: an issue
  * (its sentence), the fan asked where it is, a reversed payment, the model's refusal, more than one full day past the
- * deadline, shot and nothing sent for 12 h. A given order, until it closes: an issue, a reversed payment — the owner
- * settles them first. An order on hold never burns.
+ * deadline, shot and nothing sent for 12 h. After delivery only a reversed payment burns. A hold stops all burns.
  */
 export declare function customOrderBurnsOf(input: CustomUrgencyInput, now: Date): CustomBurn[];
 /**

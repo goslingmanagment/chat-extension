@@ -43,6 +43,7 @@ export declare const agentKeyCapabilityEnum: z.ZodEnum<{
     "write:fan_queues": "write:fan_queues";
     "read:content": "read:content";
     "read:team": "read:team";
+    "read:work_status": "read:work_status";
     "withdraw:publications": "withdraw:publications";
     "delete:posts": "delete:posts";
     "look:media": "look:media";
@@ -58,6 +59,8 @@ export declare const agentKeyCapabilityEnum: z.ZodEnum<{
     "write:customs": "write:customs";
     "write:shift_reports": "write:shift_reports";
     "review:shift_reports": "review:shift_reports";
+    "write:page_changes": "write:page_changes";
+    "approve:page_changes": "approve:page_changes";
     "act:owner": "act:owner";
 }>;
 /** The sliding default; the hard ceiling lives with the repository. */
@@ -76,10 +79,10 @@ export declare const agentKeyAgentSchema: z.ZodObject<{
     code: z.ZodString;
     displayName: z.ZodString;
     state: z.ZodEnum<{
+        left: "left";
         invited: "invited";
         set_up: "set_up";
         working: "working";
-        left: "left";
     }>;
 }, z.core.$strict>;
 /** The key's newest call, as the plane's audit recorded it. */
@@ -108,6 +111,7 @@ export declare const agentKeyItemSchema: z.ZodObject<{
         "write:fan_queues": "write:fan_queues";
         "read:content": "read:content";
         "read:team": "read:team";
+        "read:work_status": "read:work_status";
         "withdraw:publications": "withdraw:publications";
         "delete:posts": "delete:posts";
         "look:media": "look:media";
@@ -123,6 +127,8 @@ export declare const agentKeyItemSchema: z.ZodObject<{
         "write:customs": "write:customs";
         "write:shift_reports": "write:shift_reports";
         "review:shift_reports": "review:shift_reports";
+        "write:page_changes": "write:page_changes";
+        "approve:page_changes": "approve:page_changes";
         "act:owner": "act:owner";
     }>>;
     pageLabels: z.ZodArray<z.ZodString>;
@@ -136,10 +142,10 @@ export declare const agentKeyItemSchema: z.ZodObject<{
         code: z.ZodString;
         displayName: z.ZodString;
         state: z.ZodEnum<{
+            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
-            left: "left";
         }>;
     }, z.core.$strict>>;
     lastCall: z.ZodNullable<z.ZodObject<{
@@ -162,6 +168,7 @@ export declare const agentKeyCreateBodySchema: z.ZodObject<{
         "write:fan_queues": "write:fan_queues";
         "read:content": "read:content";
         "read:team": "read:team";
+        "read:work_status": "read:work_status";
         "withdraw:publications": "withdraw:publications";
         "delete:posts": "delete:posts";
         "look:media": "look:media";
@@ -177,6 +184,8 @@ export declare const agentKeyCreateBodySchema: z.ZodObject<{
         "write:customs": "write:customs";
         "write:shift_reports": "write:shift_reports";
         "review:shift_reports": "review:shift_reports";
+        "write:page_changes": "write:page_changes";
+        "approve:page_changes": "approve:page_changes";
         "act:owner": "act:owner";
     }>>;
     pageLabels: z.ZodArray<z.ZodString>;
@@ -200,6 +209,7 @@ export declare const agentKeyCreateResponseSchema: z.ZodObject<{
             "write:fan_queues": "write:fan_queues";
             "read:content": "read:content";
             "read:team": "read:team";
+            "read:work_status": "read:work_status";
             "withdraw:publications": "withdraw:publications";
             "delete:posts": "delete:posts";
             "look:media": "look:media";
@@ -215,6 +225,8 @@ export declare const agentKeyCreateResponseSchema: z.ZodObject<{
             "write:customs": "write:customs";
             "write:shift_reports": "write:shift_reports";
             "review:shift_reports": "review:shift_reports";
+            "write:page_changes": "write:page_changes";
+            "approve:page_changes": "approve:page_changes";
             "act:owner": "act:owner";
         }>>;
         pageLabels: z.ZodArray<z.ZodString>;
@@ -228,10 +240,10 @@ export declare const agentKeyCreateResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
+                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
-                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -273,6 +285,7 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             "write:fan_queues": "write:fan_queues";
             "read:content": "read:content";
             "read:team": "read:team";
+            "read:work_status": "read:work_status";
             "withdraw:publications": "withdraw:publications";
             "delete:posts": "delete:posts";
             "look:media": "look:media";
@@ -288,6 +301,8 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             "write:customs": "write:customs";
             "write:shift_reports": "write:shift_reports";
             "review:shift_reports": "review:shift_reports";
+            "write:page_changes": "write:page_changes";
+            "approve:page_changes": "approve:page_changes";
             "act:owner": "act:owner";
         }>>;
         pageLabels: z.ZodArray<z.ZodString>;
@@ -301,10 +316,10 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
+                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
-                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -328,6 +343,7 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             "write:fan_queues": "write:fan_queues";
             "read:content": "read:content";
             "read:team": "read:team";
+            "read:work_status": "read:work_status";
             "withdraw:publications": "withdraw:publications";
             "delete:posts": "delete:posts";
             "look:media": "look:media";
@@ -343,6 +359,8 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             "write:customs": "write:customs";
             "write:shift_reports": "write:shift_reports";
             "review:shift_reports": "review:shift_reports";
+            "write:page_changes": "write:page_changes";
+            "approve:page_changes": "approve:page_changes";
             "act:owner": "act:owner";
         }>>;
         pageLabels: z.ZodArray<z.ZodString>;
@@ -356,10 +374,10 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
+                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
-                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -389,6 +407,7 @@ export declare const agentKeyUpdateBodySchema: z.ZodObject<{
         "write:fan_queues": "write:fan_queues";
         "read:content": "read:content";
         "read:team": "read:team";
+        "read:work_status": "read:work_status";
         "withdraw:publications": "withdraw:publications";
         "delete:posts": "delete:posts";
         "look:media": "look:media";
@@ -404,6 +423,8 @@ export declare const agentKeyUpdateBodySchema: z.ZodObject<{
         "write:customs": "write:customs";
         "write:shift_reports": "write:shift_reports";
         "review:shift_reports": "review:shift_reports";
+        "write:page_changes": "write:page_changes";
+        "approve:page_changes": "approve:page_changes";
         "act:owner": "act:owner";
     }>>;
 }, z.core.$strict>;
@@ -525,6 +546,7 @@ export declare const agentKeyAdminRouteSchemas: {
                 "write:fan_queues": "write:fan_queues";
                 "read:content": "read:content";
                 "read:team": "read:team";
+                "read:work_status": "read:work_status";
                 "withdraw:publications": "withdraw:publications";
                 "delete:posts": "delete:posts";
                 "look:media": "look:media";
@@ -540,6 +562,8 @@ export declare const agentKeyAdminRouteSchemas: {
                 "write:customs": "write:customs";
                 "write:shift_reports": "write:shift_reports";
                 "review:shift_reports": "review:shift_reports";
+                "write:page_changes": "write:page_changes";
+                "approve:page_changes": "approve:page_changes";
                 "act:owner": "act:owner";
             }>>;
             pageLabels: z.ZodArray<z.ZodString>;
@@ -564,6 +588,7 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:fan_queues": "write:fan_queues";
                         "read:content": "read:content";
                         "read:team": "read:team";
+                        "read:work_status": "read:work_status";
                         "withdraw:publications": "withdraw:publications";
                         "delete:posts": "delete:posts";
                         "look:media": "look:media";
@@ -579,6 +604,8 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:customs": "write:customs";
                         "write:shift_reports": "write:shift_reports";
                         "review:shift_reports": "review:shift_reports";
+                        "write:page_changes": "write:page_changes";
+                        "approve:page_changes": "approve:page_changes";
                         "act:owner": "act:owner";
                     }>>;
                     pageLabels: z.ZodArray<z.ZodString>;
@@ -592,10 +619,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
+                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
-                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{
@@ -664,6 +691,7 @@ export declare const agentKeyAdminRouteSchemas: {
                     "write:fan_queues": "write:fan_queues";
                     "read:content": "read:content";
                     "read:team": "read:team";
+                    "read:work_status": "read:work_status";
                     "withdraw:publications": "withdraw:publications";
                     "delete:posts": "delete:posts";
                     "look:media": "look:media";
@@ -679,6 +707,8 @@ export declare const agentKeyAdminRouteSchemas: {
                     "write:customs": "write:customs";
                     "write:shift_reports": "write:shift_reports";
                     "review:shift_reports": "review:shift_reports";
+                    "write:page_changes": "write:page_changes";
+                    "approve:page_changes": "approve:page_changes";
                     "act:owner": "act:owner";
                 }>>;
                 pageLabels: z.ZodArray<z.ZodString>;
@@ -692,10 +722,10 @@ export declare const agentKeyAdminRouteSchemas: {
                     code: z.ZodString;
                     displayName: z.ZodString;
                     state: z.ZodEnum<{
+                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
-                        left: "left";
                     }>;
                 }, z.core.$strict>>;
                 lastCall: z.ZodNullable<z.ZodObject<{
@@ -741,6 +771,7 @@ export declare const agentKeyAdminRouteSchemas: {
                 "write:fan_queues": "write:fan_queues";
                 "read:content": "read:content";
                 "read:team": "read:team";
+                "read:work_status": "read:work_status";
                 "withdraw:publications": "withdraw:publications";
                 "delete:posts": "delete:posts";
                 "look:media": "look:media";
@@ -756,6 +787,8 @@ export declare const agentKeyAdminRouteSchemas: {
                 "write:customs": "write:customs";
                 "write:shift_reports": "write:shift_reports";
                 "review:shift_reports": "review:shift_reports";
+                "write:page_changes": "write:page_changes";
+                "approve:page_changes": "approve:page_changes";
                 "act:owner": "act:owner";
             }>>;
         }, z.core.$strict>;
@@ -776,6 +809,7 @@ export declare const agentKeyAdminRouteSchemas: {
                     "write:fan_queues": "write:fan_queues";
                     "read:content": "read:content";
                     "read:team": "read:team";
+                    "read:work_status": "read:work_status";
                     "withdraw:publications": "withdraw:publications";
                     "delete:posts": "delete:posts";
                     "look:media": "look:media";
@@ -791,6 +825,8 @@ export declare const agentKeyAdminRouteSchemas: {
                     "write:customs": "write:customs";
                     "write:shift_reports": "write:shift_reports";
                     "review:shift_reports": "review:shift_reports";
+                    "write:page_changes": "write:page_changes";
+                    "approve:page_changes": "approve:page_changes";
                     "act:owner": "act:owner";
                 }>>;
                 pageLabels: z.ZodArray<z.ZodString>;
@@ -804,10 +840,10 @@ export declare const agentKeyAdminRouteSchemas: {
                     code: z.ZodString;
                     displayName: z.ZodString;
                     state: z.ZodEnum<{
+                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
-                        left: "left";
                     }>;
                 }, z.core.$strict>>;
                 lastCall: z.ZodNullable<z.ZodObject<{
@@ -885,6 +921,7 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:fan_queues": "write:fan_queues";
                         "read:content": "read:content";
                         "read:team": "read:team";
+                        "read:work_status": "read:work_status";
                         "withdraw:publications": "withdraw:publications";
                         "delete:posts": "delete:posts";
                         "look:media": "look:media";
@@ -900,6 +937,8 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:customs": "write:customs";
                         "write:shift_reports": "write:shift_reports";
                         "review:shift_reports": "review:shift_reports";
+                        "write:page_changes": "write:page_changes";
+                        "approve:page_changes": "approve:page_changes";
                         "act:owner": "act:owner";
                     }>>;
                     pageLabels: z.ZodArray<z.ZodString>;
@@ -913,10 +952,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
+                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
-                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{
@@ -940,6 +979,7 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:fan_queues": "write:fan_queues";
                         "read:content": "read:content";
                         "read:team": "read:team";
+                        "read:work_status": "read:work_status";
                         "withdraw:publications": "withdraw:publications";
                         "delete:posts": "delete:posts";
                         "look:media": "look:media";
@@ -955,6 +995,8 @@ export declare const agentKeyAdminRouteSchemas: {
                         "write:customs": "write:customs";
                         "write:shift_reports": "write:shift_reports";
                         "review:shift_reports": "review:shift_reports";
+                        "write:page_changes": "write:page_changes";
+                        "approve:page_changes": "approve:page_changes";
                         "act:owner": "act:owner";
                     }>>;
                     pageLabels: z.ZodArray<z.ZodString>;
@@ -968,10 +1010,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
+                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
-                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{

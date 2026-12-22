@@ -20,9 +20,9 @@ export declare const peopleMessageKindSchema: z.ZodEnum<{
 export declare const peopleMessageStateSchema: z.ZodEnum<{
     unknown: "unknown";
     failed: "failed";
-    sent: "sent";
     held: "held";
     sending: "sending";
+    sent: "sent";
 }>;
 export type PeopleMessageState = z.infer<typeof peopleMessageStateSchema>;
 /** Why a message was held: the kind off, no token, no recipient, the day's cap, an event before the kind was turned on. */
@@ -50,9 +50,9 @@ export declare const peopleMessageRowSchema: z.ZodObject<{
     state: z.ZodEnum<{
         unknown: "unknown";
         failed: "failed";
-        sent: "sent";
         held: "held";
         sending: "sending";
+        sent: "sent";
     }>;
     reason: z.ZodNullable<z.ZodEnum<{
         cap: "cap";
@@ -122,9 +122,9 @@ export declare const peopleMessageKindViewSchema: z.ZodObject<{
         state: z.ZodEnum<{
             unknown: "unknown";
             failed: "failed";
-            sent: "sent";
             held: "held";
             sending: "sending";
+            sent: "sent";
         }>;
         reason: z.ZodNullable<z.ZodEnum<{
             cap: "cap";
@@ -205,9 +205,9 @@ export declare const peopleMessagesResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 unknown: "unknown";
                 failed: "failed";
-                sent: "sent";
                 held: "held";
                 sending: "sending";
+                sent: "sent";
             }>;
             reason: z.ZodNullable<z.ZodEnum<{
                 cap: "cap";
@@ -300,9 +300,9 @@ export declare const peopleMessagePressResponseSchema: z.ZodObject<{
     state: z.ZodUnion<readonly [z.ZodEnum<{
         unknown: "unknown";
         failed: "failed";
-        sent: "sent";
         held: "held";
         sending: "sending";
+        sent: "sent";
     }>, z.ZodLiteral<"duplicate">]>;
     reason: z.ZodNullable<z.ZodEnum<{
         cap: "cap";

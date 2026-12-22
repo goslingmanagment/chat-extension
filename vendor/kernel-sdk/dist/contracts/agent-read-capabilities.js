@@ -39,7 +39,9 @@ export const AGENT_CAPABILITIES = [
      * (owner 2026-11-04). Fans do not see an album, so a content manager's own agent
      * holds this instead of approve:publications, which also reaches paid posts.
      * With write:publication_drafts (as approve:publications) it also renames a
-     * Fansly vault album of the key's pages (0451): no approval of its own.
+     * Fansly vault album of the key's pages (0451): no approval of its own; and,
+     * on the owner's «да», takes cards out of one or deletes one (0477), their
+     * files staying in the vault.
      */
     "approve:vault_albums",
     /**
@@ -66,6 +68,8 @@ export const AGENT_CAPABILITIES = [
      * what anyone is paid stays the ledger's.
      */
     "read:team",
+    /** Granted pages only. Custom fulfillment and publication/queue status, without cards, captions or controls. */
+    "read:work_status",
     /**
      * Taking a Hub post off the platform's schedule on the key's pages, any Hub
      * post there, not only this key's drafts (owner 2026-11-11: an agent may take
@@ -171,6 +175,19 @@ export const AGENT_CAPABILITIES = [
      * declines; it is never the person's own word. Never confirms a report.
      */
     "review:shift_reports",
+    /**
+     * Page management (docs/plans/2026-12-10-page-management): read a granted page's face as Hub last read it,
+     * prepare a change of it (the name, the bio, tags, automated messages, tiers' words and order, walls, pins — never
+     * a price, a deletion, the username or a published post), see its diff, list, show and discard. Each page's own
+     * switch, the owner's, gates it: off, nothing is prepared.
+     */
+    "write:page_changes",
+    /**
+     * Approve a page change — its own draft too: equal to the owner's button (owner 2026-12-09) — resolve an unknown one
+     * by what the page shows, prepare an undo. What fans read (automated messages, the bio) goes on the owner's word in
+     * the chat (the agent's rules hold it). Each page's switch gates it as above.
+     */
+    "approve:page_changes",
 ];
 /**
  * The owner's agent door (payouts plan 2026-11-24, §1.8; 0442): a key that acts AS the owner, on the owner's word with

@@ -80,6 +80,7 @@ export declare const agentCapabilityEnum: z.ZodEnum<{
     "write:fan_queues": "write:fan_queues";
     "read:content": "read:content";
     "read:team": "read:team";
+    "read:work_status": "read:work_status";
     "withdraw:publications": "withdraw:publications";
     "delete:posts": "delete:posts";
     "look:media": "look:media";
@@ -95,6 +96,8 @@ export declare const agentCapabilityEnum: z.ZodEnum<{
     "write:customs": "write:customs";
     "write:shift_reports": "write:shift_reports";
     "review:shift_reports": "review:shift_reports";
+    "write:page_changes": "write:page_changes";
+    "approve:page_changes": "approve:page_changes";
 }>;
 export declare const agentPlaneNameEnum: z.ZodEnum<{
     post_comments: "post_comments";
@@ -2606,6 +2609,7 @@ export declare const agentDatasetCatalogEntrySchema: z.ZodObject<{
         "write:fan_queues": "write:fan_queues";
         "read:content": "read:content";
         "read:team": "read:team";
+        "read:work_status": "read:work_status";
         "withdraw:publications": "withdraw:publications";
         "delete:posts": "delete:posts";
         "look:media": "look:media";
@@ -2621,6 +2625,8 @@ export declare const agentDatasetCatalogEntrySchema: z.ZodObject<{
         "write:customs": "write:customs";
         "write:shift_reports": "write:shift_reports";
         "review:shift_reports": "review:shift_reports";
+        "write:page_changes": "write:page_changes";
+        "approve:page_changes": "approve:page_changes";
     }>>;
     ownContent: z.ZodBoolean;
     captureState: z.ZodEnum<{
@@ -2690,6 +2696,7 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
                 "write:fan_queues": "write:fan_queues";
                 "read:content": "read:content";
                 "read:team": "read:team";
+                "read:work_status": "read:work_status";
                 "withdraw:publications": "withdraw:publications";
                 "delete:posts": "delete:posts";
                 "look:media": "look:media";
@@ -2705,6 +2712,8 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
                 "write:customs": "write:customs";
                 "write:shift_reports": "write:shift_reports";
                 "review:shift_reports": "review:shift_reports";
+                "write:page_changes": "write:page_changes";
+                "approve:page_changes": "approve:page_changes";
             }>;
             granted: z.ZodBoolean;
         }, z.core.$strict>>;
@@ -3001,6 +3010,7 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
             "write:fan_queues": "write:fan_queues";
             "read:content": "read:content";
             "read:team": "read:team";
+            "read:work_status": "read:work_status";
             "withdraw:publications": "withdraw:publications";
             "delete:posts": "delete:posts";
             "look:media": "look:media";
@@ -3016,6 +3026,8 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
             "write:customs": "write:customs";
             "write:shift_reports": "write:shift_reports";
             "review:shift_reports": "review:shift_reports";
+            "write:page_changes": "write:page_changes";
+            "approve:page_changes": "approve:page_changes";
         }>>;
         ownContent: z.ZodBoolean;
         captureState: z.ZodEnum<{
@@ -27323,13 +27335,13 @@ export declare const agentHistoryRequestListResponseSchema: z.ZodObject<{
 }, z.core.$strict>;
 export declare const agentSyncPageModeEnum: z.ZodEnum<{
     off: "off";
+    live: "live";
     shadow: "shadow";
     handover: "handover";
-    live: "live";
 }>;
 export declare const agentSyncWorkClassEnum: z.ZodEnum<{
-    requests: "requests";
     planned: "planned";
+    requests: "requests";
     urgent: "urgent";
 }>;
 export declare const agentSyncWorkKindEnum: z.ZodEnum<{
@@ -27341,8 +27353,8 @@ export declare const agentSyncWorkKindEnum: z.ZodEnum<{
 export declare const agentSyncWorkStateEnum: z.ZodEnum<{
     cancelled: "cancelled";
     running: "running";
-    superseded: "superseded";
     open: "open";
+    superseded: "superseded";
     done: "done";
     quarantined: "quarantined";
 }>;
@@ -27565,9 +27577,9 @@ export declare const agentSyncPageStatusSchema: z.ZodObject<{
     pageLabel: z.ZodNullable<z.ZodString>;
     mode: z.ZodEnum<{
         off: "off";
+        live: "live";
         shadow: "shadow";
         handover: "handover";
-        live: "live";
     }>;
     owner: z.ZodObject<{
         generation: z.ZodString;
@@ -27838,15 +27850,15 @@ export declare const agentSyncWorkSchema: z.ZodObject<{
         repair: "repair";
     }>;
     class: z.ZodEnum<{
-        requests: "requests";
         planned: "planned";
+        requests: "requests";
         urgent: "urgent";
     }>;
     state: z.ZodEnum<{
         cancelled: "cancelled";
         running: "running";
-        superseded: "superseded";
         open: "open";
+        superseded: "superseded";
         done: "done";
         quarantined: "quarantined";
     }>;
@@ -27901,9 +27913,9 @@ export declare const agentSyncStatusResponseSchema: z.ZodObject<{
         pageLabel: z.ZodNullable<z.ZodString>;
         mode: z.ZodEnum<{
             off: "off";
+            live: "live";
             shadow: "shadow";
             handover: "handover";
-            live: "live";
         }>;
         owner: z.ZodObject<{
             generation: z.ZodString;
@@ -28966,15 +28978,15 @@ export declare const agentSyncWhyResponseSchema: z.ZodObject<{
             repair: "repair";
         }>;
         class: z.ZodEnum<{
-            requests: "requests";
             planned: "planned";
+            requests: "requests";
             urgent: "urgent";
         }>;
         state: z.ZodEnum<{
             cancelled: "cancelled";
             running: "running";
-            superseded: "superseded";
             open: "open";
+            superseded: "superseded";
             done: "done";
             quarantined: "quarantined";
         }>;
@@ -30646,6 +30658,7 @@ export declare const agentRouteSchemas: {
                             "write:fan_queues": "write:fan_queues";
                             "read:content": "read:content";
                             "read:team": "read:team";
+                            "read:work_status": "read:work_status";
                             "withdraw:publications": "withdraw:publications";
                             "delete:posts": "delete:posts";
                             "look:media": "look:media";
@@ -30661,6 +30674,8 @@ export declare const agentRouteSchemas: {
                             "write:customs": "write:customs";
                             "write:shift_reports": "write:shift_reports";
                             "review:shift_reports": "review:shift_reports";
+                            "write:page_changes": "write:page_changes";
+                            "approve:page_changes": "approve:page_changes";
                         }>;
                         granted: z.ZodBoolean;
                     }, z.core.$strict>>;
@@ -30957,6 +30972,7 @@ export declare const agentRouteSchemas: {
                         "write:fan_queues": "write:fan_queues";
                         "read:content": "read:content";
                         "read:team": "read:team";
+                        "read:work_status": "read:work_status";
                         "withdraw:publications": "withdraw:publications";
                         "delete:posts": "delete:posts";
                         "look:media": "look:media";
@@ -30972,6 +30988,8 @@ export declare const agentRouteSchemas: {
                         "write:customs": "write:customs";
                         "write:shift_reports": "write:shift_reports";
                         "review:shift_reports": "review:shift_reports";
+                        "write:page_changes": "write:page_changes";
+                        "approve:page_changes": "approve:page_changes";
                     }>>;
                     ownContent: z.ZodBoolean;
                     captureState: z.ZodEnum<{
@@ -53212,9 +53230,9 @@ export declare const agentRouteSchemas: {
                     pageLabel: z.ZodNullable<z.ZodString>;
                     mode: z.ZodEnum<{
                         off: "off";
+                        live: "live";
                         shadow: "shadow";
                         handover: "handover";
-                        live: "live";
                     }>;
                     owner: z.ZodObject<{
                         generation: z.ZodString;
@@ -54322,15 +54340,15 @@ export declare const agentRouteSchemas: {
                         repair: "repair";
                     }>;
                     class: z.ZodEnum<{
-                        requests: "requests";
                         planned: "planned";
+                        requests: "requests";
                         urgent: "urgent";
                     }>;
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         running: "running";
-                        superseded: "superseded";
                         open: "open";
+                        superseded: "superseded";
                         done: "done";
                         quarantined: "quarantined";
                     }>;

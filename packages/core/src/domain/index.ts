@@ -19,3 +19,4 @@ export const hotkeySchemeVersion: number = HOTKEY_SCHEME_VERSION;
 
 export * from './errors/hub-map';
 export * from './ai-limit';
+export * from './connectivity';

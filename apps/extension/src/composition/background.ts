@@ -127,7 +127,7 @@ import { createContainerProxy } from '@cg/core/services/container-proxy';
 import { createNetworkSession, legacyAccount } from '@cg/core/services/network-session';
 import { HEALTH_TICK_MS } from '@cg/core/services/telemetry';
 import { readVoiceOpView } from '@cg/core/services/voice';
-import { ChatExtensionHub, VENDORED_CONTRACT_HASH, errorWireOf } from '@cg/hub';
+import { CONNECTIVITY_PROBES, ChatExtensionHub, RequestRefused, SYSTEM_CLOCK, VENDORED_CONTRACT_HASH, errorWireOf, runConnectivityProbes, standProbes } from '@cg/hub';
 import {
   createActionBadge,
   createAlarms,
@@ -175,6 +175,7 @@ import { CLOCK, IDS, TIMERS, eventSinkOf, hubLogOf, keyOf, logSinkOf, serviceLog
 import { personaPatchRefusal } from './background/settings-guard';
 import { createBackgroundSound } from './background/sound';
 import { createTabAccountsGate } from './background/tab-accounts';
+import { CONNECTIVITY_ALARM, createConnectivity } from './background/connectivity';
 import { createPreviewCheck } from './background/preview-check';
 import { pickCommandTab } from './background/tab-command';
 import { createBackgroundTelemetry } from './background/telemetry';
@@ -787,6 +788,8 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       },
       // The facade refreshes its catalog itself when it reads such a failure.
       refreshBootstrap: () => void hubInstance?.bootstrap({ force: true }).catch(() => undefined),
+      // E2: a generation that ended on the connection to the hub, once, after its own retry.
+      failed: (failure) => connectivity.aiFailed(failure),
       recapDone: (view, ownerTab) => saver.save(view, ownerTab),
       promptToken: (opId) => hubInstance?.promptEchoTicket(opId)?.token ?? null,
       debugInput: (opId) => hubInstance?.promptEchoTicket(opId)?.token ?? null,
@@ -1146,6 +1149,22 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     },
   });
   const spend = new SpendService(keyOf(local, SPEND_KEY));
+  // E2: the calls of the hub that fail, counted once; the watch over outages and breaking previews; «Проверить связь».
+  const connectivity = createConnectivity({
+    api,
+    local,
+    session,
+    alarms,
+    consent,
+    hub: () => hubInstance,
+    probe: () => runConnectivityProbes(testBuild ? standProbes(settings.current().hub.baseUrl) : CONNECTIVITY_PROBES, hubFetch, SYSTEM_CLOCK),
+    testBuild,
+    client: () => ({ extensionVersion: env.extensionVersion, os: env.os }),
+    health: telemetry.health,
+    openSites: () => (Object.keys(RUNTIME_HOSTS) as RuntimeHostKind[]).filter((site) => rpc.tabs().some((tab) => tab.request.host === site)),
+    online: () => navigator.onLine !== false,
+    log: serviceLog,
+  });
 
   // ── the sites' background modules (docs/project-unite/architecture.md §3.3) ──
   // The ports of the core a site's chunk is started with: one owner of each thing stays here.
@@ -1479,6 +1498,11 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       void barrier.ready.then(() => serverTabReport.report());
       return;
     }
+    // An outage is watched and its report sent whatever tabs are open: before the exit of a browser without them.
+    if (name === CONNECTIVITY_ALARM) {
+      void barrier.ready.then(() => connectivity.alarm()).catch(() => undefined);
+      return;
+    }
     void barrier.ready.then(async () => {
       // What waits for the hub goes whatever the tabs are: the browser may be open with none of them, and the way back
       // to the hub is what the queue waits for.
@@ -1512,7 +1536,10 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     });
   });
 
-  consent.onChange((granted) => telemetry.onConsentChanged(granted));
+  consent.onChange((granted) => {
+    telemetry.onConsentChanged(granted);
+    connectivity.technicalChanged(granted);
+  });
 
   // ── lifecycle (LG-016, LG-018, UP-008) ─────────────────────────────────────
   const lifecycle = createLifecycle(api);
@@ -1579,7 +1606,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     // unloads the page only once it is done (at most 5 s): started here and not handed over, it was cut by the unload
     // whenever the store was slower than the unload, and the record of this very suspend was lost (LG-018).
     logEvent(logger, 'backgroundSuspending', { fields: { tabs: rpc.tabs().length, ops: scheduler.activeAll().length, sends: hostModules.facts().sends?.open ?? 0, uptimeMs: Date.now() - started } });
-    return Promise.allSettled([logging.logs.flush(), ...[...passJournals.values()].map((journal) => journal.idle()), observations.then(() => networkSession.idle()), siteAccess.idle(), telegramAccess.idle()]).then(() => undefined);
+    return Promise.allSettled([logging.logs.flush(), ...[...passJournals.values()].map((journal) => journal.idle()), observations.then(() => networkSession.idle()), siteAccess.idle(), telegramAccess.idle(), connectivity.idle()]).then(() => undefined);
   });
   lifecycle.onSuspendCanceled(() => logger.info('bg.lifecycle', 'background suspend canceled'));
 
@@ -1619,6 +1646,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       scheduler.environmentChanged({ kind: 'session', next: change.session });
       // The queue drops what was bound to the old sign-in (§9.6); a sign-out also the links and the health window.
       telemetry.onSessionChanged(change.session !== null);
+      connectivity.sessionChanged();
       const event = change.reason === 'sign-in' ? 'signedIn' : change.reason === 'sign-out' ? 'signedOut' : 'signInLost';
       logEvent(logger, event, { ...(change.code === null ? {} : { code: change.code }), fields: { reason: change.reason, epoch: change.epoch } });
       const owner = ownerOf(change.session);
@@ -2202,6 +2230,26 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     logger.info('bg.tabs', 'previews checked', { fields: { state: answer.state, reads: answer.reads.length, okCount: answer.reads.filter((read) => read.outcome === 'ok_eof').length } });
     return ok(answer);
   });
+  // E2: the named reports of the connection and their consent, the check a person asks for, and ChatGoose Doctor.
+  rpc.handle('connectivity.state', () => ok(connectivity.state()));
+  rpc.handle('connectivity.consent', async ({ granted }) => {
+    try {
+      return ok(await connectivity.answer(granted));
+    } catch {
+      return fail('CG-STORAGE-WRITE');
+    }
+  });
+  rpc.handle('connectivity.check', async () => {
+    const facts = await connectivity.check();
+    logger.info('bg.hub', 'connection checked', { fields: { online: facts.online, probes: facts.probes.map((probe) => `${probe.id}:${probe.outcome}`) } });
+    return ok(facts);
+  });
+  rpc.handle('connectivity.send', async ({ facts, previews }) => ok({ result: await connectivity.send(facts, previews) }));
+  rpc.handle('connectivity.doctor', async () => {
+    const answer = await hubCall(() => connectivity.doctor());
+    if (!answer.ok) return answer;
+    return answer.payload === null ? fail('CG-HUB-UNKNOWN', 'link') : ok({ url: answer.payload });
+  });
   rpc.handle('previews.checked', ({ checkId, reads }, sender) => (sender.kind === 'tab' ? ok({ recorded: previewCheck.answered(checkId, sender.tabSessionId, reads) }) : fail('CG-UNKNOWN', 'tab only')));
   rpc.handle('journal.read', async ({ journal, limit }) => {
     const read = await readPassJournals(logging.journals.read(journal, limit), journal, limit, [...passJournals.values()]);
@@ -2227,6 +2275,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     // The tab's site is its registration's, never the report's word (R20 F7: a window per site and build).
     const site = hostOfTab(sender.tabSessionId);
     if (site !== null) telemetry.mergeTab(sender.tabSessionId, site, report);
+    connectivity.tabCounted(report.counters);
     return ok({ recorded: consent.granted() });
   });
 
@@ -2401,9 +2450,13 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
           // Quiet mode (§2, X3): whatever the settings say, no request of the hub layer goes to the host platform.
           fetch: quietFetch(
             hubFetch,
-            () => logger.warn('bg.hub', 'request to the host platform refused', { code: 'CG-HUB-URL' }),
+            () => {
+              logger.warn('bg.hub', 'request to the host platform refused', { code: 'CG-HUB-URL' });
+              return new RequestRefused('NetworkError: the hub address points at the host platform');
+            },
           ),
           log: hubLogOf(logger),
+          onCallEnded: (fact) => connectivity.callEnded(fact),
           ...(__CG_TEST_HOSTS__ ? { compatPageAccounts: compatPages, compatFeaturesOn: compatFeatures, compatPlatforms: compatPlatforms() } : {}),
         });
         wireHub(instance);
@@ -2436,6 +2489,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     { name: 'sound', run: () => Promise.all([sound.start(), greetings.restore(), greetCoordinator.restore(), aiLimitAlerts.restore()]) },
     { name: 'consent', run: () => consent.start() },
     { name: 'telemetry', run: () => Promise.all([telemetry.start(), spend.start()]) },
+    { name: 'connectivity', run: () => connectivity.start() },
     { name: 'ws-tap', run: () => wsTap.fromBootstrap(hubInstance?.cachedBootstrap()?.bootstrap ?? null) },
   ]).then((report) => {
     logger.info('bg.ready', 'start steps', { fields: { ms: Date.now() - started, starts, deadline: report.deadline, late: report.steps.filter((step) => step.outcome !== 'ok').map((step) => `${step.name}:${step.outcome}`) } });

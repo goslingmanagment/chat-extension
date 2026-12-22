@@ -316,6 +316,7 @@ export interface PortsRecord {
   /** `permissions.request` origins, in order. */
   readonly permissionRequests: string[];
   consentRequests: number;
+  consentRevokes: number;
   readonly opened: { page: string; hash: string | undefined }[];
   readonly links: string[];
   readonly downloads: { fileName: string; mime: string; body: string }[];
@@ -401,7 +402,7 @@ export function pagesWorld(options: PagesWorldOptions = {}): PagesWorld {
   const language = options.language ?? 'ru';
   const i18n = createI18n({ language, now, timeZone: 'Europe/Moscow', phrases: PAGES_PHRASES });
   const systemScheme = new Settable<ColorScheme>(options.scheme ?? 'light');
-  const record: PortsRecord = { permissionRequests: [], consentRequests: 0, opened: [], links: [], downloads: [], clipboard: [], hashes: [], closed: 0 };
+  const record: PortsRecord = { permissionRequests: [], consentRequests: 0, consentRevokes: 0, opened: [], links: [], downloads: [], clipboard: [], hashes: [], closed: 0 };
   const hashListeners = new Set<() => void>();
   const focusListeners = new Set<() => void>();
   const hideListeners = new Set<() => void>();
@@ -493,6 +494,11 @@ export function pagesWorld(options: PagesWorldOptions = {}): PagesWorld {
         record.consentRequests += 1;
         if (shell.grantOnRequest) shell.consent = true;
         return Promise.resolve(shell.grantOnRequest);
+      },
+      revoke: () => {
+        record.consentRevokes += 1;
+        shell.consent = false;
+        return Promise.resolve(true);
       },
       onChange: subscribe(consentListeners),
     },

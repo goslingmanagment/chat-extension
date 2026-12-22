@@ -1046,6 +1046,9 @@ export declare const AGENT_DATASETS: {
             readonly mediaType: "int";
             readonly bundleRef: "string";
             readonly createdAtPlatform: "timestamp";
+            /** When the card left the album: its own mark from a complete walk of
+             *  the album, or the album's own when the page's album list stopped
+             *  showing it (a deleted album). Null on OnlyFans. */
             readonly missingSince: "timestamp";
             readonly firstObservedAt: "timestamp";
             readonly lastObservedAt: "timestamp";

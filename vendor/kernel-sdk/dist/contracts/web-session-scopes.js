@@ -28,6 +28,8 @@ export const NARROW_WEB_SESSION_OPERATIONS = [
     "accountChatterStats",
     // «Мои смены»: the person's own shift numbers and the team's average (package N).
     "accountShiftNumbers",
+    // «Моя смена» live (PR-H5): the person's own shift going on, five numbers; a narrow session gets the counts, no fans.
+    "accountShiftLive",
     "accountReports",
     // «Ждут вас» of a chatter (products package W: a menu item of their own): a narrow session reads as a chatter (their
     // own, never money), the list and its groups' count.
@@ -36,7 +38,13 @@ export const NARROW_WEB_SESSION_OPERATIONS = [
     // «Сегодня» and «Мои смены» (products package W): the person's shifts with their reports, paired on the server; the
     // previous shift's comment and the customs to give (the team part is never a narrow session's).
     "accountShifts",
+    // The same rows as «Мои смены» and «Сегодня» read them (without the statistics' comparisons), and the shift going on.
+    "accountShiftJournal",
+    "accountCurrentShift",
     "workboardToday",
+    // Display choices only, scoped to this login. The weekly goal has no effect on pay.
+    "accountHomePreferences",
+    "accountHomePreferencesSet",
     // Отчёт смены (ecosystem package F): the shift screen the extension opens, «Сдать смену» on it.
     "shiftReport",
     "shiftReportsList",
@@ -97,6 +105,9 @@ export const NARROW_WEB_SESSION_OPERATIONS = [
     "teamPeople",
     "teamShifts",
     "teamShiftSales",
+    // «Команда»'s list and a card's «Работа»: the same window, read once, cut by person on the server.
+    "teamPersonShifts",
+    "teamPeopleSummary",
     // «Смены → Отчёты»: the reports of the teams' shifts, each cut to the reader's pages on the server.
     "teamShiftReports",
     "teamChatterStats",
@@ -165,6 +176,15 @@ export const NARROW_WEB_SESSION_PASSWORD_ONLY = [
     "teamSwapRevoke",
     // «Фаны» (products package M): a note on a fan's card.
     "createFanNote",
+    // The source board, including its conversations and each reader's private lists, needs a full session.
+    "fanPulsePages",
+    "fanPulseList",
+    "fanPulseHistory",
+    "fanSources",
+    "fanSourceList",
+    "fanSourceHistory",
+    "fanSourceHold",
+    "fanSourceSaveView",
     // A question's answer is a decision (products plan §4.6).
     "teamQuestionAnswer",
     // «Обучение»: the owner's approval of a page for the team.

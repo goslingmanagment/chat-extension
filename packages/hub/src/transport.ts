@@ -10,13 +10,13 @@
 // Nothing here retries, wipes a sign-in or shows anything: the facade reads
 // the facts (errors, dispositions, the 401 rule).
 
-import { VOICE_LIMITS, type AbortSignalLike, type HubFailure, type HubRequestCheck, type HubRouteKey } from '@cg/contracts';
+import { VOICE_LIMITS, type AbortSignalLike, type FailureStage, type HubFailure, type HubRequestCheck, type HubRouteKey } from '@cg/contracts';
 import { fetchVoiceNoteAudio } from '@kernel/sdk';
 
 import { transportFailure } from './errors';
 import { type FetchLike, type HubClock } from './ports';
 import { checkSdkAnswer, isSdkRoute, sdkInputOf, sdkOptions, sendSdkOperation, type SdkOperation, type SdkRawInput } from './sdk-transport';
-import { callScope, httpFailureOf, readJson, thrownFailure } from './wire';
+import { brokenAt, callScope, httpFailureOf, newTrace, readJson, thrownFailure, tracedFetch } from './wire';
 
 export interface WireCall {
   readonly hubOrigin: string;
@@ -30,7 +30,15 @@ export interface WireCall {
 /** Every client/* route of the contract (`clientBootstrap`, `clientConversationRecaps`, `clientFanClaim`…). */
 export type ClientFamilyKey = Extract<HubRouteKey, `client${string}`>;
 
-export type WireResult = { readonly ok: true; readonly value: unknown; readonly status: number } | { readonly ok: false; readonly failure: HubFailure; readonly body: unknown };
+export interface WireFailure {
+  readonly ok: false;
+  readonly failure: HubFailure;
+  readonly body: unknown;
+  /** Where the request broke off; null — nothing was handed to the network. */
+  readonly stage: FailureStage | null;
+}
+export type WireResult = { readonly ok: true; readonly value: unknown; readonly status: number } | WireFailure;
+export type RelayResult = { readonly ok: true; readonly status: number; readonly text: string } | { readonly ok: false; readonly failure: HubFailure; readonly stage: FailureStage | null };
 
 export interface WireDeps {
   readonly fetch: FetchLike;
@@ -38,30 +46,32 @@ export interface WireDeps {
   readonly headers: () => Readonly<Record<string, string>>;
 }
 
-const contractFailure = (): WireResult => ({ ok: false, failure: transportFailure('contract'), body: null });
+const contractFailure = (stage: FailureStage | null): WireResult => ({ ok: false, failure: transportFailure('contract'), body: null, stage });
 
 export class HubWire {
   constructor(private readonly deps: WireDeps) {}
 
   async sdk(operation: SdkOperation, call: WireCall, input: SdkRawInput = {}): Promise<WireResult> {
     const scope = callScope(this.deps.clock, call.signals, call.timeoutMs);
+    const trace = newTrace();
     try {
       const response = await sendSdkOperation(
-        { hubOrigin: call.hubOrigin, token: call.token, headers: this.deps.headers(), fetch: this.deps.fetch, signal: scope.signal },
+        { hubOrigin: call.hubOrigin, token: call.token, headers: this.deps.headers(), fetch: tracedFetch(this.deps.fetch, trace), signal: scope.signal },
         operation,
         input,
       );
       // `health` answers 503 with its own shape: a degraded hub, not an error.
       if (!response.ok && !(operation === 'health' && response.status === 503)) {
         const { failure, body } = await httpFailureOf(response, this.deps.clock.now());
-        return { ok: false, failure, body };
+        return { ok: false, failure, body, stage: 'after_headers' };
       }
       const read = await readJson(response);
-      if (!read.ok) return scope.signal.aborted ? { ok: false, failure: thrownFailure(null, scope), body: null } : contractFailure();
+      const stage: FailureStage = !read.ok && read.cut ? 'body_read' : 'after_headers';
+      if (!read.ok) return scope.signal.aborted ? { ok: false, failure: thrownFailure(null, scope), body: null, stage } : contractFailure(stage);
       const checked = checkSdkAnswer(operation, response.status, read.value);
-      return checked.ok ? { ok: true, value: checked.value, status: response.status } : contractFailure();
+      return checked.ok ? { ok: true, value: checked.value, status: response.status } : contractFailure(stage);
     } catch (error) {
-      return { ok: false, failure: thrownFailure(error, scope), body: null };
+      return { ok: false, failure: thrownFailure(error, scope), body: null, stage: brokenAt(trace) };
     } finally {
       scope.dispose();
     }
@@ -73,21 +83,22 @@ export class HubWire {
    */
   async audio(call: WireCall & { readonly token: string }, pageLabel: string, id: number): Promise<WireResult> {
     const scope = callScope(this.deps.clock, call.signals, call.timeoutMs);
+    const trace = newTrace();
     try {
-      const options = sdkOptions({ hubOrigin: call.hubOrigin, token: call.token, headers: this.deps.headers(), fetch: this.deps.fetch, signal: scope.signal });
+      const options = sdkOptions({ hubOrigin: call.hubOrigin, token: call.token, headers: this.deps.headers(), fetch: tracedFetch(this.deps.fetch, trace), signal: scope.signal });
       const response = await fetchVoiceNoteAudio(options, { pageLabel, id });
       if (!response.ok) {
         const { failure, body } = await httpFailureOf(response, this.deps.clock.now());
-        return { ok: false, failure, body };
+        return { ok: false, failure, body, stage: 'after_headers' };
       }
       const type = (response.headers.get('content-type') ?? '').toLowerCase();
       const declared = Number(response.headers.get('content-length') ?? Number.NaN);
-      if (!type.startsWith('audio/mpeg') || (Number.isFinite(declared) && declared > VOICE_LIMITS.audioMaxBytes)) return contractFailure();
+      if (!type.startsWith('audio/mpeg') || (Number.isFinite(declared) && declared > VOICE_LIMITS.audioMaxBytes)) return contractFailure('after_headers');
       const bytes = await response.arrayBuffer();
-      if (bytes.byteLength === 0 || bytes.byteLength > VOICE_LIMITS.audioMaxBytes) return contractFailure();
+      if (bytes.byteLength === 0 || bytes.byteLength > VOICE_LIMITS.audioMaxBytes) return contractFailure('body_read');
       return { ok: true, value: bytes, status: response.status };
     } catch (error) {
-      return { ok: false, failure: thrownFailure(error, scope), body: null };
+      return { ok: false, failure: thrownFailure(error, scope), body: null, stage: brokenAt(trace) };
     } finally {
       scope.dispose();
     }
@@ -100,11 +111,12 @@ export class HubWire {
    * sends it to the sign-in's own hub origin and hands back the status and the text, whatever they are (the frame reads
    * its own errors). A thrown failure is transport facts.
    */
-  async relay(call: WireCall & { readonly token: string }, method: string, path: string, body: string | null): Promise<{ readonly ok: true; readonly status: number; readonly text: string } | { readonly ok: false; readonly failure: HubFailure }> {
-    if (!path.startsWith('/api/v1/')) return { ok: false, failure: transportFailure('contract') };
+  async relay(call: WireCall & { readonly token: string }, method: string, path: string, body: string | null): Promise<RelayResult> {
+    if (!path.startsWith('/api/v1/')) return { ok: false, failure: transportFailure('contract'), stage: null };
     const scope = callScope(this.deps.clock, call.signals, call.timeoutMs);
+    const trace = newTrace();
     try {
-      const response = await this.deps.fetch(`${call.hubOrigin}${path}`, {
+      const response = await tracedFetch(this.deps.fetch, trace)(`${call.hubOrigin}${path}`, {
         method,
         headers: { ...this.deps.headers(), authorization: `Bearer ${call.token}`, accept: 'application/json', ...(body === null ? {} : { 'content-type': 'application/json' }) },
         ...(body === null ? {} : { body }),
@@ -114,7 +126,7 @@ export class HubWire {
       });
       return { ok: true, status: response.status, text: await response.text() };
     } catch (error) {
-      return { ok: false, failure: thrownFailure(error, scope) };
+      return { ok: false, failure: thrownFailure(error, scope), stage: brokenAt(trace) };
     } finally {
       scope.dispose();
     }
@@ -122,12 +134,12 @@ export class HubWire {
 
   async client(route: ClientFamilyKey, call: WireCall & { readonly token: string }, request: unknown, check?: HubRequestCheck): Promise<WireResult> {
     // A route of the contract the vendored SDK does not have: nobody can send it.
-    if (!isSdkRoute(route)) return contractFailure();
+    if (!isSdkRoute(route)) return contractFailure(null);
     let input: SdkRawInput;
     try {
       input = sdkInputOf(route, request, check);
     } catch {
-      return contractFailure();
+      return contractFailure(null);
     }
     return this.sdk(route, call, input);
   }

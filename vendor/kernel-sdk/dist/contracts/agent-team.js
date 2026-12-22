@@ -118,6 +118,17 @@ const agentErrors = {
     400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema, 429: errorResponseSchema, 503: errorResponseSchema,
 };
 export const agentTeamRouteSchemas = {
+    agentSendCoverage: {
+        auth: { kind: "agentKey" }, tags: ["agent"], summary: "Direct outgoing messages and input activity on the key's pages",
+        querystring: z.object({ minutes: z.coerce.number().int().min(1).max(1440).default(15) }),
+        response: { 200: z.object({
+                minutes: z.number().int().positive(),
+                pages: z.array(z.object({
+                    pageLabel: z.string(), direct: count, attributed: count, missing: count,
+                    active: z.array(z.object({ code: z.string().nullable(), name: z.string() })),
+                })),
+            }), ...agentErrors },
+    },
     agentTeamSales: {
         // No page in the path: the handler reads the key's own pages.
         auth: { kind: "agentKey" }, tags: ["agent"],

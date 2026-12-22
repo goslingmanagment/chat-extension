@@ -184,6 +184,12 @@ export const personPayTermSchema = z.object({
     updatedAt: isoTimestamp,
 });
 // ── changes (the owner's, and the shape an agent proposes) ───────────────────
+/** Inclusive Moscow start dates, on all pages. Returning early never changes elapsed days. */
+export const scheduleLeaveSchema = z.object({ id: intId, from: businessDate, to: businessDate });
+export const scheduleLeaveEditSchema = z.union([
+    z.object({ from: businessDate, to: businessDate }).strict().refine((v) => v.from <= v.to, "Invalid leave dates"),
+    z.object({ cancelId: intId }).strict(),
+]);
 export const personScheduleInputSchema = z.object({
     /** Whose line: a page's own (its label), or the person's line for every page (null or absent). */
     pageLabel: z.string().min(1).nullable().optional(),
@@ -270,7 +276,7 @@ export const adminPersonCreateBodySchema = z.object({
      */
     leadModelSlugs: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
 });
-export const adminPersonUpdateBodySchema = z.object({
+const personEdits = z.object({
     displayName: personFields.displayName.optional(),
     role: personFields.role.optional(),
     state: personFields.state.optional(),
@@ -283,7 +289,21 @@ export const adminPersonUpdateBodySchema = z.object({
     note: personFields.note.optional(),
     logins: personFields.logins.optional(),
     agentKeys: personFields.agentKeys.optional(),
-}).refine((body) => Object.values(body).some((value) => value !== undefined), "nothing to change");
+});
+const telegramId = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+const saleTelegram = z.object({
+    primaryId: telegramId,
+    expectedId: telegramId.nullable(),
+    userId: telegramId.nullable(),
+    confirmed: z.literal(true),
+}).strict();
+const hasEdits = (body) => Object.values(body).some((value) => value !== undefined);
+export const adminPersonUpdateBodySchema = personEdits.extend({
+    leave: scheduleLeaveEditSchema.optional(),
+    /** A separate, explicitly confirmed change by the owner on their own card. Never in a proposal. */
+    saleTelegram: saleTelegram.optional(),
+}).refine(hasEdits, "nothing to change")
+    .refine((body) => !body.saleTelegram || Object.keys(body).length === 1, "confirm the sale sender separately");
 /** «Сверено» on one import note of a person (or taken back): the note by its place in the list and its code. */
 export const adminPersonImportNoteSettleBodySchema = z.object({
     index: z.number().int().min(0).max(1_000),
@@ -299,7 +319,7 @@ const proposalWords = {
     /** Where it was said: a message link or id. */
     sourceRef: z.string().trim().min(1).max(500).optional(),
 };
-const proposalUpdate = z.object({ kind: z.literal("update"), personCode: personCodeSchema, change: adminPersonUpdateBodySchema });
+const proposalUpdate = z.object({ kind: z.literal("update"), personCode: personCodeSchema, change: personEdits.extend({ saleTelegram: z.never().optional() }).refine(hasEdits, "nothing to change") });
 const proposalCreate = z.object({ kind: z.literal("create"), person: adminPersonCreateBodySchema.omit({ invite: true, payTerms: true, leadModelSlugs: true }) });
 /** What a proposal changes: the owner's edit of an existing person, or a new person (never an invitation, never pay terms). */
 export const personProposalChangeSchema = z.discriminatedUnion("kind", [proposalUpdate, proposalCreate]);
@@ -342,8 +362,11 @@ export const teamPeopleResponseSchema = z.object({
 });
 export const adminPersonResponseSchema = z.object({
     person: personSchema,
+    /** Own full-session card only. Null: not linked; absent: unavailable. */
+    saleTelegramId: telegramId.nullable().optional(),
     /** Every slot, oldest first. */
     scheduleSlots: z.array(personScheduleSlotSchema),
+    leaves: z.array(scheduleLeaveSchema).optional(),
     /** By model, oldest first. Money: the owner's only. */
     payTerms: z.array(personPayTermSchema),
     /** The person's proposals, newest first. */

@@ -51,6 +51,8 @@ import {
   type DeletedMessagesQuery,
   type NoteAttributionsRequest,
   type ActivityBeatRequest,
+  type ConnectivityReceipt,
+  type ConnectivityReport,
   type FanCard,
   type CustomOrderGiveRequest,
   type Handoff,
@@ -231,6 +233,8 @@ interface State {
   /** What the client-context lane's requests (Telegram) gave the model, in order: the chat the tab read. */
   readonly clientContexts: FakeClientContextRecord[];
   readonly aiReads: FakeAiReadRecord[];
+  /** The connection reports kept, by person, episode and phase, as the hub keeps one phase once. */
+  readonly connectivity: Map<string, { readonly report: ConnectivityReport; readonly receipt: ConnectivityReceipt }>;
 }
 
 /** The part of a zod schema the self-check uses (testing does not depend on zod itself). */
@@ -352,6 +356,7 @@ export class FakeHub {
       generationSeq: 0,
       clientContexts: [],
       aiReads: [],
+      connectivity: new Map(),
     };
   }
 
@@ -1407,6 +1412,22 @@ export class FakeHub {
           .sort((a, b) => Date.parse(a.openedAt) - Date.parse(b.openedAt));
         return { kind: 'json', status: 200, body: { count: rows.length, matters: rows.slice(0, 50), serverNow: iso(now) } };
       }
+      // A connection report: one phase of one episode once; the same again — the same receipt, another body — 409.
+      case 'clientConnectivityReport': {
+        const report = request as ConnectivityReport;
+        const key = `${String(need(principal).user.userId)}|${report.run.episodeId}|${report.run.phase}`;
+        const kept = s.connectivity.get(key);
+        if (kept !== undefined) {
+          return JSON.stringify(kept.report) === JSON.stringify(report) ? { kind: 'json', status: 200, body: { ...kept.receipt, duplicate: true } } : { kind: 'refuse', refusal: { error: 'conflict' } };
+        }
+        const receipt: ConnectivityReceipt = { receiptId: crypto.randomUUID(), duplicate: false, receivedAt: iso(now), reportSha256: '0'.repeat(64) };
+        s.connectivity.set(key, { report, receipt });
+        return { kind: 'json', status: 201, body: receipt };
+      }
+      // ChatGoose Doctor's page of the stand world, with a ticket no hub takes.
+      case 'clientConnectivityTicket':
+        need(principal);
+        return { kind: 'json', status: 201, body: { link: `https://diag.example.test/d/#stand-${String(now)}`, expiresAt: iso(now + 86_400_000) } };
       // The always-on ChatSpace tab's report (hub #959): taken and kept nowhere — the stand has no server user.
       case 'clientChatspaceTabState':
         need(principal);

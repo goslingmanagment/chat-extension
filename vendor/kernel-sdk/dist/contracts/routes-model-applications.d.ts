@@ -63,8 +63,8 @@ export declare const adminModelApplicationItemSchema: z.ZodObject<{
     applicationId: z.ZodNullable<z.ZodNumber>;
     googleStatus: z.ZodNullable<z.ZodEnum<{
         failed: "failed";
-        recorded: "recorded";
         skipped: "skipped";
+        recorded: "recorded";
     }>>;
 }, z.core.$strip>;
 export declare const adminModelApplicationsResponseSchema: z.ZodObject<{
@@ -85,8 +85,8 @@ export declare const adminModelApplicationsResponseSchema: z.ZodObject<{
         applicationId: z.ZodNullable<z.ZodNumber>;
         googleStatus: z.ZodNullable<z.ZodEnum<{
             failed: "failed";
-            recorded: "recorded";
             skipped: "skipped";
+            recorded: "recorded";
         }>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
@@ -106,8 +106,8 @@ export declare const adminModelApplicationResponseSchema: z.ZodObject<{
     applicationId: z.ZodNullable<z.ZodNumber>;
     googleStatus: z.ZodNullable<z.ZodEnum<{
         failed: "failed";
-        recorded: "recorded";
         skipped: "skipped";
+        recorded: "recorded";
     }>>;
     serverNow: z.ZodString;
     googleError: z.ZodNullable<z.ZodString>;
@@ -150,8 +150,8 @@ export declare const modelApplicationRouteSchemas: {
                     applicationId: z.ZodNullable<z.ZodNumber>;
                     googleStatus: z.ZodNullable<z.ZodEnum<{
                         failed: "failed";
-                        recorded: "recorded";
                         skipped: "skipped";
+                        recorded: "recorded";
                     }>>;
                 }, z.core.$strip>>;
             }, z.core.$strip>;
@@ -198,8 +198,8 @@ export declare const modelApplicationRouteSchemas: {
                 applicationId: z.ZodNullable<z.ZodNumber>;
                 googleStatus: z.ZodNullable<z.ZodEnum<{
                     failed: "failed";
-                    recorded: "recorded";
                     skipped: "skipped";
+                    recorded: "recorded";
                 }>>;
                 serverNow: z.ZodString;
                 googleError: z.ZodNullable<z.ZodString>;

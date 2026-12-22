@@ -96,6 +96,7 @@ export async function executeKernelRequest(input) {
         method: def.method,
         headers,
         ...(options.auth?.mode === "cookie" ? { credentials: "include" } : {}),
+        ...(input.signal === undefined ? {} : { signal: input.signal }),
     };
     if (input.body !== undefined) {
         headers["content-type"] = "application/json";
@@ -144,11 +145,24 @@ function notifyAuthError(options, error) {
         options.onAuthError?.(error, null);
     }
 }
+function isRead(def) {
+    const method = def.method.toUpperCase();
+    return method === "GET" || method === "HEAD";
+}
+/** An operation the contracts do not know (a manifest of its own) takes its input first, as every one did. */
+function hasRequestFields(key) {
+    const schema = routeSchemas[key];
+    if (typeof schema !== "object" || schema === null)
+        return true;
+    return "params" in schema || "querystring" in schema || "body" in schema;
+}
 export function createKernelClient(operations, options) {
     const excluded = new Set(SDK_EXCLUDED_OPERATIONS);
-    async function call(key, input) {
+    async function call(key, input, callOptions) {
         const def = operations[key];
-        const response = await executeKernelRequest({ def, options, ...input });
+        // Only a read is ever cut off (`KernelCallOptions`).
+        const signal = isRead(def) ? callOptions?.signal : undefined;
+        const response = await executeKernelRequest({ def, options, ...input, ...(signal === undefined ? {} : { signal }) });
         if (!response.ok) {
             await throwForErrorResponse(def, response, options, key);
         }
@@ -178,25 +192,33 @@ export function createKernelClient(operations, options) {
         if (excluded.has(key)) {
             continue;
         }
-        client[key] = (input) => call(key, input ?? {});
+        // An operation without params, query or body takes its call options first (`KernelClient`).
+        client[key] = hasRequestFields(key)
+            ? (input, callOptions) => call(key, input ?? {}, callOptions)
+            : (callOptions) => call(key, {}, callOptions);
     }
     return client;
 }
 // --- Stream helpers ---
 import { aiFeatureStreamFrameSchema, aiGatewayStreamFrameSchema, } from "./routes";
-async function* parseSseStream(body) {
+async function* parseSseStream(body, signal) {
     const reader = body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
+    let finished = false;
+    // A custom fetch may not connect its response body to the request signal.
+    const cancel = () => { void reader.cancel().catch(() => undefined); };
+    signal.addEventListener("abort", cancel, { once: true });
     try {
-        for (;;) {
+        while (!signal.aborted) {
             const { done, value } = await reader.read();
             if (done) {
+                finished = true;
                 return;
             }
             buffer += decoder.decode(value, { stream: true });
             let boundary;
-            while ((boundary = buffer.indexOf("\n\n")) >= 0) {
+            while (!signal.aborted && (boundary = buffer.indexOf("\n\n")) >= 0) {
                 const raw = buffer.slice(0, boundary);
                 buffer = buffer.slice(boundary + 2);
                 const frame = { id: null, event: null, data: "" };
@@ -221,8 +243,36 @@ async function* parseSseStream(body) {
         }
     }
     finally {
+        signal.removeEventListener("abort", cancel);
+        if (!finished)
+            await reader.cancel().catch(() => undefined);
         reader.releaseLock();
     }
+}
+function runSseStream(signal, run) {
+    if (signal?.aborted)
+        return { done: Promise.resolve(), close: () => undefined };
+    const controller = new AbortController();
+    const close = () => {
+        signal?.removeEventListener("abort", close);
+        controller.abort();
+    };
+    signal?.addEventListener("abort", close, { once: true });
+    const done = (async () => {
+        try {
+            await run(controller.signal);
+        }
+        catch (error) {
+            if (controller.signal.aborted)
+                return;
+            controller.abort();
+            throw error;
+        }
+        finally {
+            signal?.removeEventListener("abort", close);
+        }
+    })();
+    return { done, close };
 }
 async function openSseResponse(input) {
     const { options } = input;
@@ -245,8 +295,15 @@ async function openSseResponse(input) {
         headers["content-type"] = "application/json";
         init.body = JSON.stringify(input.body);
     }
+    // The caller can close while the bearer token is pending.
+    input.signal.throwIfAborted();
     try {
-        return await fetchImpl(`${options.baseUrl}${input.path}`, init);
+        const response = await fetchImpl(`${options.baseUrl}${input.path}`, init);
+        if (input.signal.aborted) {
+            void response.body?.cancel().catch(() => undefined);
+            input.signal.throwIfAborted();
+        }
+        return response;
     }
     catch (error) {
         throw new KernelApiError(`Network error opening ${input.path}: ${error instanceof Error ? error.message : "unknown"}`, "network", null, "network_error", null);
@@ -293,10 +350,8 @@ function aiStreamCapabilitiesHeader(input) {
  * `debugPromptEcho` is kept for existing callers: it equals advertising
  * `debug-input-v1` in `capabilities`. */
 export function streamAiFeature(options, input) {
-    const abort = new AbortController();
-    input.signal?.addEventListener("abort", () => abort.abort(), { once: true });
-    const capabilitiesHeader = aiStreamCapabilitiesHeader(input);
-    const done = (async () => {
+    return runSseStream(input.signal, async (signal) => {
+        const capabilitiesHeader = aiStreamCapabilitiesHeader(input);
         const response = await openSseResponse({
             options,
             method: "POST",
@@ -305,7 +360,7 @@ export function streamAiFeature(options, input) {
                 ? { "x-kernel-ai-capabilities": capabilitiesHeader }
                 : undefined,
             body: input.body,
-            signal: abort.signal,
+            signal,
         });
         if (!response.ok || !response.body) {
             let body;
@@ -323,7 +378,9 @@ export function streamAiFeature(options, input) {
             notifyAuthError(options, error);
             throw error;
         }
-        for await (const frame of parseSseStream(response.body)) {
+        for await (const frame of parseSseStream(response.body, signal)) {
+            if (signal.aborted)
+                return;
             if (frame.event !== "ai" || frame.data === "") {
                 continue;
             }
@@ -333,27 +390,16 @@ export function streamAiFeature(options, input) {
             }
             input.onFrame(parsed.data);
         }
-    })().catch((error) => {
-        if (abort.signal.aborted) {
-            return;
-        }
-        throw error;
     });
-    return {
-        done,
-        close: () => abort.abort(),
-    };
 }
 export function streamAiGateway(options, input) {
-    const abort = new AbortController();
-    input.signal?.addEventListener("abort", () => abort.abort(), { once: true });
-    const done = (async () => {
+    return runSseStream(input.signal, async (signal) => {
         const response = await openSseResponse({
             options,
             method: "POST",
             path: "/api/v1/ai/gateway/stream",
             body: input.body,
-            signal: abort.signal,
+            signal,
         });
         if (!response.ok || !response.body) {
             let body;
@@ -369,7 +415,9 @@ export function streamAiGateway(options, input) {
             notifyAuthError(options, error);
             throw error;
         }
-        for await (const frame of parseSseStream(response.body)) {
+        for await (const frame of parseSseStream(response.body, signal)) {
+            if (signal.aborted)
+                return;
             if (frame.event !== "ai" || frame.data === "") {
                 continue;
             }
@@ -379,13 +427,7 @@ export function streamAiGateway(options, input) {
             }
             input.onFrame(parsed.data);
         }
-    })().catch((error) => {
-        if (abort.signal.aborted) {
-            return;
-        }
-        throw error;
     });
-    return { done, close: () => abort.abort() };
 }
 /**
  * Fetch a completed voice-note's audio bytes (`GET

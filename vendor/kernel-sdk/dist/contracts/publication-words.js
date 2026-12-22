@@ -42,6 +42,7 @@ const EVENT_REASONS = {
     answered_did_not_go_out: "ответ человека: не ушло",
     account_changed: "сменился аккаунт, привязка или модель страницы",
     content_changed: "содержимое изменилось после утверждения",
+    forbidden_word: "в тексте стоп-слово модели: его добавили в словарь после утверждения",
     read_by_id: "Hub прочитал пост на площадке",
     matched_by_content: "Hub нашёл пост на площадке по тексту, файлам и времени",
     absent_by_id_schedule_and_posts: "поста нет ни по номеру, ни в расписании, ни среди последних постов",
@@ -411,6 +412,15 @@ export function findingWords(finding, media = []) {
             return "Расписание площадки прочитано не целиком (у OnlyFans дни больше 100 постов, лимит чтений) — повтор файла там мог не попасть в проверку";
         case "file_deleted":
             return `${file}: удалён с сервера через 7 дней после загрузки, загрузите его снова`;
+        case "forbidden_word": {
+            const found = typeof finding.detail.found === "string" && finding.detail.found !== "" ? finding.detail.found : null;
+            const term = typeof finding.detail.term === "string" && finding.detail.term !== "" ? finding.detail.term : null;
+            const words = found ?? term ?? "слово";
+            const why = found !== null && term !== null && found.toLowerCase().replace(/^#/, "") !== term ? ` (стоп-слово «${term}»)` : "";
+            return finding.severity === "blocking"
+                ? `В тексте «${words}»${why}: это слово модели под запретом — уберите его`
+                : `В тексте «${words}»${why}: модель просит так не писать`;
+        }
         default:
             return "Другое замечание";
     }

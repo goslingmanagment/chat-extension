@@ -162,10 +162,16 @@ export function millsToDecimalString(value) {
     const remainder = absolute % 1000n;
     return `${sign}${whole}.${remainder.toString().padStart(3, "0")}`;
 }
+/** Hub shows whole cents, dropping fractions of a cent towards zero. */
+function displayCents(value) {
+    return millsFromInteger(value) / 10n;
+}
+/** For UI differences between two displayed dollar amounts only. Never use for an accrual or a payment. */
+export function displayedDifferenceMills(total, part) {
+    return millsFromCents(displayCents(total) - displayCents(part));
+}
 export function formatUsdFromMills(value) {
-    const mills = millsFromInteger(value);
-    const cents = Number(mills / 10n) / 100;
-    return USD_CENTS.format(cents);
+    return USD_CENTS.format(Number(displayCents(value)) / 100);
 }
 export function millsToNumber(value) {
     return Number(millsFromInteger(value));
@@ -189,6 +195,13 @@ export function millsPercentOf(value, percent) {
 export function millsRoundedTo(value, unit) {
     const step = unit === "cent" ? 10n : 1000n;
     return roundDiv(millsFromInteger(value), step) * step;
+}
+/** An amount divided by a positive whole count (income per paying fan, average check), rounded half away from zero. */
+export function millsDividedBy(value, divisor) {
+    if (!Number.isInteger(divisor) || divisor <= 0) {
+        throw new Error(`Invalid divisor "${divisor}"`);
+    }
+    return roundDiv(millsFromInteger(value), BigInt(divisor));
 }
 /**
  * What `credits` of a vendor cost at `centsPer1000` US cents a thousand (OnlyFansAPI's credits, shown

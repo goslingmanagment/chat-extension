@@ -66,26 +66,26 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     code: import("zod").ZodString;
                     updatedAt: import("zod").ZodString;
@@ -368,26 +368,26 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     code: import("zod").ZodString;
                     updatedAt: import("zod").ZodString;
@@ -560,26 +560,26 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     code: import("zod").ZodString;
                     updatedAt: import("zod").ZodString;
@@ -794,6 +794,24 @@ export declare const customOrderRouteSchemas: {
             }, import("zod/v4/core").$strip>;
             readonly 200: import("zod").ZodObject<{
                 findings: import("zod").ZodArray<import("zod").ZodObject<{
+                    review: import("zod").ZodOptional<import("zod").ZodObject<{
+                        verdict: import("zod").ZodEnum<{
+                            order: "order";
+                            waiting: "waiting";
+                            reply: "reply";
+                            delivery: "delivery";
+                            lead: "lead";
+                            unclear: "unclear";
+                        }>;
+                        at: import("zod").ZodString;
+                        proofAt: import("zod").ZodNullable<import("zod").ZodString>;
+                        proof: import("zod").ZodNullable<import("zod").ZodString>;
+                        code: import("zod").ZodNullable<import("zod").ZodString>;
+                        file: import("zod").ZodOptional<import("zod").ZodObject<{
+                            at: import("zod").ZodString;
+                            caption: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                    }, import("zod/v4/core").$strip>>;
                     id: import("zod").ZodNumber;
                     source: import("zod").ZodEnum<{
                         sale: "sale";
@@ -815,24 +833,44 @@ export declare const customOrderRouteSchemas: {
                     happenedAt: import("zod").ZodString;
                     status: import("zod").ZodEnum<{
                         linked: "linked";
-                        recorded: "recorded";
                         open: "open";
+                        recorded: "recorded";
                         dismissed: "dismissed";
                     }>;
                     orderCode: import("zod").ZodNullable<import("zod").ZodString>;
                     dismissReason: import("zod").ZodNullable<import("zod").ZodEnum<{
                         duplicate: "duplicate";
+                        delivered: "delivered";
                         not_custom: "not_custom";
                         sexting: "sexting";
                         unused: "unused";
                         test: "test";
                         not_asked: "not_asked";
+                        not_agreed: "not_agreed";
                     }>>;
                     resolvedAt: import("zod").ZodNullable<import("zod").ZodString>;
                     resolvedByAgent: import("zod").ZodNullable<import("zod").ZodString>;
                     createdAt: import("zod").ZodString;
                 }, import("zod/v4/core").$strip>>;
                 dismissedByAgent: import("zod").ZodArray<import("zod").ZodObject<{
+                    review: import("zod").ZodOptional<import("zod").ZodObject<{
+                        verdict: import("zod").ZodEnum<{
+                            order: "order";
+                            waiting: "waiting";
+                            reply: "reply";
+                            delivery: "delivery";
+                            lead: "lead";
+                            unclear: "unclear";
+                        }>;
+                        at: import("zod").ZodString;
+                        proofAt: import("zod").ZodNullable<import("zod").ZodString>;
+                        proof: import("zod").ZodNullable<import("zod").ZodString>;
+                        code: import("zod").ZodNullable<import("zod").ZodString>;
+                        file: import("zod").ZodOptional<import("zod").ZodObject<{
+                            at: import("zod").ZodString;
+                            caption: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                    }, import("zod/v4/core").$strip>>;
                     id: import("zod").ZodNumber;
                     source: import("zod").ZodEnum<{
                         sale: "sale";
@@ -854,18 +892,20 @@ export declare const customOrderRouteSchemas: {
                     happenedAt: import("zod").ZodString;
                     status: import("zod").ZodEnum<{
                         linked: "linked";
-                        recorded: "recorded";
                         open: "open";
+                        recorded: "recorded";
                         dismissed: "dismissed";
                     }>;
                     orderCode: import("zod").ZodNullable<import("zod").ZodString>;
                     dismissReason: import("zod").ZodNullable<import("zod").ZodEnum<{
                         duplicate: "duplicate";
+                        delivered: "delivered";
                         not_custom: "not_custom";
                         sexting: "sexting";
                         unused: "unused";
                         test: "test";
                         not_asked: "not_asked";
+                        not_agreed: "not_agreed";
                     }>>;
                     resolvedAt: import("zod").ZodNullable<import("zod").ZodString>;
                     resolvedByAgent: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1034,10 +1074,10 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
@@ -1240,11 +1280,11 @@ export declare const customOrderRouteSchemas: {
                     changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
                 }, import("zod/v4/core").$strip>>;
                 actions: import("zod").ZodArray<import("zod").ZodEnum<{
+                    refused: "refused";
                     fan: "fan";
                     card: "card";
                     cancel: "cancel";
                     revision: "revision";
-                    refused: "refused";
                     hold: "hold";
                     checked: "checked";
                     at_model: "at_model";
@@ -1458,10 +1498,10 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
@@ -1664,11 +1704,11 @@ export declare const customOrderRouteSchemas: {
                     changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
                 }, import("zod/v4/core").$strip>>;
                 actions: import("zod").ZodArray<import("zod").ZodEnum<{
+                    refused: "refused";
                     fan: "fan";
                     card: "card";
                     cancel: "cancel";
                     revision: "revision";
-                    refused: "refused";
                     hold: "hold";
                     checked: "checked";
                     at_model: "at_model";
@@ -1737,11 +1777,13 @@ export declare const customOrderRouteSchemas: {
             action: import("zod").ZodLiteral<"dismiss">;
             reason: import("zod").ZodEnum<{
                 duplicate: "duplicate";
+                delivered: "delivered";
                 not_custom: "not_custom";
                 sexting: "sexting";
                 unused: "unused";
                 test: "test";
                 not_asked: "not_asked";
+                not_agreed: "not_agreed";
             }>;
         }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
             action: import("zod").ZodLiteral<"reopen">;
@@ -1784,6 +1826,24 @@ export declare const customOrderRouteSchemas: {
             }, import("zod/v4/core").$strip>;
             readonly 200: import("zod").ZodObject<{
                 finding: import("zod").ZodObject<{
+                    review: import("zod").ZodOptional<import("zod").ZodObject<{
+                        verdict: import("zod").ZodEnum<{
+                            order: "order";
+                            waiting: "waiting";
+                            reply: "reply";
+                            delivery: "delivery";
+                            lead: "lead";
+                            unclear: "unclear";
+                        }>;
+                        at: import("zod").ZodString;
+                        proofAt: import("zod").ZodNullable<import("zod").ZodString>;
+                        proof: import("zod").ZodNullable<import("zod").ZodString>;
+                        code: import("zod").ZodNullable<import("zod").ZodString>;
+                        file: import("zod").ZodOptional<import("zod").ZodObject<{
+                            at: import("zod").ZodString;
+                            caption: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                    }, import("zod/v4/core").$strip>>;
                     id: import("zod").ZodNumber;
                     source: import("zod").ZodEnum<{
                         sale: "sale";
@@ -1805,18 +1865,20 @@ export declare const customOrderRouteSchemas: {
                     happenedAt: import("zod").ZodString;
                     status: import("zod").ZodEnum<{
                         linked: "linked";
-                        recorded: "recorded";
                         open: "open";
+                        recorded: "recorded";
                         dismissed: "dismissed";
                     }>;
                     orderCode: import("zod").ZodNullable<import("zod").ZodString>;
                     dismissReason: import("zod").ZodNullable<import("zod").ZodEnum<{
                         duplicate: "duplicate";
+                        delivered: "delivered";
                         not_custom: "not_custom";
                         sexting: "sexting";
                         unused: "unused";
                         test: "test";
                         not_asked: "not_asked";
+                        not_agreed: "not_agreed";
                     }>>;
                     resolvedAt: import("zod").ZodNullable<import("zod").ZodString>;
                     resolvedByAgent: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1995,10 +2057,10 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
@@ -2201,11 +2263,11 @@ export declare const customOrderRouteSchemas: {
                     changes: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
                 }, import("zod/v4/core").$strip>>;
                 actions: import("zod").ZodArray<import("zod").ZodEnum<{
+                    refused: "refused";
                     fan: "fan";
                     card: "card";
                     cancel: "cancel";
                     revision: "revision";
-                    refused: "refused";
                     hold: "hold";
                     checked: "checked";
                     at_model: "at_model";
@@ -2277,6 +2339,128 @@ export declare const customOrderRouteSchemas: {
             readonly 200: import("zod").ZodObject<{
                 dismissed: import("zod").ZodBoolean;
             }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentCustomStatuses: {
+        readonly auth: {
+            readonly kind: "agentKey";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: "Live custom statuses or one by code on granted pages (read:work_status, plus read:money for payment and urgency)";
+        readonly querystring: import("zod").ZodObject<{
+            code: import("zod").ZodOptional<import("zod").ZodString>;
+            pageLabel: import("zod").ZodOptional<import("zod").ZodString>;
+            limit: import("zod").ZodDefault<import("zod").ZodCoercedNumber<unknown>>;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                serverNow: import("zod").ZodString;
+                truncated: import("zod").ZodBoolean;
+                orders: import("zod").ZodArray<import("zod").ZodObject<{
+                    code: import("zod").ZodString;
+                    pageLabel: import("zod").ZodString;
+                    state: import("zod").ZodEnum<{
+                        cancelled: "cancelled";
+                        paid: "paid";
+                        refused: "refused";
+                        closed: "closed";
+                        recorded: "recorded";
+                        revision: "revision";
+                        checked: "checked";
+                        at_model: "at_model";
+                        partly: "partly";
+                        shot: "shot";
+                        given: "given";
+                    }>;
+                    deadlineOn: import("zod").ZodNullable<import("zod").ZodString>;
+                    deadlineDefault: import("zod").ZodBoolean;
+                    atModel: import("zod").ZodOptional<import("zod").ZodEnum<{
+                        unknown: "unknown";
+                        conflict: "conflict";
+                        part: "part";
+                        yes: "yes";
+                        no: "no";
+                        wait: "wait";
+                    }>>;
+                    shot: import("zod").ZodEnum<{
+                        unknown: "unknown";
+                        conflict: "conflict";
+                        part: "part";
+                        yes: "yes";
+                        no: "no";
+                        wait: "wait";
+                    }>;
+                    given: import("zod").ZodEnum<{
+                        unknown: "unknown";
+                        conflict: "conflict";
+                        part: "part";
+                        yes: "yes";
+                        no: "no";
+                        wait: "wait";
+                    }>;
+                    paid: import("zod").ZodOptional<import("zod").ZodEnum<{
+                        unknown: "unknown";
+                        conflict: "conflict";
+                        part: "part";
+                        yes: "yes";
+                        no: "no";
+                        wait: "wait";
+                    }>>;
+                    burning: import("zod").ZodOptional<import("zod").ZodBoolean>;
+                    sentAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    givenAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    hasGivingMessage: import("zod").ZodBoolean;
+                }, import("zod/v4/core").$strict>>;
+            }, import("zod/v4/core").$strict>;
         };
     };
     readonly agentCustomOrders: {
@@ -2354,26 +2538,26 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     code: import("zod").ZodString;
                     updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
@@ -2673,26 +2857,26 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     code: import("zod").ZodString;
                     updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
@@ -2879,8 +3063,8 @@ export declare const customOrderRouteSchemas: {
                 }, import("zod/v4/core").$strip>;
                 outcome: import("zod").ZodEnum<{
                     unchanged: "unchanged";
-                    created: "created";
                     changed: "changed";
+                    created: "created";
                 }>;
                 event: import("zod").ZodNullable<import("zod").ZodObject<{
                     ref: import("zod").ZodString;
@@ -2898,8 +3082,8 @@ export declare const customOrderRouteSchemas: {
                     }, import("zod/v4/core").$strict>]>;
                     saleRef: import("zod").ZodNullable<import("zod").ZodString>;
                     result: import("zod").ZodEnum<{
-                        linked: "linked";
                         refused: "refused";
+                        linked: "linked";
                         already: "already";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodEnum<{
@@ -3259,26 +3443,26 @@ export declare const customOrderRouteSchemas: {
                     state: import("zod").ZodEnum<{
                         cancelled: "cancelled";
                         paid: "paid";
+                        refused: "refused";
                         closed: "closed";
                         recorded: "recorded";
                         revision: "revision";
-                        refused: "refused";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
                         given: "given";
                     }>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     fan: import("zod").ZodNullable<import("zod").ZodObject<{
                         platform: import("zod").ZodString;
                         fanRef: import("zod").ZodString;
                         username: import("zod").ZodNullable<import("zod").ZodString>;
                         displayName: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     code: import("zod").ZodString;
                     updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
@@ -3465,8 +3649,8 @@ export declare const customOrderRouteSchemas: {
                 }, import("zod/v4/core").$strip>;
                 outcome: import("zod").ZodEnum<{
                     unchanged: "unchanged";
-                    created: "created";
                     changed: "changed";
+                    created: "created";
                 }>;
                 event: import("zod").ZodNullable<import("zod").ZodObject<{
                     ref: import("zod").ZodString;
@@ -3484,8 +3668,8 @@ export declare const customOrderRouteSchemas: {
                     }, import("zod/v4/core").$strict>]>;
                     saleRef: import("zod").ZodNullable<import("zod").ZodString>;
                     result: import("zod").ZodEnum<{
-                        linked: "linked";
                         refused: "refused";
+                        linked: "linked";
                         already: "already";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodEnum<{
@@ -3529,7 +3713,7 @@ export declare const customOrderRouteSchemas: {
         };
         readonly tags: readonly ["agent"];
         readonly summary: string;
-        readonly description: "Database only. Each once by `(source, ref)`, on the key's pages; the check's leader of the page resolves an open one.";
+        readonly description: string;
         readonly body: import("zod").ZodObject<{
             findings: import("zod").ZodArray<import("zod").ZodObject<{
                 source: import("zod").ZodEnum<{
@@ -3546,6 +3730,22 @@ export declare const customOrderRouteSchemas: {
                 quote: import("zod").ZodOptional<import("zod").ZodString>;
                 happenedAt: import("zod").ZodISODateTime;
                 notCustom: import("zod").ZodOptional<import("zod").ZodLiteral<true>>;
+                proofRef: import("zod").ZodOptional<import("zod").ZodString>;
+                review: import("zod").ZodOptional<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    revision: import("zod").ZodString;
+                    verdict: import("zod").ZodEnum<{
+                        order: "order";
+                        waiting: "waiting";
+                        reply: "reply";
+                        delivery: "delivery";
+                        lead: "lead";
+                        unclear: "unclear";
+                    }>;
+                    deliveryRef: import("zod").ZodOptional<import("zod").ZodString>;
+                    code: import("zod").ZodOptional<import("zod").ZodString>;
+                    resolve: import("zod").ZodOptional<import("zod").ZodLiteral<true>>;
+                }, import("zod/v4/core").$strict>>;
             }, import("zod/v4/core").$strict>>;
         }, import("zod/v4/core").$strict>;
         readonly response: {
@@ -3611,8 +3811,10 @@ export declare const customOrderRouteSchemas: {
                     outcome: import("zod").ZodEnum<{
                         created: "created";
                         dismissed: "dismissed";
+                        unverified: "unverified";
                         not_found: "not_found";
                         already: "already";
+                        reviewed: "reviewed";
                     }>;
                     id: import("zod").ZodNullable<import("zod").ZodNumber>;
                 }, import("zod/v4/core").$strip>>;
@@ -3665,11 +3867,13 @@ export declare const customOrderRouteSchemas: {
                 action: import("zod").ZodLiteral<"dismiss">;
                 reason: import("zod").ZodEnum<{
                     duplicate: "duplicate";
+                    delivered: "delivered";
                     not_custom: "not_custom";
                     sexting: "sexting";
                     unused: "unused";
                     test: "test";
                     not_asked: "not_asked";
+                    not_agreed: "not_agreed";
                 }>;
             }, import("zod/v4/core").$strict>, import("zod").ZodObject<{
                 action: import("zod").ZodLiteral<"reopen">;
@@ -3729,6 +3933,24 @@ export declare const customOrderRouteSchemas: {
             }, import("zod/v4/core").$strip>;
             readonly 200: import("zod").ZodObject<{
                 finding: import("zod").ZodObject<{
+                    review: import("zod").ZodOptional<import("zod").ZodObject<{
+                        verdict: import("zod").ZodEnum<{
+                            order: "order";
+                            waiting: "waiting";
+                            reply: "reply";
+                            delivery: "delivery";
+                            lead: "lead";
+                            unclear: "unclear";
+                        }>;
+                        at: import("zod").ZodString;
+                        proofAt: import("zod").ZodNullable<import("zod").ZodString>;
+                        proof: import("zod").ZodNullable<import("zod").ZodString>;
+                        code: import("zod").ZodNullable<import("zod").ZodString>;
+                        file: import("zod").ZodOptional<import("zod").ZodObject<{
+                            at: import("zod").ZodString;
+                            caption: import("zod").ZodNullable<import("zod").ZodString>;
+                        }, import("zod/v4/core").$strip>>;
+                    }, import("zod/v4/core").$strip>>;
                     id: import("zod").ZodNumber;
                     source: import("zod").ZodEnum<{
                         sale: "sale";
@@ -3750,18 +3972,20 @@ export declare const customOrderRouteSchemas: {
                     happenedAt: import("zod").ZodString;
                     status: import("zod").ZodEnum<{
                         linked: "linked";
-                        recorded: "recorded";
                         open: "open";
+                        recorded: "recorded";
                         dismissed: "dismissed";
                     }>;
                     orderCode: import("zod").ZodNullable<import("zod").ZodString>;
                     dismissReason: import("zod").ZodNullable<import("zod").ZodEnum<{
                         duplicate: "duplicate";
+                        delivered: "delivered";
                         not_custom: "not_custom";
                         sexting: "sexting";
                         unused: "unused";
                         test: "test";
                         not_asked: "not_asked";
+                        not_agreed: "not_agreed";
                     }>>;
                     resolvedAt: import("zod").ZodNullable<import("zod").ZodString>;
                     resolvedByAgent: import("zod").ZodNullable<import("zod").ZodString>;

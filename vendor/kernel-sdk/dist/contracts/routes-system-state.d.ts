@@ -14,8 +14,8 @@ export declare const systemStateRouteSchemas: {
                         role: import("zod").ZodString;
                         state: import("zod").ZodEnum<{
                             active: "active";
-                            missing: "missing";
                             stale: "stale";
+                            missing: "missing";
                         }>;
                         lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
@@ -71,10 +71,10 @@ export declare const systemStateRouteSchemas: {
                     reportedBy: import("zod").ZodNullable<import("zod").ZodString>;
                     state: import("zod").ZodEnum<{
                         pending: "pending";
+                        skipped: "skipped";
                         unchecked: "unchecked";
                         silent: "silent";
                         empty: "empty";
-                        skipped: "skipped";
                         ok: "ok";
                         failing: "failing";
                         empty_long: "empty_long";
@@ -102,8 +102,8 @@ export declare const systemStateRouteSchemas: {
                     reportedAt: import("zod").ZodString;
                     reportedBy: import("zod").ZodNullable<import("zod").ZodString>;
                     state: import("zod").ZodEnum<{
-                        unchecked: "unchecked";
                         stale: "stale";
+                        unchecked: "unchecked";
                         fresh: "fresh";
                     }>;
                     level: import("zod").ZodEnum<{

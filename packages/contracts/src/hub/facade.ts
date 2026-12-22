@@ -49,6 +49,7 @@ import { type MessageAuthors, type MessageAuthorsQuery, type SendAttributionsReq
 import { type FanNoteAttributions, type FanNoteAttributionsQuery, type NoteAttributionsRequest, type NoteAttributionsResult } from './note-attribution';
 import { type ActivityBeatRequest, type ActivityBeatResult, type InConversationQuery, type InConversationResult } from './conversation';
 import { type ClientMatters } from './matters';
+import { type ConnectivityReceipt, type ConnectivityReport, type ConnectivityTicket } from './connectivity';
 import { type Handoff, type HandoffQuery } from './queue';
 import { type OnlineAttemptRequest, type OnlineAttemptResult, type OnlineList, type OnlinePresenceRequest, type OnlinePresenceResult, type OnlineProbeRequest, type OnlineProbeResult, type OnlineQuery } from './online';
 import { type OnlyfansFeedRequest, type OnlyfansFeedResult, type OnlyfansPollRequest, type OnlyfansPollResult } from './onlyfans-feed';
@@ -225,6 +226,14 @@ export interface HubFacade {
   activityBeat(request: ActivityBeatRequest): Promise<ActivityBeatResult>;
   /** «Ждут вас» (hub #1210): the person's open matters — how many and the longest waiting; asked when the popup opens, never repeated. */
   matters(): Promise<ClientMatters>;
+  /**
+   * 2026-12-23: one connection report under the person's name. Refused here without `connectivity-reports-v1`, and for a
+   * sign-in on any other hub than `CONNECTIVITY_REPORT_ORIGIN` (a test build's stand aside). Never repeated by itself:
+   * the caller's outbox owns what is owed.
+   */
+  connectivityReport(report: ConnectivityReport): Promise<ConnectivityReceipt>;
+  /** 2026-12-23: ChatGoose Doctor's page with the person's own ticket; refused the same way, never repeated by itself. */
+  connectivityTicket(): Promise<ConnectivityTicket>;
   /** Products package R5: `me`'s `ownMoney` (the popup's «Мои деньги»); null — the Hub does not say. */
   ownMoney(): Promise<boolean | null>;
   /** Chat Memory week 1: «в разговоре» of a page — refused without `in-conversation-v1` and for a page not granted. */

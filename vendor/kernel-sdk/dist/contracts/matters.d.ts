@@ -36,7 +36,7 @@ export declare function isMatterServerKind(kind: string): kind is MatterServerKi
  * after the ledger paid its day (the owner's). Kept apart from MATTER_SERVER_KINDS: «Состояние» closes every open
  * matter of those that its own pass did not find.
  */
-export declare const SHIFT_REPORT_MATTER_KINDS: readonly ["shift.report.missing", "shift.reports.missing", "shift.report.after_paid", "shift.report.confirm", "shift.report.late_proposals", "shift.report.sighting_unmatched", "shift.report.post_changed", "shift.report.shift_cancelled"];
+export declare const SHIFT_REPORT_MATTER_KINDS: readonly ["shift.report.missing", "shift.reports.missing", "shift.report.after_paid", "shift.report.confirm", "shift.report.late_proposals", "shift.report.sighting_unmatched", "shift.report.post_changed", "shift.report.shift_cancelled", "shift.report.gone_counted"];
 export declare function isShiftReportMatterKind(kind: string): boolean;
 /**
  * A newcomer's way to the first shift («Начало», package J), the kinds of its
@@ -55,6 +55,8 @@ export declare function isMatterPersonStartKind(kind: string): kind is MatterPer
  * agent key opens or closes none.
  */
 export declare const REVERSAL_MATTER_KINDS: readonly ["chargeback.review"];
+/** A change of a Fansly page's face that waits for a person (page management, 0463; sync/fansly/manage/module.ts opens them). */
+export declare const PAGE_CHANGE_MATTER_KINDS: readonly ["page_change.unknown", "page_change.held", "page_change.rejected"];
 export type ReversalMatterKind = (typeof REVERSAL_MATTER_KINDS)[number];
 export declare function isReversalMatterKind(kind: string): kind is ReversalMatterKind;
 /**
@@ -137,7 +139,13 @@ export declare const matterKindCheckedSchema: z.ZodEnum<{
     no: "no";
     not_mirrored: "not_mirrored";
 }>;
+/** Personal Workboard leaves unconfirmed custom findings on the orders board. Filter rows before the limit.
+ * The list's kinds still describe everything visible, so the orders board remains discoverable. */
+export declare const mattersWaitingQuerySchema: z.ZodObject<{
+    view: z.ZodOptional<z.ZodLiteral<"inbox">>;
+}, z.core.$strict>;
 export declare const mattersListQuerySchema: z.ZodObject<{
+    view: z.ZodOptional<z.ZodLiteral<"inbox">>;
     state: z.ZodDefault<z.ZodEnum<{
         closed: "closed";
         open: "open";
@@ -207,8 +215,6 @@ export declare const mattersListResponseSchema: z.ZodObject<{
     }, z.core.$strip>>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
-/** «Ждут вас» is never cut by page: no parameters. */
-export declare const mattersWaitingQuerySchema: z.ZodObject<{}, z.core.$strict>;
 export declare const mattersWaitingResponseSchema: z.ZodObject<{
     active: z.ZodLiteral<true>;
     groups: z.ZodArray<z.ZodObject<{
@@ -217,16 +223,18 @@ export declare const mattersWaitingResponseSchema: z.ZodObject<{
             info: "info";
             reports: "reports";
             customs: "customs";
+            held: "held";
             asks: "asks";
             people: "people";
             newcomers: "newcomers";
             system: "system";
-            held: "held";
             ledger: "ledger";
+            chargebacks: "chargebacks";
             content: "content";
             traffic: "traffic";
             publications: "publications";
             questions: "questions";
+            page_changes: "page_changes";
         }>;
         title: z.ZodString;
         count: z.ZodNumber;
@@ -267,16 +275,18 @@ export declare const mattersWaitingResponseSchema: z.ZodObject<{
         info: "info";
         reports: "reports";
         customs: "customs";
+        held: "held";
         asks: "asks";
         people: "people";
         newcomers: "newcomers";
         system: "system";
-        held: "held";
         ledger: "ledger";
+        chargebacks: "chargebacks";
         content: "content";
         traffic: "traffic";
         publications: "publications";
         questions: "questions";
+        page_changes: "page_changes";
     }>>;
     customOrders: z.ZodNumber;
     serverNow: z.ZodString;

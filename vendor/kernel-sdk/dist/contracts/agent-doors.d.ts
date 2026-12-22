@@ -204,6 +204,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                         leak: "leak";
                     }>>;
                 }, z.core.$strip>>;
+                hi: z.ZodOptional<z.ZodBoolean>;
+                pricedHint: z.ZodOptional<z.ZodBoolean>;
+                meaningful: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
         sales: z.ZodArray<z.ZodObject<{
@@ -220,6 +223,7 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 ppv: "ppv";
             }>;
             netMills: z.ZodNumber;
+            shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             verdict: z.ZodEnum<{
                 none: "none";
                 mine: "mine";
@@ -247,9 +251,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 kind: z.ZodEnum<{
                     unknown: "unknown";
                     shift: "shift";
+                    waiting: "waiting";
                     pot: "pot";
                     nobody: "nobody";
-                    waiting: "waiting";
                     decide: "decide";
                     visit: "visit";
                     before_rule: "before_rule";
@@ -271,6 +275,7 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 ppv: "ppv";
             }>;
             netMills: z.ZodNumber;
+            shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             verdict: z.ZodEnum<{
                 none: "none";
                 mine: "mine";
@@ -298,9 +303,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 kind: z.ZodEnum<{
                     unknown: "unknown";
                     shift: "shift";
+                    waiting: "waiting";
                     pot: "pot";
                     nobody: "nobody";
-                    waiting: "waiting";
                     decide: "decide";
                     visit: "visit";
                     before_rule: "before_rule";
@@ -322,6 +327,7 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 ppv: "ppv";
             }>;
             netMills: z.ZodNumber;
+            shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             verdict: z.ZodEnum<{
                 none: "none";
                 mine: "mine";
@@ -349,9 +355,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 kind: z.ZodEnum<{
                     unknown: "unknown";
                     shift: "shift";
+                    waiting: "waiting";
                     pot: "pot";
                     nobody: "nobody";
-                    waiting: "waiting";
                     decide: "decide";
                     visit: "visit";
                     before_rule: "before_rule";
@@ -373,6 +379,7 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 ppv: "ppv";
             }>;
             netMills: z.ZodNumber;
+            shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             verdict: z.ZodEnum<{
                 none: "none";
                 mine: "mine";
@@ -400,9 +407,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 kind: z.ZodEnum<{
                     unknown: "unknown";
                     shift: "shift";
+                    waiting: "waiting";
                     pot: "pot";
                     nobody: "nobody";
-                    waiting: "waiting";
                     decide: "decide";
                     visit: "visit";
                     before_rule: "before_rule";
@@ -877,6 +884,9 @@ export declare const agentDoorRouteSchemas: {
                                     leak: "leak";
                                 }>>;
                             }, z.core.$strip>>;
+                            hi: z.ZodOptional<z.ZodBoolean>;
+                            pricedHint: z.ZodOptional<z.ZodBoolean>;
+                            meaningful: z.ZodOptional<z.ZodBoolean>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
                     sales: z.ZodArray<z.ZodObject<{
@@ -893,6 +903,7 @@ export declare const agentDoorRouteSchemas: {
                             ppv: "ppv";
                         }>;
                         netMills: z.ZodNumber;
+                        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                         verdict: z.ZodEnum<{
                             none: "none";
                             mine: "mine";
@@ -920,9 +931,9 @@ export declare const agentDoorRouteSchemas: {
                             kind: z.ZodEnum<{
                                 unknown: "unknown";
                                 shift: "shift";
+                                waiting: "waiting";
                                 pot: "pot";
                                 nobody: "nobody";
-                                waiting: "waiting";
                                 decide: "decide";
                                 visit: "visit";
                                 before_rule: "before_rule";
@@ -944,6 +955,7 @@ export declare const agentDoorRouteSchemas: {
                             ppv: "ppv";
                         }>;
                         netMills: z.ZodNumber;
+                        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                         verdict: z.ZodEnum<{
                             none: "none";
                             mine: "mine";
@@ -971,9 +983,9 @@ export declare const agentDoorRouteSchemas: {
                             kind: z.ZodEnum<{
                                 unknown: "unknown";
                                 shift: "shift";
+                                waiting: "waiting";
                                 pot: "pot";
                                 nobody: "nobody";
-                                waiting: "waiting";
                                 decide: "decide";
                                 visit: "visit";
                                 before_rule: "before_rule";
@@ -995,6 +1007,7 @@ export declare const agentDoorRouteSchemas: {
                             ppv: "ppv";
                         }>;
                         netMills: z.ZodNumber;
+                        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                         verdict: z.ZodEnum<{
                             none: "none";
                             mine: "mine";
@@ -1022,9 +1035,9 @@ export declare const agentDoorRouteSchemas: {
                             kind: z.ZodEnum<{
                                 unknown: "unknown";
                                 shift: "shift";
+                                waiting: "waiting";
                                 pot: "pot";
                                 nobody: "nobody";
-                                waiting: "waiting";
                                 decide: "decide";
                                 visit: "visit";
                                 before_rule: "before_rule";
@@ -1046,6 +1059,7 @@ export declare const agentDoorRouteSchemas: {
                             ppv: "ppv";
                         }>;
                         netMills: z.ZodNumber;
+                        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                         verdict: z.ZodEnum<{
                             none: "none";
                             mine: "mine";
@@ -1073,9 +1087,9 @@ export declare const agentDoorRouteSchemas: {
                             kind: z.ZodEnum<{
                                 unknown: "unknown";
                                 shift: "shift";
+                                waiting: "waiting";
                                 pot: "pot";
                                 nobody: "nobody";
-                                waiting: "waiting";
                                 decide: "decide";
                                 visit: "visit";
                                 before_rule: "before_rule";

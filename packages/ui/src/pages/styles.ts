@@ -592,6 +592,17 @@ ${/* The page and the persona keep their own widths, so every fact stands in the
 .pg-form__acts { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .pg-form__acts .cg-btn { height: 44px; padding: 0 22px; font-size: 15px; }
 .pg-form__acts .cg-btn.pg-primary { flex: 1; justify-content: center; }
+${/* E2: what a named report holds, closed under its switch, and the card that asks about it once (settings and popup). */ ''}
+.pg-example { margin-top: 8px; font-size: 13.5px; line-height: 20px; color: var(--cg-ink-muted); }
+.pg-example > summary { cursor: pointer; color: var(--cg-ink-2); }
+.pg-example > ul { margin: 6px 0 0; padding: 0 0 0 18px; }
+.pg-ask > b { display: block; font-weight: 600; color: var(--cg-ink-strong); }
+.pg-ask > p { margin: 4px 0 0; font-size: 13.5px; line-height: 20px; color: var(--cg-ink-2); }
+.pg-ask > .pg-line { margin-top: 10px; }
+.pg-ask > .pg-example:first-child { margin-top: 0; }
+.pg-ask--popup { margin: 12px 16px 0; padding: 12px 14px; border-radius: 14px; background: var(--cg-raised); box-shadow: inset 0 0 0 1px var(--pg-line); }
+${/* «Проверить связь» under the remedy, on a line of its own: beside it the goose would stand on its words. */ ''}
+.pg-popup__alert > .cg-btn + .cg-btn { display: flex; width: fit-content; margin: 6px 0 0 -6px; }
 .pg-details { margin-top: 18px; border-top: 1px solid var(--pg-line); }
 .pg-details > summary { display: flex; align-items: center; gap: 8px; height: 44px; cursor: pointer; color: var(--cg-ink-strong); font-weight: 500; list-style: none; }
 .pg-details > summary::-webkit-details-marker { display: none; }

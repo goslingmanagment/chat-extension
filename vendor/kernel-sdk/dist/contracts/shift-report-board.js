@@ -14,6 +14,7 @@
  */
 import { z } from "zod";
 import { intId, isoTimestamp, mills } from "./primitives";
+import { saleReversalStatusSchema } from "./reversal-deductions";
 export const SHIFT_REPORT_PHASES = ["draft", "checking", "confirm", "counted", "fixing"];
 export const shiftReportPhaseEnum = z.enum(SHIFT_REPORT_PHASES);
 /** The chip of each phase, as the prototype writes it. */
@@ -374,6 +375,8 @@ export const shiftReportRowSchema = z.object({
      * `until`; `decider` — the decider has it (`appeal`: an appeal of Gengar's decision). Null or absent — none open.
      */
     dispute: z.object({ at: z.enum(["gengar", "decider"]), until: isoTimestamp.nullable(), appeal: z.boolean() }).nullable().optional(),
+    /** Linked chargeback/refund badge on this sale (shift sum stays intact). */
+    reversal: saleReversalStatusSchema.nullable().optional(),
 });
 export const shiftReportColumnSchema = z.object({
     pageLabel: z.string(),
@@ -532,6 +535,9 @@ export const shiftReportBoardSchema = z.object({
      * Shares given to the person that wait for a shift of theirs to land in, while they have no open one (own board only):
      * «Придёт в вашу следующую смену: 2 продажи, $40.00». Null or absent — none.
      */
+    movedShares: z.array(z.object({
+        transactionId: intId, fan: z.string(), model: z.string(), mills, landedShiftId: intId.nullable(),
+    })).optional(),
     arriving: z.object({ count: z.number().int().positive(), mills }).nullable().optional(),
     /**
      * The person's own shift a sale may be taken into now (going, or closed with its report still a draft): «Взять в

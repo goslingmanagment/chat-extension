@@ -14,8 +14,9 @@ import { z } from "zod";
 import { agentReportSlugSchema } from "./agent-reports";
 import { customFindingActionBodySchema, customFindingActionResponseSchema, customFindingsListResponseSchema, customOrderActionBodySchema, customOrderCardSchema, customOrderCodeSchema, customOrderDetailResponseSchema, customOrdersBoardQuerySchema, customOrdersBoardResponseSchema, } from "./custom-orders";
 import { agentMatterCommentResponseSchema, agentMatterStateSchema, MATTER_CLOSED_HOWS, matterKeySchema, mattersListQuerySchema, mattersListResponseSchema, } from "./matters";
-import { personLoginSchema, personOnboardingStepSchema, personRightSchema, personScheduleInputSchema, personScheduleSlotSchema, personTelegramSchema, personWorkingPageSchema, personCodeSchema, personKindEnum, personRoleEnum, personStateEnum, } from "./people";
+import { personLoginSchema, personOnboardingStepSchema, personRightSchema, personScheduleInputSchema, personScheduleSlotSchema, scheduleLeaveEditSchema, scheduleLeaveSchema, personTelegramSchema, personWorkingPageSchema, personCodeSchema, personKindEnum, personRoleEnum, personStateEnum, } from "./people";
 import { paymentReversalAckResponseSchema } from "./payment-reversals";
+import { reversalDeductionsDecideBodySchema, reversalDeductionsDecideResponseSchema, } from "./reversal-deductions";
 import { personStartSchema } from "./person-start";
 import { businessDate, errorResponseSchema, intId, isoDateTime, isoTimestamp, mills } from "./primitives";
 import { learnPageApproveResponseSchema, learnPageResponseSchema, learnPagesResponseSchema } from "./routes-learn";
@@ -267,6 +268,7 @@ export const ownerAgentPersonSchema = z.object({
     schedule: personScheduleSlotSchema.nullable(),
     pageSchedules: z.array(personScheduleSlotSchema),
     scheduleSlots: z.array(personScheduleSlotSchema),
+    leaves: z.array(scheduleLeaveSchema).optional(),
     rights: z.array(personRightSchema),
     onboarding: z.array(personOnboardingStepSchema),
     note: z.string().nullable(),
@@ -290,6 +292,7 @@ const peopleEditArgs = z.object({
         note: z.string().trim().max(500).nullable().optional(),
     }).strict()).max(50).optional(),
     schedule: personScheduleInputSchema.strict().optional(),
+    leave: scheduleLeaveEditSchema.optional(),
     workingPageLabels: z.array(z.string().min(1)).max(20).optional(),
     state: personStateEnum.optional(),
     leftOn: businessDate.nullable().optional(),
@@ -430,8 +433,13 @@ export const OWNER_AGENT_OPERATION_SCHEMAS = {
     "pot.post": { args: potDistributionArgs, result: potDistributionPostResponseSchema, writes: true },
     "pot.reverse": { args: potReverseArgs, result: potDistributionReverseResponseSchema, writes: true },
     "pot.close": { args: potCodeArgs, result: potMutateResponseSchema, writes: true },
-    // Chargebacks and refunds (0454): the owner's «Проверено».
+    // Chargebacks and refunds (0454, 0456): the owner's «Проверено» and clawback decisions.
     "chargeback.ack": { args: chargebackAckArgs, result: paymentReversalAckResponseSchema, writes: true },
+    "chargeback.decide": {
+        args: reversalDeductionsDecideBodySchema,
+        result: reversalDeductionsDecideResponseSchema.omit({ ledgerSynced: true }),
+        writes: true,
+    },
 };
 export const OWNER_AGENT_OPERATION_NAMES = Object.keys(OWNER_AGENT_OPERATION_SCHEMAS);
 // ── The route ────────────────────────────────────────────────────────────────

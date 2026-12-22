@@ -205,10 +205,13 @@ export function Opt({
   hint,
   anchor,
   center,
+  under,
   children,
 }: {
   readonly label: string;
   readonly hint?: string | null;
+  /** What stands under the hint, in the name's column: a row whose control is a lone switch keeps it at the right edge. */
+  readonly under?: ComponentChildren;
   /** The name a deep link's code points at (ST-010): the options shell highlights it. */
   readonly anchor?: string;
   /** A one-line control stands in the middle of its row (the sound rows of final-21b). */
@@ -220,6 +223,7 @@ export function Opt({
       <div class="pg-opt__k">
         <b>{label}</b>
         {hint === undefined || hint === null ? null : <span>{hint}</span>}
+        {under}
       </div>
       <div class={center === true ? 'pg-opt__v pg-opt__v--center' : 'pg-opt__v'}>{children}</div>
     </div>
