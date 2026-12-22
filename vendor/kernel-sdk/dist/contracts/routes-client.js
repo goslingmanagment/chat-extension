@@ -96,7 +96,10 @@ const positive = z.number().int().positive();
  * `onlineProbe` (the page's one bounded probe of who is online,
  * `clientOnlineProbe`), `ofFeed` (the OnlyFans feed from ChatSpace,
  * `clientOnlyfansFeed`) and `ofPoll` (its light reads of ChatSpace,
- * `clientOnlyfansPoll`) exist on OnlyFans only; every other flag on both. A
+ * `clientOnlyfansPoll`) exist on OnlyFans only; every other flag on both. The
+ * bootstrap offers `ofPoll` (and lists `onlyfans-poll-v1`) to the agency's
+ * always-on ChatSpace tab alone: to every other login it reads
+ * `hub_not_ready`, whatever the owner's switch says. A
  * Fansly page is switched on by its own row of the owner's switches alone,
  * never by the `"*"` row, so the top-level `flags` (the `"*"` row) say nothing
  * about a Fansly page.
@@ -187,6 +190,7 @@ export const CLIENT_HUB_CAPABILITY_NAMES = [
     // The OnlyFans feed from ChatSpace: `clientOnlyfansFeed` takes what the page already received.
     "onlyfans-feed-v1",
     // The page's poll for the feed: `clientOnlyfansPoll` lends it to one tab at a time; the feed takes `subscriber`.
+    // Listed for the agency's always-on ChatSpace tab alone: every other login's poll is a 403.
     "onlyfans-poll-v1",
     // The always-on ChatSpace tab's report: `clientChatspaceTabState`, once a minute from the server's tab.
     "chatspace-tab-state-v1",
@@ -206,6 +210,9 @@ export const CLIENT_HUB_CAPABILITY_NAMES = [
     // «Регистрация» on OnlyFans: `clientDeletedMessages` with `conversationRef` answers `registration`, the fan's
     // OnlyFans registration day (exact, or estimated from the account's number), on a page whose flag is on.
     "onlyfans-registration-v1",
+    // The extension's named connection reports and its ChatGoose Doctor ticket (`clientConnectivityReport`,
+    // `clientConnectivityTicket`); listed while the owner's `chatExtensionConnectivityEnabled` is on.
+    "connectivity-reports-v1",
 ];
 /**
  * Append-only. `client_outdated` (the caller's `x-client-version` is below the
@@ -2283,9 +2290,9 @@ export const clientFanNoteAttributionsResponseSchema = z.object({
 //   with no action before its end it ends at its last action, as any other. A
 //   gap begun before CHATTER_SHIFT_SLOT_PAUSE_SINCE cuts as before.
 // - A stretch with CHATTER_SHIFT_MIN_WORKED_MINUTES of work and
-//   CHATTER_SHIFT_MIN_MESSAGES messages is a SHIFT; anything less is a VISIT, a
-//   look-in that is not counted as a shift. A stretch still going is a shift
-//   once it has CHATTER_SHIFT_PIECE_MIN_MESSAGES messages.
+//   CHATTER_SHIFT_MIN_MESSAGES messages is a SHIFT; otherwise a VISIT. A stretch
+//   still going is a shift once it has CHATTER_SHIFT_PIECE_MIN_MESSAGES messages.
+//   Handing it in keeps that same threshold when it closes.
 // - A shift's edges. The piece of work (between two pauses) next to it at its
 //   start or end, under CHATTER_SHIFT_EDGE_NEAR_MINUTES from it, is the shift
 //   with one of the person's messages at least. The pieces beyond, in blocks
@@ -2329,9 +2336,9 @@ export const CHATTER_SHIFT_SLOT_PAUSE_SINCE = "2026-11-19T00:00:00+03:00";
  * (fixes return-minute / missed-beat false pauses without retroactively moving historical shifts).
  */
 export const CHATTER_SHIFT_SEND_ACTIVE_SINCE = "2026-11-26T00:00:00+03:00";
-/** Less work than this is a visit, not a shift. */
+/** Minutes required for automatic recognition without a hand-in. */
 export const CHATTER_SHIFT_MIN_WORKED_MINUTES = 120;
-/** Fewer messages than this is a visit, not a shift, however long the extension was in use. */
+/** Messages required for automatic recognition without a hand-in. */
 export const CHATTER_SHIFT_MIN_MESSAGES = 50;
 /** A piece of work (between two pauses) with fewer messages is a look-in: at a shift's start or end it is not the shift. */
 export const CHATTER_SHIFT_PIECE_MIN_MESSAGES = 5;
@@ -3217,10 +3224,24 @@ export const chatterNumbersSchema = z.object({
     fansPaid: count,
     /** The chatter's personal messages the fans could see; mass ones are not among them. */
     messages: count,
+    /** Pace on the review timeline. Both absent while an older stored row awaits its normal refresh. */
+    paceMessages: count.optional(),
+    paceMinutes: count.optional(),
+    /** A single shift only, ten-minute buckets aligned with the review. Older cached shifts can lack them. */
+    paceSeries: z.array(count).optional(),
+    /** The chatter's personal PPVs (a mass mailing's are not the chatter's: never here), and of them the bought ones. */
     ppvSent: count,
     ppvBought: count,
+    /** The average price of the BOUGHT personal PPVs; null — none bought. */
     ppvAveragePriceMills: mills.nullable(),
-    /** `ppvSent` of all the chatter's messages, mass ones too; null without messages. */
+    /** The average price of the SENT personal PPVs whose price Hub knows; null — none sent, or no price known yet. */
+    ppvSentAveragePriceMills: mills.nullable(),
+    /**
+     * «Брошенные PPV»: the chatter's personal PPVs not bought that stood SHIFT_ABANDONED_PPV_MIN_AGE_SECONDS or more
+     * before the shift's end (now, for one going on) with no follow-up in their chat (`shiftPpvWithoutFollowUp`).
+     */
+    abandonedPpv: count,
+    /** `ppvSent` of the chatter's personal messages; null without messages. */
     ppvShare: z.number().nullable(),
     /** The chatter's messages that answered a fan who was waiting. */
     replies: count,
@@ -3261,9 +3282,18 @@ export const periodQualitySchema = z.object({
     aiUneditedShare: z.number().min(0).max(1).nullable(),
 });
 export const accountShiftNumbersQuerySchema = z.object({
-    /** [from, to): the shifts whose middle falls in it; default the last 7 days, at most 31. */
+    /** With days/until only: also pool the same shifts by their journal day. */
+    groupBy: z.literal("day").optional(),
+    /** [from, to): the shifts whose middle falls in it; default the last 7 days, at most 31. Not with `days`/`until`. */
     from: isoTimestamp.optional(),
     to: isoTimestamp.optional(),
+    /**
+     * Whole Moscow days back from `until` (default today), that day included, at most 31: the window and the shifts of
+     * `accountShifts` (contracts `ownShiftsWindow`, a shift by its report day), so «Сегодня» and «Мои смены» count the same
+     * shifts. Either of the two given (`days` 7 without it), `from`/`to` are refused.
+     */
+    days: z.coerce.number().int().min(1).max(CHATTER_NUMBERS_MAX_DAYS).optional(),
+    until: businessDate.optional(),
 });
 /**
  * The signed-in person's own numbers (products plan §5, package N): every login of theirs, all pages. Beside each
@@ -3272,14 +3302,17 @@ export const accountShiftNumbersQuerySchema = z.object({
  * rule only: the reports' sums stay the reports' (`accountReports`). No pay here.
  */
 export const accountShiftNumbersResponseSchema = z.object({
+    /** Only on request. Medians use individual replies, unique fans use the union across the day's shifts. */
+    daily: z.array(z.object({ date: businessDate, numbers: chatterNumbersSchema, quality: periodQualitySchema })).optional(),
     from: isoTimestamp,
     to: isoTimestamp,
     personId: intId.nullable(),
     period: z.object({
         shifts: count,
         workedMinutes: count,
+        /** Of the period's CLOSED shifts: a shift going on is not averaged in, its numbers still move (as the team's). */
         quality: periodQualitySchema,
-        /** The period's numbers together (`teamChatterNumbers`' week). */
+        /** The period's numbers together (`teamChatterNumbers`' week): every shift, the one going on too; a fan once. */
         numbers: chatterNumbersSchema,
     }),
     /** The team's average; null — the person is in no team, or no shift of it has stored numbers yet. */
@@ -3864,7 +3897,9 @@ export const clientRouteSchemas = {
             + "agency's always-on ChatSpace tab when it is there (it asked within the last 15 minutes), else the first tab "
             + "that asks once `nextAt` has passed. `granted: false` — another tab holds it or its time has not come. What "
             + "the poll reads goes through `clientOnlyfansFeed`. Behind the page's `ofPoll` and `ofFeed`; the report's "
-            + "account must be the page's, else 409 `client_feature_disabled` (`binding_mismatch`).",
+            + "account must be the page's, else 409 `client_feature_disabled` (`binding_mismatch`). Taken from the "
+            + "always-on tab's own login only: any other login is 403, and the bootstrap offers it neither `ofPoll` nor "
+            + "`onlyfans-poll-v1`.",
         params: clientPageParamsSchema,
         body: clientOnlyfansPollBodySchema,
         response: {

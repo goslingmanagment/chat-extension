@@ -30,12 +30,13 @@ export function hubAddressRefusal(input: {
 /**
  * The background's `fetch` for the hub layer: a request to the host platform
  * is refused before it leaves, as a network failure — whatever address a
- * hand-edited storage or an older build left in the settings.
+ * hand-edited storage or an older build left in the settings. `refuse` gives
+ * the error it ends with (the hub layer's own says it was never sent: no
+ * outage is read from it).
  */
-export function quietFetch(fetchImpl: (input: string, init?: RequestInit) => Promise<Response>, onRefused: () => void): (input: string, init?: RequestInit) => Promise<Response> {
+export function quietFetch(fetchImpl: (input: string, init?: RequestInit) => Promise<Response>, refuse: () => Error): (input: string, init?: RequestInit) => Promise<Response> {
   return (input, init) => {
     if (!isQuietHost(input)) return fetchImpl(input, init);
-    onRefused();
-    return Promise.reject(new TypeError('NetworkError: the hub address points at the host platform'));
+    return Promise.reject(refuse());
   };
 }

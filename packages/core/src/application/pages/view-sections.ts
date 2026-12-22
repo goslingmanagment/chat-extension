@@ -31,6 +31,7 @@ import { coachWindowOf } from '../../domain/coach/depth';
 import { formatMicroUsd } from '../../domain/debug';
 import { defaultPersonaOf } from '../../domain/personas';
 import { recapByDefault } from '../../domain/settings';
+import { connectionCheckVm, consentsVm } from './connection-check';
 import { hotkeyRows } from './hotkeys';
 import { accountKeyOf, aliasesOf, boundPageOf, boundPageTagOf, button, errorOf, knownAccounts, msg, pageTagOf, personaOfPage, platformNameOf, valueOf, type PagesModel } from './model';
 import { type PagePorts } from './ports';
@@ -328,6 +329,8 @@ export function diagnosticsBody(model: PagesModel): DiagnosticsBodyVM {
     logsKB: footprint?.logsKB ?? (diagnostics === null ? null : Math.round(diagnostics.logs.bytes / 1024)),
     export: button('settings.diagnostics.export', { type: 'ExportDiagnostics' }),
     previews: previewCheckVm(model),
+    connection: connectionCheckVm(model),
+    consents: consentsVm(model),
     clear: button('settings.diagnostics.clear', { type: 'ClearLocalData', confirmed: true }),
     counters: todayCounters(model, null),
     journals: model.effective?.debug.enabled === true ? JOURNAL_KINDS.map((journal) => ({ journal, open: { type: 'Navigate', to: { kind: 'journal', journal } } })) : null,

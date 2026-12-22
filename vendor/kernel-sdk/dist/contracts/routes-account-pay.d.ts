@@ -13,6 +13,24 @@ export declare const accountPayQuerySchema: z.ZodObject<{
     from: z.ZodString;
     to: z.ZodString;
 }, z.core.$strip>;
+export declare const accountPayDeductionSchema: z.ZodObject<{
+    eventId: z.ZodNumber;
+    kind: z.ZodEnum<{
+        deduct: "deduct";
+        restore: "restore";
+    }>;
+    date: z.ZodString;
+    reportDate: z.ZodString;
+    fanName: z.ZodNullable<z.ZodString>;
+    amountMills: z.ZodNumber;
+    waivedMills: z.ZodDefault<z.ZodNumber>;
+    state: z.ZodEnum<{
+        open: "open";
+        settled: "settled";
+        returned: "returned";
+    }>;
+}, z.core.$strip>;
+export type AccountPayDeduction = z.infer<typeof accountPayDeductionSchema>;
 export declare const accountPaySchema: z.ZodObject<{
     accruedMills: z.ZodNumber;
     paidMills: z.ZodNumber;
@@ -33,6 +51,23 @@ export declare const accountPaySchema: z.ZodObject<{
         paidMills: z.ZodNumber;
         unpaidMills: z.ZodNumber;
     }, z.core.$strip>>;
+    deductions: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        eventId: z.ZodNumber;
+        kind: z.ZodEnum<{
+            deduct: "deduct";
+            restore: "restore";
+        }>;
+        date: z.ZodString;
+        reportDate: z.ZodString;
+        fanName: z.ZodNullable<z.ZodString>;
+        amountMills: z.ZodNumber;
+        waivedMills: z.ZodDefault<z.ZodNumber>;
+        state: z.ZodEnum<{
+            open: "open";
+            settled: "settled";
+            returned: "returned";
+        }>;
+    }, z.core.$strip>>>;
     reportsFrom: z.ZodNullable<z.ZodString>;
     stale: z.ZodBoolean;
     generatedAt: z.ZodString;
@@ -61,6 +96,23 @@ export declare const accountPayResponseSchema: z.ZodObject<{
             paidMills: z.ZodNumber;
             unpaidMills: z.ZodNumber;
         }, z.core.$strip>>;
+        deductions: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            eventId: z.ZodNumber;
+            kind: z.ZodEnum<{
+                deduct: "deduct";
+                restore: "restore";
+            }>;
+            date: z.ZodString;
+            reportDate: z.ZodString;
+            fanName: z.ZodNullable<z.ZodString>;
+            amountMills: z.ZodNumber;
+            waivedMills: z.ZodDefault<z.ZodNumber>;
+            state: z.ZodEnum<{
+                open: "open";
+                settled: "settled";
+                returned: "returned";
+            }>;
+        }, z.core.$strip>>>;
         reportsFrom: z.ZodNullable<z.ZodString>;
         stale: z.ZodBoolean;
         generatedAt: z.ZodString;
@@ -107,6 +159,23 @@ export declare const accountPayRouteSchemas: {
                         paidMills: z.ZodNumber;
                         unpaidMills: z.ZodNumber;
                     }, z.core.$strip>>;
+                    deductions: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                        eventId: z.ZodNumber;
+                        kind: z.ZodEnum<{
+                            deduct: "deduct";
+                            restore: "restore";
+                        }>;
+                        date: z.ZodString;
+                        reportDate: z.ZodString;
+                        fanName: z.ZodNullable<z.ZodString>;
+                        amountMills: z.ZodNumber;
+                        waivedMills: z.ZodDefault<z.ZodNumber>;
+                        state: z.ZodEnum<{
+                            open: "open";
+                            settled: "settled";
+                            returned: "returned";
+                        }>;
+                    }, z.core.$strip>>>;
                     reportsFrom: z.ZodNullable<z.ZodString>;
                     stale: z.ZodBoolean;
                     generatedAt: z.ZodString;

@@ -6,7 +6,7 @@
 import { type AccountAdvanced, type LocalSpendReport } from '@cg/contracts/diagnostics';
 import { type CgCode, type CgErrorView, type CgErrorWire, type I18nKey } from '@cg/contracts/errors';
 import { HOST_KINDS, HOST_PLATFORM, type HostKind } from '@cg/contracts/hosts';
-import { type Bootstrap, type BootstrapPage, type PersonaCatalog, type PersonaCatalogItem } from '@cg/contracts/hub';
+import { type Bootstrap, type BootstrapPage, type ConnectivityConsent, type ConnectivityFacts, type PersonaCatalog, type PersonaCatalogItem } from '@cg/contracts/hub';
 import { type Locale } from '@cg/contracts/i18n/keys';
 import { type HostAccount, type HubBinding, type SessionIdentity } from '@cg/contracts/ids';
 import { type LogRecord } from '@cg/contracts/logs';
@@ -134,6 +134,10 @@ export interface PagesModel {
   readonly sound: { readonly tested: boolean; readonly error: CgErrorWire | null };
   /** «Проверить превью»; null — this page has no probe. */
   readonly previewCheck: { readonly running: boolean; readonly found: PreviewCheckResult | null } | null;
+  /** «Проверить связь» (E2): the facts of the last round and what became of its report. */
+  readonly connectionCheck: { readonly running: boolean; readonly facts: ConnectivityFacts | null; readonly sending: boolean; readonly sent: 'sent' | 'queued' | 'refused' | null };
+  /** The consent to the named reports of the connection as the background keeps it; null — not read. */
+  readonly connectivity: ConnectivityConsent | null;
   /** The deep window the controller had to cut to the hub's limit, once the background confirmed that write: the «сохранено как N» chip. */
   readonly deepSavedAs: number | null;
   readonly location: OptionsLocation;

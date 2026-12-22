@@ -152,8 +152,8 @@ export type PageBrowserLoginCodeBody = z.infer<typeof pageBrowserLoginCodeBodySc
  *  (the login closed, the account checked on request), closing (given up). */
 export declare const pageBrowserOnboardingStateSchema: z.ZodEnum<{
     off: "off";
-    login: "login";
     open: "open";
+    login: "login";
     closing: "closing";
 }>;
 export type PageBrowserOnboardingState = z.infer<typeof pageBrowserOnboardingStateSchema>;
@@ -195,8 +195,8 @@ export declare const pageBrowserProfileSummarySchema: z.ZodObject<{
     container: z.ZodString;
     onboarding: z.ZodEnum<{
         off: "off";
-        login: "login";
         open: "open";
+        login: "login";
         closing: "closing";
     }>;
     createdAt: z.ZodISODateTime;
@@ -231,8 +231,8 @@ export declare const pageBrowserProfilesResponseSchema: z.ZodObject<{
         container: z.ZodString;
         onboarding: z.ZodEnum<{
             off: "off";
-            login: "login";
             open: "open";
+            login: "login";
             closing: "closing";
         }>;
         createdAt: z.ZodISODateTime;
@@ -308,8 +308,8 @@ export declare const pageBrowserProfileResponseSchema: z.ZodObject<{
         container: z.ZodString;
         onboarding: z.ZodEnum<{
             off: "off";
-            login: "login";
             open: "open";
+            login: "login";
             closing: "closing";
         }>;
         createdAt: z.ZodISODateTime;
@@ -365,8 +365,8 @@ export declare const pageBrowserProfileResponseSchema: z.ZodObject<{
     login: z.ZodObject<{
         state: z.ZodEnum<{
             off: "off";
-            login: "login";
             open: "open";
+            login: "login";
             closing: "closing";
         }>;
         changedAt: z.ZodNullable<z.ZodISODateTime>;
@@ -472,9 +472,9 @@ export type PageBrowserProxyCheckBody = z.infer<typeof pageBrowserProxyCheckBody
  *  `private_address`). A pasted HTTP proxy is checked all the same: its
  *  port may speak SOCKS5 too (`spoken`). */
 export declare const pageBrowserProxyProblemSchema: z.ZodEnum<{
+    refused: "refused";
     unreachable: "unreachable";
     ipv6: "ipv6";
-    refused: "refused";
     dns: "dns";
     no_answer: "no_answer";
     not_socks5: "not_socks5";
@@ -503,9 +503,9 @@ export declare const pageBrowserProxyCheckResponseSchema: z.ZodObject<{
     ok: z.ZodBoolean;
     problem: z.ZodNullable<z.ZodObject<{
         code: z.ZodEnum<{
+            refused: "refused";
             unreachable: "unreachable";
             ipv6: "ipv6";
-            refused: "refused";
             dns: "dns";
             no_answer: "no_answer";
             not_socks5: "not_socks5";
@@ -684,8 +684,8 @@ export declare const pageBrowserProfilePinResponseSchema: z.ZodObject<{
 export declare const pageBrowserProfileChangeResponseSchema: z.ZodObject<{
     state: z.ZodEnum<{
         off: "off";
-        login: "login";
         open: "open";
+        login: "login";
         closing: "closing";
     }>;
     changed: z.ZodBoolean;
@@ -1225,8 +1225,8 @@ export declare const pageBrowserRouteSchemas: {
                     container: z.ZodString;
                     onboarding: z.ZodEnum<{
                         off: "off";
-                        login: "login";
                         open: "open";
+                        login: "login";
                         closing: "closing";
                     }>;
                     createdAt: z.ZodISODateTime;
@@ -1308,8 +1308,8 @@ export declare const pageBrowserRouteSchemas: {
                     container: z.ZodString;
                     onboarding: z.ZodEnum<{
                         off: "off";
-                        login: "login";
                         open: "open";
+                        login: "login";
                         closing: "closing";
                     }>;
                     createdAt: z.ZodISODateTime;
@@ -1365,8 +1365,8 @@ export declare const pageBrowserRouteSchemas: {
                 login: z.ZodObject<{
                     state: z.ZodEnum<{
                         off: "off";
-                        login: "login";
                         open: "open";
+                        login: "login";
                         closing: "closing";
                     }>;
                     changedAt: z.ZodNullable<z.ZodISODateTime>;
@@ -1556,9 +1556,9 @@ export declare const pageBrowserRouteSchemas: {
                 ok: z.ZodBoolean;
                 problem: z.ZodNullable<z.ZodObject<{
                     code: z.ZodEnum<{
+                        refused: "refused";
                         unreachable: "unreachable";
                         ipv6: "ipv6";
-                        refused: "refused";
                         dns: "dns";
                         no_answer: "no_answer";
                         not_socks5: "not_socks5";
@@ -1965,8 +1965,8 @@ export declare const pageBrowserRouteSchemas: {
             readonly 200: z.ZodObject<{
                 state: z.ZodEnum<{
                     off: "off";
-                    login: "login";
                     open: "open";
+                    login: "login";
                     closing: "closing";
                 }>;
                 changed: z.ZodBoolean;
@@ -2021,8 +2021,8 @@ export declare const pageBrowserRouteSchemas: {
             readonly 200: z.ZodObject<{
                 state: z.ZodEnum<{
                     off: "off";
-                    login: "login";
                     open: "open";
+                    login: "login";
                     closing: "closing";
                 }>;
                 changed: z.ZodBoolean;
@@ -2354,8 +2354,8 @@ export declare const pageBrowserRouteSchemas: {
             readonly 200: z.ZodObject<{
                 state: z.ZodEnum<{
                     off: "off";
-                    login: "login";
                     open: "open";
+                    login: "login";
                     closing: "closing";
                 }>;
                 changed: z.ZodBoolean;

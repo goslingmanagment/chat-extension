@@ -13,6 +13,7 @@ import { type CgErrorView } from '@cg/contracts/errors';
 import { type ActionButtonVM, type DockVM, type RefusalVM, type RunningOpVM, type UiAction } from '@cg/contracts/vm';
 
 import {
+  ActionButton,
   Boundary,
   Button,
   CopyCodeButton,
@@ -45,6 +46,8 @@ interface BannerModel {
   readonly dot: 'danger' | 'ring';
   readonly action: ActionButtonVM | null;
   readonly copyCode: boolean;
+  /** «Проверить связь» (E2): the check in the settings, beside the retry of a hub that does not answer. */
+  readonly check?: ActionButtonVM;
   /** «Нет персоны»: the personas to pick right here (2026-10-22, the old Fansly extension's banner); the settings stay one click away. */
   readonly personas?: { readonly choices: NonNullable<DockVM['personaChoices']>; readonly settings: UiAction | null };
 }
@@ -86,6 +89,8 @@ function bannerOf(vm: DockVM, t: (key: 'cg.hubUnavailable.banner' | 'cg.hostCont
         dot: 'danger',
         action: remedy === null ? null : button('common.retry', remedy),
         copyCode: false,
+        // The port to our own background is no matter of the network: nothing to check there.
+        ...(error.code === 'CG-RUNTIME-UNREACHABLE' ? {} : { check: button('settings.diagnostics.connection.check', { type: 'OpenSettings', route: { section: 'diagnostics', code: error.code } }) }),
       };
     case 'blocked-fan':
       return { error, dot: 'ring', action: null, copyCode: false };
@@ -127,7 +132,13 @@ function PersonaPicker({ choices, settings }: NonNullable<BannerModel['personas'
 
 function Banner({ model }: { readonly model: BannerModel }): JSX.Element {
   return (
-    <StatusBanner error={model.error} dot={model.dot} action={model.action}>
+    <StatusBanner error={model.error} dot={model.dot} action={model.check === undefined ? model.action : null}>
+      {model.check === undefined ? null : (
+        <span class="cg-banner__acts">
+          {model.action === null ? null : <ActionButton vm={model.action} variant="line" />}
+          <ActionButton vm={model.check} variant="quiet" />
+        </span>
+      )}
       {model.copyCode ? <CopyCodeButton code={model.error.code} /> : null}
       {model.personas === undefined ? null : <PersonaPicker {...model.personas} />}
     </StatusBanner>

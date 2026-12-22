@@ -1,6 +1,8 @@
 import { z } from "zod";
 /** Fans one queue holds at most, and one preview or append names at most. */
 export declare const FAN_QUEUE_MAX_ITEMS = 20000;
+/** The asker's message for one fan of a list, sent as it is: characters at most. */
+export declare const FAN_QUEUE_TEXT_MAX = 2000;
 /** Fans one portion holds at most. */
 export declare const FAN_QUEUE_PORTION_MAX = 10;
 /** How long a portion stays a person's without a touch. */
@@ -111,6 +113,7 @@ export type FanQueueRule = z.infer<typeof fanQueueRuleSchema>;
 export declare const fanQueueFansSchema: z.ZodArray<z.ZodObject<{
     ref: z.ZodString;
     why: z.ZodOptional<z.ZodString>;
+    text: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>>;
 export declare const fanQueueScenarioSchema: z.ZodObject<{
     action: z.ZodEnum<{
@@ -131,6 +134,7 @@ export declare const fanQueueScenarioSchema: z.ZodObject<{
     }>>;
     texts: z.ZodOptional<z.ZodArray<z.ZodString>>;
     hint: z.ZodOptional<z.ZodString>;
+    chatterDecides: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strict>;
 export type FanQueueScenario = z.infer<typeof fanQueueScenarioSchema>;
 /** The scenario as Hub answers it: open tokens. */
@@ -140,6 +144,7 @@ export declare const fanQueueScenarioWireSchema: z.ZodObject<{
     templates: z.ZodNullable<z.ZodString>;
     texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
     hint: z.ZodNullable<z.ZodString>;
+    chatterDecides: z.ZodBoolean;
 }, z.core.$strip>;
 export declare const agentFanQueuePageParamsSchema: z.ZodObject<{
     pageLabel: z.ZodString;
@@ -217,6 +222,7 @@ export declare const agentFanQueuePreviewBodySchema: z.ZodObject<{
     fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
         ref: z.ZodString;
         why: z.ZodOptional<z.ZodString>;
+        text: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>;
     dailyLimit: z.ZodOptional<z.ZodNumber>;
 }, z.core.$strict>;
@@ -325,6 +331,7 @@ export declare const agentFanQueueCreateBodySchema: z.ZodObject<{
     fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
         ref: z.ZodString;
         why: z.ZodOptional<z.ZodString>;
+        text: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>;
     scenario: z.ZodObject<{
         action: z.ZodEnum<{
@@ -345,6 +352,7 @@ export declare const agentFanQueueCreateBodySchema: z.ZodObject<{
         }>>;
         texts: z.ZodOptional<z.ZodArray<z.ZodString>>;
         hint: z.ZodOptional<z.ZodString>;
+        chatterDecides: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strict>;
     distribution: z.ZodDefault<z.ZodEnum<{
         people: "people";
@@ -363,6 +371,13 @@ export declare const agentFanQueueCreateBodySchema: z.ZodObject<{
 }, z.core.$strict>;
 export declare const agentFanQueueUpdateBodySchema: z.ZodObject<{
     requestedBy: z.ZodString;
+    replaceDrafts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        fanRef: z.ZodString;
+        expectedText: z.ZodString;
+        expectedWhy: z.ZodNullable<z.ZodString>;
+        text: z.ZodString;
+        why: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>>>;
     status: z.ZodOptional<z.ZodEnum<{
         active: "active";
         paused: "paused";
@@ -389,6 +404,7 @@ export declare const agentFanQueueUpdateBodySchema: z.ZodObject<{
         }>>;
         texts: z.ZodOptional<z.ZodArray<z.ZodString>>;
         hint: z.ZodOptional<z.ZodString>;
+        chatterDecides: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strict>>;
     perPerson: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     dailyLimit: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
@@ -472,6 +488,7 @@ export declare const agentFanQueueAppendBodySchema: z.ZodObject<{
     fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
         ref: z.ZodString;
         why: z.ZodOptional<z.ZodString>;
+        text: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>;
 }, z.core.$strict>;
 export declare const agentFanQueueListQuerySchema: z.ZodObject<{
@@ -503,6 +520,7 @@ export declare const agentFanQueueSchema: z.ZodObject<{
         templates: z.ZodNullable<z.ZodString>;
         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
         hint: z.ZodNullable<z.ZodString>;
+        chatterDecides: z.ZodBoolean;
     }, z.core.$strip>;
     distribution: z.ZodString;
     people: z.ZodArray<z.ZodString>;
@@ -569,6 +587,7 @@ export declare const agentFanQueueDetailSchema: z.ZodObject<{
         templates: z.ZodNullable<z.ZodString>;
         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
         hint: z.ZodNullable<z.ZodString>;
+        chatterDecides: z.ZodBoolean;
     }, z.core.$strip>;
     distribution: z.ZodString;
     people: z.ZodArray<z.ZodString>;
@@ -636,6 +655,7 @@ export declare const agentFanQueueListResponseSchema: z.ZodObject<{
             templates: z.ZodNullable<z.ZodString>;
             texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
             hint: z.ZodNullable<z.ZodString>;
+            chatterDecides: z.ZodBoolean;
         }, z.core.$strip>;
         distribution: z.ZodString;
         people: z.ZodArray<z.ZodString>;
@@ -690,6 +710,7 @@ export declare const agentFanQueueAppendResponseSchema: z.ZodObject<{
             templates: z.ZodNullable<z.ZodString>;
             texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
             hint: z.ZodNullable<z.ZodString>;
+            chatterDecides: z.ZodBoolean;
         }, z.core.$strip>;
         distribution: z.ZodString;
         people: z.ZodArray<z.ZodString>;
@@ -741,6 +762,7 @@ export declare const clientFanQueueSummarySchema: z.ZodObject<{
         templates: z.ZodNullable<z.ZodString>;
         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
         hint: z.ZodNullable<z.ZodString>;
+        chatterDecides: z.ZodBoolean;
     }, z.core.$strip>;
     ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
     requestedBy: z.ZodString;
@@ -788,6 +810,7 @@ export declare const clientFanQueuesResponseSchema: z.ZodObject<{
             templates: z.ZodNullable<z.ZodString>;
             texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
             hint: z.ZodNullable<z.ZodString>;
+            chatterDecides: z.ZodBoolean;
         }, z.core.$strip>;
         ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
         requestedBy: z.ZodString;
@@ -868,6 +891,7 @@ export declare const clientFanQueueItemSchema: z.ZodObject<{
     itemId: z.ZodNumber;
     queueId: z.ZodNumber;
     why: z.ZodNullable<z.ZodString>;
+    text: z.ZodNullable<z.ZodString>;
     leaseUntil: z.ZodString;
     templateId: z.ZodNullable<z.ZodString>;
     followedAt: z.ZodNullable<z.ZodString>;
@@ -917,6 +941,7 @@ export declare const clientFanQueueTakeResponseSchema: z.ZodObject<{
         itemId: z.ZodNumber;
         queueId: z.ZodNumber;
         why: z.ZodNullable<z.ZodString>;
+        text: z.ZodNullable<z.ZodString>;
         leaseUntil: z.ZodString;
         templateId: z.ZodNullable<z.ZodString>;
         followedAt: z.ZodNullable<z.ZodString>;
@@ -946,8 +971,8 @@ export declare const clientFanQueueTakeResponseSchema: z.ZodObject<{
 }, z.core.$strip>;
 export declare const clientFanQueueItemDoneBodySchema: z.ZodObject<{
     outcome: z.ZodEnum<{
-        sent: "sent";
         skipped: "skipped";
+        sent: "sent";
     }>;
     act: z.ZodOptional<z.ZodEnum<{
         ping: "ping";

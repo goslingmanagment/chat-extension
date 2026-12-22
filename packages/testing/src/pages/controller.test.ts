@@ -4,8 +4,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_SETTINGS, type OptionsVM, type SettingsSection } from '@cg/contracts';
+import { DEFAULT_SETTINGS, DOCTOR_PAGE_URL, type OptionsVM, type SettingsSection } from '@cg/contracts';
 
+import { connectionFacts } from './background';
 import { PAGES_NOW, pagesWorld, settle, signedOutState, workingState, type PagesWorld, type PagesWorldOptions } from './world';
 
 let world: PagesWorld | null = null;
@@ -63,6 +64,114 @@ describe('options: «Диагностика»', () => {
     const w = await open({ page: 'popup' });
     expect(await w.client.dispatch({ type: 'DownloadLog' })).toMatchObject({ ok: true });
     expect(w.background.requests('diagnostics.export')).toEqual([{ format: 'txt' }, { format: 'json' }]);
+  });
+});
+
+describe('«Проверить связь» and the consents (E2)', () => {
+  const REPORTS = { available: true, granted: false, answered: false, queued: 0 } as const;
+  const words = (w: PagesWorld, line: { readonly key: string } | null | undefined): string | null => (line === null || line === undefined ? null : w.i18n.text(line as Parameters<typeof w.i18n.text>[0]));
+
+  it('says in words what is wrong and the one thing to do; the previews are checked beside it; nothing is offered to send without the named consent', async () => {
+    const w = await open();
+    const body = () => options(w, 'diagnostics').body;
+    const cases = [
+      { silent: [], says: ['ok', 'Связь с хабом есть', null] },
+      { silent: ['hub_api'], says: ['warn', 'До хаба есть путь, но сам он сейчас не работает', 'VPN ни при чём. Подождите пару минут и проверьте ещё раз.'] },
+      { silent: ['hub_api', 'hub_site'], says: ['bad', 'До хаба нет пути, а другие адреса отвечают', 'Включите VPN, а если он уже включён, переподключите его и проверьте ещё раз.'] },
+      { silent: ['hub_api', 'hub_site', 'diag_main', 'diag_spare'], says: ['bad', 'Не отвечает ни один адрес', 'Проверьте интернет и VPN на этом компьютере.'] },
+    ] as const;
+    for (const { silent, says } of cases) {
+      w.state.connection = connectionFacts(clock, silent);
+      expect(await w.client.dispatch({ type: 'CheckConnection' })).toMatchObject({ ok: true });
+      await settle();
+      const result = body()?.connection?.result;
+      expect([result?.tone, words(w, result?.title), words(w, result?.advice)]).toEqual(says);
+      expect(body()?.connection?.send).toBeNull();
+    }
+    expect(w.background.requests('previews.check')).toHaveLength(cases.length);
+    expect(await w.client.dispatch({ type: 'SendConnectionCheck' })).toMatchObject({ ok: true, outcome: 'noop' });
+    expect(w.background.requests('connectivity.send')).toEqual([]);
+  });
+
+  it('a link with the code of a hub that does not answer starts the check by itself, once; another code does not', async () => {
+    const w = await open({ hash: '#diagnostics:CG-HUB-UNAVAILABLE' });
+    expect(w.background.requests('connectivity.check')).toHaveLength(1);
+    w.browser.go('#diagnostics:CG-HUB-URL');
+    await settle();
+    expect(w.background.requests('connectivity.check')).toHaveLength(1);
+    w.browser.go('#diagnostics:CG-NETWORK');
+    await settle();
+    expect(w.background.requests('connectivity.check')).toHaveLength(2);
+  });
+
+  it('«Технические замеры» is a real switch: on asks Firefox inside the click, off takes it back, and the named reports cannot stand alone', async () => {
+    const state = { ...workingState(), connectivity: { ...REPORTS } };
+    const w = pagesWorld({ state, now: () => clock });
+    world = w;
+    w.browser.consent = false;
+    w.client.start();
+    await settle();
+    const consents = () => options(w, 'diagnostics').body?.consents;
+    expect(consents()).toMatchObject({ technical: { on: false }, connectivity: { on: false, ask: false } });
+    expect(words(w, consents()?.connectivity?.reason)).toBe('Сначала включите «Технические замеры»');
+    expect(await w.client.dispatch({ type: 'SetConsent', consent: 'connectivity', on: true })).toMatchObject({ ok: true, outcome: 'noop' });
+    expect(w.background.requests('connectivity.consent')).toEqual([]);
+
+    const on = w.client.dispatch({ type: 'SetConsent', consent: 'technical', on: true });
+    // Before anything was awaited: Firefox shows its prompt only inside the click.
+    expect(w.browser.record.consentRequests).toBe(1);
+    await on;
+    expect(consents()).toMatchObject({ technical: { on: true }, connectivity: { on: false, reason: null, ask: true } });
+
+    await w.client.dispatch({ type: 'SetConsent', consent: 'connectivity', on: true });
+    expect(consents()).toMatchObject({ connectivity: { on: true, ask: false } });
+    expect(consents()?.connectivity?.example.map((line) => w.i18n.text(line))).toContain('Кто: chatter1');
+
+    // Turned on both: a check may be sent, with its counts of the previews.
+    await w.client.dispatch({ type: 'CheckConnection' });
+    await settle();
+    expect(await w.client.dispatch({ type: 'SendConnectionCheck' })).toMatchObject({ ok: true });
+    expect(w.background.requests('connectivity.send')).toEqual([{ facts: connectionFacts(clock), previews: { ok: 6, cut: 0, failed: 0 } }]);
+    expect(words(w, options(w, 'diagnostics').body?.connection?.send?.sent)).toBe('Отчёт отправлен с вашим логином');
+
+    await w.client.dispatch({ type: 'SetConsent', consent: 'technical', on: false });
+    expect(w.browser.record.consentRevokes).toBe(1);
+    expect(consents()).toMatchObject({ technical: { on: false }, connectivity: { on: false } });
+    expect(options(w, 'diagnostics').body?.connection?.send).toBeNull();
+  });
+
+  it('taking the named consent back leaves «Технические замеры» on', async () => {
+    const w = await open({ state: { ...workingState(), connectivity: { ...REPORTS, granted: true, answered: true, queued: 2 } } });
+    expect(options(w, 'diagnostics').body?.consents).toMatchObject({ technical: { on: true }, connectivity: { on: true, queued: 2 } });
+    await w.client.dispatch({ type: 'SetConsent', consent: 'connectivity', on: false });
+    expect(w.background.requests('connectivity.consent')).toEqual([{ granted: false }]);
+    expect(options(w, 'diagnostics').body?.consents).toMatchObject({ technical: { on: true }, connectivity: { on: false, queued: 0, ask: false } });
+    expect(w.browser.record.consentRevokes).toBe(0);
+  });
+
+  it('the popup asks about the named reports once, and only when nothing is to be fixed; a hub that takes none asks nothing', async () => {
+    const popup = (w: PagesWorld) => w.client.getSnapshot({ of: 'popup' });
+    const w = await open({ page: 'popup', state: { ...workingState(), connectivity: { ...REPORTS } } });
+    expect(popup(w).verdict?.alerts).toEqual([]);
+    expect(popup(w).ask).not.toBeNull();
+    await w.client.dispatch({ type: 'SetConsent', consent: 'connectivity', on: false });
+    expect(w.background.requests('connectivity.consent')).toEqual([{ granted: false }]);
+    expect(popup(w).ask).toBeNull();
+    w.client.dispose();
+    expect(popup(await open({ page: 'popup' })).ask).toBeNull();
+  });
+
+  it('ChatGoose Doctor opens with the person’s ticket, or as its plain page when the hub gives none', async () => {
+    const w = await open();
+    await w.client.dispatch({ type: 'OpenDoctor' });
+    w.state.doctorLink = 'https://diag.example.test/d/#ticket';
+    await w.client.dispatch({ type: 'OpenDoctor' });
+    // No way to the hub: the plain page at once, the hub is not asked.
+    w.state.connection = connectionFacts(clock, ['hub_api', 'hub_site']);
+    await w.client.dispatch({ type: 'CheckConnection' });
+    await w.client.dispatch({ type: 'OpenDoctor' });
+    expect(w.browser.record.links).toEqual([DOCTOR_PAGE_URL, 'https://diag.example.test/d/#ticket', DOCTOR_PAGE_URL]);
+    expect(w.background.requests('connectivity.doctor')).toHaveLength(2);
   });
 });
 

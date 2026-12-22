@@ -38,7 +38,140 @@ export declare const agentCustomCandidateTierSchema: z.ZodObject<{
     grossMills: z.ZodNullable<z.ZodNumber>;
     at: z.ZodNullable<z.ZodString>;
 }, z.core.$strip>;
+/** Read one bounded extract by a finding or candidate key supplied by this same route. */
+export declare const customReaderContextSchema: z.ZodObject<{
+    pageLabel: z.ZodString;
+    fanRef: z.ZodString;
+    from: z.ZodString;
+    open: z.ZodArray<z.ZodObject<{
+        id: z.ZodNumber;
+        source: z.ZodEnum<{
+            sale: "sale";
+            fan_chat: "fan_chat";
+            work_chat: "work_chat";
+            model_group: "model_group";
+            shift_report: "shift_report";
+        }>;
+        ref: z.ZodString;
+        happenedAt: z.ZodString;
+        quote: z.ZodNullable<z.ZodString>;
+        revision: z.ZodString;
+        reviewed: z.ZodBoolean;
+    }, z.core.$strip>>;
+    threads: z.ZodArray<z.ZodObject<{
+        conversation: z.ZodString;
+        historyState: z.ZodString;
+        contiguousOldestAt: z.ZodNullable<z.ZodString>;
+        contiguousCount: z.ZodNumber;
+        headConfirmedAt: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>;
+    chat: z.ZodArray<z.ZodObject<{
+        ref: z.ZodString;
+        at: z.ZodString;
+        role: z.ZodEnum<{
+            fan: "fan";
+            model: "model";
+        }>;
+        text: z.ZodString;
+        replyTo: z.ZodNullable<z.ZodString>;
+        media: z.ZodNumber;
+        priceMills: z.ZodNumber;
+        tipMills: z.ZodNumber;
+        n: z.ZodNumber;
+    }, z.core.$strip>>;
+    messageCount: z.ZodNumber;
+    truncated: z.ZodBoolean;
+    sales: z.ZodArray<z.ZodObject<{
+        ref: z.ZodString;
+        page: z.ZodString;
+        at: z.ZodString;
+        kind: z.ZodString;
+        grossMills: z.ZodNumber;
+        note: z.ZodNullable<z.ZodString>;
+        tier: z.ZodNullable<z.ZodString>;
+        code: z.ZodNullable<z.ZodString>;
+        active: z.ZodBoolean;
+        reversed: z.ZodBoolean;
+    }, z.core.$strip>>;
+    orders: z.ZodArray<z.ZodObject<{
+        code: z.ZodString;
+        page: z.ZodString;
+        state: z.ZodString;
+        at: z.ZodString;
+        givenAt: z.ZodNullable<z.ZodString>;
+        task: z.ZodNullable<z.ZodString>;
+        cards: z.ZodArray<z.ZodString>;
+        priceMills: z.ZodNullable<z.ZodNumber>;
+    }, z.core.$strip>>;
+}, z.core.$strip>;
+export type CustomReaderContext = z.infer<typeof customReaderContextSchema>;
 export declare const agentCustomCandidatesResponseSchema: z.ZodObject<{
+    nextReview: z.ZodNullable<z.ZodString>;
+    context: z.ZodNullable<z.ZodObject<{
+        pageLabel: z.ZodString;
+        fanRef: z.ZodString;
+        from: z.ZodString;
+        open: z.ZodArray<z.ZodObject<{
+            id: z.ZodNumber;
+            source: z.ZodEnum<{
+                sale: "sale";
+                fan_chat: "fan_chat";
+                work_chat: "work_chat";
+                model_group: "model_group";
+                shift_report: "shift_report";
+            }>;
+            ref: z.ZodString;
+            happenedAt: z.ZodString;
+            quote: z.ZodNullable<z.ZodString>;
+            revision: z.ZodString;
+            reviewed: z.ZodBoolean;
+        }, z.core.$strip>>;
+        threads: z.ZodArray<z.ZodObject<{
+            conversation: z.ZodString;
+            historyState: z.ZodString;
+            contiguousOldestAt: z.ZodNullable<z.ZodString>;
+            contiguousCount: z.ZodNumber;
+            headConfirmedAt: z.ZodNullable<z.ZodString>;
+        }, z.core.$strip>>;
+        chat: z.ZodArray<z.ZodObject<{
+            ref: z.ZodString;
+            at: z.ZodString;
+            role: z.ZodEnum<{
+                fan: "fan";
+                model: "model";
+            }>;
+            text: z.ZodString;
+            replyTo: z.ZodNullable<z.ZodString>;
+            media: z.ZodNumber;
+            priceMills: z.ZodNumber;
+            tipMills: z.ZodNumber;
+            n: z.ZodNumber;
+        }, z.core.$strip>>;
+        messageCount: z.ZodNumber;
+        truncated: z.ZodBoolean;
+        sales: z.ZodArray<z.ZodObject<{
+            ref: z.ZodString;
+            page: z.ZodString;
+            at: z.ZodString;
+            kind: z.ZodString;
+            grossMills: z.ZodNumber;
+            note: z.ZodNullable<z.ZodString>;
+            tier: z.ZodNullable<z.ZodString>;
+            code: z.ZodNullable<z.ZodString>;
+            active: z.ZodBoolean;
+            reversed: z.ZodBoolean;
+        }, z.core.$strip>>;
+        orders: z.ZodArray<z.ZodObject<{
+            code: z.ZodString;
+            page: z.ZodString;
+            state: z.ZodString;
+            at: z.ZodString;
+            givenAt: z.ZodNullable<z.ZodString>;
+            task: z.ZodNullable<z.ZodString>;
+            cards: z.ZodArray<z.ZodString>;
+            priceMills: z.ZodNullable<z.ZodNumber>;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>;
     tips: z.ZodArray<z.ZodObject<{
         saleRef: z.ZodString;
         pageLabel: z.ZodString;
@@ -76,10 +209,79 @@ export declare const customCandidateRouteSchemas: {
             readonly kind: "agentKey";
         };
         readonly tags: readonly ["agent"];
+        readonly querystring: z.ZodObject<{
+            context: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>;
         readonly summary: "Sales that may be a custom with no order, for the reader to read the chat around (needs write:customs, read:money, read:messages)";
         readonly description: string;
         readonly response: {
             readonly 200: z.ZodObject<{
+                nextReview: z.ZodNullable<z.ZodString>;
+                context: z.ZodNullable<z.ZodObject<{
+                    pageLabel: z.ZodString;
+                    fanRef: z.ZodString;
+                    from: z.ZodString;
+                    open: z.ZodArray<z.ZodObject<{
+                        id: z.ZodNumber;
+                        source: z.ZodEnum<{
+                            sale: "sale";
+                            fan_chat: "fan_chat";
+                            work_chat: "work_chat";
+                            model_group: "model_group";
+                            shift_report: "shift_report";
+                        }>;
+                        ref: z.ZodString;
+                        happenedAt: z.ZodString;
+                        quote: z.ZodNullable<z.ZodString>;
+                        revision: z.ZodString;
+                        reviewed: z.ZodBoolean;
+                    }, z.core.$strip>>;
+                    threads: z.ZodArray<z.ZodObject<{
+                        conversation: z.ZodString;
+                        historyState: z.ZodString;
+                        contiguousOldestAt: z.ZodNullable<z.ZodString>;
+                        contiguousCount: z.ZodNumber;
+                        headConfirmedAt: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strip>>;
+                    chat: z.ZodArray<z.ZodObject<{
+                        ref: z.ZodString;
+                        at: z.ZodString;
+                        role: z.ZodEnum<{
+                            fan: "fan";
+                            model: "model";
+                        }>;
+                        text: z.ZodString;
+                        replyTo: z.ZodNullable<z.ZodString>;
+                        media: z.ZodNumber;
+                        priceMills: z.ZodNumber;
+                        tipMills: z.ZodNumber;
+                        n: z.ZodNumber;
+                    }, z.core.$strip>>;
+                    messageCount: z.ZodNumber;
+                    truncated: z.ZodBoolean;
+                    sales: z.ZodArray<z.ZodObject<{
+                        ref: z.ZodString;
+                        page: z.ZodString;
+                        at: z.ZodString;
+                        kind: z.ZodString;
+                        grossMills: z.ZodNumber;
+                        note: z.ZodNullable<z.ZodString>;
+                        tier: z.ZodNullable<z.ZodString>;
+                        code: z.ZodNullable<z.ZodString>;
+                        active: z.ZodBoolean;
+                        reversed: z.ZodBoolean;
+                    }, z.core.$strip>>;
+                    orders: z.ZodArray<z.ZodObject<{
+                        code: z.ZodString;
+                        page: z.ZodString;
+                        state: z.ZodString;
+                        at: z.ZodString;
+                        givenAt: z.ZodNullable<z.ZodString>;
+                        task: z.ZodNullable<z.ZodString>;
+                        cards: z.ZodArray<z.ZodString>;
+                        priceMills: z.ZodNullable<z.ZodNumber>;
+                    }, z.core.$strip>>;
+                }, z.core.$strip>>;
                 tips: z.ZodArray<z.ZodObject<{
                     saleRef: z.ZodString;
                     pageLabel: z.ZodString;

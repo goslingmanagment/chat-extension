@@ -18,6 +18,7 @@ import { type AiLimitVM, type PopupVerdictVM, type PopupVM } from '@cg/contracts
 
 import { Button, Dot, ErrorCard, Kbd, hotkeyText, useDispatch, useI18n, useKit, useTooltip, useView } from '../kit';
 import { ChatGooseLogo, LostArt, TrioArt } from './brand/art';
+import { ReportsAsk } from './options/Connection';
 import { PageLayers, PageTag, pageTagText, useAct, usePageServices } from './shared';
 import { MoreSiteSwitches, SiteSwitch, SiteSwitchError, useSiteAccess, waitingReloadOf } from './SiteAccess';
 
@@ -84,6 +85,8 @@ interface StageAlert {
   readonly body: string | null;
   /** `short` — the remedy's word on the line of a second problem («Перезагрузить»): the line keeps its title. */
   readonly fix: { readonly label: string; readonly short?: string; readonly busy: boolean; readonly run: () => Promise<unknown> } | null;
+  /** «Проверить связь» (E2), a quiet word beside the first problem's remedy. */
+  readonly check?: { readonly label: string; readonly run: () => Promise<unknown> };
 }
 
 /** A producer older than 1.35.0 says no verdict: its problems are the alerts, without remedies. */
@@ -126,8 +129,9 @@ function Stage({ vm, siteOnly = false }: { readonly vm: PopupVM; readonly siteOn
   const waiting = access === null ? 0 : waitingReloadOf(access.view);
   const own: StageAlert[] = verdict.alerts.map((alert) => {
     const fix = alert.fix;
+    const { check } = alert;
     const short = alert.code === 'CG-RUNTIME-RELOADED' ? { short: i18n.t('popup.alert.reloadShort') } : {};
-    return { code: alert.code, tone: alert.tone, title: alert.title, body: alert.body, fix: fix === null ? null : { label: i18n.text(fix.label), ...short, busy: alert.busy === true, run: () => act(fix.action) } };
+    return { code: alert.code, tone: alert.tone, title: alert.title, body: alert.body, fix: fix === null ? null : { label: i18n.text(fix.label), ...short, busy: alert.busy === true, run: () => act(fix.action) }, ...(check === undefined ? {} : { check: { label: i18n.text(check.label), run: () => act(check.action) } }) };
   });
   const site: StageAlert[] =
     access === null || waiting === 0
@@ -171,6 +175,7 @@ function Stage({ vm, siteOnly = false }: { readonly vm: PopupVM; readonly siteOn
         <b class="pg-popup__alert-t">{first.title}</b>
         {first.body === null ? null : <p>{first.body}</p>}
         {first.fix === null ? null : <Fix fix={first.fix} primary />}
+        {first.check === undefined ? null : <Fix fix={{ ...first.check, busy: false }} primary={false} />}
         <LostArt class="pg-art pg-art--lost" />
       </div>
       {alerts.length === 1 ? null : (
@@ -512,6 +517,7 @@ export function Popup(): JSX.Element {
         <>
           <Persona vm={vm} />
           <Stage vm={vm} />
+          {vm.ask === undefined || vm.ask === null ? null : <ReportsAsk example={vm.ask.example} card />}
           <Facts vm={vm} />
           <Windows vm={vm} />
           <MyShifts vm={vm} />

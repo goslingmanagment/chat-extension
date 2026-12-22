@@ -25,7 +25,7 @@
 
 import { type CgCode, type CgErrorWire, type SettingsSection } from '@cg/contracts/errors';
 import { type HostKind } from '@cg/contracts/hosts';
-import { WORKBOARD_MY_SHIFTS_PATH } from '@cg/contracts/hub';
+import { DOCTOR_PAGE_URL, WORKBOARD_MY_SHIFTS_PATH } from '@cg/contracts/hub';
 import { type Locale } from '@cg/contracts/i18n/keys';
 import { type SessionIdentity } from '@cg/contracts/ids';
 import { LOG_LIMITS } from '@cg/contracts/limits';
@@ -50,9 +50,12 @@ import {
 import { errorView } from '../../domain/errors';
 import { admission, onPage } from '../../domain/features/admission';
 import { createI18n, createTranslator, resolveLocale, type LiveI18n, type Translator } from '../../domain/i18n';
+import { connectionVerdict } from '../../domain/connectivity';
+import { isConnectionCode, reportsOn } from './connection-check';
 import { legacyPersonaOf, readLegacyPersonas } from './legacy-personas';
 import { IDLE, accountKeyOf, aliasesOf, boundPageOf, currentAccountOf, isHostKind, knownAccounts, openChatOf, personaOfPage, valueOf, type BindingSlot, type JournalData, type PagesModel, type SeenAccount, type SessionEnd, type Slot } from './model';
 import { type OptionsLocation, type PageAnswer, type PageEnv, type PagePorts, type PageRequestType, type SiteAccountsFacts } from './ports';
+import { previewCounts } from './preview-check';
 import { hashOfRoute, routeOfHash } from './route';
 import { SettingsWriter, settingsWithPending, type WriteMode, type WriteOutcome } from './settings-writer';
 import { debugPromptView, isPromptToken, journalArtifact, journalText, journalView, promptText, PROMPT_ARTIFACT } from './view-debug';
@@ -72,6 +75,8 @@ export const SIGN_IN_TIMEOUT_MS = 25_000;
 export const WORKBOARD_SHIFTS_PATH = WORKBOARD_MY_SHIFTS_PATH;
 /** «Мои смены»: how long the popup waits for the hub's one-time link before it opens Workboard's plain address. */
 export const WEB_LINK_TIMEOUT_MS = 10_000;
+/** «Проверить связь»: the probes take at most 8 s in the background; past this the background itself did not answer. */
+export const CONNECTION_CHECK_TIMEOUT_MS = 15_000;
 /** The popup's count of new subscribers: the default window of «Новые», hours. */
 export const POPUP_NEWCOMERS_WINDOW_HOURS = 48;
 /** Running operations change in 50 ms batches; the page looks not more often than this. */
@@ -206,6 +211,10 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
   let check: PagesModel['check'] = { running: false, lastAt: null, allowedAt: 0, latencyMs: null };
   let sound: PagesModel['sound'] = { tested: false, error: null };
   let previewCheck: PagesModel['previewCheck'] = ports.probeImages === undefined ? null : { running: false, found: null };
+  let connectionCheck: PagesModel['connectionCheck'] = { running: false, facts: null, sending: false, sent: null };
+  /** The place of a link with a connection code the check was already started for. */
+  let connectionChecked: number | null = null;
+  let connectivity: PagesModel['connectivity'] = null;
   let deepSavedAs: number | null = null;
   let deepRun = 0;
   /** The hub address write still on its way: a sign-in clicked meanwhile waits for it and learns how it ended. */
@@ -360,6 +369,8 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
       check,
       sound,
       previewCheck,
+      connectionCheck,
+      connectivity,
       deepSavedAs,
       location: location.value,
       systemScheme: ports.systemScheme.value,
@@ -487,6 +498,7 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
       aiLimit = null;
       newcomers = null;
       waiting = null;
+      connectivity = null;
       fanLabels = new Map();
       fanUsernames = new Map();
       if (next !== null) sessionEnd = null;
@@ -641,6 +653,18 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
     emit();
   }
 
+  /** E2: the consent to the named reports of the connection, for the switch, its card and the popup's one question. */
+  async function loadConnectivity(): Promise<void> {
+    if (valueOf(session) === null) return;
+    const generation = sessionGeneration;
+    const seq = (readSeq.get('connectivity') ?? 0) + 1;
+    readSeq.set('connectivity', seq);
+    const answer = await ask('connectivity.state', {});
+    if (disposed || generation !== sessionGeneration || readSeq.get('connectivity') !== seq || !answer.ok) return;
+    connectivity = answer.payload;
+    emit();
+  }
+
   /** «Мои деньги» (products package R5): whether Hub shows the person their own money, asked when the popup opens. */
   async function loadOwnMoney(): Promise<void> {
     const generation = sessionGeneration;
@@ -777,7 +801,8 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
     // What the background says about the connection was read before the hub answered this check: read it again.
     if (force && signedIn) await loadDiagnostics();
     if (signedIn) {
-      await Promise.all([loadBindings(fresh), loadFanLabels(), debugOpen() ? loadDebugExtras() : Promise.resolve()]);
+      // After the hub's bootstrap: its capabilities say whether such reports are taken at all.
+      await Promise.all([loadConnectivity(), loadBindings(fresh), loadFanLabels(), debugOpen() ? loadDebugExtras() : Promise.resolve()]);
       await loadPopupExtras();
       scheduleBindingRetry();
     }
@@ -794,6 +819,7 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
   async function open(): Promise<void> {
     await Promise.all([loadSettings(), loadSession()]);
     if (disposed) return;
+    checkOnArrival();
     // The settings page checks the connection every time it is opened (ST-058): access, the hub, then the catalog.
     await loadAll(env.page === 'options', true);
     if (disposed) return;
@@ -1195,6 +1221,73 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
     return done('CheckPreviews');
   }
 
+  /**
+   * «Проверить связь» (E2): the light probes in the background and «Проверить превью» beside them, each with its own
+   * answer on the page as it comes. One run at a time; nothing of it is sent by itself.
+   */
+  async function checkConnection(): Promise<ActionReceipt> {
+    if (connectionCheck.running) return done('CheckConnection', { outcome: 'noop' });
+    connectionCheck = { running: true, facts: null, sending: false, sent: null };
+    if (ports.probeImages !== undefined) void checkPreviews().catch((error: unknown) => report('pages.previews', 'CG-UNKNOWN', error));
+    emit();
+    const answer = await ask('connectivity.check', {}, { timeoutMs: CONNECTION_CHECK_TIMEOUT_MS });
+    connectionCheck = { ...connectionCheck, running: false, facts: answer.ok ? answer.payload : null };
+    emit();
+    return answer.ok ? done('CheckConnection') : fail('CheckConnection', answer.error);
+  }
+
+  /** A link that carries the code of a hub that does not answer (the popup, the dock): the check starts by itself, once a link. */
+  function checkOnArrival(): void {
+    const { section, code: reason, seq } = location.value;
+    if (env.page !== 'options' || section !== 'diagnostics' || reason === undefined || !isConnectionCode(reason) || connectionChecked === seq) return;
+    connectionChecked = seq;
+    void checkConnection().catch((error: unknown) => report('pages.connection', 'CG-UNKNOWN', error));
+  }
+
+  async function sendConnectionCheck(): Promise<ActionReceipt> {
+    const { facts, sending } = connectionCheck;
+    if (facts === null || sending || !reportsOn(model())) return done('SendConnectionCheck', { outcome: 'noop' });
+    connectionCheck = { ...connectionCheck, sending: true, sent: null };
+    emit();
+    const found = previewCheck?.found ?? null;
+    const answer = await ask('connectivity.send', { facts, previews: found === null ? null : previewCounts(found) });
+    // Another check meanwhile: what became of the old report is not said of the new one.
+    if (connectionCheck.facts === facts) connectionCheck = { ...connectionCheck, sending: false, sent: answer.ok ? answer.payload.result : null };
+    emit();
+    return answer.ok ? done('SendConnectionCheck') : fail('SendConnectionCheck', answer.error);
+  }
+
+  /**
+   * ChatGoose Doctor (E2): its page with the person's own ticket when the hub gives one, else the plain page — at once
+   * when the check has just said there is no way to the hub. The link is opened and forgotten.
+   */
+  async function openDoctor(): Promise<ActionReceipt> {
+    const known = connectionCheck.facts === null ? null : connectionVerdict(connectionCheck.facts.probes);
+    const answer = valueOf(session) === null || known === 'hub_blocked' || known === 'offline' ? null : await ask('connectivity.doctor', {}, { timeoutMs: WEB_LINK_TIMEOUT_MS });
+    if (disposed) return done('OpenDoctor');
+    const opened = (answer !== null && answer.ok && ports.openLink(answer.payload.url)) || ports.openLink(DOCTOR_PAGE_URL);
+    return opened ? done('OpenDoctor', { outcome: 'opened' }) : code('OpenDoctor', 'CG-NAV-FAILED');
+  }
+
+  /** E2: the two switches of «Диагностика». Firefox's own one is asked for synchronously from the click, as in `requestPermission`. */
+  async function setConsent(action: UiActionOf<'SetConsent'>): Promise<ActionReceipt> {
+    if (action.consent === 'technical') {
+      const moved = await (action.on ? ports.consent.request() : ports.consent.revoke()).catch(() => false);
+      consent = moved ? action.on : await ports.consent.check().catch(() => null);
+      emit();
+      // Off: the background took the named consent back with it.
+      await loadConnectivity();
+      return done('SetConsent', consent === action.on ? {} : { outcome: 'noop' });
+    }
+    if (action.on && consent !== true) return done('SetConsent', { outcome: 'noop' });
+    const answer = await ask('connectivity.consent', { granted: action.on });
+    if (!answer.ok) return fail('SetConsent', answer.error);
+    readSeq.set('connectivity', (readSeq.get('connectivity') ?? 0) + 1);
+    connectivity = answer.payload;
+    emit();
+    return done('SetConsent');
+  }
+
   async function testSound(action: UiActionOf<'TestSound'>): Promise<ActionReceipt> {
     const effective = effectiveSettings();
     if (effective === null) return code('TestSound', 'CG-STORAGE-READ');
@@ -1340,6 +1433,10 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
     if (action.type === 'Copy') return copy('Copy', artifactText(action.artifactHandle));
     if (action.type === 'ExportDiagnostics' || action.type === 'DownloadLog') return exportDiagnostics(action.type);
     if (action.type === 'CheckPreviews') return checkPreviews();
+    if (action.type === 'CheckConnection') return checkConnection();
+    if (action.type === 'SendConnectionCheck') return sendConnectionCheck();
+    if (action.type === 'OpenDoctor') return openDoctor();
+    if (action.type === 'SetConsent') return setConsent(action);
     if (action.type === 'ClearLocalData') {
       const answer = await ask('data.clear', { confirmed: true });
       if (!answer.ok) return fail('ClearLocalData', answer.error);
@@ -1375,6 +1472,7 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
     locationSeq += 1;
     location.set({ ...routeOfHash(ports.window.hash()), seq: locationSeq });
     emit();
+    checkOnArrival();
   }
 
   function onSessionChanged(next: SessionIdentity | null, reason: string): void {
@@ -1469,6 +1567,7 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
         ports.consent.onChange((granted) => {
           consent = granted;
           emit();
+          void loadConnectivity();
         }),
         ports.systemScheme.subscribe(() => emit()),
         // The events' channel was parked while the background slept, and is open again: whatever another page or

@@ -2,6 +2,7 @@
 // come to, in the person's words. Pure. The probe pictures are the CDN's public ones, the tab's reads are outcomes and
 // steps: nothing here knows an address or a picture.
 
+import { type ConnectivityPreviews } from '@cg/contracts/hub';
 import { type PhotoReadFact, type PhotoSizeStep } from '@cg/contracts/previews';
 import { type Msg, type PreviewCheckVM } from '@cg/contracts/vm';
 
@@ -45,6 +46,15 @@ export function previewCheckResult(found: PreviewCheckResult): NonNullable<Previ
       tabLine(tab),
     ],
   };
+}
+
+/** The same findings as numbers, for the report of a check: a picture that arrived, broke off, or never began. */
+export function previewCounts({ previews, tab }: PreviewCheckResult): ConnectivityPreviews {
+  const reads = tab?.reads ?? [];
+  const ok = reads.filter((read) => read.outcome === 'ok_eof').length;
+  const cut = reads.filter(isCut).length;
+  const failed = reads.filter((read) => read.outcome === 'fetch_error').length;
+  return { ok: previews.loaded + ok, cut: cut + (previews.ended === 'stall' ? 1 : 0), failed: failed + (previews.ended === 'error' ? 1 : 0) };
 }
 
 export function previewCheckVm(model: Pick<PagesModel, 'previewCheck'>): PreviewCheckVM | null {

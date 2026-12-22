@@ -1,0 +1,73 @@
+// Page management (docs/plans/2026-12-10-page-management): the vocabulary shared by Hub's service, its doors and its
+// screens — the kinds of a change, the states of a change, a step and a set, and the floors and ceilings of the pace
+// at which a page's face changes. The live quotas (the global switch, writes a day) are the config's
+// (`pageManageEnabled`, `pageManageDailyLimit`); what is here no setting may cross.
+/** What one change of a page changes. */
+export const PAGE_CHANGE_KINDS = ["display_name", "bio", "tags", "automated_message", "tier", "tier_order", "wall", "wall_order", "pins"];
+export const PAGE_CHANGE_SET_STATUSES = ["draft", "approved", "running", "applied", "stopped", "discarded"];
+export const PAGE_CHANGE_STATUSES = [
+    "draft", "approved", "pre_reading", "waiting_think_time", "writing", "verifying",
+    "applied", "stale", "rejected", "unknown", "refused", "held", "discarded",
+];
+/** A change still holds its entity (one open change per page and entity). */
+export const PAGE_CHANGE_OPEN_STATUSES = ["draft", "approved", "pre_reading", "waiting_think_time", "writing", "verifying", "unknown", "held"];
+/** A change that is over: nothing of it will be written. */
+export const PAGE_CHANGE_FINISHED_STATUSES = ["applied", "stale", "rejected", "refused", "discarded"];
+export const PAGE_CHANGE_STEP_STATES = [
+    "pending", "pre_reading", "waiting", "sending", "verifying",
+    "applied", "already_matched", "stale", "rejected", "unknown", "refused", "held", "skipped",
+];
+export const PAGE_CHANGE_STEP_DONE = ["applied", "already_matched"];
+export const PAGE_CHANGE_STEP_FINISHED = ["applied", "already_matched", "stale", "rejected", "refused", "skipped"];
+/** Who prepared a set (`rollback` only from a set it undoes, by the server). */
+export const PAGE_CHANGE_SOURCES = ["owner_ui", "agent_key", "person_door", "rollback"];
+/**
+ * The pace's hard limits (plan §4.2): a setting may be stricter, never looser.
+ *  - think time: from the fresh read to the write, a structure's (a tag, a pin, an order) and a text's;
+ *  - between two writes of the page, and between two edits of a published post (not in v1);
+ *  - a read older than `rereadAfterMs` is read again before the write (the browser's memo holds one 5 minutes);
+ *  - a write the browser refused as `memo_stale` goes back to the read at most `memoRetryMax` times, then holds;
+ *  - a day's writes of one page never over `dailyCeiling`, an undo's reserve on top.
+ */
+export const PAGE_MANAGE_LIMITS = {
+    thinkTimeStructureMs: { min: 8_000, max: 25_000 },
+    thinkTimeTextMs: { min: 15_000, max: 60_000 },
+    thinkTimeFloorMs: 8_000,
+    betweenWritesMs: { min: 20_000, max: 60_000 },
+    betweenWritesFloorMs: 20_000,
+    rereadAfterMs: 240_000,
+    memoRetryMax: 3,
+    dailyCeiling: 200,
+    rollbackReserve: 2,
+    stepsPerChangeMax: 40,
+    changesPerSetMax: 12,
+    /** A step's write waits out the page's own publishing writes due this soon. */
+    publishingQuietMs: 10 * 60_000,
+};
+/** The pause after the page's last write before a step's own (20–60 s, the same for one step on every look). */
+export function pageManageGapMs(stepId) {
+    const band = PAGE_MANAGE_LIMITS.betweenWritesMs;
+    return Math.max(PAGE_MANAGE_LIMITS.betweenWritesFloorMs, band.min + ((stepId * 7919) % (band.max - band.min + 1)));
+}
+/** The routes a step of each kind may send. */
+export const PAGE_CHANGE_STEP_ROUTES = {
+    display_name: ["manage.display_name"],
+    bio: ["manage.profile_bio"],
+    tags: ["manage.tag_add", "manage.tag_delete"],
+    automated_message: ["manage.automated_create", "manage.automated_edit"],
+    tier: ["manage.tier_edit"],
+    tier_order: ["manage.tier_order"],
+    wall: ["manage.wall_save"],
+    wall_order: ["manage.wall_order"],
+    pins: ["manage.pin_add", "manage.pin_move", "manage.pin_remove"],
+};
+/** A write of text a fan reads (a name, a bio, a message): the longer think time. */
+export function pageChangeIsText(route) {
+    return route === "manage.display_name" || route === "manage.profile_bio" || route === "manage.automated_create" || route === "manage.automated_edit" || route === "manage.tier_edit";
+}
+/** A think time inside the route's band, from a 0..1 draw (the caller's randomness). */
+export function pageChangeThinkTimeMs(route, draw) {
+    const band = pageChangeIsText(route) ? PAGE_MANAGE_LIMITS.thinkTimeTextMs : PAGE_MANAGE_LIMITS.thinkTimeStructureMs;
+    const clamped = Math.min(1, Math.max(0, draw));
+    return Math.max(PAGE_MANAGE_LIMITS.thinkTimeFloorMs, Math.round(band.min + (band.max - band.min) * clamped));
+}

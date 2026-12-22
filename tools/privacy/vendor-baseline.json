@@ -13,20 +13,16 @@
       "blobSha256": "f2cd91a9814c840c02338303b0c6ad2edec28d22650af4ee920d1d5f52a5ab27",
       "hits": 2
     },
-    "vendor/kernel-sdk/dist/contracts/publications.js": {
-      "blobSha256": "3ef84b7712003c7c250b007372307af2303f7f67e7222692139db71fac895ba4",
-      "hits": 1
-    },
     "vendor/kernel-sdk/dist/contracts/routes-agent.js": {
-      "blobSha256": "265f81799bafaf2a7d1d282d96643b0d1d95e0df65662316deb7b2d18091c9eb",
+      "blobSha256": "5eacf4f60f0d7dba7d3fee126a3e629ab841bfbb05a5a8e7ee852b59efe9da38",
       "hits": 6
     },
     "vendor/kernel-sdk/dist/contracts/routes-shift-handins.js": {
-      "blobSha256": "1d262caf59b2a866a4d93a5d007e88c71d1baeb1f110fbffe948a8da6ff92d0c",
+      "blobSha256": "5f66172d10b69b48513c3c1cb9fed1fcb8a31860fb588d2dae5f51bc47be7552",
       "hits": 1
     },
     "vendor/kernel-sdk/dist/contracts/shift-report-board.js": {
-      "blobSha256": "774676f1ebf3e205b60756fc84cd3368c1699ffc7ff8634014e8b1de8819de39",
+      "blobSha256": "bdbfe0be7c32f34d6a8467748ef2ef10d8d9ba8b2fc164f6eba2cff7576bf9b2",
       "hits": 2
     }
   }

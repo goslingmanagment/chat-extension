@@ -9,3 +9,5 @@ export * from "./ofapi-export-profiles";
 export * from "./publications";
 export * from "./money";
 export * from "./people-messages";
+export * from "./forbidden-words";
+export * from "./page-manage";

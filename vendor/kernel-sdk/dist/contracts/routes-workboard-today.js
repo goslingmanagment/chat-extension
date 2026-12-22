@@ -11,6 +11,10 @@
  *   teams: who is on a shift, who the schedule names and is not on one, the schedule's gaps of the next three days,
  *   yesterday's shifts without a lead's note. Cut to the viewer's teams on the server (services/teams.ts). No money of
  *   people anywhere.
+ * - `accountShiftJournal` — `accountShifts` as «Мои смены», «Сегодня» and the review's own report read it: the same
+ *   rows, the statistics without the PPV and reply comparisons nobody of them shows (their reads are the slowest part).
+ * - `accountCurrentShift` — the person's own shift going on now, from the last two days' shifts alone (no reports, no
+ *   comparisons): the minute's poll of «Мои смены» for a period that does not hold it.
  */
 import { z } from "zod";
 import { chatterStatsSchema } from "./chatter-stats";
@@ -73,6 +77,58 @@ export const accountShiftsResponseSchema = z.object({
     previous: z.object({ startsAt: isoTimestamp, endsAt: isoTimestamp, sameTime: z.boolean(), reportedMills: mills.nullable() }),
     serverNow: isoTimestamp,
 });
+/** `accountShifts`' statistics without the PPV and reply comparisons (`accountShiftJournal`). */
+export const journalStatsSchema = chatterStatsSchema.omit({ ppv: true, replies: true });
+const guidePeriod = z.object({
+    from: businessDate, to: businessDate, shifts: count, ppv: count, ppvPerHourMills: mills,
+});
+/** Fixed for a Moscow calendar week and a roster. Personal goals and pay never enter this estimate. */
+export const weeklyGuideSchema = z.object({
+    from: businessDate,
+    to: businessDate,
+    mode: z.enum(["target", "range", "learning", "no_schedule"]),
+    flexible: z.boolean(),
+    /** Only forecast a count. Dates in slots are actual assignments, never assumed work days. */
+    forecast: z.object({
+        shifts: count, weeklyCounts: z.array(count), availableDays: count,
+        minutes: count, expectedMinutes: count, pages: z.array(z.string()), perShiftMills: mills.nullable(),
+        sample: count, rateMills: mills.nullable(), growthRateMills: mills.nullable(),
+    }).optional(),
+    stretch: z.object({
+        targetMills: mills, repeatedRateMills: mills.nullable(), rateMills: mills.nullable(),
+    }).optional(),
+    leaves: z.array(z.object({ from: businessDate, to: businessDate })).optional(),
+    swaps: z.array(z.object({
+        kind: z.enum(["off", "cover"]), start: isoTimestamp, end: isoTimestamp, pages: z.array(z.string()),
+    })).optional(),
+    baseMills: mills.nullable(),
+    targetMills: mills.nullable(),
+    range: z.object({ lowMills: mills, highMills: mills }).nullable(),
+    bestWeekMills: mills.nullable(),
+    slots: z.array(z.object({
+        start: isoTimestamp, end: isoTimestamp, pages: z.array(z.string()),
+        expectedMinutes: count, sample: count, weeks: count,
+        /** Share of a comparable shift's sales opportunity when page handovers shorten one of the runs. */
+        coveragePercent: count.optional(),
+        rateMills: mills.nullable(), growthRateMills: mills.nullable(), estimateMills: mills.nullable(),
+    })),
+    comparison: z.object({
+        pages: z.array(z.string()), recent: guidePeriod, previous: guidePeriod,
+        highlight: z.object({
+            userId: intId, startedAt: isoTimestamp, fromMinute: count, toMinute: count, purchases: count, netMills: mills,
+        }).nullable(),
+    }).nullable(),
+});
+export const accountShiftJournalResponseSchema = accountShiftsResponseSchema.extend({
+    stats: journalStatsSchema,
+    /** Present on the personal home read (last seven days) once Hub has prepared this week's estimate. */
+    weeklyGuide: weeklyGuideSchema.optional(),
+});
+export const accountCurrentShiftResponseSchema = z.object({
+    serverNow: isoTimestamp,
+    /** The person's shift going on now (any login of theirs); null — none. */
+    shift: chatterStatsSchema.shape.shifts.element.nullable(),
+});
 const todayPersonSchema = z.object({ userId: intId, name: z.string() });
 export const workboardTodayResponseSchema = z.object({
     /**
@@ -110,6 +166,8 @@ export const workboardTodayResponseSchema = z.object({
             })),
             /** The schedule names them now (their slot began at least 15 minutes ago) and they are not on a shift. */
             absent: z.array(todayPersonSchema.extend({ start: z.string(), end: z.string() })),
+            /** Merged working slots on this team's pages. The viewer already leads this team. */
+            schedule: z.array(todayPersonSchema.extend({ day: businessDate, start: z.string(), end: z.string() })).optional(),
             /** The hours of the next three days (from now) no slot of the team covers, Moscow time. */
             gaps: z.array(z.object({ day: businessDate, start: z.string(), end: z.string() })),
             /** Nobody of the team has a schedule: the gaps say nothing. */
@@ -159,7 +217,46 @@ export const teamNewcomersResponseSchema = z.object({
     })),
     serverNow: isoTimestamp,
 });
+// Only choices made on the personal home. The calculated weekly guide, sales and chart data never go into this record.
+export const HOME_METRICS = [
+    "sales", "pace", "reply", "ppv", "hour", "paying", "avg", "messages", "waiting", "chats", "orders", "ai", "fanRate",
+];
+const homeGoalSchema = z.discriminatedUnion("metric", [
+    // The goal editor takes dollars to two decimal places. Amounts on the wire use integer mills.
+    z.strictObject({ metric: z.literal("sales"), amount: mills.positive().max(9_999_999_990).multipleOf(10) }),
+    z.strictObject({ metric: z.literal("pace"), amount: z.number().positive().max(9_999_999.99).multipleOf(0.01) }),
+    z.strictObject({ metric: z.literal("ppv"), amount: z.number().positive().max(100).multipleOf(0.01) }),
+]);
+export const workboardHomePreferencesSchema = z.strictObject({
+    selected: z.array(z.enum(HOME_METRICS)).length(4).refine((keys) => new Set(keys).size === 4),
+    goal: homeGoalSchema.optional(),
+    showGoal: z.boolean(),
+    showRecords: z.boolean(),
+    showQuality: z.boolean(),
+    salesCollapsed: z.boolean(),
+});
+export const DEFAULT_HOME_PREFERENCES = {
+    selected: ["sales", "pace", "reply", "ppv"], showGoal: true, showRecords: true, showQuality: true, salesCollapsed: false,
+};
+/** Revision zero is an unsaved default. userId lets a tab detect a change of login, never select another login. */
+export const workboardHomeViewSchema = z.strictObject({
+    userId: intId,
+    revision: count,
+    preferences: workboardHomePreferencesSchema,
+});
 export const workboardTodayRouteSchemas = {
+    accountHomePreferences: {
+        auth: { kind: "any-session" }, tags: ["client"],
+        summary: "The signed-in login's Workboard home layout and weekly goal",
+        response: { 200: workboardHomeViewSchema, 401: errorResponseSchema, 403: errorResponseSchema },
+    },
+    accountHomePreferencesSet: {
+        auth: { kind: "any-session" }, tags: ["client"],
+        summary: "Save this login's Workboard home choices if the revision still matches",
+        description: "An initial save uses revision zero. Another login or a Workboard preview cannot write these settings.",
+        body: workboardHomeViewSchema,
+        response: { 200: workboardHomeViewSchema, 400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema, 409: errorResponseSchema },
+    },
     accountShifts: {
         auth: { kind: "any-session" }, tags: ["client"],
         summary: "The caller's own shifts of a window, each with its report (Hub's shift, the ledger's report, the report handed in in Hub)",
@@ -167,6 +264,30 @@ export const workboardTodayRouteSchemas = {
             + "place. Sales only, no pay. The ledger not answering leaves `reportsRead` false and the shifts still come.",
         querystring: accountShiftsQuerySchema,
         response: { 200: accountShiftsResponseSchema, 400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema },
+    },
+    accountShiftJournal: {
+        auth: { kind: "any-session" }, tags: ["client"],
+        summary: "The caller's own shifts of a window with their reports, as «Мои смены» and «Сегодня» show them",
+        description: "`accountShifts` without the statistics' PPV and reply comparisons (no screen of the journal shows them); "
+            + "the same rows, paired in the same place. Read-only; sales only, no pay.",
+        querystring: accountShiftsQuerySchema,
+        response: { 200: accountShiftJournalResponseSchema, 400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema },
+    },
+    accountCurrentShift: {
+        auth: { kind: "any-session" }, tags: ["client"],
+        summary: "The caller's own shift going on now, if any",
+        description: "From the last two days' shifts (a night begun before yesterday's midnight is in), any login of the "
+            + "person's; no reports and no comparisons. Read-only; sales only, no pay.",
+        response: { 200: accountCurrentShiftResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema },
+    },
+    workboardPreviewChatters: {
+        auth: { kind: "owner-session" }, tags: ["client"],
+        summary: "Active chatter logins for the live owner's read-only Workboard selector",
+        response: {
+            200: z.object({ chatters: z.array(z.object({ id: intId, name: z.string(), username: z.string(), pages: z.array(z.string()) })) }),
+            401: errorResponseSchema,
+            403: errorResponseSchema,
+        },
     },
     workboardToday: {
         auth: { kind: "any-session" }, tags: ["client"],

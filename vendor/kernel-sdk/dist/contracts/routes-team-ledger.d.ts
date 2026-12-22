@@ -33,6 +33,7 @@ export declare const teamLedgerPayoutPersonSchema: z.ZodObject<{
     accruedMills: z.ZodNumber;
     paidMills: z.ZodNumber;
     balanceMills: z.ZodNumber;
+    openDeductionsMills: z.ZodDefault<z.ZodNumber>;
     toPayMills: z.ZodNullable<z.ZodNumber>;
     oldestUnpaidDate: z.ZodNullable<z.ZodString>;
     unpaidDays: z.ZodArray<z.ZodObject<{
@@ -83,6 +84,7 @@ export declare const teamLedgerPayoutsResponseSchema: z.ZodObject<{
         accruedMills: z.ZodNumber;
         paidMills: z.ZodNumber;
         balanceMills: z.ZodNumber;
+        openDeductionsMills: z.ZodDefault<z.ZodNumber>;
         toPayMills: z.ZodNullable<z.ZodNumber>;
         oldestUnpaidDate: z.ZodNullable<z.ZodString>;
         unpaidDays: z.ZodArray<z.ZodObject<{
@@ -175,6 +177,25 @@ export declare const teamLedgerPayoutPersonResponseSchema: z.ZodObject<{
         document: z.ZodNumber;
         amountMills: z.ZodNumber;
     }, z.core.$strip>>;
+    deductions: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        eventId: z.ZodNumber;
+        kind: z.ZodEnum<{
+            deduct: "deduct";
+            restore: "restore";
+        }>;
+        date: z.ZodString;
+        reportDate: z.ZodString;
+        pageLabel: z.ZodString;
+        fanName: z.ZodString;
+        amountMills: z.ZodNumber;
+        waivedMills: z.ZodDefault<z.ZodNumber>;
+        state: z.ZodEnum<{
+            open: "open";
+            settled: "settled";
+            returned: "returned";
+        }>;
+        settledBy: z.ZodArray<z.ZodNumber>;
+    }, z.core.$strip>>>;
     checks: z.ZodObject<{
         stale: z.ZodBoolean;
         lastRebuildAt: z.ZodNullable<z.ZodString>;
@@ -293,6 +314,83 @@ export declare const teamLedgerPayoutPrepareResponseSchema: z.ZodObject<{
             unlinked_questions_omitted: "unlinked_questions_omitted";
             person_not_in_hub: "person_not_in_hub";
         }>>;
+    }, z.core.$strip>>;
+    chargebackBlockers: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        reversalId: z.ZodNumber;
+        transactionId: z.ZodNumber;
+        pageId: z.ZodNumber;
+        pageLabel: z.ZodString;
+        modelSlug: z.ZodString;
+        modelName: z.ZodString;
+        platform: z.ZodEnum<{
+            fansly: "fansly";
+            onlyfans: "onlyfans";
+        }>;
+        kind: z.ZodEnum<{
+            chargeback: "chargeback";
+            refund: "refund";
+        }>;
+        saleKind: z.ZodString;
+        saleOccurredAt: z.ZodString;
+        saleGrossMills: z.ZodNumber;
+        saleNetMills: z.ZodNumber;
+        reversedAt: z.ZodNullable<z.ZodString>;
+        firstSeenAt: z.ZodString;
+        isHistorical: z.ZodBoolean;
+        fanRef: z.ZodNullable<z.ZodString>;
+        fanName: z.ZodNullable<z.ZodString>;
+        fanUsername: z.ZodNullable<z.ZodString>;
+        customOrderCode: z.ZodNullable<z.ZodString>;
+        customOrderState: z.ZodNullable<z.ZodString>;
+        pending: z.ZodBoolean;
+        mode: z.ZodEnum<{
+            pending: "pending";
+            agency: "agency";
+            deduct: "deduct";
+        }>;
+        decidedAt: z.ZodNullable<z.ZodString>;
+        targets: z.ZodArray<z.ZodObject<{
+            target: z.ZodEnum<{
+                person: "person";
+                pot: "pot";
+            }>;
+            personId: z.ZodNullable<z.ZodNumber>;
+            personCode: z.ZodNullable<z.ZodString>;
+            personName: z.ZodNullable<z.ZodString>;
+            personDeparted: z.ZodBoolean;
+            reportDate: z.ZodNullable<z.ZodString>;
+            shiftId: z.ZodNullable<z.ZodNumber>;
+            shiftComment: z.ZodNullable<z.ZodString>;
+            potId: z.ZodNullable<z.ZodNumber>;
+            potCode: z.ZodNullable<z.ZodString>;
+            potName: z.ZodNullable<z.ZodString>;
+            potState: z.ZodNullable<z.ZodEnum<{
+                closed: "closed";
+                open: "open";
+            }>>;
+            countedBaseMills: z.ZodNumber;
+            departedShareMills: z.ZodNumber;
+            maxBaseMills: z.ZodNumber;
+            activeDeductionId: z.ZodNullable<z.ZodNumber>;
+            activeBaseMills: z.ZodNullable<z.ZodNumber>;
+            absorbedMills: z.ZodNumber;
+            outstandingMills: z.ZodNumber;
+            quote: z.ZodNullable<z.ZodObject<{
+                bookedBaseMills: z.ZodNumber;
+                rate: z.ZodNumber;
+                tabModel: z.ZodString;
+                wantMills: z.ZodNumber;
+                dayPaid: z.ZodBoolean;
+                paidByDocs: z.ZodArray<z.ZodNumber>;
+                departed: z.ZodBoolean;
+                balanceMills: z.ZodNumber;
+                capMills: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strip>>;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>>;
+    chargebacks: z.ZodDefault<z.ZodObject<{
+        ledgerRev: z.ZodNumber;
+        hubRev: z.ZodNumber;
     }, z.core.$strip>>;
     suggestion: z.ZodNullable<z.ZodObject<{
         transferMills: z.ZodNumber;
@@ -788,6 +886,7 @@ export declare const teamLedgerRouteSchemas: {
                     accruedMills: z.ZodNumber;
                     paidMills: z.ZodNumber;
                     balanceMills: z.ZodNumber;
+                    openDeductionsMills: z.ZodDefault<z.ZodNumber>;
                     toPayMills: z.ZodNullable<z.ZodNumber>;
                     oldestUnpaidDate: z.ZodNullable<z.ZodString>;
                     unpaidDays: z.ZodArray<z.ZodObject<{
@@ -925,6 +1024,83 @@ export declare const teamLedgerRouteSchemas: {
                         person_not_in_hub: "person_not_in_hub";
                     }>>;
                 }, z.core.$strip>>;
+                chargebackBlockers: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                    reversalId: z.ZodNumber;
+                    transactionId: z.ZodNumber;
+                    pageId: z.ZodNumber;
+                    pageLabel: z.ZodString;
+                    modelSlug: z.ZodString;
+                    modelName: z.ZodString;
+                    platform: z.ZodEnum<{
+                        fansly: "fansly";
+                        onlyfans: "onlyfans";
+                    }>;
+                    kind: z.ZodEnum<{
+                        chargeback: "chargeback";
+                        refund: "refund";
+                    }>;
+                    saleKind: z.ZodString;
+                    saleOccurredAt: z.ZodString;
+                    saleGrossMills: z.ZodNumber;
+                    saleNetMills: z.ZodNumber;
+                    reversedAt: z.ZodNullable<z.ZodString>;
+                    firstSeenAt: z.ZodString;
+                    isHistorical: z.ZodBoolean;
+                    fanRef: z.ZodNullable<z.ZodString>;
+                    fanName: z.ZodNullable<z.ZodString>;
+                    fanUsername: z.ZodNullable<z.ZodString>;
+                    customOrderCode: z.ZodNullable<z.ZodString>;
+                    customOrderState: z.ZodNullable<z.ZodString>;
+                    pending: z.ZodBoolean;
+                    mode: z.ZodEnum<{
+                        pending: "pending";
+                        agency: "agency";
+                        deduct: "deduct";
+                    }>;
+                    decidedAt: z.ZodNullable<z.ZodString>;
+                    targets: z.ZodArray<z.ZodObject<{
+                        target: z.ZodEnum<{
+                            person: "person";
+                            pot: "pot";
+                        }>;
+                        personId: z.ZodNullable<z.ZodNumber>;
+                        personCode: z.ZodNullable<z.ZodString>;
+                        personName: z.ZodNullable<z.ZodString>;
+                        personDeparted: z.ZodBoolean;
+                        reportDate: z.ZodNullable<z.ZodString>;
+                        shiftId: z.ZodNullable<z.ZodNumber>;
+                        shiftComment: z.ZodNullable<z.ZodString>;
+                        potId: z.ZodNullable<z.ZodNumber>;
+                        potCode: z.ZodNullable<z.ZodString>;
+                        potName: z.ZodNullable<z.ZodString>;
+                        potState: z.ZodNullable<z.ZodEnum<{
+                            closed: "closed";
+                            open: "open";
+                        }>>;
+                        countedBaseMills: z.ZodNumber;
+                        departedShareMills: z.ZodNumber;
+                        maxBaseMills: z.ZodNumber;
+                        activeDeductionId: z.ZodNullable<z.ZodNumber>;
+                        activeBaseMills: z.ZodNullable<z.ZodNumber>;
+                        absorbedMills: z.ZodNumber;
+                        outstandingMills: z.ZodNumber;
+                        quote: z.ZodNullable<z.ZodObject<{
+                            bookedBaseMills: z.ZodNumber;
+                            rate: z.ZodNumber;
+                            tabModel: z.ZodString;
+                            wantMills: z.ZodNumber;
+                            dayPaid: z.ZodBoolean;
+                            paidByDocs: z.ZodArray<z.ZodNumber>;
+                            departed: z.ZodBoolean;
+                            balanceMills: z.ZodNumber;
+                            capMills: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strip>>;
+                    }, z.core.$strip>>;
+                }, z.core.$strip>>>;
+                chargebacks: z.ZodDefault<z.ZodObject<{
+                    ledgerRev: z.ZodNumber;
+                    hubRev: z.ZodNumber;
+                }, z.core.$strip>>;
                 suggestion: z.ZodNullable<z.ZodObject<{
                     transferMills: z.ZodNumber;
                     aboveTableMills: z.ZodNumber;
@@ -1027,6 +1203,25 @@ export declare const teamLedgerRouteSchemas: {
                     document: z.ZodNumber;
                     amountMills: z.ZodNumber;
                 }, z.core.$strip>>;
+                deductions: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                    eventId: z.ZodNumber;
+                    kind: z.ZodEnum<{
+                        deduct: "deduct";
+                        restore: "restore";
+                    }>;
+                    date: z.ZodString;
+                    reportDate: z.ZodString;
+                    pageLabel: z.ZodString;
+                    fanName: z.ZodString;
+                    amountMills: z.ZodNumber;
+                    waivedMills: z.ZodDefault<z.ZodNumber>;
+                    state: z.ZodEnum<{
+                        open: "open";
+                        settled: "settled";
+                        returned: "returned";
+                    }>;
+                    settledBy: z.ZodArray<z.ZodNumber>;
+                }, z.core.$strip>>>;
                 checks: z.ZodObject<{
                     stale: z.ZodBoolean;
                     lastRebuildAt: z.ZodNullable<z.ZodString>;

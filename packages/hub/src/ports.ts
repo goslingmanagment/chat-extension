@@ -7,6 +7,8 @@
 // `set` is one atomic browser write. The integrator passes R07's
 // `createKeyValueStore('local' | 'session')` as is.
 
+import { type CgCode, type FailureStage, type HubRouteKey } from '@cg/contracts';
+
 /** CG-STORAGE-* codes of a failed storage call (R07 `StorageFailureCode`). */
 export type HubStorageFailureCode = 'CG-STORAGE-READ' | 'CG-STORAGE-WRITE' | 'CG-STORAGE-FULL';
 
@@ -87,6 +89,30 @@ export interface HubEnvironment {
 }
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+
+/**
+ * What the background's own fetch rejects with when it refuses an address before anything is sent (quiet mode, the
+ * host platform). A network failure for the caller, as before; never a request that «was sent and got no answer».
+ */
+export class RequestRefused extends TypeError {
+  readonly refused = true;
+}
+
+/** One call of the hub as it ended: facts of the wire and the code it reads as, never a body, a token or an address. */
+export interface HubCallFact {
+  /** null: a request of a Workboard screen in our frame (`frameRelay`). */
+  readonly route: HubRouteKey | null;
+  readonly pageLabel: string | null;
+  /** Epoch ms the call ended, and how long it took. */
+  readonly at: number;
+  readonly ms: number;
+  readonly ok: boolean;
+  /** The hub's HTTP status; null — no answer came. */
+  readonly status: number | null;
+  /** Where a failed call broke off; null — it did not fail, or nothing was handed to the network. */
+  readonly stage: FailureStage | null;
+  readonly code: CgCode | null;
+}
 
 /** Random ids we mint (prompt viewer tokens). */
 export type UuidSource = () => string;

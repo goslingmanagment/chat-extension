@@ -54,6 +54,16 @@ export interface PlatformInfoApi {
   readonly arch?: string;
 }
 
+/** `dns.resolve` (Firefox, the `dns` permission): the addresses, and whether DNS over HTTPS answered. */
+export interface DnsRecordApi {
+  readonly addresses: readonly string[];
+  readonly isTRR?: boolean;
+}
+
+export interface DnsApi {
+  resolve(hostname: string, flags?: string[]): Promise<DnsRecordApi>;
+}
+
 /** `runtime.getContexts` (Firefox 129+): our own documents, with the tab they live in. */
 export interface ExtensionContextApi {
   readonly contextType: string;
@@ -239,6 +249,8 @@ export interface BrowserApi {
   readonly webRequest?: WebRequestApi;
   /** Absent until the optional permission is granted. Read it again on onAdded. */
   readonly proxy?: ProxyApi;
+  /** Absent without the `dns` permission, which the manifest does not ask for. */
+  readonly dns?: DnsApi;
 }
 
 /** The real `browser` namespace, read when a factory is called (never at import). */

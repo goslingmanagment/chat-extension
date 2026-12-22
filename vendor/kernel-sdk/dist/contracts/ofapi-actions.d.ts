@@ -540,10 +540,10 @@ export declare const ofapiActionSchema: z.ZodUnion<readonly [z.ZodObject<{
     pageId: z.ZodNumber;
     label: z.ZodString;
     type: z.ZodEnum<{
+        x: "x";
         snapchat: "snapchat";
         tiktok: "tiktok";
         instagram: "instagram";
-        x: "x";
         facebook: "facebook";
         youtube: "youtube";
         amazon: "amazon";
@@ -1121,10 +1121,10 @@ export declare const ofapiActionIntentSchema: z.ZodObject<{
         pageId: z.ZodNumber;
         label: z.ZodString;
         type: z.ZodEnum<{
+            x: "x";
             snapchat: "snapchat";
             tiktok: "tiktok";
             instagram: "instagram";
-            x: "x";
             facebook: "facebook";
             youtube: "youtube";
             amazon: "amazon";

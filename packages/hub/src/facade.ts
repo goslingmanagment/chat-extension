@@ -13,6 +13,8 @@
 import {
   CHAT_EXTENSION_CLIENT,
   CHAT_IS_FAN,
+  CONNECTIVITY_CAPABILITY,
+  CONNECTIVITY_REPORT_ORIGIN,
   DeviceTokenIssueRequestSchema,
   GREETING_DISPATCH_FLAGS,
   HUB_CLIENT_CHECK_CODES,
@@ -140,6 +142,9 @@ import {
   type SharedRecapsQuery,
   type SignOutOutcome,
   type ClientMatters,
+  type ConnectivityReceipt,
+  type ConnectivityReport,
+  type ConnectivityTicket,
   type WebLink,
   type WebLinkRequest,
   type SpenderBatch,
@@ -172,7 +177,7 @@ import { CatalogService } from './catalog';
 import { HubContext, type CallFacts, type Connection } from './context';
 import { PromptEchoStore, type EchoTicket } from './debug-echo';
 import { FacadeCallError, FacadeCheckError, failureDetail, flagRefused, transportFailure } from './errors';
-import { SILENT_LOG, SYSTEM_CLOCK, type FetchLike, type HubClock, type HubEnvironment, type HubKeyValueStore, type HubLog, type UuidSource } from './ports';
+import { SILENT_LOG, SYSTEM_CLOCK, type FetchLike, type HubCallFact, type HubClock, type HubEnvironment, type HubKeyValueStore, type HubLog, type UuidSource } from './ports';
 import { AiLimitTracker } from './ai-limit';
 import { QuotaTracker } from './quota';
 import { SpendersBoardService, type BoardOptions, type BoardRequest } from './spenders-board';
@@ -190,6 +195,8 @@ export interface HubFacadeOptions {
   readonly clock?: HubClock;
   readonly log?: HubLog;
   readonly uuid?: UuidSource;
+  /** Every call of the hub that ended, once (`ContextHooks.callEnded`): what counts failures and watches for an outage. */
+  readonly onCallEnded?: (fact: HubCallFact) => void;
   /** The AI stream's transport (seam for the SDK's H-4 `capabilities`, and for tests). */
   readonly streamTransport?: AiStreamTransport;
   /**
@@ -373,6 +380,7 @@ export class ChatExtensionHub implements HubFacade {
       refreshBootstrap: () => void this.bootstrapService.refresh().catch(() => undefined),
       refreshCatalog: () => this.catalogService.invalidate(),
       dropFullToken: (connection) => void this.dropFullToken(connection),
+      callEnded: (fact) => options.onCallEnded?.(fact),
     };
     // Every sign-in transition forgets what belonged to the previous one (§9.4).
     this.custody.onChange((change) => this.forgetPreviousSignIn(change));
@@ -484,9 +492,9 @@ export class ChatExtensionHub implements HubFacade {
     try {
       const body = { username: login, password, label: deviceLabel(env.os), mode: 'active' as const, client: CHAT_EXTENSION_CLIENT };
       if (!DeviceTokenIssueRequestSchema.safeParse(body).success) throw this.ctx.failure(route, transportFailure('contract'), unbound, { unbound: true });
+      const asked = this.ctx.clock.monotonic();
       const result = await this.wire.sdk(route, { hubOrigin, token: null, signals: [scope.signal], timeoutMs: null }, { body });
-      if (!result.ok) throw this.ctx.failure(route, result.failure, unbound, { unbound: true });
-      const issued = result.value as DeviceTokenIssueResponse;
+      const issued = this.ctx.unwrap(route, result, unbound, { unbound: true }, asked) as DeviceTokenIssueResponse;
       // AU-002: a pending reservation is never stored.
       if (issued.mode === 'pending') throw new FacadeCheckError('signInPending', route, epoch);
       issuedToken = issued.token;
@@ -573,8 +581,14 @@ export class ChatExtensionHub implements HubFacade {
     } catch {
       return { error: 'signed_out' };
     }
+    const started = this.ctx.clock.monotonic();
     const result = await this.wire.relay({ hubOrigin: connection.hubOrigin, token: connection.token, signals: [this.ctx.epochSignalOf(connection)], timeoutMs: REQUEST_TIMEOUT_MS }, request.method, request.path, request.body);
-    if (!result.ok) return { error: 'network' };
+    if (!result.ok) {
+      this.ctx.ended(null, null, started, { ...result, code: this.ctx.resolve('clientMatters', result.failure, connection, {}).code });
+      return { error: 'network' };
+    }
+    // Any answer of the hub is its own word to the frame; for the connection it is an answer all the same.
+    if (result.status >= 200 && result.status < 300) this.ctx.ended(null, null, started, { ok: true, status: result.status });
     // A 401 of the hub is the sign-in's own matter: said to custody as for any call (the wipe reasons), the frame still
     // gets the answer as it came.
     if (result.status === 401) {
@@ -654,13 +668,11 @@ export class ChatExtensionHub implements HubFacade {
     const stored = this.custody.storedRecord();
     const hubOrigin = stored?.hubOrigin ?? this.options.env.hubOrigin();
     const unbound: Connection = { epoch: this.custody.epoch(), token: '', hubOrigin, userId: 1, narrow: true };
+    const started = this.ctx.clock.monotonic();
     const result = await this.wire.sdk('health', { hubOrigin, token: null, signals: [], timeoutMs: REQUEST_TIMEOUT_MS });
     const checkedAt = new Date(this.ctx.clock.now()).toISOString();
-    if (!result.ok) {
-      this.healthState = { ...this.healthState, reachable: false, checkedAt };
-      throw this.ctx.failure('health', result.failure, unbound, { unbound: true });
-    }
-    const health = result.value as HubHealth;
+    if (!result.ok) this.healthState = { ...this.healthState, reachable: false, checkedAt };
+    const health = this.ctx.unwrap('health', result, unbound, { unbound: true }, started) as HubHealth;
     this.healthState = {
       reachable: true,
       checkedAt,
@@ -1110,6 +1122,29 @@ export class ChatExtensionHub implements HubFacade {
     return (await this.ctx.client('clientMatters', null, {}, connection)) as ClientMatters;
   }
 
+  /**
+   * 2026-12-23: one connection report under the person's name (`connectivity-reports-v1`). It goes to the agency's own
+   * hub alone: a sign-in on another address is refused here (a test build's stand is one), like a hub without the route.
+   */
+  async connectivityReport(report: ConnectivityReport): Promise<ConnectivityReceipt> {
+    return (await this.connectivity('clientConnectivityReport', report)) as ConnectivityReceipt;
+  }
+
+  /** 2026-12-23: ChatGoose Doctor's page with the person's own 24-hour ticket, on their click. */
+  async connectivityTicket(): Promise<ConnectivityTicket> {
+    return (await this.connectivity('clientConnectivityTicket', {})) as ConnectivityTicket;
+  }
+
+  private async connectivity(route: 'clientConnectivityReport' | 'clientConnectivityTicket', request: unknown): Promise<unknown> {
+    const connection = this.ctx.connection(route);
+    await this.ready;
+    if (!this.ctx.isCurrent(connection)) throw this.ctx.failure(route, transportFailure('aborted'), connection);
+    if (!this.options.env.testBuild && connection.hubOrigin !== CONNECTIVITY_REPORT_ORIGIN) throw new FacadeCheckError('capabilityMissing', route, connection.epoch, 'hub_origin');
+    const entry = this.bootstrapService.cached() ?? (await this.bootstrapService.fresh());
+    if (!hasCapability(entry.bootstrap.capabilities, CONNECTIVITY_CAPABILITY)) throw new FacadeCheckError('capabilityMissing', route, connection.epoch, CONNECTIVITY_CAPABILITY);
+    return this.ctx.client(route, request, {}, connection);
+  }
+
   /** Chat Memory week 1: «в разговоре» of a page granted by this bootstrap; refused without `in-conversation-v1`. */
   async inConversation(query: InConversationQuery): Promise<InConversationResult> {
     return (await this.client('clientInConversation', query, query.pageLabel)) as InConversationResult;
@@ -1357,8 +1392,9 @@ export class ChatExtensionHub implements HubFacade {
   /** A voice note's MP3, as the hub serves it (`audio/mpeg`, at most `VOICE_LIMITS.audioMaxBytes`): the caller checks its sha256 and length. */
   async voiceNoteAudio(ref: VoiceNoteRef): Promise<ArrayBuffer> {
     const connection = await this.voiceRoute('voiceNoteAudio', ref.pageLabel, VoiceNoteRefSchema.safeParse(ref).success);
+    const started = this.ctx.clock.monotonic();
     const result = await this.ctx.wire.audio(this.ctx.wireCall(connection, {}), ref.pageLabel, ref.voiceNoteId);
-    return this.ctx.unwrap('voiceNoteAudio', result, connection, { pageLabel: ref.pageLabel }) as ArrayBuffer;
+    return this.ctx.unwrap('voiceNoteAudio', result, connection, { pageLabel: ref.pageLabel }, started) as ArrayBuffer;
   }
 
   /** 1.49.0: what the page may still voice today — a free read for the studio's line; the hub still decides every create. */

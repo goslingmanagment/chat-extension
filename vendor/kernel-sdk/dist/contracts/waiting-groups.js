@@ -7,7 +7,7 @@
  */
 import { MATTER_INFO_KINDS } from "./matter-checks";
 export const WAITING_GROUP_IDS = [
-    "questions", "asks", "reports", "customs", "newcomers", "held", "publications", "content", "people", "traffic", "ledger", "system", "other",
+    "questions", "asks", "reports", "chargebacks", "customs", "newcomers", "held", "publications", "content", "people", "traffic", "page_changes", "ledger", "system", "other",
     "info",
 ];
 /**
@@ -28,6 +28,7 @@ export const WAITING_GROUPS = [
     // A chatter's question to whoever decides (products plan §4.6): the decider's to answer, the asker's answer back.
     { id: "asks", title: "Вопросы", product: "workboard" },
     { id: "reports", title: "Отчёты смен", product: "workboard" },
+    { id: "chargebacks", title: "Чарджбэки", product: "workboard" },
     { id: "customs", title: "Кастомы", product: "workboard" },
     // A newcomer standing on one step of «Начало» two days: the team lead's (products package W), watched in «Команда».
     { id: "newcomers", title: "Новички", product: "workboard" },
@@ -38,6 +39,9 @@ export const WAITING_GROUPS = [
     { id: "people", title: "Люди и доступ", product: "hub" },
     // The owner's own work on the pages' traffic: a new OnlyFans link without a source (`traffic.*`).
     { id: "traffic", title: "Трафик", product: "hub" },
+    // A change of a Fansly page's face that waits for a person: unknown whether it went, held half way, refused by Fansly
+    // (page management, 0463: `page_change.*`), decided on the page's «Управление страницей».
+    { id: "page_changes", title: "Правки страниц", product: "hub" },
     { id: "ledger", title: "Проверки ledger", product: "hub" },
     { id: "system", title: "Сбор, сбои и рутины", product: "hub" },
     { id: "other", title: "Другие дела", product: "hub" },
@@ -49,10 +53,10 @@ const SYSTEM_KINDS = new Set([
     // «Регистрация» on OnlyFans: the known days out of order, or none new for three weeks (onlyfans-registration-watch.ts).
     "registration.of_order", "registration.of_stale",
 ]);
-// With the ledger's checks: a chargeback or a refund to review (matters.ts REVERSAL_MATTER_KINDS; named here, not
-// imported: matters.ts reads this file's lists as it loads).
-const LEDGER_KINDS = new Set(["ledger.check", "ledger.sheet_column", "ledger.off_platform", "chargeback.review"]);
+const LEDGER_KINDS = new Set(["ledger.check", "ledger.sheet_column", "ledger.off_platform"]);
 const REPORT_KINDS = new Set(["ledger.report_post", "ledger.paid_day_changed", "report.post_fix", "off_platform.pending"]);
+/** An unconfirmed lead already reviewed on the customs board. Actual orders still wait in the inbox. */
+export const CUSTOM_FINDING_KIND = "custom.finding";
 /** The group of a matter's kind. */
 export function waitingGroupOf(kind) {
     if (INFO.has(kind))
@@ -66,6 +70,9 @@ export function waitingGroupOf(kind) {
     // The shift's report: the ledger's posts and paid days, the author's post to fix, «мимо площадки», the hand-in (F).
     if (REPORT_KINDS.has(kind) || kind.startsWith("shift.report"))
         return "reports";
+    // Chargebacks and refunds to decide or review (0454, 0456; matters.ts REVERSAL_MATTER_KINDS).
+    if (kind === "chargeback.review")
+        return "chargebacks";
     // A custom order's every kind (custom-orders.ts CUSTOM_ORDER_CHECK_KINDS), the findings of a custom with no order
     // (`custom.finding`, the owner's `custom.findings_owner`) and the owner's line of paid cards not at the model
     // (`custom.not_at_model_owner`) included: they are decided on Workboard «Кастомы»; only the shooting's are ContentOps'.
@@ -85,6 +92,8 @@ export function waitingGroupOf(kind) {
         return "people";
     if (kind.startsWith("traffic."))
         return "traffic";
+    if (kind.startsWith("page_change."))
+        return "page_changes";
     if (LEDGER_KINDS.has(kind))
         return "ledger";
     // Collection and failures, and the system state's (routines, copies, the Mac's reporter).
@@ -118,9 +127,12 @@ const BAD_KINDS = new Set([
     // A custom's payment taken back with no word of the owner's: the order stands on money that is gone.
     "custom.paid_conflict",
     "registration.of_order",
+    // Fansly refused a change of a page's face (its 4xx): the page's management stops with it.
+    "page_change.rejected",
 ]);
-// A chargeback or a refund to review: what it means for the money is not known until the owner looks.
-const WARN_KINDS = new Set(["publication.unknown", "send.held", "chargeback.review"]);
+// A chargeback or a refund to review: what it means for the money is not known until the owner looks; so is a counted
+// report whose shift is gone (it counts until the owner keeps or cancels it).
+const WARN_KINDS = new Set(["publication.unknown", "send.held", "chargeback.review", "shift.report.gone_counted", "page_change.unknown", "page_change.held"]);
 /** The tone of a matter's kind. */
 export function waitingToneOf(kind) {
     if (BAD_KINDS.has(kind))

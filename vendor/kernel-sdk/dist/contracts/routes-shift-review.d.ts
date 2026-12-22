@@ -129,6 +129,9 @@ declare const shiftReviewMessageSchema: z.ZodObject<{
             leak: "leak";
         }>>;
     }, z.core.$strip>>;
+    hi: z.ZodOptional<z.ZodBoolean>;
+    pricedHint: z.ZodOptional<z.ZodBoolean>;
+    meaningful: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
 declare const shiftReviewChatSchema: z.ZodObject<{
     key: z.ZodString;
@@ -193,6 +196,9 @@ declare const shiftReviewChatSchema: z.ZodObject<{
                 leak: "leak";
             }>>;
         }, z.core.$strip>>;
+        hi: z.ZodOptional<z.ZodBoolean>;
+        pricedHint: z.ZodOptional<z.ZodBoolean>;
+        meaningful: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
 /** A new follower of a page of the shift within it: a Fansly follow, an OnlyFans fan's first subscription to the page. */
@@ -221,6 +227,7 @@ declare const shiftReviewSaleSchema: z.ZodObject<{
         ppv: "ppv";
     }>;
     netMills: z.ZodNumber;
+    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     verdict: z.ZodEnum<{
         none: "none";
         mine: "mine";
@@ -248,9 +255,9 @@ declare const shiftReviewSaleSchema: z.ZodObject<{
         kind: z.ZodEnum<{
             unknown: "unknown";
             shift: "shift";
+            waiting: "waiting";
             pot: "pot";
             nobody: "nobody";
-            waiting: "waiting";
             decide: "decide";
             visit: "visit";
             before_rule: "before_rule";
@@ -389,6 +396,9 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
                     leak: "leak";
                 }>>;
             }, z.core.$strip>>;
+            hi: z.ZodOptional<z.ZodBoolean>;
+            pricedHint: z.ZodOptional<z.ZodBoolean>;
+            meaningful: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strip>>;
     }, z.core.$strip>>;
     sales: z.ZodArray<z.ZodObject<{
@@ -405,6 +415,7 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             ppv: "ppv";
         }>;
         netMills: z.ZodNumber;
+        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         verdict: z.ZodEnum<{
             none: "none";
             mine: "mine";
@@ -432,9 +443,9 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 unknown: "unknown";
                 shift: "shift";
+                waiting: "waiting";
                 pot: "pot";
                 nobody: "nobody";
-                waiting: "waiting";
                 decide: "decide";
                 visit: "visit";
                 before_rule: "before_rule";
@@ -456,6 +467,7 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             ppv: "ppv";
         }>;
         netMills: z.ZodNumber;
+        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         verdict: z.ZodEnum<{
             none: "none";
             mine: "mine";
@@ -483,9 +495,9 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 unknown: "unknown";
                 shift: "shift";
+                waiting: "waiting";
                 pot: "pot";
                 nobody: "nobody";
-                waiting: "waiting";
                 decide: "decide";
                 visit: "visit";
                 before_rule: "before_rule";
@@ -507,6 +519,7 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             ppv: "ppv";
         }>;
         netMills: z.ZodNumber;
+        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         verdict: z.ZodEnum<{
             none: "none";
             mine: "mine";
@@ -534,9 +547,9 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 unknown: "unknown";
                 shift: "shift";
+                waiting: "waiting";
                 pot: "pot";
                 nobody: "nobody";
-                waiting: "waiting";
                 decide: "decide";
                 visit: "visit";
                 before_rule: "before_rule";
@@ -558,6 +571,7 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             ppv: "ppv";
         }>;
         netMills: z.ZodNumber;
+        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         verdict: z.ZodEnum<{
             none: "none";
             mine: "mine";
@@ -585,9 +599,9 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 unknown: "unknown";
                 shift: "shift";
+                waiting: "waiting";
                 pot: "pot";
                 nobody: "nobody";
-                waiting: "waiting";
                 decide: "decide";
                 visit: "visit";
                 before_rule: "before_rule";
@@ -786,6 +800,9 @@ export declare const shiftReviewRouteSchemas: {
                                 leak: "leak";
                             }>>;
                         }, z.core.$strip>>;
+                        hi: z.ZodOptional<z.ZodBoolean>;
+                        pricedHint: z.ZodOptional<z.ZodBoolean>;
+                        meaningful: z.ZodOptional<z.ZodBoolean>;
                     }, z.core.$strip>>;
                 }, z.core.$strip>>;
                 sales: z.ZodArray<z.ZodObject<{
@@ -802,6 +819,7 @@ export declare const shiftReviewRouteSchemas: {
                         ppv: "ppv";
                     }>;
                     netMills: z.ZodNumber;
+                    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
                         none: "none";
                         mine: "mine";
@@ -829,9 +847,9 @@ export declare const shiftReviewRouteSchemas: {
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
+                            waiting: "waiting";
                             pot: "pot";
                             nobody: "nobody";
-                            waiting: "waiting";
                             decide: "decide";
                             visit: "visit";
                             before_rule: "before_rule";
@@ -853,6 +871,7 @@ export declare const shiftReviewRouteSchemas: {
                         ppv: "ppv";
                     }>;
                     netMills: z.ZodNumber;
+                    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
                         none: "none";
                         mine: "mine";
@@ -880,9 +899,9 @@ export declare const shiftReviewRouteSchemas: {
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
+                            waiting: "waiting";
                             pot: "pot";
                             nobody: "nobody";
-                            waiting: "waiting";
                             decide: "decide";
                             visit: "visit";
                             before_rule: "before_rule";
@@ -904,6 +923,7 @@ export declare const shiftReviewRouteSchemas: {
                         ppv: "ppv";
                     }>;
                     netMills: z.ZodNumber;
+                    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
                         none: "none";
                         mine: "mine";
@@ -931,9 +951,9 @@ export declare const shiftReviewRouteSchemas: {
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
+                            waiting: "waiting";
                             pot: "pot";
                             nobody: "nobody";
-                            waiting: "waiting";
                             decide: "decide";
                             visit: "visit";
                             before_rule: "before_rule";
@@ -955,6 +975,7 @@ export declare const shiftReviewRouteSchemas: {
                         ppv: "ppv";
                     }>;
                     netMills: z.ZodNumber;
+                    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
                         none: "none";
                         mine: "mine";
@@ -982,9 +1003,9 @@ export declare const shiftReviewRouteSchemas: {
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
+                            waiting: "waiting";
                             pot: "pot";
                             nobody: "nobody";
-                            waiting: "waiting";
                             decide: "decide";
                             visit: "visit";
                             before_rule: "before_rule";

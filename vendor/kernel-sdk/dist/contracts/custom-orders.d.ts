@@ -261,10 +261,10 @@ export declare const customOrderSchema: z.ZodObject<{
     state: z.ZodEnum<{
         cancelled: "cancelled";
         paid: "paid";
+        refused: "refused";
         closed: "closed";
         recorded: "recorded";
         revision: "revision";
-        refused: "refused";
         checked: "checked";
         at_model: "at_model";
         partly: "partly";
@@ -486,26 +486,26 @@ export declare const customBoardOrderSchema: z.ZodObject<{
     state: z.ZodEnum<{
         cancelled: "cancelled";
         paid: "paid";
+        refused: "refused";
         closed: "closed";
         recorded: "recorded";
         revision: "revision";
-        refused: "refused";
         checked: "checked";
         at_model: "at_model";
         partly: "partly";
         shot: "shot";
         given: "given";
     }>;
+    modelSlug: z.ZodNullable<z.ZodString>;
     fan: z.ZodNullable<z.ZodObject<{
         platform: z.ZodString;
         fanRef: z.ZodString;
         username: z.ZodNullable<z.ZodString>;
         displayName: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>;
-    modelSlug: z.ZodNullable<z.ZodString>;
+    model: z.ZodNullable<z.ZodString>;
     version: z.ZodNumber;
     createdAt: z.ZodString;
-    model: z.ZodNullable<z.ZodString>;
     priceMills: z.ZodNullable<z.ZodNumber>;
     code: z.ZodString;
     updatedAt: z.ZodString;
@@ -745,26 +745,26 @@ export declare const customOrdersBoardResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             paid: "paid";
+            refused: "refused";
             closed: "closed";
             recorded: "recorded";
             revision: "revision";
-            refused: "refused";
             checked: "checked";
             at_model: "at_model";
             partly: "partly";
             shot: "shot";
             given: "given";
         }>;
+        modelSlug: z.ZodNullable<z.ZodString>;
         fan: z.ZodNullable<z.ZodObject<{
             platform: z.ZodString;
             fanRef: z.ZodString;
             username: z.ZodNullable<z.ZodString>;
             displayName: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
-        modelSlug: z.ZodNullable<z.ZodString>;
+        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         createdAt: z.ZodString;
-        model: z.ZodNullable<z.ZodString>;
         priceMills: z.ZodNullable<z.ZodNumber>;
         code: z.ZodString;
         updatedAt: z.ZodString;
@@ -1003,26 +1003,26 @@ export declare const customOrdersDoneResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             paid: "paid";
+            refused: "refused";
             closed: "closed";
             recorded: "recorded";
             revision: "revision";
-            refused: "refused";
             checked: "checked";
             at_model: "at_model";
             partly: "partly";
             shot: "shot";
             given: "given";
         }>;
+        modelSlug: z.ZodNullable<z.ZodString>;
         fan: z.ZodNullable<z.ZodObject<{
             platform: z.ZodString;
             fanRef: z.ZodString;
             username: z.ZodNullable<z.ZodString>;
             displayName: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
-        modelSlug: z.ZodNullable<z.ZodString>;
+        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         createdAt: z.ZodString;
-        model: z.ZodNullable<z.ZodString>;
         priceMills: z.ZodNullable<z.ZodNumber>;
         code: z.ZodString;
         updatedAt: z.ZodString;
@@ -1195,26 +1195,26 @@ export declare const customOrdersDoneResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             paid: "paid";
+            refused: "refused";
             closed: "closed";
             recorded: "recorded";
             revision: "revision";
-            refused: "refused";
             checked: "checked";
             at_model: "at_model";
             partly: "partly";
             shot: "shot";
             given: "given";
         }>;
+        modelSlug: z.ZodNullable<z.ZodString>;
         fan: z.ZodNullable<z.ZodObject<{
             platform: z.ZodString;
             fanRef: z.ZodString;
             username: z.ZodNullable<z.ZodString>;
             displayName: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
-        modelSlug: z.ZodNullable<z.ZodString>;
+        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         createdAt: z.ZodString;
-        model: z.ZodNullable<z.ZodString>;
         priceMills: z.ZodNullable<z.ZodNumber>;
         code: z.ZodString;
         updatedAt: z.ZodString;
@@ -1471,10 +1471,10 @@ export declare const customOrderDetailResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             paid: "paid";
+            refused: "refused";
             closed: "closed";
             recorded: "recorded";
             revision: "revision";
-            refused: "refused";
             checked: "checked";
             at_model: "at_model";
             partly: "partly";
@@ -1677,11 +1677,11 @@ export declare const customOrderDetailResponseSchema: z.ZodObject<{
         changes: z.ZodRecord<z.ZodString, z.ZodUnknown>;
     }, z.core.$strip>>;
     actions: z.ZodArray<z.ZodEnum<{
+        refused: "refused";
         fan: "fan";
         card: "card";
         cancel: "cancel";
         revision: "revision";
-        refused: "refused";
         hold: "hold";
         checked: "checked";
         at_model: "at_model";
@@ -1866,8 +1866,35 @@ export declare const CUSTOM_FINDING_STATUSES: readonly ["open", "recorded", "lin
  * Why a finding is no order: не кастом, выбрал секстинг, не воспользовался, дубль, тест, кастом не просил (a tier bought, no
  * custom asked for: the owner's decision of 2026-11-22, 0437).
  */
-export declare const CUSTOM_FINDING_DISMISS_REASONS: readonly ["not_custom", "sexting", "unused", "duplicate", "test", "not_asked"];
+export declare const CUSTOM_FINDING_DISMISS_REASONS: readonly ["not_custom", "sexting", "unused", "duplicate", "test", "not_asked", "delivered", "not_agreed"];
+export declare const customReviewVerdict: z.ZodEnum<{
+    order: "order";
+    waiting: "waiting";
+    reply: "reply";
+    delivery: "delivery";
+    lead: "lead";
+    unclear: "unclear";
+}>;
+export type CustomReviewVerdict = z.infer<typeof customReviewVerdict>;
 export declare const customFindingSchema: z.ZodObject<{
+    review: z.ZodOptional<z.ZodObject<{
+        verdict: z.ZodEnum<{
+            order: "order";
+            waiting: "waiting";
+            reply: "reply";
+            delivery: "delivery";
+            lead: "lead";
+            unclear: "unclear";
+        }>;
+        at: z.ZodString;
+        proofAt: z.ZodNullable<z.ZodString>;
+        proof: z.ZodNullable<z.ZodString>;
+        code: z.ZodNullable<z.ZodString>;
+        file: z.ZodOptional<z.ZodObject<{
+            at: z.ZodString;
+            caption: z.ZodNullable<z.ZodString>;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>;
     id: z.ZodNumber;
     source: z.ZodEnum<{
         sale: "sale";
@@ -1889,18 +1916,20 @@ export declare const customFindingSchema: z.ZodObject<{
     happenedAt: z.ZodString;
     status: z.ZodEnum<{
         linked: "linked";
-        recorded: "recorded";
         open: "open";
+        recorded: "recorded";
         dismissed: "dismissed";
     }>;
     orderCode: z.ZodNullable<z.ZodString>;
     dismissReason: z.ZodNullable<z.ZodEnum<{
         duplicate: "duplicate";
+        delivered: "delivered";
         not_custom: "not_custom";
         sexting: "sexting";
         unused: "unused";
         test: "test";
         not_asked: "not_asked";
+        not_agreed: "not_agreed";
     }>>;
     resolvedAt: z.ZodNullable<z.ZodString>;
     resolvedByAgent: z.ZodNullable<z.ZodString>;
@@ -1911,11 +1940,28 @@ export declare const customFindingParamsSchema: z.ZodObject<{
     findingId: z.ZodString;
 }, z.core.$strip>;
 /**
- * «Найдено без заказа»: the open findings the viewer resolves, the newest first; and the ones an agent dismissed as «не
- * кастом» in the last two weeks («Отклонено агентом»), which a person may bring back (`reopen`).
+ * Open findings newest first and agent dismissals from the last two weeks, which a person may bring back (`reopen`).
  */
 export declare const customFindingsListResponseSchema: z.ZodObject<{
     findings: z.ZodArray<z.ZodObject<{
+        review: z.ZodOptional<z.ZodObject<{
+            verdict: z.ZodEnum<{
+                order: "order";
+                waiting: "waiting";
+                reply: "reply";
+                delivery: "delivery";
+                lead: "lead";
+                unclear: "unclear";
+            }>;
+            at: z.ZodString;
+            proofAt: z.ZodNullable<z.ZodString>;
+            proof: z.ZodNullable<z.ZodString>;
+            code: z.ZodNullable<z.ZodString>;
+            file: z.ZodOptional<z.ZodObject<{
+                at: z.ZodString;
+                caption: z.ZodNullable<z.ZodString>;
+            }, z.core.$strip>>;
+        }, z.core.$strip>>;
         id: z.ZodNumber;
         source: z.ZodEnum<{
             sale: "sale";
@@ -1937,24 +1983,44 @@ export declare const customFindingsListResponseSchema: z.ZodObject<{
         happenedAt: z.ZodString;
         status: z.ZodEnum<{
             linked: "linked";
-            recorded: "recorded";
             open: "open";
+            recorded: "recorded";
             dismissed: "dismissed";
         }>;
         orderCode: z.ZodNullable<z.ZodString>;
         dismissReason: z.ZodNullable<z.ZodEnum<{
             duplicate: "duplicate";
+            delivered: "delivered";
             not_custom: "not_custom";
             sexting: "sexting";
             unused: "unused";
             test: "test";
             not_asked: "not_asked";
+            not_agreed: "not_agreed";
         }>>;
         resolvedAt: z.ZodNullable<z.ZodString>;
         resolvedByAgent: z.ZodNullable<z.ZodString>;
         createdAt: z.ZodString;
     }, z.core.$strip>>;
     dismissedByAgent: z.ZodArray<z.ZodObject<{
+        review: z.ZodOptional<z.ZodObject<{
+            verdict: z.ZodEnum<{
+                order: "order";
+                waiting: "waiting";
+                reply: "reply";
+                delivery: "delivery";
+                lead: "lead";
+                unclear: "unclear";
+            }>;
+            at: z.ZodString;
+            proofAt: z.ZodNullable<z.ZodString>;
+            proof: z.ZodNullable<z.ZodString>;
+            code: z.ZodNullable<z.ZodString>;
+            file: z.ZodOptional<z.ZodObject<{
+                at: z.ZodString;
+                caption: z.ZodNullable<z.ZodString>;
+            }, z.core.$strip>>;
+        }, z.core.$strip>>;
         id: z.ZodNumber;
         source: z.ZodEnum<{
             sale: "sale";
@@ -1976,18 +2042,20 @@ export declare const customFindingsListResponseSchema: z.ZodObject<{
         happenedAt: z.ZodString;
         status: z.ZodEnum<{
             linked: "linked";
-            recorded: "recorded";
             open: "open";
+            recorded: "recorded";
             dismissed: "dismissed";
         }>;
         orderCode: z.ZodNullable<z.ZodString>;
         dismissReason: z.ZodNullable<z.ZodEnum<{
             duplicate: "duplicate";
+            delivered: "delivered";
             not_custom: "not_custom";
             sexting: "sexting";
             unused: "unused";
             test: "test";
             not_asked: "not_asked";
+            not_agreed: "not_agreed";
         }>>;
         resolvedAt: z.ZodNullable<z.ZodString>;
         resolvedByAgent: z.ZodNullable<z.ZodString>;
@@ -2037,11 +2105,13 @@ export declare const customFindingActionBodySchema: z.ZodDiscriminatedUnion<[z.Z
     action: z.ZodLiteral<"dismiss">;
     reason: z.ZodEnum<{
         duplicate: "duplicate";
+        delivered: "delivered";
         not_custom: "not_custom";
         sexting: "sexting";
         unused: "unused";
         test: "test";
         not_asked: "not_asked";
+        not_agreed: "not_agreed";
     }>;
 }, z.core.$strict>, z.ZodObject<{
     action: z.ZodLiteral<"reopen">;
@@ -2049,6 +2119,24 @@ export declare const customFindingActionBodySchema: z.ZodDiscriminatedUnion<[z.Z
 export type CustomFindingActionBody = z.infer<typeof customFindingActionBodySchema>;
 export declare const customFindingActionResponseSchema: z.ZodObject<{
     finding: z.ZodObject<{
+        review: z.ZodOptional<z.ZodObject<{
+            verdict: z.ZodEnum<{
+                order: "order";
+                waiting: "waiting";
+                reply: "reply";
+                delivery: "delivery";
+                lead: "lead";
+                unclear: "unclear";
+            }>;
+            at: z.ZodString;
+            proofAt: z.ZodNullable<z.ZodString>;
+            proof: z.ZodNullable<z.ZodString>;
+            code: z.ZodNullable<z.ZodString>;
+            file: z.ZodOptional<z.ZodObject<{
+                at: z.ZodString;
+                caption: z.ZodNullable<z.ZodString>;
+            }, z.core.$strip>>;
+        }, z.core.$strip>>;
         id: z.ZodNumber;
         source: z.ZodEnum<{
             sale: "sale";
@@ -2070,18 +2158,20 @@ export declare const customFindingActionResponseSchema: z.ZodObject<{
         happenedAt: z.ZodString;
         status: z.ZodEnum<{
             linked: "linked";
-            recorded: "recorded";
             open: "open";
+            recorded: "recorded";
             dismissed: "dismissed";
         }>;
         orderCode: z.ZodNullable<z.ZodString>;
         dismissReason: z.ZodNullable<z.ZodEnum<{
             duplicate: "duplicate";
+            delivered: "delivered";
             not_custom: "not_custom";
             sexting: "sexting";
             unused: "unused";
             test: "test";
             not_asked: "not_asked";
+            not_agreed: "not_agreed";
         }>>;
         resolvedAt: z.ZodNullable<z.ZodString>;
         resolvedByAgent: z.ZodNullable<z.ZodString>;
@@ -2096,26 +2186,26 @@ export declare const agentCustomOrderSchema: z.ZodObject<{
     state: z.ZodEnum<{
         cancelled: "cancelled";
         paid: "paid";
+        refused: "refused";
         closed: "closed";
         recorded: "recorded";
         revision: "revision";
-        refused: "refused";
         checked: "checked";
         at_model: "at_model";
         partly: "partly";
         shot: "shot";
         given: "given";
     }>;
+    modelSlug: z.ZodNullable<z.ZodString>;
     fan: z.ZodNullable<z.ZodObject<{
         platform: z.ZodString;
         fanRef: z.ZodString;
         username: z.ZodNullable<z.ZodString>;
         displayName: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>;
-    modelSlug: z.ZodNullable<z.ZodString>;
+    model: z.ZodNullable<z.ZodString>;
     version: z.ZodNumber;
     createdAt: z.ZodString;
-    model: z.ZodNullable<z.ZodString>;
     code: z.ZodString;
     updatedAt: z.ZodString;
     origin: z.ZodEnum<{
@@ -2300,6 +2390,71 @@ export declare const agentCustomOrderSchema: z.ZodObject<{
         at: z.ZodString;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
+/** A status reader has no cards, contacts, message references or edit rights. */
+export declare const agentCustomStatusesQuerySchema: z.ZodObject<{
+    code: z.ZodOptional<z.ZodString>;
+    pageLabel: z.ZodOptional<z.ZodString>;
+    limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+}, z.core.$strict>;
+export declare const agentCustomStatusesResponseSchema: z.ZodObject<{
+    serverNow: z.ZodString;
+    truncated: z.ZodBoolean;
+    orders: z.ZodArray<z.ZodObject<{
+        code: z.ZodString;
+        pageLabel: z.ZodString;
+        state: z.ZodEnum<{
+            cancelled: "cancelled";
+            paid: "paid";
+            refused: "refused";
+            closed: "closed";
+            recorded: "recorded";
+            revision: "revision";
+            checked: "checked";
+            at_model: "at_model";
+            partly: "partly";
+            shot: "shot";
+            given: "given";
+        }>;
+        deadlineOn: z.ZodNullable<z.ZodString>;
+        deadlineDefault: z.ZodBoolean;
+        atModel: z.ZodOptional<z.ZodEnum<{
+            unknown: "unknown";
+            conflict: "conflict";
+            part: "part";
+            yes: "yes";
+            no: "no";
+            wait: "wait";
+        }>>;
+        shot: z.ZodEnum<{
+            unknown: "unknown";
+            conflict: "conflict";
+            part: "part";
+            yes: "yes";
+            no: "no";
+            wait: "wait";
+        }>;
+        given: z.ZodEnum<{
+            unknown: "unknown";
+            conflict: "conflict";
+            part: "part";
+            yes: "yes";
+            no: "no";
+            wait: "wait";
+        }>;
+        paid: z.ZodOptional<z.ZodEnum<{
+            unknown: "unknown";
+            conflict: "conflict";
+            part: "part";
+            yes: "yes";
+            no: "no";
+            wait: "wait";
+        }>>;
+        burning: z.ZodOptional<z.ZodBoolean>;
+        sentAt: z.ZodNullable<z.ZodString>;
+        givenAt: z.ZodNullable<z.ZodString>;
+        hasGivingMessage: z.ZodBoolean;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
 export declare const agentCustomOrdersQuerySchema: z.ZodObject<{
     state: z.ZodDefault<z.ZodEnum<{
         all: "all";
@@ -2318,26 +2473,26 @@ export declare const agentCustomOrdersResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             paid: "paid";
+            refused: "refused";
             closed: "closed";
             recorded: "recorded";
             revision: "revision";
-            refused: "refused";
             checked: "checked";
             at_model: "at_model";
             partly: "partly";
             shot: "shot";
             given: "given";
         }>;
+        modelSlug: z.ZodNullable<z.ZodString>;
         fan: z.ZodNullable<z.ZodObject<{
             platform: z.ZodString;
             fanRef: z.ZodString;
             username: z.ZodNullable<z.ZodString>;
             displayName: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
-        modelSlug: z.ZodNullable<z.ZodString>;
+        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         createdAt: z.ZodString;
-        model: z.ZodNullable<z.ZodString>;
         code: z.ZodString;
         updatedAt: z.ZodString;
         origin: z.ZodEnum<{
@@ -2855,8 +3010,8 @@ export declare const agentCustomSaleOutcomeSchema: z.ZodObject<{
     }, z.core.$strict>]>;
     saleRef: z.ZodNullable<z.ZodString>;
     result: z.ZodEnum<{
-        linked: "linked";
         refused: "refused";
+        linked: "linked";
         already: "already";
     }>;
     reason: z.ZodNullable<z.ZodEnum<{
@@ -2881,26 +3036,26 @@ export declare const agentCustomOrderResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             paid: "paid";
+            refused: "refused";
             closed: "closed";
             recorded: "recorded";
             revision: "revision";
-            refused: "refused";
             checked: "checked";
             at_model: "at_model";
             partly: "partly";
             shot: "shot";
             given: "given";
         }>;
+        modelSlug: z.ZodNullable<z.ZodString>;
         fan: z.ZodNullable<z.ZodObject<{
             platform: z.ZodString;
             fanRef: z.ZodString;
             username: z.ZodNullable<z.ZodString>;
             displayName: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
-        modelSlug: z.ZodNullable<z.ZodString>;
+        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         createdAt: z.ZodString;
-        model: z.ZodNullable<z.ZodString>;
         code: z.ZodString;
         updatedAt: z.ZodString;
         origin: z.ZodEnum<{
@@ -3087,8 +3242,8 @@ export declare const agentCustomOrderResponseSchema: z.ZodObject<{
     }, z.core.$strip>;
     outcome: z.ZodEnum<{
         unchanged: "unchanged";
-        created: "created";
         changed: "changed";
+        created: "created";
     }>;
     event: z.ZodNullable<z.ZodObject<{
         ref: z.ZodString;
@@ -3106,8 +3261,8 @@ export declare const agentCustomOrderResponseSchema: z.ZodObject<{
         }, z.core.$strict>]>;
         saleRef: z.ZodNullable<z.ZodString>;
         result: z.ZodEnum<{
-            linked: "linked";
             refused: "refused";
+            linked: "linked";
             already: "already";
         }>;
         reason: z.ZodNullable<z.ZodEnum<{
@@ -3164,8 +3319,7 @@ export declare const agentCustomCardsResponseSchema: z.ZodObject<{
  * What the reader found of a custom with no order (needs `read:money` + `read:messages`), each once by `(source, ref)`:
  * a sale (`ref` — Hub's id of the sale: its page, fan, sum and time are Hub's), a message of the fan's chat, of the
  * work chat or of the model's group, a report line. `notCustom` — a candidate the reader read and found no custom:
- * kept dismissed («не кастом»), so it is not offered again; a finding already there stays as it is (its resolution is
- * a person's).
+ * kept dismissed («не кастом»), so it is not offered again. Only a versioned review can resolve an existing finding.
  */
 export declare const agentCustomFindingsBodySchema: z.ZodObject<{
     findings: z.ZodArray<z.ZodObject<{
@@ -3183,6 +3337,22 @@ export declare const agentCustomFindingsBodySchema: z.ZodObject<{
         quote: z.ZodOptional<z.ZodString>;
         happenedAt: z.ZodISODateTime;
         notCustom: z.ZodOptional<z.ZodLiteral<true>>;
+        proofRef: z.ZodOptional<z.ZodString>;
+        review: z.ZodOptional<z.ZodObject<{
+            id: z.ZodNumber;
+            revision: z.ZodString;
+            verdict: z.ZodEnum<{
+                order: "order";
+                waiting: "waiting";
+                reply: "reply";
+                delivery: "delivery";
+                lead: "lead";
+                unclear: "unclear";
+            }>;
+            deliveryRef: z.ZodOptional<z.ZodString>;
+            code: z.ZodOptional<z.ZodString>;
+            resolve: z.ZodOptional<z.ZodLiteral<true>>;
+        }, z.core.$strict>>;
     }, z.core.$strict>>;
 }, z.core.$strict>;
 /**
@@ -3225,11 +3395,13 @@ export declare const agentCustomFindingActBodySchema: z.ZodObject<{
         action: z.ZodLiteral<"dismiss">;
         reason: z.ZodEnum<{
             duplicate: "duplicate";
+            delivered: "delivered";
             not_custom: "not_custom";
             sexting: "sexting";
             unused: "unused";
             test: "test";
             not_asked: "not_asked";
+            not_agreed: "not_agreed";
         }>;
     }, z.core.$strict>, z.ZodObject<{
         action: z.ZodLiteral<"reopen">;
@@ -3281,8 +3453,10 @@ export declare const agentCustomFindingsResponseSchema: z.ZodObject<{
         outcome: z.ZodEnum<{
             created: "created";
             dismissed: "dismissed";
+            unverified: "unverified";
             not_found: "not_found";
             already: "already";
+            reviewed: "reviewed";
         }>;
         id: z.ZodNullable<z.ZodNumber>;
     }, z.core.$strip>>;

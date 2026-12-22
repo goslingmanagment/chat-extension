@@ -77,6 +77,8 @@ export declare const potSummarySchema: z.ZodObject<{
     eligibleBaseMills: z.ZodNumber;
     postedBaseMills: z.ZodNumber;
     balanceMills: z.ZodNumber;
+    chargedMills: z.ZodDefault<z.ZodNumber>;
+    outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
     eligibleCount: z.ZodNumber;
     distributionsCount: z.ZodNumber;
     createdAt: z.ZodString;
@@ -158,8 +160,27 @@ export declare const potEligibleSaleSchema: z.ZodObject<{
     netMills: z.ZodNumber;
     distributedElsewhereMills: z.ZodNumber;
     distributedHereMills: z.ZodNumber;
+    absorbedElsewhereMills: z.ZodDefault<z.ZodNumber>;
+    absorbedHereMills: z.ZodDefault<z.ZodNumber>;
     remainingBaseMills: z.ZodNumber;
+    chargebackHeld: z.ZodDefault<z.ZodBoolean>;
     reason: z.ZodString;
+}, z.core.$strip>;
+export declare const potChargeItemSchema: z.ZodObject<{
+    deductionId: z.ZodNumber;
+    reversalId: z.ZodNumber;
+    transactionId: z.ZodNumber;
+    pageLabel: z.ZodString;
+    fanName: z.ZodNullable<z.ZodString>;
+    countedBaseMills: z.ZodNumber;
+    baseMills: z.ZodNumber;
+    absorbedMills: z.ZodNumber;
+    outstandingMills: z.ZodNumber;
+    state: z.ZodEnum<{
+        cancelled: "cancelled";
+        active: "active";
+    }>;
+    decidedAt: z.ZodString;
 }, z.core.$strip>;
 export declare const potsListResponseSchema: z.ZodObject<{
     potsFrom: z.ZodNullable<z.ZodString>;
@@ -203,6 +224,8 @@ export declare const potsListResponseSchema: z.ZodObject<{
         eligibleBaseMills: z.ZodNumber;
         postedBaseMills: z.ZodNumber;
         balanceMills: z.ZodNumber;
+        chargedMills: z.ZodDefault<z.ZodNumber>;
+        outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
         eligibleCount: z.ZodNumber;
         distributionsCount: z.ZodNumber;
         createdAt: z.ZodString;
@@ -316,6 +339,8 @@ export declare const potDetailResponseSchema: z.ZodObject<{
         eligibleBaseMills: z.ZodNumber;
         postedBaseMills: z.ZodNumber;
         balanceMills: z.ZodNumber;
+        chargedMills: z.ZodDefault<z.ZodNumber>;
+        outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
         eligibleCount: z.ZodNumber;
         distributionsCount: z.ZodNumber;
         createdAt: z.ZodString;
@@ -332,7 +357,10 @@ export declare const potDetailResponseSchema: z.ZodObject<{
         netMills: z.ZodNumber;
         distributedElsewhereMills: z.ZodNumber;
         distributedHereMills: z.ZodNumber;
+        absorbedElsewhereMills: z.ZodDefault<z.ZodNumber>;
+        absorbedHereMills: z.ZodDefault<z.ZodNumber>;
         remainingBaseMills: z.ZodNumber;
+        chargebackHeld: z.ZodDefault<z.ZodBoolean>;
         reason: z.ZodString;
     }, z.core.$strip>>;
     distributions: z.ZodArray<z.ZodObject<{
@@ -365,6 +393,22 @@ export declare const potDetailResponseSchema: z.ZodObject<{
         reversedByName: z.ZodNullable<z.ZodString>;
         reversedReason: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>;
+    charges: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        deductionId: z.ZodNumber;
+        reversalId: z.ZodNumber;
+        transactionId: z.ZodNumber;
+        pageLabel: z.ZodString;
+        fanName: z.ZodNullable<z.ZodString>;
+        countedBaseMills: z.ZodNumber;
+        baseMills: z.ZodNumber;
+        absorbedMills: z.ZodNumber;
+        outstandingMills: z.ZodNumber;
+        state: z.ZodEnum<{
+            cancelled: "cancelled";
+            active: "active";
+        }>;
+        decidedAt: z.ZodString;
+    }, z.core.$strip>>>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
 export declare const potCreateBodySchema: z.ZodObject<{
@@ -466,6 +510,8 @@ export declare const potMutateResponseSchema: z.ZodObject<{
         eligibleBaseMills: z.ZodNumber;
         postedBaseMills: z.ZodNumber;
         balanceMills: z.ZodNumber;
+        chargedMills: z.ZodDefault<z.ZodNumber>;
+        outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
         eligibleCount: z.ZodNumber;
         distributionsCount: z.ZodNumber;
         createdAt: z.ZodString;
@@ -517,6 +563,8 @@ export declare const potsCreatePagePotsResponseSchema: z.ZodObject<{
         eligibleBaseMills: z.ZodNumber;
         postedBaseMills: z.ZodNumber;
         balanceMills: z.ZodNumber;
+        chargedMills: z.ZodDefault<z.ZodNumber>;
+        outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
         eligibleCount: z.ZodNumber;
         distributionsCount: z.ZodNumber;
         createdAt: z.ZodString;
@@ -753,6 +801,7 @@ export declare const accountPotSchema: z.ZodObject<{
         weights: "weights";
     }>>;
     pendingMills: z.ZodNumber;
+    chargeOutstandingMills: z.ZodDefault<z.ZodNumber>;
     participantToday: z.ZodBoolean;
 }, z.core.$strip>;
 export declare const accountPotsResponseSchema: z.ZodObject<{
@@ -775,6 +824,7 @@ export declare const accountPotsResponseSchema: z.ZodObject<{
             weights: "weights";
         }>>;
         pendingMills: z.ZodNumber;
+        chargeOutstandingMills: z.ZodDefault<z.ZodNumber>;
         participantToday: z.ZodBoolean;
     }, z.core.$strip>>;
     serverNow: z.ZodString;
@@ -789,6 +839,7 @@ export type PotSummary = z.infer<typeof potSummarySchema>;
 export type PotUnroutedSale = z.infer<typeof potUnroutedSaleSchema>;
 export type LegacyLedgerPot = z.infer<typeof legacyLedgerPotSchema>;
 export type PotDistributionItem = z.infer<typeof potDistributionItemSchema>;
+export type PotChargeItem = z.infer<typeof potChargeItemSchema>;
 export type PotEligibleSale = z.infer<typeof potEligibleSaleSchema>;
 export type PotsListResponse = z.infer<typeof potsListResponseSchema>;
 export type PotDetailResponse = z.infer<typeof potDetailResponseSchema>;
@@ -882,6 +933,8 @@ export declare const potsRouteSchemas: {
                     eligibleBaseMills: z.ZodNumber;
                     postedBaseMills: z.ZodNumber;
                     balanceMills: z.ZodNumber;
+                    chargedMills: z.ZodDefault<z.ZodNumber>;
+                    outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
                     eligibleCount: z.ZodNumber;
                     distributionsCount: z.ZodNumber;
                     createdAt: z.ZodString;
@@ -1039,6 +1092,8 @@ export declare const potsRouteSchemas: {
                     eligibleBaseMills: z.ZodNumber;
                     postedBaseMills: z.ZodNumber;
                     balanceMills: z.ZodNumber;
+                    chargedMills: z.ZodDefault<z.ZodNumber>;
+                    outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
                     eligibleCount: z.ZodNumber;
                     distributionsCount: z.ZodNumber;
                     createdAt: z.ZodString;
@@ -1055,7 +1110,10 @@ export declare const potsRouteSchemas: {
                     netMills: z.ZodNumber;
                     distributedElsewhereMills: z.ZodNumber;
                     distributedHereMills: z.ZodNumber;
+                    absorbedElsewhereMills: z.ZodDefault<z.ZodNumber>;
+                    absorbedHereMills: z.ZodDefault<z.ZodNumber>;
                     remainingBaseMills: z.ZodNumber;
+                    chargebackHeld: z.ZodDefault<z.ZodBoolean>;
                     reason: z.ZodString;
                 }, z.core.$strip>>;
                 distributions: z.ZodArray<z.ZodObject<{
@@ -1088,6 +1146,22 @@ export declare const potsRouteSchemas: {
                     reversedByName: z.ZodNullable<z.ZodString>;
                     reversedReason: z.ZodNullable<z.ZodString>;
                 }, z.core.$strip>>;
+                charges: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                    deductionId: z.ZodNumber;
+                    reversalId: z.ZodNumber;
+                    transactionId: z.ZodNumber;
+                    pageLabel: z.ZodString;
+                    fanName: z.ZodNullable<z.ZodString>;
+                    countedBaseMills: z.ZodNumber;
+                    baseMills: z.ZodNumber;
+                    absorbedMills: z.ZodNumber;
+                    outstandingMills: z.ZodNumber;
+                    state: z.ZodEnum<{
+                        cancelled: "cancelled";
+                        active: "active";
+                    }>;
+                    decidedAt: z.ZodString;
+                }, z.core.$strip>>>;
                 serverNow: z.ZodString;
             }, z.core.$strip>;
         };
@@ -1205,6 +1279,8 @@ export declare const potsRouteSchemas: {
                     eligibleBaseMills: z.ZodNumber;
                     postedBaseMills: z.ZodNumber;
                     balanceMills: z.ZodNumber;
+                    chargedMills: z.ZodDefault<z.ZodNumber>;
+                    outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
                     eligibleCount: z.ZodNumber;
                     distributionsCount: z.ZodNumber;
                     createdAt: z.ZodString;
@@ -1328,6 +1404,8 @@ export declare const potsRouteSchemas: {
                     eligibleBaseMills: z.ZodNumber;
                     postedBaseMills: z.ZodNumber;
                     balanceMills: z.ZodNumber;
+                    chargedMills: z.ZodDefault<z.ZodNumber>;
+                    outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
                     eligibleCount: z.ZodNumber;
                     distributionsCount: z.ZodNumber;
                     createdAt: z.ZodString;
@@ -1423,6 +1501,8 @@ export declare const potsRouteSchemas: {
                     eligibleBaseMills: z.ZodNumber;
                     postedBaseMills: z.ZodNumber;
                     balanceMills: z.ZodNumber;
+                    chargedMills: z.ZodDefault<z.ZodNumber>;
+                    outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
                     eligibleCount: z.ZodNumber;
                     distributionsCount: z.ZodNumber;
                     createdAt: z.ZodString;
@@ -1518,6 +1598,8 @@ export declare const potsRouteSchemas: {
                     eligibleBaseMills: z.ZodNumber;
                     postedBaseMills: z.ZodNumber;
                     balanceMills: z.ZodNumber;
+                    chargedMills: z.ZodDefault<z.ZodNumber>;
+                    outstandingChargeMills: z.ZodDefault<z.ZodNumber>;
                     eligibleCount: z.ZodNumber;
                     distributionsCount: z.ZodNumber;
                     createdAt: z.ZodString;
@@ -1830,6 +1912,7 @@ export declare const potsRouteSchemas: {
                         weights: "weights";
                     }>>;
                     pendingMills: z.ZodNumber;
+                    chargeOutstandingMills: z.ZodDefault<z.ZodNumber>;
                     participantToday: z.ZodBoolean;
                 }, z.core.$strip>>;
                 serverNow: z.ZodString;

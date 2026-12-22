@@ -76,6 +76,31 @@ export function shiftReviewMine(message) {
 function answersFan(message) {
     return message.side === "page" && !message.mass && message.by !== "auto" && shiftReviewSeen(message);
 }
+/**
+ * A PPV: a page message with a price, or one the sender's extension reported priced while Hub has no price of it yet
+ * (`pricedHint`). The archive's price is `priceMills` (above 0, else null).
+ */
+export function shiftReviewPpv(message) {
+    return message.side === "page" && (message.priceMills !== null || message.pricedHint === true);
+}
+/**
+ * The chatter's own PPV: their message of the shift the fan could see, personal (a mailing's PPV is no one's sale),
+ * and a PPV (`shiftReviewPpv`). The one rule of every personal PPV number: «Смены», «Разбор смены» (its totals, a
+ * chat's «Платные»), the shift audit.
+ */
+export function shiftReviewMinePpv(message) {
+    return shiftReviewMine(message) && !message.mass && shiftReviewPpv(message);
+}
+/**
+ * The average of prices, mills, rounded down to a whole mill in integers (never a float: money); null — none. The one
+ * average of PPV prices, the server's and a screen's alike.
+ */
+export function averagePriceMills(prices) {
+    if (prices.length === 0)
+        return null;
+    const total = prices.reduce((sum, price) => sum + BigInt(price), 0n);
+    return Number(total / BigInt(prices.length));
+}
 /** A fan's message the chatter could see. */
 export function shiftReviewFansMessage(message) {
     return message.side === "fan" && shiftReviewSeen(message);
@@ -201,38 +226,61 @@ export function shiftReviewReplyTail(message, chatKey, silentTailAnswers) {
         return message.mine.replyTail;
     return silentTailAnswers.has(`${chatKey}|${Date.parse(message.at)}`);
 }
+/** Number of buckets on the review timeline, including breaks and both partial minutes. */
+export function shiftPulseMinutes(start, end) {
+    return Math.max(1, Math.ceil(end / 60_000) - Math.floor(start / 60_000));
+}
+/** Journal sparkline: the review's ten-minute bins from its first wall-clock
+ * minute. Store raw counts, including zeros and the last partial bucket. */
+export function shiftPaceBuckets(start, end, messageTimes) {
+    const values = new Array(Math.ceil(shiftPulseMinutes(start, end) / 10)).fill(0);
+    const first = Math.floor(start / 60_000);
+    for (const at of messageTimes) {
+        const index = Math.floor((Math.floor(at / 60_000) - first) / 10);
+        values[Math.min(values.length - 1, Math.max(0, index))] += 1;
+    }
+    return values;
+}
 /** The shift's numbers, as «Разбор смены» shows them and «Смены» counts them. */
 export function shiftReviewCounts(data, waits) {
     const silentTailAnswers = silentTailAnswerKeys(waits);
     const replyDelays = [];
+    const replies = [];
     let tailReplies = 0;
     let messages = 0;
     let massMessages = 0;
     let ppvSent = 0;
     let ppvBought = 0;
+    const sentPrices = [];
     const boughtPrices = [];
     for (const chat of data.chats) {
         for (const message of chat.messages) {
             if (!shiftReviewMine(message))
                 continue;
-            if (message.priceMills !== null)
-                ppvSent += 1;
-            if (message.bought === true) {
-                ppvBought += 1;
-                if (message.priceMills !== null)
-                    boughtPrices.push(message.priceMills);
-            }
+            // A mass message first: its PPV is a mailing's, in none of the chatter's PPV numbers.
             if (message.mass) {
                 massMessages += 1;
                 continue;
+            }
+            if (shiftReviewMinePpv(message)) {
+                ppvSent += 1;
+                if (message.priceMills !== null)
+                    sentPrices.push(message.priceMills);
+                if (message.bought === true) {
+                    ppvBought += 1;
+                    if (message.priceMills !== null)
+                        boughtPrices.push(message.priceMills);
+                }
             }
             messages += 1;
             if (message.mine.replySeconds === null)
                 continue;
             if (shiftReviewReplyTail(message, chat.key, silentTailAnswers))
                 tailReplies += 1;
-            else
+            else {
                 replyDelays.push(message.mine.replySeconds);
+                replies.push({ at: Date.parse(message.at), seconds: message.mine.replySeconds });
+            }
         }
     }
     return {
@@ -244,7 +292,9 @@ export function shiftReviewCounts(data, waits) {
         waitingSilently: waits.filter(shiftReviewWaitingSilently).length,
         ppvSent,
         ppvBought,
+        sentPrices,
         boughtPrices,
+        replies,
     };
 }
 /**

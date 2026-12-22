@@ -32,6 +32,7 @@ export declare const chatterStatsSchema: z.ZodObject<{
         sales: z.ZodNumber;
         perHourMills: z.ZodNullable<z.ZodNumber>;
         overlapNetMills: z.ZodNumber;
+        withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
         byKind: z.ZodObject<{
             ppv: z.ZodNumber;
             tip: z.ZodNumber;
@@ -54,6 +55,7 @@ export declare const chatterStatsSchema: z.ZodObject<{
     daily: z.ZodArray<z.ZodObject<{
         date: z.ZodString;
         salesNetMills: z.ZodNumber;
+        withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
         byKind: z.ZodObject<{
             ppv: z.ZodNumber;
             tip: z.ZodNumber;
@@ -64,6 +66,7 @@ export declare const chatterStatsSchema: z.ZodObject<{
         workedMinutes: z.ZodNumber;
     }, z.core.$strip>>;
     shifts: z.ZodArray<z.ZodObject<{
+        userId: z.ZodOptional<z.ZodNumber>;
         date: z.ZodString;
         startedAt: z.ZodString;
         endedAt: z.ZodString;
@@ -174,8 +177,8 @@ export declare const chatterStatsSchema: z.ZodObject<{
                 ppv: "ppv";
             }>;
             pageLabel: z.ZodString;
-            netMills: z.ZodNumber;
             fanName: z.ZodNullable<z.ZodString>;
+            netMills: z.ZodNumber;
         }, z.core.$strip>>;
         streakDays: z.ZodNumber;
         longestStreakDays: z.ZodNumber;
@@ -190,8 +193,8 @@ export declare const chatterStatsSchema: z.ZodObject<{
             ppv: "ppv";
         }>;
         pageLabel: z.ZodString;
-        netMills: z.ZodNumber;
         fanName: z.ZodNullable<z.ZodString>;
+        netMills: z.ZodNumber;
         date: z.ZodString;
     }, z.core.$strip>>>;
     serverNow: z.ZodString;
@@ -217,6 +220,7 @@ export declare const teamChatterStatsResponseSchema: z.ZodObject<{
             sales: z.ZodNumber;
             perHourMills: z.ZodNullable<z.ZodNumber>;
             overlapNetMills: z.ZodNumber;
+            withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
             byKind: z.ZodObject<{
                 ppv: z.ZodNumber;
                 tip: z.ZodNumber;
@@ -239,6 +243,7 @@ export declare const teamChatterStatsResponseSchema: z.ZodObject<{
         daily: z.ZodArray<z.ZodObject<{
             date: z.ZodString;
             salesNetMills: z.ZodNumber;
+            withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
             byKind: z.ZodObject<{
                 ppv: z.ZodNumber;
                 tip: z.ZodNumber;
@@ -249,6 +254,7 @@ export declare const teamChatterStatsResponseSchema: z.ZodObject<{
             workedMinutes: z.ZodNumber;
         }, z.core.$strip>>;
         shifts: z.ZodArray<z.ZodObject<{
+            userId: z.ZodOptional<z.ZodNumber>;
             date: z.ZodString;
             startedAt: z.ZodString;
             endedAt: z.ZodString;
@@ -359,8 +365,8 @@ export declare const teamChatterStatsResponseSchema: z.ZodObject<{
                     ppv: "ppv";
                 }>;
                 pageLabel: z.ZodString;
-                netMills: z.ZodNumber;
                 fanName: z.ZodNullable<z.ZodString>;
+                netMills: z.ZodNumber;
             }, z.core.$strip>>;
             streakDays: z.ZodNumber;
             longestStreakDays: z.ZodNumber;
@@ -375,8 +381,8 @@ export declare const teamChatterStatsResponseSchema: z.ZodObject<{
                 ppv: "ppv";
             }>;
             pageLabel: z.ZodString;
-            netMills: z.ZodNumber;
             fanName: z.ZodNullable<z.ZodString>;
+            netMills: z.ZodNumber;
             date: z.ZodString;
         }, z.core.$strip>>>;
         serverNow: z.ZodString;
@@ -398,6 +404,38 @@ export declare const teamShiftSalesQuerySchema: z.ZodObject<{
  */
 export declare const OUTSIDE_SALE_HOMES: readonly ["visit", "person", "pot", "waiting", "decide", "nobody"];
 export declare const teamShiftSalesResponseSchema: z.ZodObject<{
+    weeklyPace: z.ZodOptional<z.ZodObject<{
+        from: z.ZodString;
+        to: z.ZodString;
+        rows: z.ZodArray<z.ZodObject<{
+            code: z.ZodString;
+            name: z.ZodString;
+            userIds: z.ZodArray<z.ZodNumber>;
+            salesNetMills: z.ZodNumber;
+            targetMills: z.ZodNullable<z.ZodNumber>;
+            stretchMills: z.ZodNullable<z.ZodNumber>;
+            expectedMills: z.ZodNullable<z.ZodNumber>;
+            planned: z.ZodNullable<z.ZodNumber>;
+            left: z.ZodNullable<z.ZodNumber>;
+            flexible: z.ZodBoolean;
+            currentUntil: z.ZodNullable<z.ZodString>;
+            nextStart: z.ZodNullable<z.ZodString>;
+            neededMills: z.ZodNullable<z.ZodNumber>;
+            state: z.ZodEnum<{
+                pending: "pending";
+                missed: "missed";
+                behind: "behind";
+                on_pace: "on_pace";
+                upcoming: "upcoming";
+                starting: "starting";
+                reached: "reached";
+                stretch: "stretch";
+                leave: "leave";
+                no_schedule: "no_schedule";
+                learning: "learning";
+            }>;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>;
     from: z.ZodString;
     to: z.ZodString;
     knownSince: z.ZodNullable<z.ZodString>;
@@ -500,11 +538,11 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
             netMills: z.ZodNumber;
             visitBy: z.ZodNullable<z.ZodString>;
             home: z.ZodOptional<z.ZodEnum<{
+                waiting: "waiting";
+                person: "person";
                 pot: "pot";
                 nobody: "nobody";
-                waiting: "waiting";
                 decide: "decide";
-                person: "person";
                 visit: "visit";
             }>>;
         }, z.core.$strip>>;
@@ -520,3 +558,228 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
 }, z.core.$strip>;
 export type TeamShiftSalesQuery = z.infer<typeof teamShiftSalesQuerySchema>;
 export type TeamShiftSalesResponse = z.infer<typeof teamShiftSalesResponseSchema>;
+/** Moscow days from `from` to `to`, both included. Pure. */
+export declare function teamPeriodDays(from: string, to: string): number;
+export declare const teamPersonShiftsQuerySchema: z.ZodObject<{
+    userId: z.ZodCoercedNumber<unknown>;
+    from: z.ZodString;
+    to: z.ZodString;
+    pageLabel: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+export declare const teamPeopleSummaryQuerySchema: z.ZodObject<{
+    from: z.ZodString;
+    to: z.ZodString;
+    pageLabel: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+/** Where a shift's numbers (or a period's) come from: the stored table, counted now, or not yet (never a zero). */
+export declare const TEAM_QUALITY_STATUSES: readonly ["stored", "live", "pending"];
+export declare const teamPersonShiftsResponseSchema: z.ZodObject<{
+    meta: z.ZodObject<{
+        asOf: z.ZodString;
+        window: z.ZodObject<{
+            from: z.ZodString;
+            to: z.ZodString;
+        }, z.core.$strip>;
+        previous: z.ZodObject<{
+            startsAt: z.ZodString;
+            endsAt: z.ZodString;
+            sameTime: z.ZodBoolean;
+        }, z.core.$strip>;
+        ruleFrom: z.ZodNullable<z.ZodString>;
+        knownSince: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>;
+    person: z.ZodObject<{
+        userId: z.ZodNumber;
+        username: z.ZodString;
+        role: z.ZodString;
+        state: z.ZodEnum<{
+            active: "active";
+            disabled: "disabled";
+            invited: "invited";
+        }>;
+        disabledAt: z.ZodNullable<z.ZodString>;
+        pages: z.ZodArray<z.ZodString>;
+    }, z.core.$strip>;
+    now: z.ZodObject<{
+        onShiftSince: z.ZodNullable<z.ZodString>;
+        onShiftUserId: z.ZodNullable<z.ZodNumber>;
+        lastShiftEnd: z.ZodNullable<z.ZodString>;
+        quietDays: z.ZodNumber;
+    }, z.core.$strip>;
+    work: z.ZodObject<{
+        shifts: z.ZodNumber;
+        workedMinutes: z.ZodNumber;
+        salesNetMills: z.ZodNumber;
+        perHourMills: z.ZodNullable<z.ZodNumber>;
+        shiftSalesNetMills: z.ZodNumber;
+        withoutShiftNetMills: z.ZodNumber;
+        overlapNetMills: z.ZodNumber;
+    }, z.core.$strip>;
+    previous: z.ZodNullable<z.ZodObject<{
+        shifts: z.ZodNumber;
+        workedMinutes: z.ZodNumber;
+        salesNetMills: z.ZodNumber;
+        perHourMills: z.ZodNullable<z.ZodNumber>;
+    }, z.core.$strip>>;
+    quality: z.ZodObject<{
+        status: z.ZodEnum<{
+            pending: "pending";
+            stored: "stored";
+            live: "live";
+        }>;
+        value: z.ZodNullable<z.ZodObject<{
+            shifts: z.ZodNumber;
+            replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+            unansweredAtEnd: z.ZodNullable<z.ZodNumber>;
+            aiUneditedShare: z.ZodNullable<z.ZodNumber>;
+            replies: z.ZodNumber;
+            repliesWithinHour: z.ZodNumber;
+        }, z.core.$strip>>;
+    }, z.core.$strip>;
+    shifts: z.ZodArray<z.ZodObject<{
+        userId: z.ZodNumber;
+        date: z.ZodString;
+        startedAt: z.ZodString;
+        endedAt: z.ZodString;
+        ongoing: z.ZodBoolean;
+        workedMinutes: z.ZodNumber;
+        pauses: z.ZodArray<z.ZodObject<{
+            from: z.ZodString;
+            to: z.ZodString;
+        }, z.core.$strip>>;
+        pages: z.ZodArray<z.ZodString>;
+        salesNetMills: z.ZodNumber;
+        overlapNetMills: z.ZodNumber;
+        sales: z.ZodNumber;
+        perHourMills: z.ZodNullable<z.ZodNumber>;
+        quality: z.ZodObject<{
+            status: z.ZodEnum<{
+                pending: "pending";
+                stored: "stored";
+                live: "live";
+            }>;
+            value: z.ZodNullable<z.ZodObject<{
+                replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+                unansweredAtEnd: z.ZodNumber;
+                aiUneditedShare: z.ZodNullable<z.ZodNumber>;
+                messages: z.ZodNumber;
+                replies: z.ZodNumber;
+                repliesWithinHour: z.ZodNumber;
+            }, z.core.$strip>>;
+        }, z.core.$strip>;
+        saleList: z.ZodArray<z.ZodObject<{
+            at: z.ZodString;
+            netMills: z.ZodNumber;
+            kind: z.ZodEnum<{
+                subscription: "subscription";
+                tip: "tip";
+                post: "post";
+                ppv: "ppv";
+            }>;
+            pageLabel: z.ZodString;
+            fanName: z.ZodNullable<z.ZodString>;
+            overlap: z.ZodBoolean;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>;
+    visits: z.ZodArray<z.ZodObject<{
+        date: z.ZodString;
+        startedAt: z.ZodString;
+        endedAt: z.ZodString;
+        workedMinutes: z.ZodNumber;
+        messages: z.ZodNumber;
+        salesNetMills: z.ZodNumber;
+        sales: z.ZodNumber;
+    }, z.core.$strip>>;
+    withoutShift: z.ZodArray<z.ZodObject<{
+        at: z.ZodString;
+        kind: z.ZodEnum<{
+            subscription: "subscription";
+            tip: "tip";
+            post: "post";
+            ppv: "ppv";
+        }>;
+        pageLabel: z.ZodString;
+        fanName: z.ZodNullable<z.ZodString>;
+        netMills: z.ZodNumber;
+        date: z.ZodString;
+    }, z.core.$strip>>;
+    ai: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
+        status: z.ZodLiteral<"ready">;
+        microUsd: z.ZodNullable<z.ZodNumber>;
+    }, z.core.$strip>, z.ZodObject<{
+        status: z.ZodLiteral<"unavailable">;
+    }, z.core.$strip>], "status">>;
+}, z.core.$strip>;
+export declare const teamPeopleSummaryResponseSchema: z.ZodObject<{
+    meta: z.ZodObject<{
+        asOf: z.ZodString;
+        window: z.ZodObject<{
+            from: z.ZodString;
+            to: z.ZodString;
+        }, z.core.$strip>;
+        previous: z.ZodObject<{
+            startsAt: z.ZodString;
+            endsAt: z.ZodString;
+            sameTime: z.ZodBoolean;
+        }, z.core.$strip>;
+        ruleFrom: z.ZodNullable<z.ZodString>;
+        knownSince: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>;
+    comparable: z.ZodBoolean;
+    team: z.ZodObject<{
+        replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+        unansweredAtEnd: z.ZodNullable<z.ZodNumber>;
+    }, z.core.$strip>;
+    people: z.ZodArray<z.ZodObject<{
+        personId: z.ZodNullable<z.ZodNumber>;
+        personCode: z.ZodNullable<z.ZodString>;
+        userIds: z.ZodArray<z.ZodNumber>;
+        now: z.ZodObject<{
+            onShiftSince: z.ZodNullable<z.ZodString>;
+            onShiftUserId: z.ZodNullable<z.ZodNumber>;
+            lastShiftEnd: z.ZodNullable<z.ZodString>;
+            quietDays: z.ZodNumber;
+        }, z.core.$strip>;
+        work: z.ZodNullable<z.ZodObject<{
+            shifts: z.ZodNumber;
+            workedMinutes: z.ZodNumber;
+            salesNetMills: z.ZodNumber;
+            perHourMills: z.ZodNullable<z.ZodNumber>;
+            shiftSalesNetMills: z.ZodNumber;
+            withoutShiftNetMills: z.ZodNumber;
+            overlapNetMills: z.ZodNumber;
+        }, z.core.$strip>>;
+        previous: z.ZodNullable<z.ZodObject<{
+            shifts: z.ZodNumber;
+            workedMinutes: z.ZodNumber;
+            salesNetMills: z.ZodNumber;
+            perHourMills: z.ZodNullable<z.ZodNumber>;
+        }, z.core.$strip>>;
+        quality: z.ZodObject<{
+            status: z.ZodEnum<{
+                pending: "pending";
+                stored: "stored";
+                live: "live";
+            }>;
+            value: z.ZodNullable<z.ZodObject<{
+                shifts: z.ZodNumber;
+                replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+                unansweredAtEnd: z.ZodNullable<z.ZodNumber>;
+                aiUneditedShare: z.ZodNullable<z.ZodNumber>;
+                replies: z.ZodNumber;
+                repliesWithinHour: z.ZodNumber;
+            }, z.core.$strip>>;
+        }, z.core.$strip>;
+        ai: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
+            status: z.ZodLiteral<"ready">;
+            microUsd: z.ZodNullable<z.ZodNumber>;
+        }, z.core.$strip>, z.ZodObject<{
+            status: z.ZodLiteral<"unavailable">;
+        }, z.core.$strip>], "status">>;
+    }, z.core.$strip>>;
+}, z.core.$strip>;
+export type TeamPersonShiftsQuery = z.infer<typeof teamPersonShiftsQuerySchema>;
+export type TeamPersonShiftsResponse = z.infer<typeof teamPersonShiftsResponseSchema>;
+export type TeamPeopleSummaryQuery = z.infer<typeof teamPeopleSummaryQuerySchema>;
+export type TeamPeopleSummaryResponse = z.infer<typeof teamPeopleSummaryResponseSchema>;
+export type TeamQualityStatus = (typeof TEAM_QUALITY_STATUSES)[number];

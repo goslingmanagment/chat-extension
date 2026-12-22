@@ -32,9 +32,18 @@ export {
   type IngestOutcome,
 } from './facade';
 export {
+  CONNECTIVITY_PROBES,
+  PROBE_BUDGET_MS,
+  runConnectivityProbes,
+  standProbes,
+  type ConnectivityProbeTarget,
+} from './connectivity-probes';
+export {
+  RequestRefused,
   SILENT_LOG,
   SYSTEM_CLOCK,
   type FetchLike,
+  type HubCallFact,
   type HubClock,
   type HubEnvironment,
   type HubKeyValueStore,

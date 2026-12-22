@@ -370,6 +370,12 @@ export const CLIENT_HUB_CAPABILITY_NAMES = [
    * the hub (`exact`) or estimated from the account's number (`estimate`). A hub without it says nothing of it.
    */
   'onlyfans-registration-v1',
+  /**
+   * 2026-12-23: the connection reports under the person's name and the ticket for ChatGoose Doctor
+   * (`clientConnectivityReport`, `clientConnectivityTicket`). The hub lists it only while the owner's switch is on, in
+   * production only on gosling-agency.ru; without it nothing is sent and Doctor's page opens without a ticket.
+   */
+  'connectivity-reports-v1',
 ] as const;
 export type ClientHubCapability = (typeof CLIENT_HUB_CAPABILITY_NAMES)[number];
 

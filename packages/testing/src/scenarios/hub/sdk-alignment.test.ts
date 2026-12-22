@@ -34,6 +34,8 @@ import {
   type AudienceNewPage,
   type AutoLists,
   type Bootstrap,
+  type ConnectivityReceipt,
+  type ConnectivityTicket,
   type ContextFrame,
   type ClaimState,
   type FeedPage,
@@ -86,6 +88,8 @@ export type SdkResponsesFitOurDtos = [
   Assignable<KernelOperationResponse<'pageSpenderAutoLists'>, AutoLists>,
   Assignable<KernelOperationResponse<'ingestObservations'>, IngestResult>,
   // The client/* routes that arrived with hub e7e1037b: the SDK's own answers fit our DTOs.
+  Assignable<KernelOperationResponse<'clientConnectivityReport'>, ConnectivityReceipt>,
+  Assignable<KernelOperationResponse<'clientConnectivityTicket'>, ConnectivityTicket>,
   Assignable<KernelOperationResponse<'clientBootstrap'>, Bootstrap>,
   Assignable<KernelOperationResponse<'clientConversationRecaps'>, SharedRecaps>,
   Assignable<KernelOperationResponse<'clientFanProfileFromGeneration'>, ProfileFromGenerationResponse>,

@@ -17,7 +17,9 @@ export * from "./client-token-scopes";
 export * from "./contract-hash";
 export * from "./custom-order-rules";
 export * from "./custom-orders";
+export * from "./fan-pulse";
 export * from "./fan-queues";
+export * from "./fan-sources";
 // Where an invitation's link opens (package C4).
 export * from "./join-links";
 export * from "./matter-checks";
@@ -35,6 +37,8 @@ export * from "./outreach";
 export * from "./own-shift-rows";
 // The owner's agent door (`act:owner`, `/api/v1/owner-agent/call`), spread by routes.ts.
 export * from "./owner-agent";
+// Page management (docs/plans/2026-12-10-page-management): a change of a page's face, its two doors.
+export * from "./page-changes";
 export * from "./payment-reversals";
 export * from "./people-message-kinds";
 export * from "./people-messages";
@@ -49,6 +53,8 @@ export * from "./products";
 export * from "./publication-files";
 export * from "./publication-words";
 export * from "./publications";
+// Chargeback and refund clawback decisions (0456): owner queue, decision write, Ledger snapshot.
+export * from "./reversal-deductions";
 // «Мои деньги»: the chatter's own pay behind the person's switch (`GET /api/v1/account/pay`), spread by routes.ts.
 export * from "./routes-account-pay";
 // The chatter's own shift reports from the agency ledger (`GET /api/v1/account/reports`), spread by routes.ts.
@@ -67,6 +73,8 @@ export * from "./routes-ai-spend";
 export * from "./routes-chatter-stats";
 // The chat extension's routes (client bootstrap…), spread by routes.ts.
 export * from "./routes-client";
+// Connection diagnostics: the report's shape and ChatGoose Doctor's door, spread by routes.ts.
+export * from "./routes-connectivity";
 // Заказ кастома: the candidates of a custom with no order (customs facts spec §8), spread by routes.ts.
 export * from "./routes-custom-candidates";
 // Заказ кастома (package I), spread by routes.ts.
@@ -75,6 +83,8 @@ export * from "./routes-custom-orders";
 export * from "./routes-erasures";
 export * from "./routes-fan-queues";
 export * from "./routes-fans";
+// A model's forbidden words (0461): the owner's dictionary, spread by routes.ts.
+export * from "./routes-forbidden-words";
 export * from "./routes-learn";
 // Дела: what waits for a person, by reason key (package D), spread by routes.ts.
 export * from "./routes-matters";
@@ -95,6 +105,8 @@ export * from "./routes-ops-live";
 export * from "./routes-outreach";
 // The owner's login of a page's server browser (Project Browser PR 15).
 export * from "./routes-page-browser";
+// Page management's two doors (0463), spread by routes.ts.
+export * from "./routes-page-changes";
 export * from "./routes-payment-reversals";
 // Система → «Сообщения людям»: the server's sender of messages to people, off twice (package S), spread by routes.ts.
 export * from "./routes-people-messages";
@@ -115,6 +127,8 @@ export * from "./routes-sale-decisions";
 // The ledger's feed of computed sale homes (0441).
 export * from "./routes-sale-homes";
 export * from "./routes-shift-handins";
+// Workboard's five live numbers of the person's own shift going on (`GET /api/v1/account/shift-live`), spread by routes.ts.
+export * from "./routes-shift-live";
 // «Смены» and «Мои смены»: what stands between a day's shifts and the report it is paid by (`GET /api/v1/shift-report-notes`).
 export * from "./routes-shift-report-notes";
 // Команда → «Разбор смены» (`GET /api/v1/team/shift-review`), spread by routes.ts.
@@ -133,6 +147,8 @@ export * from "./routes-workboard-today";
 export * from "./routes";
 export * from "./sale-claims";
 export * from "./sdk-runtime";
+// A going shift as it would stand were it closed now: what it still lacks to be counted (the report board's «предварительно»).
+export * from "./shift-live-rules";
 export * from "./shift-pause-policy";
 export * from "./shift-report-board";
 export * from "./shift-review-audit";

@@ -80,6 +80,10 @@ export const HUB_ROUTES = {
   clientInConversation: { method: 'GET', routeClass: 'page', since: 'sdk', flag: null, capabilities: ['in-conversation-v1'], narrowToken: true },
   /** 2026-11-12 (hub #1210): «Ждут вас» — how many matters wait for the person and the longest waiting; no page, no capability. */
   clientMatters: { method: 'GET', routeClass: 'account', since: 'sdk', flag: null, capabilities: [], narrowToken: true },
+  /** 2026-12-23: one connection report (an outage of the hub, previews that break off, the person's own check). Sent only with the person's consent; ≤ 32 KiB, 30 an hour. */
+  clientConnectivityReport: { method: 'POST', routeClass: 'account', since: 'sdk', flag: null, capabilities: ['connectivity-reports-v1'], narrowToken: true },
+  /** 2026-12-23: a 24-hour ticket of ChatGoose Doctor for the person, on their click; 10 a day. */
+  clientConnectivityTicket: { method: 'POST', routeClass: 'account', since: 'sdk', flag: null, capabilities: ['connectivity-reports-v1'], narrowToken: true },
   /** Chat Memory week 2: the fan's card, «Да / Нет» of a suggested account, a fact deleted or corrected. No owner switch. */
   clientFanCard: { method: 'GET', routeClass: 'page', since: 'sdk', flag: null, capabilities: ['fan-card-v1'], narrowToken: true },
   clientFanLinkDecide: { method: 'POST', routeClass: 'page', since: 'sdk', flag: null, capabilities: ['fan-card-v1'], narrowToken: true },

@@ -48,7 +48,7 @@ export declare function canTransitionPublication(from: PublicationStatus, to: Pu
  */
 export declare const PUBLICATION_ACTIVE_STATUSES: readonly PublicationStatus[];
 /** The codes of the draft checks (spec §8.1). Severity is decided per finding. */
-export declare const PUBLICATION_FINDING_CODES: readonly ["publish_time_past", "publish_time_far_future", "file_of_another_model", "file_deleted", "media_not_on_page", "repost_within_threshold", "posted_before", "price_range_not_set", "price_out_of_range", "paid_post_off_on_onlyfans", "volume_high", "daily_limit_exceeded", "wall_not_on_page", "wall_default_unknown", "tier_not_on_page", "onlyfans_file_upload_unsupported", "onlyfans_file_too_large", "fansly_file_upload_unsupported", "fansly_several_tiers_unsupported", "platform_schedule_incomplete"];
+export declare const PUBLICATION_FINDING_CODES: readonly ["publish_time_past", "publish_time_far_future", "file_of_another_model", "file_deleted", "media_not_on_page", "repost_within_threshold", "posted_before", "price_range_not_set", "price_out_of_range", "paid_post_off_on_onlyfans", "volume_high", "daily_limit_exceeded", "wall_not_on_page", "wall_default_unknown", "tier_not_on_page", "onlyfans_file_upload_unsupported", "onlyfans_file_too_large", "fansly_file_upload_unsupported", "fansly_several_tiers_unsupported", "platform_schedule_incomplete", "forbidden_word"];
 export declare const PUBLICATION_FINDING_SEVERITIES: readonly ["blocking", "warning", "info"];
 /** Defaults of a page's publishing settings (a page without a settings row has these). */
 export declare const PUBLICATION_DEFAULT_REPOST_THRESHOLD_DAYS = 30;

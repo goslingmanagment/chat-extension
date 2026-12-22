@@ -367,6 +367,7 @@ export declare const publicationFindingSchema: z.ZodObject<{
         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
         platform_schedule_incomplete: "platform_schedule_incomplete";
+        forbidden_word: "forbidden_word";
     }>;
     severity: z.ZodEnum<{
         info: "info";
@@ -574,6 +575,7 @@ export declare const publicationSchema: z.ZodObject<{
             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
             platform_schedule_incomplete: "platform_schedule_incomplete";
+            forbidden_word: "forbidden_word";
         }>;
         severity: z.ZodEnum<{
             info: "info";
@@ -790,6 +792,7 @@ export declare const publicationDetailSchema: z.ZodObject<{
             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
             platform_schedule_incomplete: "platform_schedule_incomplete";
+            forbidden_word: "forbidden_word";
         }>;
         severity: z.ZodEnum<{
             info: "info";
@@ -1030,6 +1033,7 @@ export declare const personPublicationSchema: z.ZodObject<{
             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
             platform_schedule_incomplete: "platform_schedule_incomplete";
+            forbidden_word: "forbidden_word";
         }>;
         severity: z.ZodEnum<{
             info: "info";
@@ -1216,6 +1220,7 @@ export declare const personPublicationListResponseSchema: z.ZodObject<{
                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                forbidden_word: "forbidden_word";
             }>;
             severity: z.ZodEnum<{
                 info: "info";
@@ -1416,6 +1421,7 @@ export declare const personPublicationDetailSchema: z.ZodObject<{
             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
             platform_schedule_incomplete: "platform_schedule_incomplete";
+            forbidden_word: "forbidden_word";
         }>;
         severity: z.ZodEnum<{
             info: "info";
@@ -1712,6 +1718,7 @@ export declare const publicationListResponseSchema: z.ZodObject<{
                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                forbidden_word: "forbidden_word";
             }>;
             severity: z.ZodEnum<{
                 info: "info";
@@ -1902,6 +1909,7 @@ export declare const agentPublicationChangesResponseSchema: z.ZodObject<{
                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                forbidden_word: "forbidden_word";
             }>;
             severity: z.ZodEnum<{
                 info: "info";
@@ -2097,6 +2105,7 @@ export declare const publicationApproveResponseSchema: z.ZodObject<{
                     fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                     fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                     platform_schedule_incomplete: "platform_schedule_incomplete";
+                    forbidden_word: "forbidden_word";
                 }>;
                 severity: z.ZodEnum<{
                     info: "info";
@@ -2285,6 +2294,7 @@ export declare const personPublicationApproveResponseSchema: z.ZodObject<{
                     fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                     fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                     platform_schedule_incomplete: "platform_schedule_incomplete";
+                    forbidden_word: "forbidden_word";
                 }>;
                 severity: z.ZodEnum<{
                     info: "info";
@@ -2477,6 +2487,7 @@ export declare const publicationResolveResponseSchema: z.ZodObject<{
                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                forbidden_word: "forbidden_word";
             }>;
             severity: z.ZodEnum<{
                 info: "info";
@@ -2653,6 +2664,7 @@ export declare const publicationResolveResponseSchema: z.ZodObject<{
                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                forbidden_word: "forbidden_word";
             }>;
             severity: z.ZodEnum<{
                 info: "info";
@@ -2811,9 +2823,9 @@ export declare const publicationWithdrawResultSchema: z.ZodObject<{
         unknown: "unknown";
         rejected: "rejected";
         withdrawn: "withdrawn";
+        refused: "refused";
         accepted: "accepted";
         not_sent: "not_sent";
-        refused: "refused";
     }>;
     reason: z.ZodNullable<z.ZodString>;
     publication: z.ZodNullable<z.ZodObject<{
@@ -2907,6 +2919,7 @@ export declare const publicationWithdrawResultSchema: z.ZodObject<{
                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                forbidden_word: "forbidden_word";
             }>;
             severity: z.ZodEnum<{
                 info: "info";
@@ -3001,9 +3014,9 @@ export declare const publicationWithdrawResponseSchema: z.ZodObject<{
             unknown: "unknown";
             rejected: "rejected";
             withdrawn: "withdrawn";
+            refused: "refused";
             accepted: "accepted";
             not_sent: "not_sent";
-            refused: "refused";
         }>;
         reason: z.ZodNullable<z.ZodString>;
         publication: z.ZodNullable<z.ZodObject<{
@@ -3097,6 +3110,7 @@ export declare const publicationWithdrawResponseSchema: z.ZodObject<{
                     fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                     fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                     platform_schedule_incomplete: "platform_schedule_incomplete";
+                    forbidden_word: "forbidden_word";
                 }>;
                 severity: z.ZodEnum<{
                     info: "info";
@@ -3192,9 +3206,9 @@ export declare const personPublicationWithdrawResponseSchema: z.ZodObject<{
             unknown: "unknown";
             rejected: "rejected";
             withdrawn: "withdrawn";
+            refused: "refused";
             accepted: "accepted";
             not_sent: "not_sent";
-            refused: "refused";
         }>;
         reason: z.ZodNullable<z.ZodString>;
         publication: z.ZodNullable<z.ZodObject<{
@@ -3288,6 +3302,7 @@ export declare const personPublicationWithdrawResponseSchema: z.ZodObject<{
                     fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                     fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                     platform_schedule_incomplete: "platform_schedule_incomplete";
+                    forbidden_word: "forbidden_word";
                 }>;
                 severity: z.ZodEnum<{
                     info: "info";
@@ -3413,6 +3428,54 @@ export declare const publicationQueueSnapshotSchema: z.ZodObject<{
     }, z.core.$strip>>;
 }, z.core.$strip>;
 export type PublicationQueueSnapshotWire = z.infer<typeof publicationQueueSnapshotSchema>;
+/** Hub's planned work and the platform's last saved queue are two different observations. */
+export declare const agentPublicationStatusesQuerySchema: z.ZodObject<{
+    from: z.ZodISODateTime;
+    to: z.ZodISODateTime;
+    limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
+}, z.core.$strict>;
+export declare const agentPublicationStatusesResponseSchema: z.ZodObject<{
+    pageLabel: z.ZodString;
+    serverNow: z.ZodString;
+    truncated: z.ZodBoolean;
+    publications: z.ZodArray<z.ZodObject<{
+        id: z.ZodNumber;
+        kind: z.ZodEnum<{
+            story: "story";
+            fyp_post: "fyp_post";
+            subscriber_post: "subscriber_post";
+            paid_post: "paid_post";
+            vault_album: "vault_album";
+        }>;
+        status: z.ZodEnum<{
+            unknown: "unknown";
+            cancelled: "cancelled";
+            scheduled: "scheduled";
+            draft: "draft";
+            approved: "approved";
+            submitting: "submitting";
+            processing: "processing";
+            published: "published";
+            not_published: "not_published";
+            rejected: "rejected";
+            missed: "missed";
+            withdrawn: "withdrawn";
+        }>;
+        publishAt: z.ZodString;
+        statusChangedAt: z.ZodString;
+        hasPlatformPostRef: z.ZodBoolean;
+        repost: z.ZodBoolean;
+    }, z.core.$strict>>;
+    queue: z.ZodNullable<z.ZodObject<{
+        readAt: z.ZodNullable<z.ZodString>;
+        windowFrom: z.ZodNullable<z.ZodString>;
+        windowTo: z.ZodNullable<z.ZodString>;
+        complete: z.ZodBoolean;
+        stale: z.ZodBoolean;
+        lastFailedAt: z.ZodNullable<z.ZodString>;
+        postsPerDay: z.ZodRecord<z.ZodString, z.ZodNumber>;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
 export declare const publicationQueueListResponseSchema: z.ZodObject<{
     pages: z.ZodArray<z.ZodObject<{
         pageLabel: z.ZodString;
@@ -3477,10 +3540,10 @@ export declare const agentPostCommandResponseSchema: z.ZodObject<{
         unknown: "unknown";
         rejected: "rejected";
         withdrawn: "withdrawn";
+        refused: "refused";
         accepted: "accepted";
         deleted: "deleted";
         not_sent: "not_sent";
-        refused: "refused";
     }>;
     reason: z.ZodNullable<z.ZodString>;
     repeat: z.ZodBoolean;
@@ -3576,6 +3639,7 @@ export declare const agentPostCommandResponseSchema: z.ZodObject<{
                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                forbidden_word: "forbidden_word";
             }>;
             severity: z.ZodEnum<{
                 info: "info";
@@ -3889,9 +3953,9 @@ export declare const agentVaultAlbumRenameResponseSchema: z.ZodObject<{
     outcome: z.ZodEnum<{
         unknown: "unknown";
         rejected: "rejected";
+        refused: "refused";
         accepted: "accepted";
         not_sent: "not_sent";
-        refused: "refused";
         renamed: "renamed";
     }>;
     reason: z.ZodNullable<z.ZodString>;
@@ -3910,3 +3974,80 @@ export declare const agentVaultAlbumRenameResponseSchema: z.ZodObject<{
     check: z.ZodNullable<z.ZodString>;
 }, z.core.$strip>;
 export type AgentVaultAlbumRenameResponse = z.infer<typeof agentVaultAlbumRenameResponseSchema>;
+/** Cards taken out of one album in one ask at most (Hub's bound: one request carries them all). */
+export declare const AGENT_VAULT_ALBUM_REMOVE_MAX = 100;
+export declare const agentVaultAlbumRemoveBodySchema: z.ZodObject<{
+    album: z.ZodOptional<z.ZodString>;
+    albumRef: z.ZodOptional<z.ZodString>;
+    mediaRefs: z.ZodArray<z.ZodString>;
+    reason: z.ZodString;
+}, z.core.$strict>;
+export declare const agentVaultAlbumRemoveResponseSchema: z.ZodObject<{
+    pageLabel: z.ZodString;
+    albumRef: z.ZodNullable<z.ZodString>;
+    albumTitle: z.ZodNullable<z.ZodString>;
+    mediaRefs: z.ZodArray<z.ZodString>;
+    outcome: z.ZodEnum<{
+        unknown: "unknown";
+        rejected: "rejected";
+        refused: "refused";
+        accepted: "accepted";
+        not_sent: "not_sent";
+        removed: "removed";
+    }>;
+    reason: z.ZodNullable<z.ZodString>;
+    repeat: z.ZodBoolean;
+    commandId: z.ZodNullable<z.ZodNumber>;
+    command: z.ZodNullable<z.ZodObject<{
+        state: z.ZodString;
+        stateReason: z.ZodNullable<z.ZodString>;
+        createdAt: z.ZodString;
+        settledAt: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>;
+    albums: z.ZodNullable<z.ZodArray<z.ZodObject<{
+        albumRef: z.ZodString;
+        title: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>>;
+    notInAlbum: z.ZodNullable<z.ZodArray<z.ZodString>>;
+    stillInAlbum: z.ZodNullable<z.ZodArray<z.ZodString>>;
+    check: z.ZodNullable<z.ZodString>;
+}, z.core.$strip>;
+export type AgentVaultAlbumRemoveResponse = z.infer<typeof agentVaultAlbumRemoveResponseSchema>;
+export declare const agentVaultAlbumDeleteBodySchema: z.ZodObject<{
+    album: z.ZodOptional<z.ZodString>;
+    albumRef: z.ZodOptional<z.ZodString>;
+    reason: z.ZodString;
+}, z.core.$strict>;
+export declare const agentVaultAlbumDeleteResponseSchema: z.ZodObject<{
+    pageLabel: z.ZodString;
+    albumRef: z.ZodNullable<z.ZodString>;
+    albumTitle: z.ZodNullable<z.ZodString>;
+    outcome: z.ZodEnum<{
+        unknown: "unknown";
+        rejected: "rejected";
+        refused: "refused";
+        accepted: "accepted";
+        deleted: "deleted";
+        not_sent: "not_sent";
+    }>;
+    reason: z.ZodNullable<z.ZodString>;
+    repeat: z.ZodBoolean;
+    commandId: z.ZodNullable<z.ZodNumber>;
+    command: z.ZodNullable<z.ZodObject<{
+        state: z.ZodString;
+        stateReason: z.ZodNullable<z.ZodString>;
+        createdAt: z.ZodString;
+        settledAt: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>;
+    albums: z.ZodNullable<z.ZodArray<z.ZodObject<{
+        albumRef: z.ZodString;
+        title: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>>;
+    publications: z.ZodNullable<z.ZodArray<z.ZodObject<{
+        id: z.ZodNumber;
+        status: z.ZodString;
+        title: z.ZodString;
+    }, z.core.$strip>>>;
+    check: z.ZodNullable<z.ZodString>;
+}, z.core.$strip>;
+export type AgentVaultAlbumDeleteResponse = z.infer<typeof agentVaultAlbumDeleteResponseSchema>;

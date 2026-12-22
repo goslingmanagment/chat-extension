@@ -15,6 +15,7 @@ import { type ActionButtonVM, type PopupAlertVM, type PopupVerdictVM, type Popup
 
 import { aiLimitVm, aiSpentWithoutLimit } from '../../domain/ai-limit';
 import { errorTone } from '../../domain/errors';
+import { asksReports, isConnectionCode, reportExample } from './connection-check';
 import { hotkeyOf } from './hotkeys';
 import { QUOTA_LOW, accountKeyOf, boundPageOf, boundPageTagOf, button, codeError, currentAccountOf, errorOf, msg, openChatOf, personaOfPage, sessionUnknownError, valueOf, type PagesModel } from './model';
 import { type PagePorts } from './ports';
@@ -68,8 +69,11 @@ function fixOf(problem: CgErrorView): ActionButtonVM | null {
 }
 
 function alertOf(problem: CgErrorView, fix: ActionButtonVM | null = fixOf(problem)): PopupAlertVM {
-  return { code: problem.code, tone: problem.tone ?? errorTone(problem.code), title: problem.title, body: problem.body === '' ? null : problem.body, fix };
+  return { code: problem.code, tone: problem.tone ?? errorTone(problem.code), title: problem.title, body: problem.body === '' ? null : problem.body, fix, ...(isConnectionCode(problem.code) ? { check: button('settings.diagnostics.connection.check', checkRoute(problem)) } : {}) };
 }
+
+/** «Проверить связь» (E2) lives in «Диагностика»: the link carries the code, and the check starts by itself there. */
+const checkRoute = (problem: CgErrorView): UiAction => ({ type: 'OpenSettings', route: { section: 'diagnostics', code: problem.code } });
 
 const WORKING: ReadonlySet<PopupVM['pills']['host']> = new Set(['connected', 'partial', 'copy-only']);
 
@@ -174,9 +178,12 @@ export function popupView(model: PagesModel, ports: Pick<PagePorts, 'catalog'>):
       : persona.s === 'set' && persona.label !== null
         ? { s: 'set', label: persona.label, pageName, page: boundPageTagOf(model, bound) }
         : { s: 'no-persona', pageName, page: boundPageTagOf(model, bound) };
+  const verdict = session === null ? null : verdictOf(model, problems, sites, hub, personaVm);
   return {
     view,
-    ...(session === null ? {} : { verdict: verdictOf(model, problems, sites, hub, personaVm) }),
+    ...(verdict === null ? {} : { verdict }),
+    // The one question about the named reports waits while something is to be fixed: the remedy comes first.
+    ask: verdict !== null && verdict.alerts.length === 0 && asksReports(model) ? { example: reportExample(model) } : null,
     version: model.env.version,
     pills: { host, hub },
     sites,

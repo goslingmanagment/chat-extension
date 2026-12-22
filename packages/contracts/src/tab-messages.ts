@@ -41,6 +41,7 @@ import { CONTRACT_HASH_PATTERN, WEB_LINK_NEXT_MAX_CHARS, WebLinkRequestSchema } 
 import { HiFanAvatarUrlSchema } from './hi-start-proof';
 import { PersonaCatalogSchema } from './hub/ai';
 import { BootstrapSchema } from './hub/bootstrap';
+import { ConnectivityConsentSchema, ConnectivityFactsSchema, ConnectivityPreviewsSchema } from './hub/connectivity';
 import { FEED_LIMITS, FeedPageSchema } from './hub/feed';
 import { ONLYFANS_FEED_MAX_RECORDS, OnlyfansFeedRecordSchema, OnlyfansPollPassSchema, OnlyfansPollResultSchema } from './hub/onlyfans-feed';
 import { AudienceNewPageSchema, ClaimStateSchema } from './hub/newcomers';
@@ -1082,6 +1083,27 @@ export const TAB_REQUESTS = {
     from: PAGE,
     pages: ['options'],
   },
+  /**
+   * E2: the consent to the named reports of the connection («Сообщать об обрывах связи и превью с моим именем») as it is
+   * now, and the person's answer to it. The background keeps it by person, hub and version of the notice; without the
+   * technical consent it is off whatever was answered.
+   */
+  'connectivity.state': { req: Empty, res: ConnectivityConsentSchema, from: PAGE, pages: ['popup', 'options'] },
+  'connectivity.consent': { req: z.strictObject({ granted: z.boolean() }), res: ConnectivityConsentSchema, from: PAGE, pages: ['popup', 'options'] },
+  /** E2: «Проверить связь»: one round of the light probes, at most 8 s. Outcomes and times only: never an address. */
+  'connectivity.check': { req: Empty, res: ConnectivityFactsSchema, from: PAGE, pages: ['options'] },
+  /** E2: «Отправить» of that check, under the named consent: `queued` — the hub did not take it now, it goes later. */
+  'connectivity.send': {
+    req: z.strictObject({ facts: ConnectivityFactsSchema, previews: z.nullable(ConnectivityPreviewsSchema) }),
+    res: z.strictObject({ result: z.enum(['sent', 'queued', 'refused']) }),
+    from: PAGE,
+    pages: ['options'],
+  },
+  /**
+   * E2: ChatGoose Doctor's page with the person's own ticket after `#` (24 hours). A secret: opened at once on the click,
+   * never logged, never kept. CG-HUB-CAPABILITY from a hub without it; the page then opens without a ticket.
+   */
+  'connectivity.doctor': { req: Empty, res: z.strictObject({ url: boundedText(512) }), from: PAGE, pages: ['options'] },
   /** The debug journals (§9.2, NF-029): records without any message or prompt text, newest last. */
   'journal.read': {
     req: z.strictObject({ journal: z.enum(JOURNAL_KINDS), limit: z.int().check(z.gte(1), z.lte(LOG_LIMITS.exportRecentRecords)) }),

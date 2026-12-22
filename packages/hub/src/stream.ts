@@ -51,7 +51,7 @@ import { FacadeCheckError, flagRefused, transportFailure } from './errors';
 import { type FetchLike } from './ports';
 import { type AiLimitTracker } from './ai-limit';
 import { type QuotaTracker } from './quota';
-import { callScope, errorFacts, isStructuredHubError, onAbort } from './wire';
+import { brokenAt, callScope, errorFacts, isStructuredHubError, newTrace, onAbort, type WireTrace } from './wire';
 
 const isAborted = (outcome: AttemptOutcome): boolean => outcome.kind === 'failure' && outcome.failure.kind === 'transport' && outcome.failure.failure === 'aborted';
 
@@ -138,9 +138,11 @@ export class StreamService {
     if (echo) this.deps.echo.requested(opId, featureOfHub(checked.feature, checked.body.summaryMode));
     try {
       for (let attempt = 1; ; attempt += 1) {
-        const outcome = await this.attempt(connection, checked, sink, signal, pageId, attempt);
+        const trace = newTrace();
+        const outcome = await this.attempt(connection, checked, sink, signal, pageId, attempt, trace);
         switch (outcome.kind) {
           case 'done':
+            ctx.ended('aiFeatureStream', checked.body.pageLabel, startedMono, { ok: true, status: 200 });
             return;
           case 'retry': {
             const retryAt = ctx.clock.now() + STREAM_RETRY_DELAY_MS;
@@ -159,11 +161,19 @@ export class StreamService {
                 if (this.deps.aiLimit?.denied() === false) this.deps.afterGeneration?.();
               } else this.deps.quota.denied(pageId);
             }
-            throw ctx.failure('aiFeatureStream', outcome.failure, connection, {
+            const error = ctx.failure('aiFeatureStream', outcome.failure, connection, {
               pageLabel: checked.body.pageLabel,
               beforeFirstFrame: !outcome.framesSeen,
               retrySpent: attempt > 1,
             });
+            ctx.ended('aiFeatureStream', checked.body.pageLabel, startedMono, {
+              ok: false,
+              failure: outcome.failure,
+              // A refused handshake and an `error` frame are answers of the hub; a cut one broke while it was read.
+              stage: outcome.failure.kind === 'transport' ? brokenAt(trace) : 'after_headers',
+              code: error.resolution?.code ?? null,
+            });
+            throw error;
           }
         }
       }
@@ -255,6 +265,7 @@ export class StreamService {
     signal: AbortSignalLike,
     pageId: number,
     attempt: number,
+    trace: WireTrace,
   ): Promise<AttemptOutcome> {
     const { ctx } = this.deps;
     const scope = callScope(ctx.clock, [signal, ctx.epochSignalOf(connection)], null);
@@ -352,11 +363,13 @@ export class StreamService {
           hookFailure = this.onAuthError(error, connection) ?? hookFailure;
         },
         onRequest: () => {
+          trace.sent = true;
           sentMono = ctx.clock.monotonic();
           ctx.log('info', 'hub: stream request sent', { ...facts, prepareMs: Math.round(sentMono - startedMono) });
           this.deps.notify({ kind: 'sent', clientRequestId: opId, attempt, at: ctx.clock.now() });
         },
         onAnswer: (status) => {
+          trace.headers = true;
           answeredMono = ctx.clock.monotonic();
           ctx.log('info', 'hub: stream answered', { ...facts, status, answerMs: Math.round(answeredMono - (sentMono ?? startedMono)) });
           this.deps.notify({ kind: 'answered', clientRequestId: opId, attempt, at: ctx.clock.now(), status });

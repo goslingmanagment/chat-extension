@@ -28,9 +28,9 @@ export declare const SALE_DISPUTE_OUTCOMES_WITH_DISMISS: readonly ["first", "sec
 export declare const saleClaimStateEnum: z.ZodEnum<{
     owner: "owner";
     withdrawn: "withdrawn";
+    decided: "decided";
     asked: "asked";
     agreed: "agreed";
-    decided: "decided";
 }>;
 export declare const saleClaimAnswerEnum: z.ZodEnum<{
     agree: "agree";
@@ -65,9 +65,9 @@ export declare const saleClaimSchema: z.ZodObject<{
     state: z.ZodEnum<{
         owner: "owner";
         withdrawn: "withdrawn";
+        decided: "decided";
         asked: "asked";
         agreed: "agreed";
-        decided: "decided";
     }>;
     answer: z.ZodNullable<z.ZodEnum<{
         agree: "agree";
@@ -130,9 +130,9 @@ export declare const shiftReportClaimSchema: z.ZodObject<{
     state: z.ZodEnum<{
         owner: "owner";
         withdrawn: "withdrawn";
+        decided: "decided";
         asked: "asked";
         agreed: "agreed";
-        decided: "decided";
     }>;
     answer: z.ZodNullable<z.ZodEnum<{
         agree: "agree";

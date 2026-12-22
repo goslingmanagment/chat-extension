@@ -453,6 +453,38 @@ export const publicationQueueSnapshotSchema = z.object({
     lastFailedAt: z.string().nullable(),
     entries: z.array(publicationQueueEntrySchema),
 });
+/** Hub's planned work and the platform's last saved queue are two different observations. */
+export const agentPublicationStatusesQuerySchema = z.strictObject({
+    from: isoDateTime({ offset: true }),
+    to: isoDateTime({ offset: true }),
+    limit: z.coerce.number().int().min(1).max(500).default(200),
+}).refine(({ from, to }) => {
+    const ms = Date.parse(to) - Date.parse(from);
+    return ms > 0 && ms <= 31 * 86_400_000;
+}, "Provide a positive publish-time window of at most 31 days");
+export const agentPublicationStatusesResponseSchema = z.strictObject({
+    pageLabel: z.string(),
+    serverNow: z.string(),
+    truncated: z.boolean(),
+    publications: z.array(z.strictObject({
+        id: intId,
+        kind: publicationKindSchema,
+        status: publicationStatusSchema,
+        publishAt: z.string(),
+        statusChangedAt: z.string(),
+        hasPlatformPostRef: z.boolean(),
+        repost: z.boolean(),
+    })),
+    queue: z.strictObject({
+        readAt: z.string().nullable(),
+        windowFrom: z.string().nullable(),
+        windowTo: z.string().nullable(),
+        complete: z.boolean(),
+        stale: z.boolean(),
+        lastFailedAt: z.string().nullable(),
+        postsPerDay: publicationQueueSnapshotSchema.shape.postsPerDay,
+    }).nullable(),
+});
 export const publicationQueueListResponseSchema = z.object({ pages: z.array(publicationQueueSnapshotSchema) });
 export const publicationQueueRefreshBodySchema = z.strictObject({ pageLabel: z.string().min(1) });
 export const publicationQueueRefreshResponseSchema = z.object({ requestedAt: z.string() });
@@ -465,7 +497,7 @@ export const agentPostParamsSchema = z.object({
     postRef: z.string().regex(AGENT_POST_REF_PATTERN),
 });
 export const agentPostDeleteBodySchema = z.strictObject({
-    /** Why, in a few words, with whose «да» (e.g. «Дима 11.11: удалить, нарезка из кастома»):
+    /** Why, in a few words, with whose «да» (e.g. «владелец 11.11: удалить, нарезка из кастома»):
      *  kept in the owner's audit beside the key, the page and the post. */
     reason: z.string().trim().min(3).max(300),
 });
@@ -679,6 +711,92 @@ export const agentVaultAlbumRenameResponseSchema = z.object({
     command: agentPostCommandStateSchema.nullable(),
     /** The page's albums the title named, when it named more than one (`album_title_ambiguous`). */
     albums: z.array(z.object({ albumRef: z.string(), title: z.string().nullable() })).nullable(),
+    /** unknown: what a person checks on the platform. */
+    check: z.string().nullable(),
+});
+// --- Cards out of a Fansly vault album, and an album deleted, by an agent (0477) -
+/** Cards taken out of one album in one ask at most (Hub's bound: one request carries them all). */
+export const AGENT_VAULT_ALBUM_REMOVE_MAX = 100;
+const albumRefSchema = z.string().regex(/^[0-9]{1,30}$/);
+/** Why, in a few words, with whose «да» (e.g. «владелец 21.12: убрать старые фото из Customs»): kept in the owner's
+ *  audit beside the key, the page and the album. */
+const albumReasonSchema = z.string().trim().min(3).max(300);
+export const agentVaultAlbumRemoveBodySchema = z.strictObject({
+    /** The album by its exact title now (the spaces at its edges aside); or `albumRef`. */
+    album: z.string().trim().min(1).max(500).optional(),
+    /** The album by Fansly's id; or `album`. */
+    albumRef: albumRefSchema.optional(),
+    /** The cards to take out of it: their media ids (`hub publication-media` `mediaRef`), each once. */
+    mediaRefs: z.array(albumRefSchema).min(1).max(AGENT_VAULT_ALBUM_REMOVE_MAX),
+    reason: albumReasonSchema,
+});
+export const agentVaultAlbumRemoveResponseSchema = z.object({
+    pageLabel: z.string(),
+    /** The album (null: not resolved). */
+    albumRef: z.string().nullable(),
+    /** Its title as Hub knew it when asked (null: not resolved, or none known). */
+    albumTitle: z.string().nullable(),
+    /** The cards asked to leave the album (media ids). */
+    mediaRefs: z.array(z.string()),
+    /**
+     * accepted — Hub queued ONE command on the page's engine, or Fansly answered and Hub's read of the album is
+     *   still under way: follow it with its `commandId`;
+     * removed — Hub's read of the album after Fansly's answer shows none of the cards (their files stay in the vault);
+     * unknown — Hub does not know they are gone: the request may not have gone, or the album still shows some
+     *   (`stillInAlbum`); nothing is sent again, a person looks (`check`);
+     * rejected — Fansly said no: the cards stay;
+     * not_sent — the command never left (`reason`): ask again;
+     * refused — Hub sent nothing (`reason`).
+     */
+    outcome: z.enum(["accepted", "removed", "unknown", "rejected", "not_sent", "refused"]),
+    reason: z.string().nullable(),
+    /** Hub already held this removal: this answers from it, and nothing was sent now. */
+    repeat: z.boolean(),
+    /** The command to follow (`GET …/vault-album-removals/<commandId>`); null: none. */
+    commandId: z.number().int().nullable(),
+    command: agentPostCommandStateSchema.nullable(),
+    /** The page's albums the title named, when it named more than one (`album_title_ambiguous`). */
+    albums: z.array(z.object({ albumRef: z.string(), title: z.string().nullable() })).nullable(),
+    /** `media_not_in_album`: the cards asked that Hub does not know in this album (nothing was sent). */
+    notInAlbum: z.array(z.string()).nullable(),
+    /** unknown after Hub read the album: the cards asked that it still shows. */
+    stillInAlbum: z.array(z.string()).nullable(),
+    /** unknown: what a person checks on the platform. */
+    check: z.string().nullable(),
+});
+export const agentVaultAlbumDeleteBodySchema = z.strictObject({
+    /** The album by its exact title now (the spaces at its edges aside); or `albumRef`. */
+    album: z.string().trim().min(1).max(500).optional(),
+    /** The album by Fansly's id; or `album`. */
+    albumRef: albumRefSchema.optional(),
+    reason: albumReasonSchema,
+});
+export const agentVaultAlbumDeleteResponseSchema = z.object({
+    pageLabel: z.string(),
+    /** The album (null: not resolved). */
+    albumRef: z.string().nullable(),
+    /** Its title as Hub knew it when asked (null: not resolved, or none known). */
+    albumTitle: z.string().nullable(),
+    /**
+     * accepted — Hub queued ONE command on the page's engine, or Fansly answered and Hub's read of the page's albums
+     *   is still under way: follow it with its `commandId`;
+     * deleted — Hub's read of the page's albums after Fansly's answer no longer lists it (its files stay in the vault);
+     * unknown — Hub does not know it is gone: nothing is sent again, a person looks (`check`);
+     * rejected — Fansly said no: the album stays;
+     * not_sent — the command never left (`reason`): ask again;
+     * refused — Hub sent nothing (`reason`).
+     */
+    outcome: z.enum(["accepted", "deleted", "unknown", "rejected", "not_sent", "refused"]),
+    reason: z.string().nullable(),
+    /** Hub already held a delete of this album: this answers from it, and nothing was sent now. */
+    repeat: z.boolean(),
+    /** The command to follow (`GET …/vault-album-deletions/<commandId>`); null: none. */
+    commandId: z.number().int().nullable(),
+    command: agentPostCommandStateSchema.nullable(),
+    /** The page's albums the title named, when it named more than one (`album_title_ambiguous`). */
+    albums: z.array(z.object({ albumRef: z.string(), title: z.string().nullable() })).nullable(),
+    /** `album_in_use`: the Hub publications still in draft, approved or submitting that would fill this album. */
+    publications: z.array(z.object({ id: z.number().int(), status: z.string(), title: z.string() })).nullable(),
     /** unknown: what a person checks on the platform. */
     check: z.string().nullable(),
 });

@@ -606,6 +606,17 @@ export const UiActionSchema = z.discriminatedUnion('type', [
    * site's, and up to three previews of the open chat read again in its tab. Nothing is kept or sent.
    */
   act('CheckPreviews', {}),
+  /** «Проверить связь» (E2): the light probes of the background and «Проверить превью» beside them. Nothing is sent. */
+  act('CheckConnection', {}),
+  /** «Отправить отчёт» of the check on screen; only with the named consent. */
+  act('SendConnectionCheck', {}),
+  /** «Глубокая проверка (ChatGoose Doctor)»: its page in a new tab, with the person's ticket when the hub gives one. */
+  act('OpenDoctor', {}),
+  /**
+   * E2: the two consents of «Диагностика», both ways. `technical` — Firefox's own (`permissions.request` inside the
+   * click, `permissions.remove`); `connectivity` — the named reports, only over the first one.
+   */
+  act('SetConsent', { consent: z.enum(['technical', 'connectivity']), on: z.boolean() }),
   /** The UI asks DialogPort first; `confirmed` records that it did. */
   act('ClearLocalData', { confirmed: z.literal(true) }),
   /**

@@ -2,11 +2,11 @@
 // version header, the call scope (caller's signal + the sign-in epoch +
 // a deadline), reading an error answer into HubFailure facts, Retry-After.
 
-import { HubErrorBodySchema, type AbortSignalLike, type HubFailure } from '@cg/contracts';
+import { HubErrorBodySchema, type AbortSignalLike, type FailureStage, type HubFailure } from '@cg/contracts';
 import { KernelApiError } from '@kernel/sdk';
 
 import { transportFailure } from './errors';
-import { type HubClock } from './ports';
+import { RequestRefused, type FetchLike, type HubClock } from './ports';
 
 /** The client name on the wire (H-3 `client`, H-12 producer, `x-client-version`). */
 export const CLIENT_NAME = 'chat-extension';
@@ -103,13 +103,48 @@ export function isStructuredHubError(body: unknown): boolean {
   return HubErrorBodySchema.safeParse(body).success;
 }
 
-export async function readJson(response: Response): Promise<{ ok: true; value: unknown } | { ok: false }> {
+/** `cut` — the body broke off while it was read; false — it came whole and is no JSON. */
+export async function readJson(response: Response): Promise<{ ok: true; value: unknown } | { ok: false; cut: boolean }> {
+  let text: string;
   try {
-    const text = await response.text();
+    text = await response.text();
+  } catch {
+    return { ok: false, cut: true };
+  }
+  try {
     return { ok: true, value: text === '' ? null : (JSON.parse(text) as unknown) };
   } catch {
-    return { ok: false };
+    return { ok: false, cut: false };
   }
+}
+
+/** How far one request got: handed to the network, and the hub's headers back. */
+export interface WireTrace {
+  sent: boolean;
+  headers: boolean;
+}
+
+export const newTrace = (): WireTrace => ({ sent: false, headers: false });
+
+/** The same fetch, saying in `trace` how far the request got. An address refused before it left was never sent. */
+export function tracedFetch(fetchImpl: FetchLike, trace: WireTrace): FetchLike {
+  return async (input, init) => {
+    trace.sent = true;
+    try {
+      const response = await fetchImpl(input, init);
+      trace.headers = true;
+      return response;
+    } catch (error) {
+      if (error instanceof RequestRefused) trace.sent = false;
+      throw error;
+    }
+  };
+}
+
+/** Where a call that threw broke off; null — nothing was handed to the network. */
+export function brokenAt(trace: WireTrace): FailureStage | null {
+  if (!trace.sent) return null;
+  return trace.headers ? 'body_read' : 'before_headers';
 }
 
 export async function httpFailureOf(response: Response, now: number): Promise<{ failure: HubFailure; body: unknown }> {

@@ -39,7 +39,10 @@ export interface ShiftAuditNumbers {
         name: string;
         messages: number;
     }>;
-    /** The chatter's priced messages, and of them bought (`ppv_sent`; Hub's `ppvBought` is the chatter's, not the page's). */
+    /**
+     * The chatter's own PPVs (`shiftReviewMinePpv`: personal, a price or the sender's flag), and of them bought (`ppv_sent`;
+     * Hub's `ppvBought` is the chatter's, not the page's).
+     */
     ppvSent: number;
     ppvBought: number;
     /** Personal messages that answered a waiting fan, the median wait, how many waited over 15 minutes, the longest (`replies`, `median`, `over15`, `longest`). */

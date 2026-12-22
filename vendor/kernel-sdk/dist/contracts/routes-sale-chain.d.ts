@@ -50,6 +50,20 @@ export declare const saleChainResponseSchema: z.ZodObject<{
             name: z.ZodNullable<z.ZodString>;
             username: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>;
+        reversal: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            reversalId: z.ZodNumber;
+            kind: z.ZodEnum<{
+                chargeback: "chargeback";
+                refund: "refund";
+            }>;
+            status: z.ZodEnum<{
+                pending: "pending";
+                agency: "agency";
+                deducted: "deducted";
+            }>;
+            fanName: z.ZodNullable<z.ZodString>;
+            deductedBaseMills: z.ZodNumber;
+        }, z.core.$strip>>>;
     }, z.core.$strip>;
     home: z.ZodObject<{
         state: z.ZodEnum<{
@@ -146,10 +160,10 @@ export declare const teamSalesListQuerySchema: z.ZodObject<{
         owner: "owner";
         all: "all";
         none: "none";
-        mine: "mine";
-        pot: "pot";
-        nobody: "nobody";
         waiting: "waiting";
+        pot: "pot";
+        mine: "mine";
+        nobody: "nobody";
         people: "people";
     }>>;
     offset: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -206,10 +220,10 @@ export declare const teamSalesListResponseSchema: z.ZodObject<{
         owner: z.ZodNumber;
         all: z.ZodNumber;
         none: z.ZodNumber;
-        mine: z.ZodNumber;
-        pot: z.ZodNumber;
-        nobody: z.ZodNumber;
         waiting: z.ZodNumber;
+        pot: z.ZodNumber;
+        mine: z.ZodNumber;
+        nobody: z.ZodNumber;
         people: z.ZodNumber;
     }, z.core.$strip>;
     nextOffset: z.ZodNullable<z.ZodNumber>;
@@ -276,6 +290,20 @@ export declare const saleChainRouteSchemas: {
                         name: z.ZodNullable<z.ZodString>;
                         username: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>;
+                    reversal: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                        reversalId: z.ZodNumber;
+                        kind: z.ZodEnum<{
+                            chargeback: "chargeback";
+                            refund: "refund";
+                        }>;
+                        status: z.ZodEnum<{
+                            pending: "pending";
+                            agency: "agency";
+                            deducted: "deducted";
+                        }>;
+                        fanName: z.ZodNullable<z.ZodString>;
+                        deductedBaseMills: z.ZodNumber;
+                    }, z.core.$strip>>>;
                 }, z.core.$strip>;
                 home: z.ZodObject<{
                     state: z.ZodEnum<{
@@ -367,10 +395,10 @@ export declare const saleChainRouteSchemas: {
                 owner: "owner";
                 all: "all";
                 none: "none";
-                mine: "mine";
-                pot: "pot";
-                nobody: "nobody";
                 waiting: "waiting";
+                pot: "pot";
+                mine: "mine";
+                nobody: "nobody";
                 people: "people";
             }>>;
             offset: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -456,10 +484,10 @@ export declare const saleChainRouteSchemas: {
                     owner: z.ZodNumber;
                     all: z.ZodNumber;
                     none: z.ZodNumber;
-                    mine: z.ZodNumber;
-                    pot: z.ZodNumber;
-                    nobody: z.ZodNumber;
                     waiting: z.ZodNumber;
+                    pot: z.ZodNumber;
+                    mine: z.ZodNumber;
+                    nobody: z.ZodNumber;
                     people: z.ZodNumber;
                 }, z.core.$strip>;
                 nextOffset: z.ZodNullable<z.ZodNumber>;
@@ -528,6 +556,20 @@ export declare const saleChainRouteSchemas: {
                         name: z.ZodNullable<z.ZodString>;
                         username: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>;
+                    reversal: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                        reversalId: z.ZodNumber;
+                        kind: z.ZodEnum<{
+                            chargeback: "chargeback";
+                            refund: "refund";
+                        }>;
+                        status: z.ZodEnum<{
+                            pending: "pending";
+                            agency: "agency";
+                            deducted: "deducted";
+                        }>;
+                        fanName: z.ZodNullable<z.ZodString>;
+                        deductedBaseMills: z.ZodNumber;
+                    }, z.core.$strip>>>;
                 }, z.core.$strip>;
                 home: z.ZodObject<{
                     state: z.ZodEnum<{

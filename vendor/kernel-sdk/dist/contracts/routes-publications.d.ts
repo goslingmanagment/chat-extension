@@ -154,6 +154,7 @@ export declare const publicationRouteSchemas: {
                             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                             platform_schedule_incomplete: "platform_schedule_incomplete";
+                            forbidden_word: "forbidden_word";
                         }>;
                         severity: import("zod").ZodEnum<{
                             info: "info";
@@ -441,6 +442,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";
@@ -664,6 +666,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";
@@ -998,6 +1001,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";
@@ -1232,6 +1236,7 @@ export declare const publicationRouteSchemas: {
                                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                                forbidden_word: "forbidden_word";
                             }>;
                             severity: import("zod").ZodEnum<{
                                 info: "info";
@@ -1457,6 +1462,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";
@@ -1691,6 +1697,7 @@ export declare const publicationRouteSchemas: {
                             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                             platform_schedule_incomplete: "platform_schedule_incomplete";
+                            forbidden_word: "forbidden_word";
                         }>;
                         severity: import("zod").ZodEnum<{
                             info: "info";
@@ -1867,6 +1874,7 @@ export declare const publicationRouteSchemas: {
                             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                             platform_schedule_incomplete: "platform_schedule_incomplete";
+                            forbidden_word: "forbidden_word";
                         }>;
                         severity: import("zod").ZodEnum<{
                             info: "info";
@@ -2007,9 +2015,9 @@ export declare const publicationRouteSchemas: {
                         unknown: "unknown";
                         rejected: "rejected";
                         withdrawn: "withdrawn";
+                        refused: "refused";
                         accepted: "accepted";
                         not_sent: "not_sent";
-                        refused: "refused";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     publication: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -2103,6 +2111,7 @@ export declare const publicationRouteSchemas: {
                                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                                forbidden_word: "forbidden_word";
                             }>;
                             severity: import("zod").ZodEnum<{
                                 info: "info";
@@ -2244,9 +2253,9 @@ export declare const publicationRouteSchemas: {
                         unknown: "unknown";
                         rejected: "rejected";
                         withdrawn: "withdrawn";
+                        refused: "refused";
                         accepted: "accepted";
                         not_sent: "not_sent";
-                        refused: "refused";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     publication: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -2340,6 +2349,7 @@ export declare const publicationRouteSchemas: {
                                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                                forbidden_word: "forbidden_word";
                             }>;
                             severity: import("zod").ZodEnum<{
                                 info: "info";
@@ -2481,9 +2491,9 @@ export declare const publicationRouteSchemas: {
                         unknown: "unknown";
                         rejected: "rejected";
                         withdrawn: "withdrawn";
+                        refused: "refused";
                         accepted: "accepted";
                         not_sent: "not_sent";
-                        refused: "refused";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     publication: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -2577,6 +2587,7 @@ export declare const publicationRouteSchemas: {
                                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                                forbidden_word: "forbidden_word";
                             }>;
                             severity: import("zod").ZodEnum<{
                                 info: "info";
@@ -2802,6 +2813,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";
@@ -3360,6 +3372,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";
@@ -3618,6 +3631,7 @@ export declare const publicationRouteSchemas: {
                             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                             platform_schedule_incomplete: "platform_schedule_incomplete";
+                            forbidden_word: "forbidden_word";
                         }>;
                         severity: import("zod").ZodEnum<{
                             info: "info";
@@ -3984,6 +3998,7 @@ export declare const publicationRouteSchemas: {
                             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                             platform_schedule_incomplete: "platform_schedule_incomplete";
+                            forbidden_word: "forbidden_word";
                         }>;
                         severity: import("zod").ZodEnum<{
                             info: "info";
@@ -4223,6 +4238,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";
@@ -4376,9 +4392,9 @@ export declare const publicationRouteSchemas: {
                         unknown: "unknown";
                         rejected: "rejected";
                         withdrawn: "withdrawn";
+                        refused: "refused";
                         accepted: "accepted";
                         not_sent: "not_sent";
-                        refused: "refused";
                     }>;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     publication: import("zod").ZodNullable<import("zod").ZodObject<{
@@ -4472,6 +4488,7 @@ export declare const publicationRouteSchemas: {
                                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                                forbidden_word: "forbidden_word";
                             }>;
                             severity: import("zod").ZodEnum<{
                                 info: "info";
@@ -4637,10 +4654,10 @@ export declare const publicationRouteSchemas: {
                     unknown: "unknown";
                     rejected: "rejected";
                     withdrawn: "withdrawn";
+                    refused: "refused";
                     accepted: "accepted";
                     deleted: "deleted";
                     not_sent: "not_sent";
-                    refused: "refused";
                 }>;
                 reason: import("zod").ZodNullable<import("zod").ZodString>;
                 repeat: import("zod").ZodBoolean;
@@ -4736,6 +4753,7 @@ export declare const publicationRouteSchemas: {
                             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                             platform_schedule_incomplete: "platform_schedule_incomplete";
+                            forbidden_word: "forbidden_word";
                         }>;
                         severity: import("zod").ZodEnum<{
                             info: "info";
@@ -4914,10 +4932,10 @@ export declare const publicationRouteSchemas: {
                     unknown: "unknown";
                     rejected: "rejected";
                     withdrawn: "withdrawn";
+                    refused: "refused";
                     accepted: "accepted";
                     deleted: "deleted";
                     not_sent: "not_sent";
-                    refused: "refused";
                 }>;
                 reason: import("zod").ZodNullable<import("zod").ZodString>;
                 repeat: import("zod").ZodBoolean;
@@ -5013,6 +5031,7 @@ export declare const publicationRouteSchemas: {
                             fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                             fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                             platform_schedule_incomplete: "platform_schedule_incomplete";
+                            forbidden_word: "forbidden_word";
                         }>;
                         severity: import("zod").ZodEnum<{
                             info: "info";
@@ -5454,9 +5473,9 @@ export declare const publicationRouteSchemas: {
                 outcome: import("zod").ZodEnum<{
                     unknown: "unknown";
                     rejected: "rejected";
+                    refused: "refused";
                     accepted: "accepted";
                     not_sent: "not_sent";
-                    refused: "refused";
                     renamed: "renamed";
                 }>;
                 reason: import("zod").ZodNullable<import("zod").ZodString>;
@@ -5545,9 +5564,9 @@ export declare const publicationRouteSchemas: {
                 outcome: import("zod").ZodEnum<{
                     unknown: "unknown";
                     rejected: "rejected";
+                    refused: "refused";
                     accepted: "accepted";
                     not_sent: "not_sent";
-                    refused: "refused";
                     renamed: "renamed";
                 }>;
                 reason: import("zod").ZodNullable<import("zod").ZodString>;
@@ -5565,6 +5584,500 @@ export declare const publicationRouteSchemas: {
                 }, import("zod/v4/core").$strip>>>;
                 check: import("zod").ZodNullable<import("zod").ZodString>;
             }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentVaultAlbumRemove: {
+        readonly auth: {
+            readonly kind: "agentKey";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly params: import("zod").ZodObject<{
+            pageLabel: import("zod").ZodString;
+        }, import("zod/v4/core").$strip>;
+        readonly body: import("zod").ZodObject<{
+            album: import("zod").ZodOptional<import("zod").ZodString>;
+            albumRef: import("zod").ZodOptional<import("zod").ZodString>;
+            mediaRefs: import("zod").ZodArray<import("zod").ZodString>;
+            reason: import("zod").ZodString;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                albumRef: import("zod").ZodNullable<import("zod").ZodString>;
+                albumTitle: import("zod").ZodNullable<import("zod").ZodString>;
+                mediaRefs: import("zod").ZodArray<import("zod").ZodString>;
+                outcome: import("zod").ZodEnum<{
+                    unknown: "unknown";
+                    rejected: "rejected";
+                    refused: "refused";
+                    accepted: "accepted";
+                    not_sent: "not_sent";
+                    removed: "removed";
+                }>;
+                reason: import("zod").ZodNullable<import("zod").ZodString>;
+                repeat: import("zod").ZodBoolean;
+                commandId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                command: import("zod").ZodNullable<import("zod").ZodObject<{
+                    state: import("zod").ZodString;
+                    stateReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                    settledAt: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>;
+                albums: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodObject<{
+                    albumRef: import("zod").ZodString;
+                    title: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>>;
+                notInAlbum: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
+                stillInAlbum: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
+                check: import("zod").ZodNullable<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentVaultAlbumRemoveGet: {
+        readonly auth: {
+            readonly kind: "agentKey";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly params: import("zod").ZodObject<{
+            pageLabel: import("zod").ZodString;
+            commandId: import("zod").ZodCoercedNumber<unknown>;
+        }, import("zod/v4/core").$strip>;
+        readonly response: {
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                albumRef: import("zod").ZodNullable<import("zod").ZodString>;
+                albumTitle: import("zod").ZodNullable<import("zod").ZodString>;
+                mediaRefs: import("zod").ZodArray<import("zod").ZodString>;
+                outcome: import("zod").ZodEnum<{
+                    unknown: "unknown";
+                    rejected: "rejected";
+                    refused: "refused";
+                    accepted: "accepted";
+                    not_sent: "not_sent";
+                    removed: "removed";
+                }>;
+                reason: import("zod").ZodNullable<import("zod").ZodString>;
+                repeat: import("zod").ZodBoolean;
+                commandId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                command: import("zod").ZodNullable<import("zod").ZodObject<{
+                    state: import("zod").ZodString;
+                    stateReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                    settledAt: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>;
+                albums: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodObject<{
+                    albumRef: import("zod").ZodString;
+                    title: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>>;
+                notInAlbum: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
+                stillInAlbum: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
+                check: import("zod").ZodNullable<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentVaultAlbumDelete: {
+        readonly auth: {
+            readonly kind: "agentKey";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly params: import("zod").ZodObject<{
+            pageLabel: import("zod").ZodString;
+        }, import("zod/v4/core").$strip>;
+        readonly body: import("zod").ZodObject<{
+            album: import("zod").ZodOptional<import("zod").ZodString>;
+            albumRef: import("zod").ZodOptional<import("zod").ZodString>;
+            reason: import("zod").ZodString;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                albumRef: import("zod").ZodNullable<import("zod").ZodString>;
+                albumTitle: import("zod").ZodNullable<import("zod").ZodString>;
+                outcome: import("zod").ZodEnum<{
+                    unknown: "unknown";
+                    rejected: "rejected";
+                    refused: "refused";
+                    accepted: "accepted";
+                    deleted: "deleted";
+                    not_sent: "not_sent";
+                }>;
+                reason: import("zod").ZodNullable<import("zod").ZodString>;
+                repeat: import("zod").ZodBoolean;
+                commandId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                command: import("zod").ZodNullable<import("zod").ZodObject<{
+                    state: import("zod").ZodString;
+                    stateReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                    settledAt: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>;
+                albums: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodObject<{
+                    albumRef: import("zod").ZodString;
+                    title: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>>;
+                publications: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    status: import("zod").ZodString;
+                    title: import("zod").ZodString;
+                }, import("zod/v4/core").$strip>>>;
+                check: import("zod").ZodNullable<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentVaultAlbumDeleteGet: {
+        readonly auth: {
+            readonly kind: "agentKey";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: string;
+        readonly params: import("zod").ZodObject<{
+            pageLabel: import("zod").ZodString;
+            commandId: import("zod").ZodCoercedNumber<unknown>;
+        }, import("zod/v4/core").$strip>;
+        readonly response: {
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                albumRef: import("zod").ZodNullable<import("zod").ZodString>;
+                albumTitle: import("zod").ZodNullable<import("zod").ZodString>;
+                outcome: import("zod").ZodEnum<{
+                    unknown: "unknown";
+                    rejected: "rejected";
+                    refused: "refused";
+                    accepted: "accepted";
+                    deleted: "deleted";
+                    not_sent: "not_sent";
+                }>;
+                reason: import("zod").ZodNullable<import("zod").ZodString>;
+                repeat: import("zod").ZodBoolean;
+                commandId: import("zod").ZodNullable<import("zod").ZodNumber>;
+                command: import("zod").ZodNullable<import("zod").ZodObject<{
+                    state: import("zod").ZodString;
+                    stateReason: import("zod").ZodNullable<import("zod").ZodString>;
+                    createdAt: import("zod").ZodString;
+                    settledAt: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>;
+                albums: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodObject<{
+                    albumRef: import("zod").ZodString;
+                    title: import("zod").ZodNullable<import("zod").ZodString>;
+                }, import("zod/v4/core").$strip>>>;
+                publications: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    status: import("zod").ZodString;
+                    title: import("zod").ZodString;
+                }, import("zod/v4/core").$strip>>>;
+                check: import("zod").ZodNullable<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+        };
+    };
+    readonly agentPublicationStatuses: {
+        readonly auth: {
+            readonly kind: "agentKey";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["agent"];
+        readonly summary: "Publications in [from, to) and the last stored queue counts for the page (read:work_status). Never requests a refresh";
+        readonly params: import("zod").ZodObject<{
+            pageLabel: import("zod").ZodString;
+        }, import("zod/v4/core").$strip>;
+        readonly querystring: import("zod").ZodObject<{
+            from: import("zod").ZodISODateTime;
+            to: import("zod").ZodISODateTime;
+            limit: import("zod").ZodDefault<import("zod").ZodCoercedNumber<unknown>>;
+        }, import("zod/v4/core").$strict>;
+        readonly response: {
+            readonly 429: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 503: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 400: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 401: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 403: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 404: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 409: import("zod").ZodObject<{
+                error: import("zod").ZodString;
+                message: import("zod").ZodString;
+                statusCode: import("zod").ZodNumber;
+                reason: import("zod").ZodOptional<import("zod").ZodString>;
+                statusUrl: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strip>;
+            readonly 200: import("zod").ZodObject<{
+                pageLabel: import("zod").ZodString;
+                serverNow: import("zod").ZodString;
+                truncated: import("zod").ZodBoolean;
+                publications: import("zod").ZodArray<import("zod").ZodObject<{
+                    id: import("zod").ZodNumber;
+                    kind: import("zod").ZodEnum<{
+                        story: "story";
+                        fyp_post: "fyp_post";
+                        subscriber_post: "subscriber_post";
+                        paid_post: "paid_post";
+                        vault_album: "vault_album";
+                    }>;
+                    status: import("zod").ZodEnum<{
+                        unknown: "unknown";
+                        cancelled: "cancelled";
+                        scheduled: "scheduled";
+                        draft: "draft";
+                        approved: "approved";
+                        submitting: "submitting";
+                        processing: "processing";
+                        published: "published";
+                        not_published: "not_published";
+                        rejected: "rejected";
+                        missed: "missed";
+                        withdrawn: "withdrawn";
+                    }>;
+                    publishAt: import("zod").ZodString;
+                    statusChangedAt: import("zod").ZodString;
+                    hasPlatformPostRef: import("zod").ZodBoolean;
+                    repost: import("zod").ZodBoolean;
+                }, import("zod/v4/core").$strict>>;
+                queue: import("zod").ZodNullable<import("zod").ZodObject<{
+                    readAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    windowFrom: import("zod").ZodNullable<import("zod").ZodString>;
+                    windowTo: import("zod").ZodNullable<import("zod").ZodString>;
+                    complete: import("zod").ZodBoolean;
+                    stale: import("zod").ZodBoolean;
+                    lastFailedAt: import("zod").ZodNullable<import("zod").ZodString>;
+                    postsPerDay: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodNumber>;
+                }, import("zod/v4/core").$strict>>;
+            }, import("zod/v4/core").$strict>;
         };
     };
     readonly agentPublicationTargets: {
@@ -5798,6 +6311,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";
@@ -6091,6 +6605,7 @@ export declare const publicationRouteSchemas: {
                                 fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                                 fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                                 platform_schedule_incomplete: "platform_schedule_incomplete";
+                                forbidden_word: "forbidden_word";
                             }>;
                             severity: import("zod").ZodEnum<{
                                 info: "info";
@@ -6396,6 +6911,7 @@ export declare const publicationRouteSchemas: {
                         fansly_file_upload_unsupported: "fansly_file_upload_unsupported";
                         fansly_several_tiers_unsupported: "fansly_several_tiers_unsupported";
                         platform_schedule_incomplete: "platform_schedule_incomplete";
+                        forbidden_word: "forbidden_word";
                     }>;
                     severity: import("zod").ZodEnum<{
                         info: "info";

@@ -1,4 +1,4 @@
-import { shiftReviewFansMessage, shiftReviewMedian, shiftReviewMine, shiftReviewReplyTail, shiftReviewSeen, shiftReviewWaits, silentTailAnswerKeys, } from "./shift-review-rules";
+import { shiftReviewFansMessage, shiftReviewMedian, shiftReviewMine, shiftReviewMinePpv, shiftReviewReplyTail, shiftReviewSeen, shiftReviewWaits, silentTailAnswerKeys, } from "./shift-review-rules";
 /**
  * The «Обучалка» shift audit's numbers (`shift_audit.py collect`, /OS), counted
  * from «Разбор смены» — the one computation the owner's screen and the agents'
@@ -79,11 +79,11 @@ export function shiftAuditNumbers(review) {
         else
             page.fanUnattended += fans.length;
         for (const message of inShift) {
-            if (shiftReviewMine(message)) {
-                if (message.mass)
-                    page.massMessages += 1;
-                if (message.priceMills !== null)
-                    page.ppvSent += 1;
+            if (shiftReviewMine(message) && message.mass)
+                page.massMessages += 1;
+            // The chatter's own PPVs (`shiftReviewMinePpv`): a mailing's is no one's, as in «Смены» and «Разбор смены».
+            if (shiftReviewMinePpv(message)) {
+                page.ppvSent += 1;
                 if (message.bought === true)
                     page.ppvBought += 1;
             }

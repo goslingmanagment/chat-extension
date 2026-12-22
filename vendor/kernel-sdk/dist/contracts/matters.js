@@ -93,6 +93,8 @@ export const SHIFT_REPORT_MATTER_KINDS = [
     "shift.report.confirm", "shift.report.late_proposals",
     // A sighting not in Hub for 48 hours (the decider's), the post changed after it was copied, the shift cancelled.
     "shift.report.sighting_unmatched", "shift.report.post_changed", "shift.report.shift_cancelled",
+    // A counted report whose shift is gone waits for the owner: «Оставить отчёт в силе» or «Отменить отчёт».
+    "shift.report.gone_counted",
 ];
 const SHIFT_REPORT_KIND_SET = new Set(SHIFT_REPORT_MATTER_KINDS);
 export function isShiftReportMatterKind(kind) {
@@ -122,6 +124,8 @@ export function isMatterPersonStartKind(kind) {
  * agent key opens or closes none.
  */
 export const REVERSAL_MATTER_KINDS = ["chargeback.review"];
+/** A change of a Fansly page's face that waits for a person (page management, 0463; sync/fansly/manage/module.ts opens them). */
+export const PAGE_CHANGE_MATTER_KINDS = ["page_change.unknown", "page_change.held", "page_change.rejected"];
 const REVERSAL_KIND_SET = new Set(REVERSAL_MATTER_KINDS);
 export function isReversalMatterKind(kind) {
     return REVERSAL_KIND_SET.has(kind);
@@ -183,7 +187,10 @@ export const matterSchema = z.object({
 });
 /** Whether Hub knows the kind now: its source answered lately (`yes`), did not (`no` — «не проверено»), or nothing mirrors it. */
 export const matterKindCheckedSchema = z.enum(["yes", "no", "not_mirrored"]);
-export const mattersListQuerySchema = z.object({
+/** Personal Workboard leaves unconfirmed custom findings on the orders board. Filter rows before the limit.
+ * The list's kinds still describe everything visible, so the orders board remains discoverable. */
+export const mattersWaitingQuerySchema = z.object({ view: z.literal("inbox").optional() }).strict();
+export const mattersListQuerySchema = mattersWaitingQuerySchema.extend({
     state: z.enum(MATTER_STATES).default("open"),
     kind: matterKindSchema.optional(),
     /** One page's (a matter of no page is every page's). */
@@ -203,8 +210,6 @@ export const mattersListResponseSchema = z.object({
     })),
     serverNow: isoTimestamp,
 });
-/** «Ждут вас» is never cut by page: no parameters. */
-export const mattersWaitingQuerySchema = z.object({}).strict();
 export const mattersWaitingResponseSchema = z.object({
     /**
      * Always true, and no code of ours reads it any more: a bundle loaded in a browser tab before the owner's switch was

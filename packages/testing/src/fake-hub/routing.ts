@@ -162,6 +162,8 @@ export const WIRE_SPECS: Readonly<Record<Exclude<HubRouteKey, 'aiFeatureStream'>
   clientMessageAuthors: { params: PAGE_FAN },
   clientActivity: { body: 'merge' },
   clientMatters: null,
+  clientConnectivityReport: { body: 'merge' },
+  clientConnectivityTicket: { body: 'merge' },
   clientChatspaceTabState: { body: 'merge' },
   clientInConversation: { params: PAGE },
   clientFanCard: { params: PAGE_FAN },

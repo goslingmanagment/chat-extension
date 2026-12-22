@@ -22,6 +22,8 @@ export const SESSION_KEYS = {
   greetingLeases: 'newcomers.leases',
   /** 1.15.0: revision of `settings.ext`, its own counter. */
   settingsExtRevision: 'settings.ext.revision',
+  /** E2: the open outage and the last minutes of the previews' counts (services/diagnostics/outage-tracker.ts); no address, no text. */
+  connectivityWatch: 'connectivity.watch',
 } as const;
 
 /** storage.local keys of the background that are not part of the frozen `STORAGE_KEYS`. */
@@ -50,6 +52,10 @@ export const LOCAL_KEYS = {
    * signing in starts it empty.
    */
   fanslyFilters: 'fansly.filters',
+  /** E2: named connection reports the hub has not taken yet, at most a day (services/diagnostics/outage-outbox.ts). Wiped by the person's «no» and at sign-out. */
+  connectivityOutbox: 'connectivity.outbox',
+  /** E2: who answered the notice of the named reports, and how: the hub, the person's number, the notice's version. */
+  connectivityConsent: 'connectivity.consent',
 } as const;
 
 /** One stored result (an OpView: up to 64k characters of stream plus the parsed result). */
@@ -92,6 +98,11 @@ export const STORAGE_KEY_BUDGETS: Readonly<Record<string, number>> = {
   [LOCAL_KEYS.fanslyPins]: 64 * KiB,
   /** Two short keys for every creator worked on: hundreds of creators fit; past it the oldest go. */
   [LOCAL_KEYS.fanslyFilters]: 64 * KiB,
+  /** 20 reports of at most 32 KiB, their owners and room for the JSON. */
+  [LOCAL_KEYS.connectivityOutbox]: 768 * KiB,
+  /** Twenty answers of a hundred-odd bytes. */
+  [LOCAL_KEYS.connectivityConsent]: 8 * KiB,
+  [SESSION_KEYS.connectivityWatch]: 64 * KiB,
   [SESSION_KEYS.resultsIndex]: 1 * MiB,
   [SESSION_KEYS.settingsRevision]: 64,
   [SESSION_KEYS.settingsExtRevision]: 64,

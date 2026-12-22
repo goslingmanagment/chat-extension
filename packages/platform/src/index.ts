@@ -114,6 +114,7 @@ export {
 } from './audio';
 export { writeClipboardText, type ClipboardNavigator, type ClipboardResult } from './clipboard';
 export { readServerTab } from './managed';
+export { poolClassOf, readFirefoxRuntime, readPoolOf, type FirefoxRuntime, type ResolvedPool } from './network-facts';
 export { clientOsOf, extensionVersionOf, majorVersionOf, readClientEnv, type ClientEnv, type ClientOs } from './env';
 export { downloadFile, safeFileName, DOWNLOAD_URL_TTL_MS, type DownloadDeps, type DownloadFile } from './download';
 export { createPermissionBundle, giveBackPermissions } from './permissions';

@@ -53,7 +53,7 @@ describe('the background’s fetch in quiet mode', () => {
 
   it('a request to the host platform never leaves: it fails as a network error, and the hub’s own requests pass untouched', async () => {
     const sent: string[] = [];
-    const refused = vi.fn();
+    const refused = vi.fn(() => new TypeError('NetworkError: refused'));
     const guarded = quietFetch((input) => {
       sent.push(input);
       return Promise.resolve(new Response('{}'));

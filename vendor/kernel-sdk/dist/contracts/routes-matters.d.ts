@@ -7,6 +7,7 @@ export declare const matterRouteSchemas: {
         readonly summary: "The caller's matters: the owner's every one, by kind; a team lead's own and their role's on their pages; a chatter's own";
         readonly description: string;
         readonly querystring: import("zod").ZodObject<{
+            view: import("zod").ZodOptional<import("zod").ZodLiteral<"inbox">>;
             state: import("zod").ZodDefault<import("zod").ZodEnum<{
                 closed: "closed";
                 open: "open";
@@ -114,7 +115,9 @@ export declare const matterRouteSchemas: {
         readonly tags: readonly ["admin"];
         readonly summary: "«Ждут вас» read from matters, by the list's groups (waiting-groups.ts): the chips, the menu's number and the list's counts";
         readonly description: string;
-        readonly querystring: import("zod").ZodObject<{}, import("zod/v4/core").$strict>;
+        readonly querystring: import("zod").ZodObject<{
+            view: import("zod").ZodOptional<import("zod").ZodLiteral<"inbox">>;
+        }, import("zod/v4/core").$strict>;
         readonly response: {
             readonly 400: import("zod").ZodObject<{
                 error: import("zod").ZodString;
@@ -152,16 +155,18 @@ export declare const matterRouteSchemas: {
                         info: "info";
                         reports: "reports";
                         customs: "customs";
+                        held: "held";
                         asks: "asks";
                         people: "people";
                         newcomers: "newcomers";
                         system: "system";
-                        held: "held";
                         ledger: "ledger";
+                        chargebacks: "chargebacks";
                         content: "content";
                         traffic: "traffic";
                         publications: "publications";
                         questions: "questions";
+                        page_changes: "page_changes";
                     }>;
                     title: import("zod").ZodString;
                     count: import("zod").ZodNumber;
@@ -202,16 +207,18 @@ export declare const matterRouteSchemas: {
                     info: "info";
                     reports: "reports";
                     customs: "customs";
+                    held: "held";
                     asks: "asks";
                     people: "people";
                     newcomers: "newcomers";
                     system: "system";
-                    held: "held";
                     ledger: "ledger";
+                    chargebacks: "chargebacks";
                     content: "content";
                     traffic: "traffic";
                     publications: "publications";
                     questions: "questions";
+                    page_changes: "page_changes";
                 }>>;
                 customOrders: import("zod").ZodNumber;
                 serverNow: import("zod").ZodString;

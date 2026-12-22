@@ -26,3 +26,7 @@ export {
 } from './export';
 export { clearDebugData, type DebugStores } from './lifecycle';
 export { advancedAccountInfo } from './advanced';
+export { ConnectivityWatch, type ConnectivityWatchDeps } from './connectivity-watch';
+export { ConnectivityConsentStore, type ConsentPerson } from './connectivity-consent';
+export { OutageOutbox, type OutboxOwner, type SendOutcome } from './outage-outbox';
+export { type CallSeen, type PreviewsSeen } from './outage-tracker';

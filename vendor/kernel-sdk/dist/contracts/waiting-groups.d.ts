@@ -1,4 +1,4 @@
-export declare const WAITING_GROUP_IDS: readonly ["questions", "asks", "reports", "customs", "newcomers", "held", "publications", "content", "people", "traffic", "ledger", "system", "other", "info"];
+export declare const WAITING_GROUP_IDS: readonly ["questions", "asks", "reports", "chargebacks", "customs", "newcomers", "held", "publications", "content", "people", "traffic", "page_changes", "ledger", "system", "other", "info"];
 export type WaitingGroupId = (typeof WAITING_GROUP_IDS)[number];
 /**
  * The product a matter is decided in (products plan §4.4): Hub (the owner's: people and access, the ledger's checks,
@@ -20,6 +20,8 @@ export interface WaitingGroup {
 }
 /** The groups in the list's order: the old sections of «Решения» first (their anchors still open them), what only informs last. */
 export declare const WAITING_GROUPS: readonly WaitingGroup[];
+/** An unconfirmed lead already reviewed on the customs board. Actual orders still wait in the inbox. */
+export declare const CUSTOM_FINDING_KIND = "custom.finding";
 /** The group of a matter's kind. */
 export declare function waitingGroupOf(kind: string): WaitingGroupId;
 export declare function waitsInContentops(kind: string): boolean;

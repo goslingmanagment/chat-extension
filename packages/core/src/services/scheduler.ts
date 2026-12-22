@@ -34,6 +34,7 @@ import type { ScheduledStart, SiteOperations } from './site-ops';
 import { type IncomingFact } from '@cg/contracts/host';
 import {
   type ContextFrame,
+  type FailureStage,
   type HubCallError,
   type HubErrorResolution,
   type HubFacade,
@@ -48,6 +49,7 @@ import { OpViewSchema, type Admission, type OpDebugView, type OpState, type OpVi
 import { FreshnessCheckpointSchema, type FreshnessCheckpoint } from '@cg/contracts/send';
 import { coverageFingerprintOf } from '../domain/ops/proof';
 import { type AiQuotaSnapshot, type BackgroundToast } from '@cg/contracts/tab-messages';
+import { isNetworkCounter } from '@cg/contracts/telemetry';
 
 import {
   INITIAL_STREAM_STATE,
@@ -120,6 +122,24 @@ export interface OpSchedulerHooks {
   debugInput?(opId: string, frame: Extract<HubFrame, { type: 'debug_input_v1' }>): string | null;
   /** A `usage` frame arrived (numbers only): the local spend journal of debug mode counts it (DB-022). */
   usage?(feature: string, usage: Extract<HubFrame, { type: 'usage' }>['usage']): void;
+  /**
+   * Once per operation that asked the hub and ended on the connection to it (E2; `isNetworkCounter`): after the one
+   * transparent retry, whatever tabs show it. A failure of another call of the hub the stream waited for (a bootstrap)
+   * is that call's own and is not told here.
+   */
+  failed?(failure: AiFailure): void;
+}
+
+export interface AiFailure {
+  readonly code: CgCode;
+  readonly host: HostKind;
+  readonly pageLabel: string;
+  readonly at: number;
+  /**
+   * A deadline of ours ended it: where the request stood then — the hub layer heard only our abort, so nobody else can
+   * say it. Null — it was not handed to the network; absent — it failed on the wire, and the hub layer told where.
+   */
+  readonly deadlineStage?: FailureStage | null;
 }
 
 export interface OpSchedulerDeps {
@@ -220,6 +240,8 @@ interface Run {
    * did not answer» is not «the hub answered and then fell silent».
    */
   wire: WireStage;
+  /** The call that failed was not the stream's (a bootstrap it waited for): counted as its own. */
+  otherCallFailed: boolean;
 }
 
 /** `idle` — not handed to the network (yet); `sent`; `answered` — the hub answered the handshake with this status. */
@@ -234,6 +256,8 @@ interface Settled {
   readonly httpStatus?: number | null;
   /** The technical line of the error (machine words only: which deadline, how far the request got). */
   readonly detail?: string;
+  /** A deadline ended it: where the request stood (`AiFailure.deadlineStage`). */
+  readonly deadlineStage?: FailureStage | null;
   readonly result?: AnyOpResult;
   /** Show a toast to the owning tab when it is elsewhere. */
   readonly toast: boolean;
@@ -250,6 +274,9 @@ export function deadlineStage(wire: WireStage, frames: number): 'not-sent' | 'no
   if (frames > 0) return 'silent';
   return wire.at === 'idle' ? 'not-sent' : wire.at === 'sent' ? 'no-answer' : 'no-frames';
 }
+
+/** The same in the words of a connection report. */
+const DEADLINE_BROKE_AT = { 'not-sent': null, 'no-answer': 'before_headers', 'no-frames': 'after_headers', silent: 'body_read' } as const satisfies Record<ReturnType<typeof deadlineStage>, FailureStage | null>;
 
 function isHubCallError(error: unknown): error is HubCallError {
   if (typeof error !== 'object' || error === null) return false;
@@ -336,6 +363,7 @@ export class OpScheduler {
       stages: [],
       promptToken: null,
       wire: WIRE_IDLE,
+      otherCallFailed: false,
     };
   }
 
@@ -511,6 +539,7 @@ export class OpScheduler {
       stages: [{ name: 'admitted', at: now }],
       promptToken: null,
       wire: WIRE_IDLE,
+      otherCallFailed: false,
     };
   }
 
@@ -650,6 +679,7 @@ export class OpScheduler {
     if (request === null) return null;
     run.attempt += 1;
     run.wire = WIRE_IDLE;
+    run.otherCallFailed = false;
     run.stream = INITIAL_STREAM_STATE;
     run.times = { ...run.times, attemptAt: clock.now(), metaAt: null, firstChunkAt: run.times.firstChunkAt, lastFrameAt: null };
     if (run.attempt > 1) this.setPhase(run, { name: 'connecting', since: clock.now() });
@@ -683,6 +713,7 @@ export class OpScheduler {
       // «нет связи». Before anything was handed to the network it is our request that failed (CG-HUB-REQUEST);
       // after that it is an answer we could not use — the same code, said at once, with a log line.
       const failure: HubFailure = isHubCallError(error) ? error.failure : { kind: 'transport', failure: 'contract' };
+      run.otherCallFailed = isHubCallError(error) && error.route !== 'aiFeatureStream';
       if (!isHubCallError(error)) {
         this.log.write({
           level: 'error',
@@ -1200,7 +1231,7 @@ export class OpScheduler {
         fields: { kind: deadline.kind, stage, waitedMs, failureCode: code, ...(run.wire.at === 'answered' ? { status: run.wire.status } : {}), ...(this.deps.online === undefined ? {} : { online: this.deps.online() }) },
         ctx: { opId: run.view.opId },
       });
-      this.settle(run, { state: 'failed', code, detail: `${deadline.kind}: ${stage}`, toast: true });
+      this.settle(run, { state: 'failed', code, detail: `${deadline.kind}: ${stage}`, deadlineStage: DEADLINE_BROKE_AT[stage], toast: true });
       run.abort?.abort();
     });
   }
@@ -1260,6 +1291,10 @@ export class OpScheduler {
     const debug = this.deps.environment().debug ? this.debugView(run) : undefined;
     if (debug !== undefined) run.view = { ...run.view, debug };
     if (run.site === null && run.start !== null && run.attempt > 0) this.deps.hooks?.settled?.(run.view as OpView, run.start as StartOp, run.ownerTab);
+    if (settled.state === 'failed' && settled.code !== undefined && run.attempt > 0 && !run.otherCallFailed && isNetworkCounter(settled.code)) {
+      const { chat, binding } = run.view.target;
+      this.deps.hooks?.failed?.({ code: settled.code, host: chat.host, pageLabel: binding.pageLabel, at: now, ...(settled.deadlineStage === undefined ? {} : { deadlineStage: settled.deadlineStage }) });
+    }
     // Texts the request carried (draft, fresh tail, Coach question) leave memory with the run.
     const then = run.then;
     run.start = null;

@@ -84,6 +84,11 @@ export interface RequestFixtures {
 const settingsState = { settings: DEFAULT_SETTINGS, revision: 3, readOnly: false } as const;
 /** One read of «Проверить превью»: outcomes and steps, never an address or an id. */
 const photoRead = { outcome: 'stall_mid_body', variant: 'preview', httpStatus: 200, size: '16-32k', expected: '64-256k', firstByte: '<100', idle: '3000-10000', total: '3000-10000' } as const;
+
+/** «Проверить связь» (E2): one probe of a round, the round, and the consent to the named reports. */
+const hubProbe = { id: 'hub_api', outcome: 'ok', status: 200, ms: 84 } as const;
+const connectionFacts = { at: 1_798_000_000_000, online: true, probes: [hubProbe, { id: 'diag_main', outcome: 'timeout', status: null, ms: 8000 }], browser: { version: '146.0', arch: 'x86-64', pool: 'unknown', isTrr: null } } as const;
+const reportsConsent = { available: true, granted: false, answered: false, queued: 0 } as const;
 const ack = { valid: [{ recorded: true }], invalid: [{ recorded: 'yes' }] } as const;
 const empty = { valid: [{}], invalid: [{ extra: 1 }] } as const;
 /** `ai-limit-v1`: the person's own daily AI limit, $2.80 of $3.50 spent. */
@@ -923,6 +928,33 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
       valid: [{ state: 'done', reads: [photoRead] }, { state: 'no-tab', reads: [] }, { state: 'no-answer', reads: [] }],
       invalid: [{ state: 'done' }, { state: 'done', reads: [{ ...photoRead, url: 'https://pw365.ompcdn.com/a.jpg?sig=private' }] }, { state: 'done', reads: [photoRead, photoRead, photoRead, photoRead] }],
     },
+  },
+  'connectivity.state': {
+    req: { valid: [{}], invalid: [{ userId: 7 }] },
+    res: { valid: [reportsConsent, { ...reportsConsent, granted: true, queued: 2 }], invalid: [{ granted: true }, { ...reportsConsent, login: 'anna' }, { ...reportsConsent, queued: -1 }] },
+  },
+  'connectivity.consent': {
+    req: { valid: [{ granted: true }, { granted: false }], invalid: [{}, { granted: 'yes' }, { granted: true, userId: 7 }] },
+    res: { valid: [{ ...reportsConsent, granted: true }], invalid: [{ ok: true }] },
+  },
+  'connectivity.check': {
+    req: { valid: [{}], invalid: [{ url: 'https://example.test/' }] },
+    res: {
+      valid: [connectionFacts, { ...connectionFacts, probes: [], browser: { ...connectionFacts.browser, version: null, arch: null, isTrr: true } }],
+      // Outcomes and classes only: an address has no field, and a pool is one of the known classes.
+      invalid: [{ ...connectionFacts, probes: [{ ...hubProbe, url: 'https://example.test/' }] }, { ...connectionFacts, probes: [{ ...hubProbe, id: 'router' }] }, { ...connectionFacts, browser: { ...connectionFacts.browser, pool: '192.0.2.1' } }],
+    },
+  },
+  'connectivity.send': {
+    req: {
+      valid: [{ facts: connectionFacts, previews: { ok: 6, cut: 1, failed: 0 } }, { facts: connectionFacts, previews: null }],
+      invalid: [{ facts: connectionFacts }, { facts: connectionFacts, previews: { ok: 6, cut: 1, failed: 0, mediaId: '20' } }, { facts: connectionFacts, previews: null, note: 'a text' }],
+    },
+    res: { valid: [{ result: 'sent' }, { result: 'queued' }, { result: 'refused' }], invalid: [{ result: 'ok' }, { result: 'sent', receiptId: uuid(77) }] },
+  },
+  'connectivity.doctor': {
+    req: { valid: [{}], invalid: [{ profile: 'chatter' }] },
+    res: { valid: [{ url: 'https://diag.example.test/d/#ticket' }], invalid: [{}, { url: 7 }] },
   },
   'previews.checked': {
     req: { valid: [{ checkId: uuid(77), reads: [photoRead] }, { checkId: uuid(77), reads: [] }], invalid: [{ reads: [] }, { checkId: uuid(77), reads: [{ ...photoRead, mediaId: '20' }] }] },
