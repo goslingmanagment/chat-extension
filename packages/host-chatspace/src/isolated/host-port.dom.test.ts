@@ -9,6 +9,8 @@ import { ATTACH_LIMITS } from '@cg/contracts/limits';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BridgeCallError, type BridgeEvent, type MainBridgeClient } from './bridge-client';
+import { PageDiagnosticsSchema } from '@cg/contracts/diagnostics';
+
 import { createChatSpaceHostPort, HostContractError, type ChatSpaceHostPort, type HostDiagnostic } from './host-port';
 import { loadValidation } from './validation';
 import type { MountManager } from './mount';
@@ -491,5 +493,20 @@ describe('AI photos from ChatSpace', () => {
     expect(await host.loadImages!(refs, wait)).toEqual([{ ...message, mediaId: '3', ...image }]);
     expect(get.mock.calls.map(([address]) => address)).toEqual([url(1), url(3)]);
     expect(photos(diagnostics)).toEqual(['limit_skipped', 'host_rejected', 'read_failed', 'ok'].map((outcome) => ({ event: 'ai-photo', detail: { source: 'live', outcome } })));
+  });
+
+  it('says how each read ended, by rendition, in its diagnostics and never which photo it was', async () => {
+    const { host, diagnostics } = await port();
+    vi.spyOn(window, 'fetch').mockRejectedValueOnce(new TypeError('private')).mockResolvedValue(new Response('png', { headers: { 'content-type': 'image/png' } }));
+    const message = { platformMessageId: '51', sentAt: '2026-10-28T10:00:00Z' };
+    await host.loadImages!([{ ...message, mediaId: '900001', url: url(1), variant: 'full' }, { ...message, mediaId: '900002', url: url(2), variant: 'preview' }], wait);
+    expect(diagnostics.filter((event) => event.event === 'photo-read').map((event) => event.detail)).toEqual([
+      { outcome: 'fetch_error', variant: 'full', size: '0' }, { outcome: 'ok_eof', variant: 'preview', size: '<4k' },
+    ]);
+    const page = PageDiagnosticsSchema.parse(await host.diagnostics!());
+    expect(page.previews?.reads).toMatchObject({ ok_eof: 1, fetch_error: 1, stall_mid_body: 0 });
+    expect(page.previews?.recent.map((read) => [read.outcome, read.variant])).toEqual([['fetch_error', 'full'], ['ok_eof', 'preview']]);
+    expect(JSON.stringify([page, diagnostics])).not.toMatch(/ompcdn|sig=|private|90000[12]/);
+    expect(await host.checkPreviews!()).toEqual([]);
   });
 });

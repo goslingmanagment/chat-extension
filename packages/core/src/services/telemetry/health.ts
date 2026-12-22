@@ -10,7 +10,9 @@
 // own window (`HubFacade.ingest`), so two windows of one period are two
 // reports. A change of a site's contract sends the period early, at most once
 // per 60 s. Nothing is measured or kept without consent, and nothing is built
-// at all until bootstrap advertises `client-health-perf-v1`.
+// at all once bootstrap says it lacks `client-health-perf-v1`; while there is no
+// bootstrap to ask (the start, an outage) a closed window is handed to the
+// queue, which keeps it until there is.
 //
 // A contract without a build (the page's build not read yet: every tab's
 // first report) is no contract of a known build: its numbers join the build
@@ -32,7 +34,7 @@ import { type PerfMetric, type TabHealthReport } from '@cg/contracts/telemetry';
 
 import { HealthWindow, hostSignature, hostSummary, type HealthClient, type HealthFootprint, type HealthWindowSnapshot } from '../../domain/telemetry';
 import { type KeyValuePort, type Scheduler } from '../ports';
-import { type QueueOutcome, type TelemetryEvent } from './queue';
+import { type HealthSupport, type QueueOutcome, type TelemetryEvent } from './queue';
 
 /** Windows of one period at most: sites × the builds their tabs are on is a handful; more is a fault, kept bounded. */
 export const HEALTH_WINDOWS_MAX = 8;
@@ -43,8 +45,8 @@ export interface HealthReporterDeps {
   /** TelemetryQueue.add. */
   readonly submit: (event: TelemetryEvent) => QueueOutcome;
   readonly consent: () => boolean;
-  /** Bootstrap advertises `client-health-perf-v1`. */
-  readonly supported: () => boolean;
+  /** Bootstrap advertises `client-health-perf-v1`; `unknown` — there is none to ask now: the queue holds the window. */
+  readonly supported: () => HealthSupport;
   /** At least one tab of this site is registered: only then are its windows reported. */
   readonly hostOpen: (site: HostKind) => boolean;
   readonly client: () => HealthClient;
@@ -336,7 +338,7 @@ export class HealthReporter {
       // another build with nothing new is only a contract carried over from a build no tab spoke of since. An empty
       // window with no host says nothing.
       const current = slot.build === (this.builds.get(slot.site) ?? null);
-      const ready = this.on() && this.deps.supported() && this.deps.hostOpen(slot.site) && (!slot.window.isEmpty() || (current && (host !== null || reason === 'contract')));
+      const ready = this.on() && this.deps.supported() !== false && this.deps.hostOpen(slot.site) && (!slot.window.isEmpty() || (current && (host !== null || reason === 'contract')));
       if (!ready) {
         this.skipped += 1;
         return false;
@@ -387,6 +389,14 @@ export class HealthReporter {
   currentWindows(): readonly HealthSlot[] {
     return [...this.windows.values()];
   }
+}
+
+/** The counters of these windows added up by name: what the current quarter of an hour counted; null — no window yet. */
+export function healthCountersOf(windows: readonly HealthSlot[]): Readonly<Record<string, number>> | null {
+  if (windows.length === 0) return null;
+  const sum: Record<string, number> = {};
+  for (const { window } of windows) for (const [name, count] of Object.entries(window.snapshot().counters)) sum[name] = (sum[name] ?? 0) + count;
+  return sum;
 }
 
 /** The interval of the alarm that drives `tick()`. */

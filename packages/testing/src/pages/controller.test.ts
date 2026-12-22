@@ -41,6 +41,31 @@ describe('options: «Статус»', () => {
   });
 });
 
+describe('options: «Диагностика»', () => {
+  it('«Проверить превью» asks both servers and the chat’s tab once, and says what each came to', async () => {
+    const w = await open();
+    const body = () => options(w, 'diagnostics').body?.previews;
+    expect(body()).toMatchObject({ running: false, result: null });
+    w.browser.probes.set('https://pw365.ompcdn.com', { asked: 6, loaded: 1, ended: 'stall' });
+    w.state.previews = { state: 'done', reads: [{ outcome: 'stall_mid_body', variant: 'preview', httpStatus: 200, size: '16-32k', expected: '64-256k', firstByte: '<100', idle: '3000-10000', total: '3000-10000' }] };
+    const first = w.client.dispatch({ type: 'CheckPreviews' });
+    expect(body()?.running).toBe(true);
+    expect(await w.client.dispatch({ type: 'CheckPreviews' })).toMatchObject({ ok: true, outcome: 'noop' });
+    expect(await first).toMatchObject({ ok: true });
+    expect(w.background.requests('previews.check')).toEqual([{}]);
+    const result = body()?.result;
+    expect([result?.tone, w.i18n.text(result!.title), ...(result?.lines ?? []).map((line) => w.i18n.text(line))]).toEqual([
+      'bad', 'Превью сейчас обрываются на полпути', 'Сервер превью: пробных картинок дошло 1 из 6', 'Сервер ChatSpace: пробных картинок дошло 6 из 6', 'Превью из чата: до конца 0 из 1, обрыв на 16-32 КБ',
+    ]);
+  });
+
+  it('«Скачать лог» of the popup names no site: its file is of every tab', async () => {
+    const w = await open({ page: 'popup' });
+    expect(await w.client.dispatch({ type: 'DownloadLog' })).toMatchObject({ ok: true });
+    expect(w.background.requests('diagnostics.export')).toEqual([{ format: 'txt' }, { format: 'json' }]);
+  });
+});
+
 describe('options: the sign-in screen and «Аккаунт» (§8.2)', () => {
   it('[ST-046] signing in asks host access inside the click, sends the password once and keeps none of it', async () => {
     const w = pagesWorld({ state: signedOutState(), now: () => clock });

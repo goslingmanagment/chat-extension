@@ -6,9 +6,9 @@
 import { type JSX } from 'preact';
 
 import { type I18nKey } from '@cg/contracts/errors';
-import { type AiSpendRowVM, type AiSpendVM, type DiagnosticsBodyVM, type JournalKind } from '@cg/contracts/vm';
+import { type AiSpendRowVM, type AiSpendVM, type DiagnosticsBodyVM, type JournalKind, type PreviewCheckVM } from '@cg/contracts/vm';
 
-import { Button, useI18n } from '../../kit';
+import { Button, Dot, useI18n } from '../../kit';
 import { Card, Opt, useAct, usePageServices } from '../shared';
 
 export const JOURNAL_NAME_KEYS: Readonly<Record<JournalKind, I18nKey>> = {
@@ -77,6 +77,36 @@ function AiSpend({ spend }: { readonly spend: AiSpendVM }): JSX.Element {
   );
 }
 
+/** «Проверить превью» (E1a): the button and, once it ran, the verdict with what it stands on. */
+function Previews({ previews }: { readonly previews: PreviewCheckVM }): JSX.Element {
+  const i18n = useI18n();
+  const act = useAct();
+  const { check, running, result } = previews;
+  return (
+    <Opt label={i18n.t('settings.diagnostics.previews')} hint={i18n.t('settings.diagnostics.previews.hint')} anchor="previews">
+      <span class="pg-line">
+        <Button label={i18n.text(check.label)} variant="line" busy={running} onClick={() => void act(check.action)} />
+        {running ? <span class="pg-muted">{i18n.t('settings.diagnostics.previews.running')}</span> : null}
+      </span>
+      <div role="status" data-pg-previews={running ? 'running' : (result?.tone ?? 'none')}>
+        {running || result === null ? null : (
+          <>
+            <div class="pg-line" style={{ marginTop: '8px' }}>
+              {result.tone === 'ok' ? null : <Dot kind={result.tone === 'bad' ? 'danger' : 'ring'} />}
+              <span class="pg-value">{i18n.text(result.title)}</span>
+            </div>
+            {result.lines.map((line) => (
+              <div key={line.key} class="pg-muted">
+                {i18n.text(line)}
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </Opt>
+  );
+}
+
 export function DiagnosticsSection({ body }: { readonly body: DiagnosticsBodyVM }): JSX.Element {
   const i18n = useI18n();
   const act = useAct();
@@ -93,6 +123,7 @@ export function DiagnosticsSection({ body }: { readonly body: DiagnosticsBodyVM 
             <Button label={i18n.t('settings.status.copyReport')} variant="plain" icon="copy" onClick={() => void act({ type: 'CopyReport', scope: 'status' }, { success: i18n.t('common.copied') })} />
           </span>
         </Opt>
+        {body.previews === undefined || body.previews === null ? null : <Previews previews={body.previews} />}
         <Opt label={i18n.t('settings.diagnostics.sizeLabel')} hint={i18n.t('settings.diagnostics.sizeHint')} anchor="storage">
           <span class="pg-line">
             <span class="pg-value">{i18n.t('settings.diagnostics.caches', { size: size(body.cachesKB) })}</span>

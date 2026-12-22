@@ -1,4 +1,4 @@
-import { FreshnessDayStore, freshnessCounts } from '@cg/core/services/telemetry';
+import { FreshnessDayStore, freshnessCounts, healthCountersOf } from '@cg/core/services/telemetry';
 import type { PageDiagnostics } from '@cg/contracts/diagnostics';
 import type { SiteAccessState } from '@cg/contracts/site-access';
 // Composition root of the background event page (architecture.md §2, §4, §7
@@ -175,6 +175,7 @@ import { CLOCK, IDS, TIMERS, eventSinkOf, hubLogOf, keyOf, logSinkOf, serviceLog
 import { personaPatchRefusal } from './background/settings-guard';
 import { createBackgroundSound } from './background/sound';
 import { createTabAccountsGate } from './background/tab-accounts';
+import { createPreviewCheck } from './background/preview-check';
 import { pickCommandTab } from './background/tab-command';
 import { createBackgroundTelemetry } from './background/telemetry';
 import { SITE_SURFACES, tokenRefusal } from './background/token-gate';
@@ -1114,18 +1115,22 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
   });
 
   // ── R18: telemetry, debug, diagnostics ─────────────────────────────────────
-  const capabilities = (): readonly string[] => hubInstance?.cachedBootstrap()?.bootstrap.capabilities ?? [];
   const telemetry = createBackgroundTelemetry({
     local,
     session,
     logger,
-    ingest: (list) => hub().ingest(list),
+    ingest: (list, ids) => hub().ingest(list, ids),
     binding() {
       const signedIn = hubInstance?.session() ?? null;
       return signedIn === null ? null : { hubOrigin: signedIn.hubOrigin, userId: signedIn.userId, epoch: signedIn.epoch };
     },
     consent: () => (consent.status() === 'unknown' ? null : consent.granted()),
-    healthSupported: () => hasCapability(capabilities(), 'client-health-perf-v1'),
+    // Without a bootstrap (the start, a hub that does not answer) nobody can say «no»: the windows wait. Nor can one that ran out.
+    healthSupported() {
+      const known = hubInstance?.cachedBootstrap() ?? null;
+      if (known === null) return 'unknown';
+      return hasCapability(known.bootstrap.capabilities, 'client-health-perf-v1') || (known.fresh ? false : 'unknown');
+    },
     // «This site's tab is open» (R20 F7): a site's windows are reported while one of its tabs is registered.
     hostOpen: (site) => rpc.tabs().some((tab) => tab.request.host === site),
     client: () => ({ version: env.extensionVersion, browserMajor: env.browserMajor ?? 0, os: env.os }),
@@ -1355,6 +1360,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     const shown = new Map(presence.tabs().map((tab) => [tab.tabSessionId, tab]));
     const active = scheduler.activeAll();
     const modules = hostModules.facts();
+    const healthCounters = healthCountersOf(telemetry.health.currentWindows());
     return {
       now,
       extension: {
@@ -1390,6 +1396,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       freshness: freshness.snapshot(),
       settings: settingsRead() ? current : null,
       counters: logging.counters.snapshot(now),
+      ...(healthCounters === null ? {} : { healthCounters }),
       logs: logging.logs.stats(),
       logger: logger.stats(),
       telemetry: telemetry.queue.stats(),
@@ -1406,6 +1413,27 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     };
   };
   const diagnostics = new DiagnosticsService({ facts, logs: logging.logs, redactor: logging.redactor, logger });
+
+  /**
+   * What `facts` cannot read at once: the optional sites' access, how Fansly is asked, the day's freshness and what a
+   * site's module that is starting adds in a moment (its X8 journal, its fuse). Read anew for the settings and for the
+   * file alike — the file asked for first after a wake used to miss it. All of it is this browser's own: no network.
+   */
+  async function readSiteFacts(): Promise<void> {
+    const [access, telegram, ext] = await Promise.all([siteAccess.state().catch(() => undefined), telegramAccess.state().catch(() => undefined), extSettings.state().catch(() => null), freshnessReady, hostModules.settled(HEALTH_WAIT_MS)]);
+    accessSnapshot = access;
+    telegramSnapshot = telegram;
+    requestMode = ext?.ok === true ? (ext.state.ext.hosts[OPTIONAL_HOST].viaTab ? 'relay' : 'background') : undefined;
+  }
+
+  const previewCheck = createPreviewCheck({
+    uuid: () => IDS.uuid(),
+    setTimer: (fn, ms) => TIMERS.set(fn, ms),
+    clearTimer: (handle) => TIMERS.clear(handle),
+    // The tab in front answers; it stays where it is: the person is reading the settings.
+    tab: () => pickCommandTab({ kind: 'surface', surface: 'cheatsheet' }, rpc.tabs().filter((tab) => tab.request.host === 'chatspace'), presence.tabs())?.tabSessionId ?? null,
+    send: (checkId, tabSessionId) => rpc.emit('previews.check', { checkId }, { tabSessionId }) > 0,
+  });
 
   /**
    * `health` for a status surface: unauthenticated, bounded, and never an error of the status itself. Only
@@ -1452,6 +1480,9 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       return;
     }
     void barrier.ready.then(async () => {
+      // What waits for the hub goes whatever the tabs are: the browser may be open with none of them, and the way back
+      // to the hub is what the queue waits for.
+      if (name === ALARMS.telemetry.name) await telemetry.queue.flush();
       // With no ChatSpace tab left (they re-register within a second of a wake) the page may sleep for good.
       if (rpc.tabs().length === 0) await new Promise<void>((done) => TIMERS.set(done, 2000));
       if (rpc.tabs().length === 0 && telemetry.queue.stats().queued === 0) {
@@ -1465,9 +1496,6 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
           break;
         case ALARMS.bootstrap.name:
           if (hubInstance !== null && hubInstance.session() !== null) await hubInstance.bootstrap().catch(() => undefined);
-          break;
-        case ALARMS.telemetry.name:
-          await telemetry.queue.flush();
           break;
         case ALARMS.health.name:
           telemetry.health.tick();
@@ -2160,17 +2188,21 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
   rpc.handle('diagnostics.get', async () => {
     // A status surface is open (the popup, «Статус»): the hub's health is read again, at most every 10 s.
     await refreshHealth();
-    await freshnessReady;
-    accessSnapshot = await siteAccess.state().catch(() => undefined);
-    telegramSnapshot = await telegramAccess.state().catch(() => undefined);
-    const ext = await extSettings.state();
-    requestMode = ext.ok ? (ext.state.ext.hosts[OPTIONAL_HOST].viaTab ? 'relay' : 'background') : undefined;
-    // A site's module that is starting adds its records in a moment (its X8 journal, its fuse).
-    await hostModules.settled(HEALTH_WAIT_MS);
+    await readSiteFacts();
     return ok(await diagnostics.snapshot());
   });
-  // «Скачать лог» of a tab names the file by the tab's own site; the popup names its site itself (2026-10-21).
-  rpc.handle('diagnostics.export', async ({ format, site }, sender) => ok(await diagnostics.exportFile(format, (sender.kind === 'tab' ? hostOfTab(sender.tabSessionId) : null) ?? site ?? null)));
+  // «Скачать лог» of a tab names the file by the tab's own site; a page's file is of every site (2026-10-21). The hub is
+  // not asked first: the file is wanted most when it does not answer.
+  rpc.handle('diagnostics.export', async ({ format, site }, sender) => {
+    await readSiteFacts();
+    return ok(await diagnostics.exportFile(format, (sender.kind === 'tab' ? hostOfTab(sender.tabSessionId) : null) ?? site ?? null));
+  });
+  rpc.handle('previews.check', async () => {
+    const answer = await previewCheck.ask();
+    logger.info('bg.tabs', 'previews checked', { fields: { state: answer.state, reads: answer.reads.length, okCount: answer.reads.filter((read) => read.outcome === 'ok_eof').length } });
+    return ok(answer);
+  });
+  rpc.handle('previews.checked', ({ checkId, reads }, sender) => (sender.kind === 'tab' ? ok({ recorded: previewCheck.answered(checkId, sender.tabSessionId, reads) }) : fail('CG-UNKNOWN', 'tab only')));
   rpc.handle('journal.read', async ({ journal, limit }) => {
     const read = await readPassJournals(logging.journals.read(journal, limit), journal, limit, [...passJournals.values()]);
     return ok({ records: read.records, truncated: read.truncated, runs: read.runs === null ? null : [...read.runs] });

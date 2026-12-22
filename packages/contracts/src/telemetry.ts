@@ -73,6 +73,13 @@ export const P1_COUNTERS = ['p1.insert-misplaced', 'p1.send-without-human', 'p1.
 export const SAFETY_COUNTERS = ['insert.prevented', 'send.held', 'send.uncertain', 'send.attributed', 'send.unattributed'] as const;
 
 /**
+ * Counters of previews that did not load to their end (E1a; the tab's photo-health.ts names them). They come right
+ * after the two lists above when a report is over its cap: a cut is rare and small in number, and the frequent
+ * counters would push it out.
+ */
+export const PREVIEW_COUNTER_PREFIXES = ['preview.page.', 'photo.read.', 'photo.cut.', 'photo.variant.', 'preview.own.'] as const;
+
+/**
  * Performance metrics with FIXED histogram bounds, ms (§11; names and bounds
  * frozen here, hub-pr-plan §4.8 proposed them). Changing a metric's bounds or
  * meaning bumps its schemaVersion. `counts` has bounds.length + 1 buckets:

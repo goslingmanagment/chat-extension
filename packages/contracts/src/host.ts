@@ -53,6 +53,7 @@ import {
 } from './primitives';
 import { type OnlyfansFeedRecord } from './hub/onlyfans-feed';
 import { type MediaPort } from './media';
+import { PHOTO_VARIANTS, type PhotoReadFact, type PhotoVariant } from './previews';
 import { type FreshnessCheckpoint, type PreviewSendPort, type SendFuseFact } from './send';
 import { RECEIPT_MATCH_KINDS } from './send-rules';
 
@@ -556,8 +557,8 @@ export const FanslyPhotoUrlSchema = z.string().check(
 /** A photo of the fan's latest turn on Fansly (`fansly.ppv.read` `photos`), for the tab to draw (`HostPort.loadImages`). */
 export const FanslyPhotoRefSchema = z.strictObject({ platformMessageId: NativeIdSchema, sentAt: IsoTimestampSchema, mediaId: NativeIdSchema, url: FanslyPhotoUrlSchema });
 
-/** One photo of a message as the host's API names it: the platform's media id and the address of its mid-size rendition. */
-export const HostPhotoSchema = z.strictObject({ mediaId: NativeIdSchema, url: HostPhotoUrlSchema });
+/** One photo of a message as the host's API names it: the platform's media id, the address of its mid-size rendition and which one that is. */
+export const HostPhotoSchema = z.strictObject({ mediaId: NativeIdSchema, url: HostPhotoUrlSchema, variant: z.optional(z.enum(PHOTO_VARIANTS)) });
 export type HostPhoto = z.infer<typeof HostPhotoSchema>;
 
 export const OpenChatMessageSchema = z.strictObject({
@@ -582,6 +583,8 @@ export interface LiveImageRef {
   readonly sentAt: IsoTimestamp;
   readonly mediaId: NativeId;
   readonly url: string;
+  /** Absent — not known (Fansly's photos). */
+  readonly variant?: PhotoVariant | undefined;
 }
 
 /** The photo as the start carries it to the hub (`StartOp.liveImages`, hub `liveImages`): JPEG, base64. */
@@ -1277,6 +1280,11 @@ export interface FreshnessPort<S = unknown> {
 export interface HostPort {
   /** Local observations only; no network. Optional for hosts without extra diagnostics. */
   diagnostics?(): Promise<PageDiagnostics>;
+  /**
+   * «Проверить превью» of the settings: up to PREVIEW_CHECK_LIMITS.reads of the site's previews on screen read again to
+   * the last byte, their bytes dropped as they come. Only on that click; [] — none is on screen. Never rejects.
+   */
+  checkPreviews?(): Promise<readonly PhotoReadFact[]>;
   readonly kind: HostKind;
   readonly platform: Platform;
   probe(): HostContractReport;

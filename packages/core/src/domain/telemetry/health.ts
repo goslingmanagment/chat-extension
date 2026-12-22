@@ -21,6 +21,7 @@ import {
   HEALTH_CODE_PATTERN,
   P1_COUNTERS,
   PERF_METRIC_NAMES,
+  PREVIEW_COUNTER_PREFIXES,
   PerfHistogramSchema,
   SAFETY_COUNTERS,
   type ClientHealthV1,
@@ -227,9 +228,11 @@ export class HealthWindow {
     for (const name of [...P1_COUNTERS, ...SAFETY_COUNTERS]) counters[name] = this.counters.get(name) ?? 0;
     const all = new Map(this.counters);
     if (this.domNodesMax > 0) all.set('footprint.dom-nodes-max', clampCounter(this.domNodesMax));
+    /** The previews' counters keep their place whatever else was counted (their names are a fixed few, photo-health.ts). */
+    const rank = (name: string): number => (PREVIEW_COUNTER_PREFIXES.some((prefix) => name.startsWith(prefix)) ? 0 : 1);
     const rest = [...all.entries()]
       .filter(([name]) => !(name in counters))
-      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
       .slice(0, TELEMETRY_LIMITS.healthMaxCounters - Object.keys(counters).length);
     for (const [name, value] of rest) counters[name] = value;
     const perf = PERF_METRIC_NAMES.flatMap((metric) => {

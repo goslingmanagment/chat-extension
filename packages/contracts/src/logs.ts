@@ -26,9 +26,21 @@ export type LogLevel = z.infer<typeof LogLevelSchema>;
  */
 export const LOG_REDACTED_FIELDS = ['authorization', 'bearer', 'token', 'password', 'cookie', 'session', 'ticket', 'secret', 'apikey'] as const;
 
+/**
+ * Ids that name one message or one picture of a chat (E1a): never needed to find a fault, and with a media address they
+ * would lead to the picture. Replaced whatever their value is, a number too (`isIdentifyingLogField`).
+ */
+export const LOG_REDACTED_ID_FIELDS = ['mediaid', 'mediaids', 'platformmessageid', 'platformmessageids'] as const;
+
+/** A field whose value goes even when it is a number: `mediaId`, `platform_message_id`. */
+export function isIdentifyingLogField(key: string): boolean {
+  const name = key.toLowerCase().replace(/[-_]/g, '');
+  return LOG_REDACTED_ID_FIELDS.some((field) => name.endsWith(field));
+}
+
 export function isRedactedLogField(key: string): boolean {
   const name = key.toLowerCase().replace(/[-_]/g, '');
-  if (/(?:^|-)(?:client-(?:id|ts|check)|session-id)$/.test(key.toLowerCase())) return true;
+  if (/(?:^|-)(?:client-(?:id|ts|check)|session-id)$/.test(key.toLowerCase()) || isIdentifyingLogField(key)) return true;
   return LOG_REDACTED_FIELDS.some((field) => name === field || name.endsWith(field));
 }
 

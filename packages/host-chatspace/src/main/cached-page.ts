@@ -19,7 +19,7 @@ import { FRAME_DATA_BUDGET, LIVE_IMAGE_PER_MESSAGE, LIVE_IMAGE_URL_MAX, LIVE_IMA
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? (value as unknown[]) : []);
 const flag = (value: unknown): boolean | null => (typeof value === 'boolean' ? value : null);
 
-/** The photos of a cached message on OnlyMonster's media proxy, as contracts HostPhoto; empty — none. */
+/** The photos of a cached message on OnlyMonster's media proxy, as contracts HostPhoto (which rendition — the cache does not say); empty — none. */
 const photosOf = (meta: Plain): Plain[] => {
   const photos: Plain[] = [];
   for (const media of list(meta['mediaItems'])) {
@@ -27,7 +27,7 @@ const photosOf = (meta: Plain): Plain[] => {
     if (!isPlain(media) || media['type'] !== 'photo') continue;
     const mediaId = idOf(media['id']);
     const url = media['imageUrl'];
-    if (mediaId !== null && typeof url === 'string' && url.length <= LIVE_IMAGE_URL_MAX && PHOTO_URL.test(url)) photos.push({ mediaId, url });
+    if (mediaId !== null && typeof url === 'string' && url.length <= LIVE_IMAGE_URL_MAX && PHOTO_URL.test(url)) photos.push({ mediaId, url, variant: 'unknown' });
   }
   return photos;
 };

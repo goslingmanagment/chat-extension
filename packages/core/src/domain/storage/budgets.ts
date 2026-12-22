@@ -64,8 +64,8 @@ export const STORAGE_KEY_BUDGETS: Readonly<Record<string, number>> = {
   [STORAGE_KEYS.cacheBootstrap]: 1 * MiB,
   [STORAGE_KEYS.cacheCatalog]: 1 * MiB,
   [STORAGE_KEYS.presence]: 256 * KiB,
-  /** 500 events of a few hundred bytes (TL-009). */
-  [STORAGE_KEYS.telemetryQueue]: 1 * MiB,
+  /** 500 events (TL-009): acceptance of a few hundred bytes each, and up to 64 health windows of some ten kilobytes. */
+  [STORAGE_KEYS.telemetryQueue]: 2 * MiB,
   /** No text: ids, states, times; open entries are never dropped. */
   [STORAGE_KEYS.sendJournal]: 1 * MiB,
   /** «Новые» drafts: up to 400 and 1 MiB with their removal marks (§9.4). */

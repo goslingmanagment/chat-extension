@@ -3,10 +3,12 @@
 //
 // 1. forbidden field names (`isRedactedLogField`: authorization, bearer,
 //    token, password, cookie, session, ticket, secret, apikey and their
-//    endings) lose their value at any depth;
+//    endings, the ids of a message and of a medium) lose their value at any
+//    depth;
 // 2. every string that survives is scrubbed of the live secrets (the current
 //    hub token and its tail, kept up to date on sign-in and sign-out), of
-//    secret SHAPES (`sk-…`, hub device tokens, `Bearer …`, JWTs), of
+//    secret SHAPES (`sk-…`, hub device tokens, `Bearer …`, JWTs, a Doctor's
+//    ticket, an address of OnlyMonster's media proxy), of
 //    «label=value» pairs and of URL parameters;
 // 3. the payload allowlist. A string passes only when both hold:
 //    - its field name is known to carry machine values: an exact name
@@ -38,7 +40,14 @@ const SECRET_SHAPES: readonly RegExp[] = [
   /\bagency_hub_(?:pending_device|device|core)_[A-Za-z0-9_-]{6,}/g,
   /\bBearer\s+[A-Za-z0-9._~+/=-]{6,}/gi,
   /\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}/g,
+  // A one-time ticket of ChatGoose Doctor. No CG code has this form: theirs start with `CG-`.
+  /\bCGD-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/g,
+  // A picture of a chat on OnlyMonster's media proxy, with or without its scheme: the path names the file, the query signs it.
+  /(?:\bhttps?:\/\/)?\b(?:[a-z0-9-]+\.)*ompcdn\.com(?::\d+)?\/[^\s"'<>]*/gi,
 ];
+
+/** The signature and the term of a signed address left without the address itself. */
+const SIGNED_PARAMETERS = /([?&](?:sig|exp)=)[^&#\s"'<>]+/gi;
 
 /** «label=value» and «label: value»: the label stays, the value goes. */
 const LABELLED_SECRET =
@@ -80,6 +89,7 @@ export function scrubText(value: string, secrets: readonly string[] = []): strin
   }
   for (const shape of SECRET_SHAPES) out = out.replace(shape, REDACTED);
   out = out.replace(LABELLED_SECRET, (_match, label: string) => `${label}${REDACTED}`);
+  out = out.replace(SIGNED_PARAMETERS, (_match, name: string) => `${name}${REDACTED}`);
   out = out.replace(URL_PARAMETERS, (_match, base: string) => `${base}?${REDACTED}`);
   return out;
 }

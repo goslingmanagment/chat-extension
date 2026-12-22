@@ -14,11 +14,14 @@
 // cannot survive in any corner. Too large — the oldest records go first, the
 // cut is marked. Prompt snapshots never enter it.
 
+import { isCgCode } from '@cg/contracts/errors';
+import { contractHostOf } from '@cg/contracts/host';
 import { type HostKind } from '@cg/contracts/ids';
 import { LOG_LIMITS } from '@cg/contracts/limits';
-import { isRedactedLogField, type LogRecord } from '@cg/contracts/logs';
+import { isIdentifyingLogField, isRedactedLogField, type LogRecord } from '@cg/contracts/logs';
 import { type SendFuseState } from '@cg/contracts/send';
 import { type SettingsV1 } from '@cg/contracts/settings';
+import { PHOTO_READ_OUTCOMES, PREVIEW_PAGE_OUTCOMES } from '@cg/contracts/previews';
 import { HEALTH_CODE_PATTERN } from '@cg/contracts/telemetry';
 import { type DiagnosticsSnapshot } from '@cg/contracts/tab-messages';
 
@@ -36,7 +39,7 @@ import {
 } from '../../domain/logging';
 import { type LogStoreStats } from '../logs';
 import { type AcceptanceCounts, type HealthReporterStats, type TelemetryQueueStats } from '../telemetry';
-import { feedText } from './feed';
+import { feedText, localStamp, timeZoneName } from './feed';
 
 /** Prompt snapshots held now, as counts (the snapshots themselves live in the hub layer's echo store and never enter a file). */
 export interface PromptStoreStats {
@@ -61,7 +64,7 @@ export interface DiagnosticsFacts {
   readonly settings: SettingsV1 | null;
   /** The logger's per-code counters (LG-010). */
   readonly counters: CodeCountersSnapshot;
-  /** P1, safety and other counters by their client_health names. */
+  /** P1, safety and other counters by their client_health names, of the quarter of an hour under way; absent — no window yet. */
   readonly healthCounters?: Readonly<Record<string, number>>;
   readonly logs: LogStoreStats;
   readonly logger?: LoggerStats;
@@ -95,9 +98,10 @@ function snapshotCounters(facts: DiagnosticsFacts): Record<string, number> {
     const n = countOf(count);
     if (n !== null && HEALTH_CODE_PATTERN.test(code)) out[code] = n;
   }
+  // A window counts CG codes too, for its quarter of an hour: the day's count of a code stands.
   for (const [name, count] of Object.entries(facts.healthCounters ?? {})) {
     const n = countOf(count);
-    if (n !== null && HEALTH_CODE_PATTERN.test(name)) out[name] = n;
+    if (n !== null && HEALTH_CODE_PATTERN.test(name) && !isCgCode(name)) out[name] = n;
   }
   return out;
 }
@@ -151,7 +155,8 @@ const BUNDLE_MAX_DEPTH = 32;
 /**
  * Every string and key scrubbed with the live secrets and shapes; a
  * forbidden field name loses a string or structured value (a number or a
- * flag under such a name — a sign-in epoch — is not a secret and stays).
+ * flag under such a name — a sign-in epoch — is not a secret and stays; an id
+ * of a message or a medium goes whatever it is, a number too).
  * Plain JSON in, plain JSON out; never throws.
  */
 export function redactBundle(value: unknown, redactor: Pick<Redactor, 'text'>): unknown {
@@ -168,7 +173,7 @@ export function redactBundle(value: unknown, redactor: Pick<Redactor, 'text'>): 
       for (const [key, item] of Object.entries(current as Record<string, unknown>)) {
         const safeKey = redactor.text(key);
         const scalar = item === null || typeof item === 'number' || typeof item === 'boolean';
-        out[safeKey] = isRedactedLogField(key) && !scalar ? REDACTED : walk(item, depth + 1);
+        out[safeKey] = isIdentifyingLogField(key) || (isRedactedLogField(key) && !scalar) ? REDACTED : walk(item, depth + 1);
       }
       return out;
     } catch {
@@ -209,6 +214,23 @@ function codeList(record: Readonly<Partial<Record<string, number>>>): { code: st
     .sort((a, b) => b.count - a.count || (a.code < b.code ? -1 : 1));
 }
 
+/** A site's own session as the file tells it: whether it is there, never whose it is or what its headers are called. */
+export interface ExportNetworkState {
+  readonly present: boolean;
+  readonly ageMs: number | null;
+  readonly hasAccount: boolean;
+  readonly headerCount: number;
+}
+
+export type ExportTab = Omit<DiagnosticsFacts['tabs'][number], 'networkSession'> & { readonly networkState?: ExportNetworkState };
+
+/** The tabs of the file: under its own name `networkSession` is a forbidden field, and the redaction took it whole. */
+export function tabsForExport(tabs: DiagnosticsFacts['tabs']): ExportTab[] {
+  return tabs.map(({ networkSession: session, ...tab }) =>
+    session === undefined ? tab : { ...tab, networkState: { present: session.present, ageMs: session.ageMs, hasAccount: session.accountId !== null, headerCount: session.headerNames.length } },
+  );
+}
+
 /** The JSON file's shape (before the second redaction pass, which keeps it). `v: 2` — the records of a window (2026-10-21). */
 export interface ExportBundle {
   readonly kind: typeof EXPORT_FORMAT;
@@ -222,7 +244,11 @@ export interface ExportBundle {
   readonly locale: string;
   readonly signIn: DiagnosticsFacts['session'];
   readonly hub: DiagnosticsFacts['hub'];
-  readonly tabs: DiagnosticsFacts['tabs'];
+  readonly tabs: readonly ExportTab[];
+  /** The optional sites' access, how Fansly is asked and the freshness of the day's results; null — not known. */
+  readonly siteAccess: NonNullable<DiagnosticsFacts['siteAccess']> | null;
+  readonly requestModes: NonNullable<DiagnosticsFacts['requestModes']> | null;
+  readonly freshness: NonNullable<DiagnosticsFacts['freshness']> | null;
   readonly settings: Record<string, unknown> | null;
   readonly counters: {
     readonly day: string;
@@ -230,7 +256,8 @@ export interface ExportBundle {
     readonly previousDay: string | null;
     readonly previous: readonly { readonly code: string; readonly count: number }[];
     readonly sinceStart: readonly { readonly code: string; readonly count: number }[];
-    readonly health: Readonly<Record<string, number>>;
+    /** The quarter of an hour under way, by the client_health names; null — no window yet. */
+    readonly health: Readonly<Record<string, number>> | null;
   };
   readonly footprint: DiagnosticsFacts['footprint'] | null;
   readonly logs: {
@@ -274,7 +301,10 @@ function buildBundle(facts: DiagnosticsFacts, records: readonly LogRecord[], log
     locale: facts.locale,
     signIn: facts.session,
     hub: facts.hub,
-    tabs: facts.tabs,
+    tabs: tabsForExport(facts.tabs),
+    siteAccess: facts.siteAccess ?? null,
+    requestModes: facts.requestModes ?? null,
+    freshness: facts.freshness ?? null,
     settings: settingsForExport(facts.settings),
     counters: {
       day: facts.counters.day,
@@ -282,7 +312,7 @@ function buildBundle(facts: DiagnosticsFacts, records: readonly LogRecord[], log
       previousDay: facts.counters.previousDay,
       previous: codeList(facts.counters.previous),
       sinceStart: codeList(facts.counters.session),
-      health: facts.healthCounters ?? {},
+      health: facts.healthCounters ?? null,
     },
     footprint: facts.footprint ?? null,
     logs: {
@@ -358,7 +388,8 @@ export function exportJson(facts: DiagnosticsFacts, logs: ExportLogs, redactor: 
     const body = head(logs.records.length - take, kept).replace(RECORDS_MARK, `[${lines.slice(lines.length - take).join(',')}]`);
     if (utf8Length(body) <= maxBytes) return { fileName, mime: 'application/json', body };
   }
-  const minimal = JSON.stringify(redactBundle({ kind: EXPORT_FORMAT, v: 2, generatedAt: new Date(facts.now).toISOString(), snapshot: diagnosticsSnapshot(facts), truncated: { all: true } }, redactor));
+  const snapshot = diagnosticsSnapshot(facts);
+  const minimal = JSON.stringify(redactBundle({ kind: EXPORT_FORMAT, v: 2, generatedAt: new Date(facts.now).toISOString(), snapshot: { ...snapshot, tabs: tabsForExport(snapshot.tabs) }, truncated: { all: true } }, redactor));
   return { fileName, mime: 'application/json', body: utf8Length(minimal) <= maxBytes ? minimal : '{"kind":"chatgoose-diagnostics","v":2,"truncated":{"all":true}}' };
 }
 
@@ -368,9 +399,26 @@ function yesNo(value: boolean | null): string {
   return value === null ? 'unknown' : value ? 'yes' : 'no';
 }
 
+/** The site a tab is of: as it registered, else as its report says. */
+const siteOfTab = (tab: DiagnosticsFacts['tabs'][number]): HostKind | 'unknown' => tab.site ?? (tab.host === null ? 'unknown' : contractHostOf(tab.host));
+
+/** How many previews the open tabs saw and how they ended; null — no tab watches them. */
+function previewsLine(facts: DiagnosticsFacts): string | null {
+  const seen = facts.tabs.flatMap((tab) => (tab.page?.previews === undefined ? [] : [tab.page.previews]));
+  if (seen.length === 0) return null;
+  const page = PREVIEW_PAGE_OUTCOMES.map((outcome) => `${outcome} ${seen.reduce((sum, one) => sum + one.page[outcome], 0)}`);
+  const reads = PHOTO_READ_OUTCOMES.flatMap((outcome) => {
+    const count = seen.reduce((sum, one) => sum + one.reads[outcome], 0);
+    return count === 0 ? [] : [`${outcome} ${count}`];
+  });
+  // Nothing seen is not «all is well»: ChatSpace may draw a part of them another way.
+  const said = seen.every((one) => one.page.seen === 0) ? 'превью страницы не наблюдались' : page.join(', ');
+  return `previews: ${said} · our reads: ${reads.length === 0 ? 'none' : reads.join(', ')}`;
+}
+
 /** The header lines of the TXT and of «Скопировать отчёт»: machine words, no secrets, no texts. */
 export function summaryLines(facts: DiagnosticsFacts): string[] {
-  const contract = facts.tabs.map((tab) => {
+  const contractOf = (tab: DiagnosticsFacts['tabs'][number]): string => {
     const host = tab.host;
     if (host === null) return 'no-report';
     const missing = expectedAnchors(host, null)
@@ -383,29 +431,34 @@ export function summaryLines(facts: DiagnosticsFacts): string[] {
     // Decision X25: the receipt profile that let X8 in, and how — a reviewed build or the «any build» sentinel.
     const receipt = receiptMatchOf(host);
     return receipt === null ? anchors : `${anchors} receipt ${receipt.profile}/${receipt.kind}`;
-  });
+  };
+  const bySite = new Map<HostKind | 'unknown', string[]>();
+  for (const tab of facts.tabs) bySite.set(siteOfTab(tab), [...(bySite.get(siteOfTab(tab)) ?? []), contractOf(tab)]);
+  const previews = previewsLine(facts);
   const fuse = facts.sendFuse?.fuse ?? null;
   const resetAt = facts.sendFuse?.resetAt ?? null;
   const fuseLine =
     facts.sendFuse === undefined
       ? 'unknown'
-      : `${fuse === null ? 'none' : `tripped ${fuse.reason}/${fuse.where} at ${new Date(fuse.trippedAt).toISOString()} on ${fuse.build ?? 'every build'}`}${resetAt === null ? '' : ` · last reset ${new Date(resetAt).toISOString()}`}`;
+      : `${fuse === null ? 'none' : `tripped ${fuse.reason}/${fuse.where} at ${localStamp(fuse.trippedAt)} on ${fuse.build ?? 'every build'}`}${resetAt === null ? '' : ` · last reset ${localStamp(resetAt)}`}`;
   const today = codeList(facts.counters.today).slice(0, 10).map(({ code, count }) => `${code} ×${count}`);
   const health = Object.entries(facts.healthCounters ?? {})
     .filter(([name, count]) => name.startsWith('p1.') && (countOf(count) ?? 0) > 0)
     .map(([name, count]) => `${name} ×${String(count)}`);
   return [
-    `ChatGoose diagnostics ${new Date(facts.now).toISOString()}`,
+    `ChatGoose diagnostics ${localStamp(facts.now)} (${timeZoneName()})`,
     `version: ${facts.extension.version} (contracts ${facts.extension.contractsVersion}${facts.extension.testBuild ? ', test build' : ''})`,
     `browser: Firefox ${facts.browser.major ?? '?'} · ${facts.os} · ${facts.locale}`,
     `signed in: ${yesNo(facts.session.signedIn)}${facts.session.hubOrigin === null ? '' : ` · ${facts.session.hubOrigin}`}${facts.session.role === null ? '' : ` · ${facts.session.role}`}`,
     `hub: reachable ${yesNo(facts.hub.reachable)}${facts.hub.lastError === null ? '' : ` · last error ${facts.hub.lastError.code}`} · sdk compatible ${yesNo(facts.hub.sdk.compatible)}`,
-    `chatspace tabs: ${facts.tabs.length}${contract.length === 0 ? '' : ` · ${contract.join(' | ')}`}`,
+    `tabs: ${facts.tabs.length}`,
+    ...[...bySite].map(([site, contracts]) => `${site} tabs: ${contracts.length} · ${contracts.join(' | ')}`),
+    ...(previews === null ? [] : [previews]),
     `errors today: ${today.length === 0 ? 'none' : today.join(', ')}`,
-    `p1: ${health.length === 0 ? 'none' : health.join(', ')}`,
+    `p1: ${facts.healthCounters === undefined ? 'no window yet' : health.length === 0 ? 'none' : health.join(', ')}`,
     `logs: ${facts.logs.records} records, ${Math.round(facts.logs.bytes / 1024)} KiB, lost ${facts.logs.lost}${facts.logs.available ? '' : ', store unavailable'}`,
-    `telemetry: consent ${yesNo(facts.telemetry.consent)}, queued ${facts.telemetry.queued}, dropped ${facts.telemetry.droppedTotal}${facts.telemetry.paused === null ? '' : ', paused until sign-in'}`,
-    `sound: listening tabs ${facts.sound.listeningTabs}, last incoming ${facts.sound.lastIncomingAt ?? 'never'}`,
+    `telemetry: consent ${yesNo(facts.telemetry.consent)}, queued ${facts.telemetry.queued} (health ${facts.telemetry.queuedHealth}), dropped ${facts.telemetry.droppedTotal}${facts.telemetry.paused === null ? '' : ', paused until sign-in'}`,
+    `sound: listening tabs ${facts.sound.listeningTabs}, last incoming ${facts.sound.lastIncomingAt === null ? 'never' : localStamp(facts.sound.lastIncomingAt)}`,
     `operations: active ${facts.ops.active} · preview sends: open ${facts.sends.open}, uncertain ${facts.sends.uncertain}`,
     `preview send fuse: ${fuseLine}`,
     `debug: ${facts.debug.enabled ? 'on' : 'off'}`,
@@ -422,11 +475,12 @@ export function exportTxt(facts: DiagnosticsFacts, logs: ExportLogs, redactor: P
   const head = [
     ...summaryLines(facts),
     `site: ${site ?? 'all'}`,
-    `log: ${logs.records.length} records${window.from === null ? '' : ` from ${window.from} to ${window.to ?? '?'} (${window.hours ?? '?'} h)`}, sessions ${window.sessions.join(',') || '-'}`,
+    `log: ${logs.records.length} records${window.from === null ? '' : ` from ${localStamp(window.from)} to ${window.to === null ? '?' : localStamp(window.to)} (${window.hours ?? '?'} h)`}, sessions ${window.sessions.join(',') || '-'}`,
     '',
     'Журнал по времени (местное время браузера). Тексты переписки, черновиков, промптов и ответов сюда не пишутся — только длины и id.',
   ].map((line) => redactor.text(line));
-  const feed = feedText(logs.records).map((line) => redactor.text(line));
+  // The records as the JSON tells them: a forbidden field goes by its name, before a line is made of it.
+  const feed = feedText(logs.records.map((record) => redactBundle(record, redactor) as LogRecord)).map((line) => redactor.text(line));
   const headBytes = utf8Length(head.join('\n')) + 64;
   const sizes = feed.map(utf8Length);
   const take = newestFitting(sizes, Math.max(0, maxBytes - headBytes));
@@ -442,7 +496,7 @@ export function copyReport(facts: DiagnosticsFacts, recent: readonly LogRecord[]
   const problems = recent.filter((record) => record.level === 'warn' || record.level === 'error').slice(-10);
   const lines = [
     ...summaryLines(facts),
-    ...(problems.length === 0 ? [] : ['', 'last problems:', ...problems.map((r) => `${r.ts} ${r.level} [${r.scope}]${r.code === undefined ? '' : ` ${r.code}`} ${r.msg}`)]),
+    ...(problems.length === 0 ? [] : ['', 'last problems:', ...problems.map((r) => `${localStamp(r.ts)} ${r.level} [${r.scope}]${r.code === undefined ? '' : ` ${r.code}`} ${r.msg}`)]),
   ];
   return truncateText(redactor.text(lines.join('\n')), COPY_REPORT_MAX_CHARS);
 }

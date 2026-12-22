@@ -184,13 +184,13 @@ export class StreamService {
     const facts = { route: 'aiFeatureStream', feature: request.feature, epoch: connection.epoch } as const;
     const recent = bootstrap.recent();
     if (recent !== null) {
-      if (recent.refresh !== null) ctx.log('info', 'hub: stream served from a just-expired bootstrap', { ...facts, expiredMs: recent.expiredMs, refresh: recent.refresh });
+      if (recent.refresh !== null) ctx.log('info', 'hub: stream served from a just-expired bootstrap', { ...facts, expiredMs: recent.expiredMs, refreshState: recent.refresh });
       return recent.entry;
     }
     if (signal.aborted) throw new CutBeforeRequest();
     const started = ctx.clock.monotonic();
     const waited = () => Math.round(ctx.clock.monotonic() - started);
-    ctx.log('info', 'hub: stream waits for a bootstrap refresh', { ...facts, cached: bootstrap.cached() === null ? 'none' : 'expired' });
+    ctx.log('info', 'hub: stream waits for a bootstrap refresh', { ...facts, cacheState: bootstrap.cached() === null ? 'none' : 'expired' });
     const refresh = bootstrap.refresh();
     let stop: () => void = () => undefined;
     const cut = new Promise<null>((resolve) => {

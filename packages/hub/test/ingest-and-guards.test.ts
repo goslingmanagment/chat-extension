@@ -53,6 +53,21 @@ describe('[TL-009] [TL-012] ingest: acceptance always, client_health only under 
   });
 });
 
+describe('[TL-009] the id of a health window', () => {
+  it('is the one it was queued with; a window from before that gets the same derived one each time', async () => {
+    const pilot = { ...BOOTSTRAP_PILOT_ON, capabilities: [...BOOTSTRAP_PILOT_ON.capabilities, 'client-health-perf-v1'] };
+    await signIn(h, signInWorld(SIGN_IN, pilot, WORLD.user.username));
+    h.hub.on('ingestObservations', () => json(200, { accepted: 2, duplicates: 0 }));
+    const own = fixtureUuid(0x7001);
+    await h.facade.ingest([clientHealth, clientHealth], [own, null]);
+    await h.facade.ingest([clientHealth]);
+    const ids = h.hub.of('ingestObservations').map((request) => (request.body as { events: { clientEventId: string }[] }).events.map((event) => event.clientEventId));
+    expect(ids[0]?.[0]).toBe(own);
+    expect(ids[0]?.[1]).not.toBe(own);
+    expect(ids[1]?.[0]).toBe(ids[0]?.[1]);
+  });
+});
+
 describe('[AU-029] routes this client never calls (§8.1 «Никогда»)', () => {
   it('[AU-029] the SDK transport knows only the contract\'s SDK routes (+ pages for the dev bootstrap)', () => {
     for (const forbidden of HUB_FORBIDDEN_OPERATIONS) expect(SDK_ALLOWED_OPERATIONS).not.toContain(forbidden);

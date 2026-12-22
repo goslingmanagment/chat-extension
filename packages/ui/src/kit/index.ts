@@ -53,6 +53,7 @@ export {
   useDispatch,
   useGeometry,
   useHints,
+  useThumbMarks,
   useI18n,
   useKit,
   useKitEnv,

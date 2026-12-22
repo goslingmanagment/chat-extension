@@ -8,15 +8,18 @@ export {
   TELEMETRY_POLICY,
   TelemetryQueue,
   classifyIngestFailure,
+  TELEMETRY_LANES,
   type DropReason,
+  type HealthSupport,
   type QueueOutcome,
   type IngestFailure,
   type TelemetryBinding,
   type TelemetryEvent,
+  type TelemetryLane,
   type TelemetryQueueDeps,
   type TelemetryQueueStats,
 } from './queue';
-export { HEALTH_TICK_MS, HEALTH_WINDOWS_MAX, HealthReporter, type HealthReporterDeps, type HealthReporterStats, type HealthSendReason, type HealthSlot } from './health';
+export { HEALTH_TICK_MS, HEALTH_WINDOWS_MAX, HealthReporter, healthCountersOf, type HealthReporterDeps, type HealthReporterStats, type HealthSendReason, type HealthSlot } from './health';
 export { AcceptanceReporter, type AcceptanceCounts } from './acceptance';
 
 export { FreshnessDayStore, freshnessCounts } from './freshness-day';

@@ -283,6 +283,9 @@ describe('[RB-002] [RB-003] [RB-004] [RB-005] [RB-006] [AI-132] how an operation
     await h.clock.advance(1);
     expect(h.scheduler.view(op)).toMatchObject({ state: 'failed', error: { code: 'CG-HUB-TIMEOUT' } });
     expect(h.hub.streams).toHaveLength(1);
+    // Every record with a code is an error of the day's count (logger.ts): one deadline is one, the operation's own end.
+    expect(h.log.entries.filter((entry) => entry.code !== undefined).map((entry) => [entry.msg, entry.code])).toEqual([['operation ended', 'CG-HUB-TIMEOUT']]);
+    expect(h.log.entries.find((entry) => entry.msg === 'stream deadline passed')?.fields).toMatchObject({ failureCode: 'CG-HUB-TIMEOUT', stage: expect.any(String) });
   });
 
   it('[RB-004] EOF without done is CG-STREAM-TRUNCATED and the partial text is never a result', async () => {

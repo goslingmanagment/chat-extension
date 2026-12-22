@@ -7,7 +7,7 @@ import { type JSX } from 'preact';
 
 import { OUTREACH_MEDIA_HANDLE, type OutreachMediaVM, type OutreachMediumVM, type OutreachWindowVM, type UiAction } from '@cg/contracts/vm';
 
-import { Button, Icon, TextField, useDispatch, useI18n } from '../kit';
+import { Button, Icon, TextField, useDispatch, useI18n, useThumbMarks } from '../kit';
 import { priceText } from '../spenders/preview/MediaPicker';
 import { clock, mediaTitle, mediumWords } from './words';
 
@@ -18,9 +18,10 @@ export const openMediaSheet = (vm: Pick<OutreachWindowVM, 'posts'>): UiAction =>
 /** A medium as a picture: its thumbnail where the site gave one, else its kind in words on a neutral block. */
 export function Thumb({ item, size, children }: { readonly item: OutreachMediumVM | null; readonly size: 'xs' | 'sm' | 'md' | 'lg' | 'bt'; readonly children?: JSX.Element | (JSX.Element | null)[] | null }): JSX.Element {
   const i18n = useI18n();
+  const thumbMarks = useThumbMarks();
   return (
     <span class={`cg-ow__thumb is-${size}${item?.free === true ? ' is-free-ring' : ''}`}>
-      {item !== null && item.thumb !== null ? <img src={item.thumb} alt="" loading="lazy" decoding="async" draggable={false} referrerpolicy="no-referrer" /> : item === null ? null : <span class="cg-ow__blank">{mediumWords(i18n, item)}</span>}
+      {item !== null && item.thumb !== null ? <img src={item.thumb} alt="" loading="lazy" decoding="async" draggable={false} referrerpolicy="no-referrer" {...thumbMarks} /> : item === null ? null : <span class="cg-ow__blank">{mediumWords(i18n, item)}</span>}
       {children ?? null}
     </span>
   );

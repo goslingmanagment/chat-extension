@@ -448,6 +448,10 @@ export const UI_TEXT_KEYS = [
   'settings.diagnostics.exportHint', 'settings.diagnostics.exported', 'settings.diagnostics.sizeLabel', 'settings.diagnostics.sizeHint',
   'settings.diagnostics.caches', 'settings.diagnostics.logs', 'settings.diagnostics.kb', 'settings.diagnostics.mb', 'settings.diagnostics.clearTitle',
   'settings.diagnostics.cleared', 'settings.diagnostics.counters', 'settings.diagnostics.countersNone', 'settings.diagnostics.journalsHint',
+  'settings.diagnostics.previews', 'settings.diagnostics.previews.hint', 'settings.diagnostics.previews.check', 'settings.diagnostics.previews.running',
+  'settings.diagnostics.previews.ok', 'settings.diagnostics.previews.cut', 'settings.diagnostics.previews.blocked', 'settings.diagnostics.previews.offline',
+  'settings.diagnostics.previews.partly', 'settings.diagnostics.previews.server', 'settings.diagnostics.previews.site', 'settings.diagnostics.previews.tabReads',
+  'settings.diagnostics.previews.tabCut', 'settings.diagnostics.previews.tabEmpty', 'settings.diagnostics.previews.tabNone', 'settings.diagnostics.previews.tabSilent',
   'settings.diagnostics.journalsOff', 'journal.kind.operations', 'journal.kind.hubCalls', 'journal.kind.sendAttempts', 'journal.kind.newcomersCheck',
   // 1.20.0 (X47): «Аккаунт → Дополнительно» (DB-027) and the AI spend by feature (DB-022), debug only.
   'settings.account.advanced.signIn', 'settings.account.advanced.signInValue', 'settings.account.advanced.noExpiry',

@@ -67,15 +67,25 @@ export const price = (value: unknown): number | null => {
 const fileUrl = (value: unknown): string | null => (typeof value === 'string' ? value : isPlain(value) && typeof value['url'] === 'string' ? value['url'] : null);
 
 /**
- * A photo's address on OnlyMonster's media proxy, the mid-size rendition first, as the hub picks one for its describer
- * (`selectOfapiMediaVariantUrls`): preview, then the full file, then the thumb. null — none the page can read.
+ * A photo's address on OnlyMonster's media proxy and the rendition it is of, the mid-size rendition first, as the hub
+ * picks one for its describer (`selectOfapiMediaVariantUrls`): preview, then the full file, then the thumb. null — none
+ * the page can read.
  */
-const photoUrl = (media: Plain): string | null => {
+const photoUrl = (media: Plain): { readonly url: string; readonly variant: 'preview' | 'full' | 'thumb' } | null => {
   const files = isPlain(media['files']) ? media['files'] : {};
-  const candidates = [files['preview'], media['preview'], files['full'], media['full'], media['src'], files['thumb'], files['squarePreview'], media['thumb']];
-  for (const candidate of candidates) {
+  const candidates = [
+    ['preview', files['preview']],
+    ['preview', media['preview']],
+    ['full', files['full']],
+    ['full', media['full']],
+    ['full', media['src']],
+    ['thumb', files['thumb']],
+    ['thumb', files['squarePreview']],
+    ['thumb', media['thumb']],
+  ] as const;
+  for (const [variant, candidate] of candidates) {
     const url = fileUrl(candidate);
-    if (url !== null && url.length <= LIVE_IMAGE_URL_MAX && PHOTO_URL.test(url)) return url;
+    if (url !== null && url.length <= LIVE_IMAGE_URL_MAX && PHOTO_URL.test(url)) return { url, variant };
   }
   return null;
 };
@@ -87,8 +97,8 @@ const photosOf = (meta: Plain): Plain[] => {
     if (photos.length >= LIVE_IMAGE_PER_MESSAGE) break;
     if (!isPlain(media) || media['type'] !== 'photo' || media['canView'] === false) continue;
     const mediaId = idOf(media['id']);
-    const url = photoUrl(media);
-    if (mediaId !== null && url !== null) photos.push({ mediaId, url });
+    const file = photoUrl(media);
+    if (mediaId !== null && file !== null) photos.push({ mediaId, url: file.url, variant: file.variant });
   }
   return photos;
 };

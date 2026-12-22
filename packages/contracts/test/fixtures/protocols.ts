@@ -82,6 +82,8 @@ export interface RequestFixtures {
 }
 
 const settingsState = { settings: DEFAULT_SETTINGS, revision: 3, readOnly: false } as const;
+/** One read of «Проверить превью»: outcomes and steps, never an address or an id. */
+const photoRead = { outcome: 'stall_mid_body', variant: 'preview', httpStatus: 200, size: '16-32k', expected: '64-256k', firstByte: '<100', idle: '3000-10000', total: '3000-10000' } as const;
 const ack = { valid: [{ recorded: true }], invalid: [{ recorded: 'yes' }] } as const;
 const empty = { valid: [{}], invalid: [{ extra: 1 }] } as const;
 /** `ai-limit-v1`: the person's own daily AI limit, $2.80 of $3.50 spent. */
@@ -915,6 +917,17 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
       invalid: [{ fileName: 'x.json', mime: 'application/zip', body: '{}' }],
     },
   },
+  'previews.check': {
+    req: { valid: [{}], invalid: [{ url: 'https://pw365.ompcdn.com/a.jpg?sig=private' }] },
+    res: {
+      valid: [{ state: 'done', reads: [photoRead] }, { state: 'no-tab', reads: [] }, { state: 'no-answer', reads: [] }],
+      invalid: [{ state: 'done' }, { state: 'done', reads: [{ ...photoRead, url: 'https://pw365.ompcdn.com/a.jpg?sig=private' }] }, { state: 'done', reads: [photoRead, photoRead, photoRead, photoRead] }],
+    },
+  },
+  'previews.checked': {
+    req: { valid: [{ checkId: uuid(77), reads: [photoRead] }, { checkId: uuid(77), reads: [] }], invalid: [{ reads: [] }, { checkId: uuid(77), reads: [{ ...photoRead, mediaId: '20' }] }] },
+    res: ack,
+  },
   'sound.event': {
     req: { valid: [{ fact: incomingFact }], invalid: [{ fact: { ...incomingFact, source: 'dom' } }] },
     res: { valid: [{ played: true }, { played: false, reason: 'chat-open' }], invalid: [{ reason: 'chat-open' }] },
@@ -1122,6 +1135,7 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
     // The same closed set as the request: a window of ours or an account — never a chat, a text or an action token.
     invalid: [{ command: { kind: 'surface', surface: 'coach' } }, { command: { kind: 'chat', fan: IDS.fan } }, { command: { kind: 'surface', surface: 'spenders' }, actionToken: 'x'.repeat(32) }, {}],
   },
+  'previews.check': { valid: [{ checkId: uuid(77) }], invalid: [{}, { checkId: 'x' }, { checkId: uuid(77), url: 'https://pw365.ompcdn.com/a.jpg' }] },
   'report.changed': { valid: [{ report: null }, { report: { shiftId: 41, phase: 'draft', needsMe: false } }], invalid: [{}, { report: { needsMe: 'yes' } }] },
   'report.find': { valid: [{ sale: SALE }, { sale: { ...SALE, transactionId: null } }, { sale: SALE_OF }], invalid: [{ sale: null }] },
   'report.statement': { valid: [{ pages: ['model-one'] }], invalid: [{ pages: 'model-one' }] },

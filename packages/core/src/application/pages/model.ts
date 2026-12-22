@@ -31,7 +31,7 @@ import {
 import { errorView } from '../../domain/errors';
 import { defaultPersonaOf } from '../../domain/personas';
 import { type Translator } from '../../domain/i18n';
-import { type OptionsLocation, type PageEnv, type SiteAccountsFacts } from './ports';
+import { type OptionsLocation, type PageEnv, type PreviewCheckResult, type SiteAccountsFacts } from './ports';
 import { type SaveStatus } from './settings-writer';
 
 /** One read: nothing asked yet, asked, answered, or refused with its error. */
@@ -132,6 +132,8 @@ export interface PagesModel {
     readonly latencyMs: number | null;
   };
   readonly sound: { readonly tested: boolean; readonly error: CgErrorWire | null };
+  /** «Проверить превью»; null — this page has no probe. */
+  readonly previewCheck: { readonly running: boolean; readonly found: PreviewCheckResult | null } | null;
   /** The deep window the controller had to cut to the hub's limit, once the background confirmed that write: the «сохранено как N» chip. */
   readonly deepSavedAs: number | null;
   readonly location: OptionsLocation;

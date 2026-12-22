@@ -91,7 +91,7 @@ export function liveImageRefsOf(page: OpenChatPage): LiveImageRef[] {
     }
     for (const photo of item.photos ?? []) {
       if (refs.length >= LIVE_IMAGE_LIMITS.maxImages) return refs;
-      if (!refs.some((ref) => ref.mediaId === photo.mediaId)) refs.push({ platformMessageId: item.platformMessageId, sentAt: item.sentAt, mediaId: photo.mediaId, url: photo.url });
+      if (!refs.some((ref) => ref.mediaId === photo.mediaId)) refs.push({ platformMessageId: item.platformMessageId, sentAt: item.sentAt, mediaId: photo.mediaId, url: photo.url, variant: photo.variant ?? 'unknown' });
     }
   }
   return refs;

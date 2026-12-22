@@ -1,11 +1,11 @@
 // The media picker of a preview (decision X53): «Отправить» names the media
 // and the PPV price it takes along, as the person reads it before the click.
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type MediaPickerVM, type PreviewVM } from '@cg/contracts';
 
-import { ctxOf, entry, msg, preview, uuid, views, withResult, type AppClientScenario } from '../scenarios/app-client';
+import { type FakeMarks, ctxOf, entry, msg, preview, uuid, views, withResult, type AppClientScenario } from '../scenarios/app-client';
 import { mountBoardSettled, textOf, type MountedBoard } from './harness';
 import { boardScenario, sendResult } from './states';
 
@@ -64,5 +64,19 @@ describe('[X53] the media picker of a preview', () => {
   it('«Отправить» names what it takes along: the media and the price', async () => {
     ui = await mountBoardSettled('spenders', scenario(picker()));
     expect(textOf(ui.$('.cg-pvs__send'))).toBe('Отправить + 2 медиа за $25');
+  });
+
+  it('a thumbnail that loaded or did not is counted, never named', async () => {
+    ui = await mountBoardSettled('spenders', scenario(picker()));
+    const board = ui;
+    // The panel is a chunk of its own.
+    const thumbs = await vi.waitFor(() => {
+      const found = board.$$('.cg-pvm__img');
+      expect(found.length).toBeGreaterThan(2);
+      return found;
+    });
+    thumbs[0]?.dispatchEvent(new Event('load'));
+    thumbs.at(-1)?.dispatchEvent(new Event('error'));
+    expect((ui.deps.marks as FakeMarks).thumbs).toEqual([true, false]);
   });
 });

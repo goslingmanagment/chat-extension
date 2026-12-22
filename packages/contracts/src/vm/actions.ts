@@ -601,6 +601,11 @@ export const UiActionSchema = z.discriminatedUnion('type', [
    * background, as a TXT to read and a JSON to parse, saved by this one click. Nothing goes to the hub.
    */
   act('DownloadLog', {}),
+  /**
+   * «Проверить превью» of «Диагностика» (E1a): six public pictures of the server of OnlyMonster's previews and of the
+   * site's, and up to three previews of the open chat read again in its tab. Nothing is kept or sent.
+   */
+  act('CheckPreviews', {}),
   /** The UI asks DialogPort first; `confirmed` records that it did. */
   act('ClearLocalData', { confirmed: z.literal(true) }),
   /**
