@@ -29,6 +29,11 @@ describe('liveImageRefsOf', () => {
     expect(refs[0]?.sentAt).toBe(at(4));
   });
 
+  it('carries which rendition the address is of, for the count of reads that did not finish', () => {
+    const refs = liveImageRefsOf(page([msg('901', 'fan', 1, { photos: [{ ...photo('10'), variant: 'full' }, photo('11')] })]));
+    expect(refs.map((ref) => ref.variant)).toEqual(['full', 'unknown']);
+  });
+
   it('keeps at most three, each media once', () => {
     const refs = liveImageRefsOf(page([
       msg('903', 'fan', 3, { photos: [photo('30'), photo('31')] }),

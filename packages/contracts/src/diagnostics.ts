@@ -2,7 +2,33 @@
 import * as z from 'zod/mini';
 import { FeatureIdSchema } from './features';
 import { HostKindSchema } from './ids';
+import { PHOTO_READ_OUTCOMES, PHOTO_SIZE_STEPS, PHOTO_TIME_STEPS, PHOTO_VARIANTS, PREVIEW_CHECK_LIMITS, PREVIEW_PAGE_OUTCOMES, PREVIEW_RECENT_MAX } from './previews';
 import { CountSchema, EpochMsSchema, IsoTimestampSchema, NativeIdSchema, boundedText } from './primitives';
+
+const countsOf = <const K extends readonly string[]>(keys: K) => z.strictObject(Object.fromEntries(keys.map((key) => [key, CountSchema])) as Record<K[number], typeof CountSchema>);
+
+/** One read of a photo as `PhotoReadFact`: outcomes and steps, never an address, an id or a byte. */
+export const PhotoReadFactSchema = z.strictObject({
+  outcome: z.enum(PHOTO_READ_OUTCOMES),
+  variant: z.enum(PHOTO_VARIANTS),
+  httpStatus: z.nullable(z.int().check(z.gte(0), z.lte(999))),
+  size: z.enum(PHOTO_SIZE_STEPS),
+  expected: z.nullable(z.enum(PHOTO_SIZE_STEPS)),
+  firstByte: z.nullable(z.enum(PHOTO_TIME_STEPS)),
+  idle: z.nullable(z.enum(PHOTO_TIME_STEPS)),
+  total: z.enum(PHOTO_TIME_STEPS),
+});
+
+/** What a ChatSpace tab saw of OnlyMonster's previews since it opened: the page's own pictures and our reads. */
+export const PreviewDiagnosticsSchema = z.strictObject({
+  page: countsOf(PREVIEW_PAGE_OUTCOMES),
+  reads: countsOf(PHOTO_READ_OUTCOMES),
+  recent: z.array(PhotoReadFactSchema).check(z.maxLength(PREVIEW_RECENT_MAX)),
+});
+export type PreviewDiagnostics = z.infer<typeof PreviewDiagnosticsSchema>;
+
+/** «Проверить превью» in a ChatSpace tab: how many previews it saw on screen and how their reads ended. */
+export const PreviewCheckReadsSchema = z.array(PhotoReadFactSchema).check(z.maxLength(PREVIEW_CHECK_LIMITS.reads));
 
 /** MAIN/isolated observations. Booleans and numeric counters only, no page text. */
 export const PageDiagnosticsSchema = z.strictObject({
@@ -10,6 +36,7 @@ export const PageDiagnosticsSchema = z.strictObject({
   companion: z.nullable(z.strictObject({ windowBridge: z.boolean(), networkHook: z.boolean(), styleFixes: z.boolean(), wordFilter: z.boolean() })),
   mainAvailable: z.boolean(),
   counters: z.record(z.string().check(z.regex(/^[a-zA-Z][a-zA-Z0-9.]{0,95}$/)), CountSchema).check(z.refine((v) => Object.keys(v).length <= 128)),
+  previews: z.optional(PreviewDiagnosticsSchema),
 });
 export type PageDiagnostics = z.infer<typeof PageDiagnosticsSchema>;
 

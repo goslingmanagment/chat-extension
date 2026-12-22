@@ -205,7 +205,7 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
     // and checked against its schema once the application — and the registry with it — is in (below).
     // 2026-12-05: a background toast too (a greeting reminder to a tab off the composer): it wakes the application (below).
     // 2026-12-06: and the withdrawal of a reminder, which drops a toast still waiting for the application (below).
-    if (kind === 'evt' && (type === 'tab.command' || type === 'greet.start' || type === 'report.find' || type === 'report.statement' || type === 'toast' || type === 'greet.withdraw')) return { ok: true, payload };
+    if (kind === 'evt' && (type === 'tab.command' || type === 'greet.start' || type === 'report.find' || type === 'report.statement' || type === 'toast' || type === 'greet.withdraw' || type === 'previews.check')) return { ok: true, payload };
     // The pulse's board for the launcher's fifth row (hub package R): its light form is checked here, as the ack's.
     if (type === 'report.changed' && kind === 'evt') return reportOf(payload) === undefined ? { ok: false } : { ok: true, payload };
     if (type === 'report.state' && kind === 'res') return reportOf(payload) === undefined ? { ok: false } : { ok: true, payload };
@@ -474,6 +474,20 @@ export function startTabRuntime(env: TabRuntimeEnv): TabRuntime {
     );
   });
   life.addEventListener('abort', offCommand);
+  // «Проверить превью» of the settings: the application answers it, loaded for it if need be, as for a page command.
+  const offPreviews = rpc.onEvent('previews.check', (raw) => {
+    if (life.aborted) return;
+    ensureApp().then(
+      (ready) => {
+        const checked = registry?.('evt', 'previews.check', raw) ?? { ok: false as const };
+        if (checked.ok && !life.aborted) ready.checkPreviews(checked.payload as typeof raw);
+      },
+      () => {
+        app = null;
+      },
+    );
+  });
+  life.addEventListener('abort', offPreviews);
   // 2026-10-25: a greeting reminder's «Hi» pressed in a tab of another model, handed to this tab by the background.
   const startGreet = (raw: unknown): void => {
     if (life.aborted) return;

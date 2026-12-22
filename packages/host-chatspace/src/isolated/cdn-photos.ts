@@ -1,9 +1,12 @@
 // Firefox MV3: a cross-origin <img> created in the isolated world may fail before a request even leaves.
 // win.fetch uses the page's origin and CORS. Only a blob belonging to this page uses the image element.
-import { fetchedPhotoAsJpeg, photoAsJpeg, type PageFetch } from '@cg/host-kit/isolated/photos';
+import type { PhotoVariant } from '@cg/contracts/previews';
+import { fetchedPhotoAsJpeg, photoAsJpeg, type PageFetch, type ReadTrace } from '@cg/host-kit/isolated/photos';
 
 export type PhotoOutcome = 'no_url' | 'host_rejected' | 'limit_skipped' | 'read_failed' | 'ok';
 type Report = (outcome: PhotoOutcome) => void;
+/** How a read from the CDN ended, once per request that left: a repeated address and a local upload say nothing. */
+type OnRead = (trace: ReadTrace, variant: PhotoVariant) => void;
 
 // Same host and path boundary as MAIN's PHOTO_URL and HostPhotoUrlSchema, without loading zod at document_start.
 // A stored draft may carry a longer signed address than a live reference from MAIN.
@@ -19,23 +22,24 @@ function requestUrl(win: Window, url: string): string {
   return url;
 }
 
-function cdnUrl(url: string): boolean {
+/** Whether an address is of OnlyMonster's media proxy. */
+export function cdnUrl(url: string): boolean {
   return url.length <= 4096 && CDN.test(url);
 }
 
 export function chatSpaceCdnFetch(win: Window): PageFetch {
-  return (url, { signal }) => {
+  return (url, { signal, cache }) => {
     if (!cdnUrl(url)) return Promise.reject(new TypeError('Not a ChatSpace photo'));
-    return win.fetch(requestUrl(win, url), { method: 'GET', mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: signal ?? null });
+    return win.fetch(requestUrl(win, url), { method: 'GET', mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: signal ?? null, ...(cache === undefined ? {} : { cache }) });
   };
 }
 
 /** One batch per click. Bad addresses take no composer picture slot. Repeated URLs share even a failed read. */
-export function photoReader(win: Window, waitMs: number) {
+export function photoReader(win: Window, waitMs: number, onRead?: OnRead) {
   const reads = new Map<string, Promise<string | null>>();
   const timer = (callback: () => void, ms: number) => win.setTimeout(callback, ms);
   const fetchPhoto = chatSpaceCdnFetch(win);
-  return (url: string | null, report?: Report): (() => Promise<string | null>) | null => {
+  return (url: string | null, report?: Report, variant: PhotoVariant = 'unknown'): (() => Promise<string | null>) | null => {
     if (!url) {
       report?.('no_url');
       return null;
@@ -48,7 +52,9 @@ export function photoReader(win: Window, waitMs: number) {
     return async () => {
       let read = reads.get(url);
       if (read === undefined) {
-        read = local ? photoAsJpeg(win.document, url, waitMs, timer) : fetchedPhotoAsJpeg(win.document, url, waitMs, timer, fetchPhoto);
+        read = local
+          ? photoAsJpeg(win.document, url, waitMs, timer)
+          : fetchedPhotoAsJpeg(win.document, url, waitMs, timer, fetchPhoto, onRead === undefined ? undefined : (trace) => onRead(trace, variant));
         reads.set(url, read);
       }
       const data = await read.catch(() => null);

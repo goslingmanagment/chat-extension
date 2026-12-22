@@ -43,7 +43,7 @@ const ACTIONS: Readonly<Record<string, string>> = {
   SendNewcomerGreeting: '«Отправить» приветствие', InsertNewcomerGreeting: '«Открыть и вставить» приветствие', GreetNewcomer: '«Hi» из напоминания', SetNewcomersWindow: 'окно «Новых»',
   LoadMore: '«Ещё»', SetBatchPick: 'отметка фанов', GenerateBatch: '«Сгенерировать для N»', StopBatch: '«Остановить» пакет', ClearBatch: '«Очистить» пакет', SendBatch: '«Отправить всем»', StopBatchSend: '«Остановить отправку»',
   SetOutreach: 'настройка рассылки', SendOutreach: '«Отправить» рассылки', SetOutreachMedia: '«Для всей рассылки»', ClearOutreachMedia: '«Убрать» медиа рассылки',
-  RenewClaim: 'продление брони', ReleaseClaim: 'снятие брони', DismissToast: 'закрытие тоста', Navigate: 'переход', OpenSettings: 'настройки',
+  RenewClaim: 'продление брони', ReleaseClaim: 'снятие брони', DismissToast: 'закрытие тоста', Navigate: 'переход', OpenSettings: 'настройки', CheckPreviews: '«Проверить превью»',
   SetPreference: 'настройка', ChoosePersona: 'выбор персоны', SignIn: 'вход', SignOut: 'выход', RecheckStatus: '«Обновить статус»', ReloadView: '«Повторить»',
   ReloadTab: 'перезагрузка вкладки', ReloadSurface: 'перезагрузка панели', CopyReport: '«Скопировать отчёт»', ExportDiagnostics: '«Выгрузить диагностику»',
   DownloadLog: '«Скачать лог»', ClearLocalData: '«Очистить локальные данные»', ResetSendFuse: '«Сбросить предохранитель»', TestSound: 'проверка звука',
@@ -66,11 +66,31 @@ function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-/** Local time of a record, `HH:MM:SS`; its local day, `YYYY-MM-DD`. */
-export function localTime(ts: string): { readonly day: string; readonly time: string } {
-  const at = new Date(Date.parse(ts));
-  if (!Number.isFinite(at.getTime())) return { day: '????-??-??', time: '??:??:??' };
-  return { day: `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`, time: `${pad(at.getHours())}:${pad(at.getMinutes())}:${pad(at.getSeconds())}` };
+/** Local time of a record, `HH:MM:SS`; its local day, `YYYY-MM-DD`; the offset it was at, `UTC+03:00` (it may change within a file). */
+export function localTime(ts: string | number): { readonly day: string; readonly time: string; readonly offset: string } {
+  const at = new Date(typeof ts === 'number' ? ts : Date.parse(ts));
+  if (!Number.isFinite(at.getTime())) return { day: '????-??-??', time: '??:??:??', offset: 'UTC?' };
+  const east = -at.getTimezoneOffset();
+  return {
+    day: `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`,
+    time: `${pad(at.getHours())}:${pad(at.getMinutes())}:${pad(at.getSeconds())}`,
+    offset: `UTC${east < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(east) / 60))}:${pad(Math.abs(east) % 60)}`,
+  };
+}
+
+/** `2026-12-22 14:30:12 UTC+03:00`: a moment in the browser's own time, with where it stands against UTC. */
+export function localStamp(ts: string | number): string {
+  const { day, time, offset } = localTime(ts);
+  return `${day} ${time} ${offset}`;
+}
+
+/** The browser's time zone by its IANA name (`Europe/Moscow`). */
+export function timeZoneName(): string {
+  try {
+    return new Intl.DateTimeFormat().resolvedOptions().timeZone || 'zone unknown';
+  } catch {
+    return 'zone unknown';
+  }
 }
 
 /** «ChatSpace чат 74001001», «Fansly», «фон». */
@@ -177,7 +197,10 @@ function opLine(record: LogRecord, fields: Readonly<Record<string, unknown>>): s
     const cause = str(fields['cancelReason']);
     return `генерация ${featureOf(fields)}: ${word(OP_STATES, fields['state'])}${ms}${cause === null ? '' : ` (${cause})`}${record.code === undefined ? '' : ` (${record.code})`}`;
   }
-  if (record.msg === 'stream deadline passed') return `генерация: истёк срок ответа хаба${record.code === undefined ? '' : ` (${record.code})`}`;
+  if (record.msg === 'stream deadline passed') {
+    const code = record.code ?? str(fields['failureCode']);
+    return `генерация: истёк срок ответа хаба${code === null ? '' : ` (${code})`}`;
+  }
   return null;
 }
 
@@ -261,14 +284,14 @@ export function feedLines(record: LogRecord): string[] {
   return [`${prefix}${text ?? rawLine(record)}`];
 }
 
-/** The whole feed, oldest first, with a line for each new day. */
+/** The whole feed, oldest first, with a line for each new day and each change of the clock's offset. */
 export function feedText(records: readonly LogRecord[]): string[] {
   const out: string[] = [];
   let day = '';
   for (const record of records) {
-    const at = localTime(record.ts).day;
-    if (at !== day) {
-      day = at;
+    const at = localTime(record.ts);
+    if (`${at.day} · ${at.offset}` !== day) {
+      day = `${at.day} · ${at.offset}`;
       out.push('', `── ${day} ──`);
     }
     out.push(...feedLines(record));

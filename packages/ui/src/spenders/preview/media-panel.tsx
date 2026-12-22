@@ -15,7 +15,7 @@ import { useRef, useState } from 'preact/hooks';
 import { type I18n, type MediaCellVM, type MediaChosenVM, type MediaPickerVM, type TargetHandle } from '@cg/contracts/vm';
 
 import { type LazyPart } from '../../dock/lazy-part';
-import { Button, ErrorCard, Icon, Spinner, TextField, useDispatch, useI18n, useTooltip, type StyleSource } from '../../kit';
+import { Button, ErrorCard, Icon, Spinner, TextField, useDispatch, useI18n, useThumbMarks, useTooltip, type StyleSource } from '../../kit';
 
 export interface MediaPanelProps {
   readonly vm: MediaPickerVM;
@@ -69,6 +69,7 @@ function Notes({ vm, handle }: MediaPanelProps): JSX.Element | null {
 function Cell({ cell, handle, priced, step, mark }: { readonly cell: MediaCellVM; readonly handle: TargetHandle; readonly priced: boolean; readonly step: Step; readonly mark: string | null }): JSX.Element {
   const i18n = useI18n();
   const dispatch = useDispatch();
+  const thumbMarks = useThumbMarks();
   const fanTip = useTooltip(cell.fan === null ? null : i18n.t(`preview.media.fanTip.${cell.fan}`));
   const picked = cell.order !== null;
   const words = [
@@ -91,7 +92,7 @@ function Cell({ cell, handle, priced, step, mark }: { readonly cell: MediaCellVM
           if (cell.ready || picked) void dispatch({ type: 'PickMedia', targetHandle: handle, mediaId: cell.id, free: step === 'preview' });
         }}
       >
-        {cell.thumb === null ? <span class="cg-pvm__blank">{typeWords(i18n, cell)}</span> : <img class="cg-pvm__img" src={cell.thumb} alt="" loading="lazy" decoding="async" draggable={false} />}
+        {cell.thumb === null ? <span class="cg-pvm__blank">{typeWords(i18n, cell)}</span> : <img class="cg-pvm__img" src={cell.thumb} alt="" loading="lazy" decoding="async" draggable={false} {...thumbMarks} />}
         {cell.type === 'video' || cell.type === 'audio' ? (
           <span class="cg-pvm__len cg-num" aria-hidden="true">
             {cell.type === 'video' ? <Icon name="play" size={12} /> : null}
@@ -132,9 +133,10 @@ function Cell({ cell, handle, priced, step, mark }: { readonly cell: MediaCellVM
 function Chosen({ pick, handle }: { readonly pick: MediaChosenVM; readonly handle: TargetHandle }): JSX.Element {
   const i18n = useI18n();
   const dispatch = useDispatch();
+  const thumbMarks = useThumbMarks();
   return (
     <span class="cg-pvm__sq" data-cg-chosen={pick.id}>
-      {pick.thumb === null ? <span class="cg-pvm__blank">{typeWords(i18n, pick)}</span> : <img class="cg-pvm__img" src={pick.thumb} alt="" decoding="async" draggable={false} />}
+      {pick.thumb === null ? <span class="cg-pvm__blank">{typeWords(i18n, pick)}</span> : <img class="cg-pvm__img" src={pick.thumb} alt="" decoding="async" draggable={false} {...thumbMarks} />}
       {pick.type === 'video' || pick.type === 'audio' ? (
         <span class="cg-pvm__len cg-num" aria-hidden="true">
           {duration(pick.duration)}

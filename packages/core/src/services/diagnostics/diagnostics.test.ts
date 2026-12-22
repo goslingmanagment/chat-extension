@@ -1,3 +1,4 @@
+import { type PreviewDiagnostics } from '@cg/contracts/diagnostics';
 import { ANCHOR_IDS, HOST_CAPABILITIES, type ChatSpaceContractReport } from '@cg/contracts/host';
 import { type LogRecord } from '@cg/contracts/logs';
 import { DEFAULT_SETTINGS } from '@cg/contracts/settings';
@@ -5,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CodeCounters, createRedactor } from '../../domain/logging';
 import { type TelemetryQueueStats } from '../telemetry';
-import { exportJson, exportTxt, type DiagnosticsFacts, type ExportBundle } from './index';
+import { copyReport, diagnosticsSnapshot, exportJson, exportTxt, type DiagnosticsFacts, type ExportBundle } from './index';
 
 const T0 = Date.UTC(2026, 9, 3, 12, 0, 0);
 const HUB = 'https://hub.example.test';
@@ -35,7 +36,8 @@ const telemetryStats: TelemetryQueueStats = {
   nextAttemptAt: null,
   sent: 40,
   duplicates: 1,
-  dropped: { overflow: 2, rejected: 0, exhausted: 0, 'stale-binding': 1, consent: 0, unsupported: 0, invalid: 0 },
+  dropped: { overflow: 2, rejected: 0, exhausted: 0, 'stale-binding': 1, consent: 0, unsupported: 0, invalid: 0, expired: 0 },
+  lanes: { acceptance: { queued: 2, attempt: 0, nextAt: null, paused: false }, health: { queued: 1, attempt: 0, nextAt: null, paused: false } },
   droppedTotal: 3,
   cyclesExhausted: 0,
   lastFailure: { at: T0 - 1000, status: 503, kind: 'http' },
@@ -144,5 +146,74 @@ describe('the file of the last 24 hours (2026-10-21, «Скачать лог»)'
     expect(txt.body.length).toBeLessThanOrEqual(20_000);
     expect(txt.body).toContain('[старые строки срезаны:');
     expect(txt.fileName).toMatch(/^chatgoose-log-all-\d{8}-\d{6}\.txt$/);
+  });
+});
+
+describe('what the file says of the sites', () => {
+  const session = { present: true, ageMs: 1200, accountId: '70001', headerNames: ['authorization', 'fansly-client-id'] };
+  const previews: PreviewDiagnostics = {
+    page: { seen: 40, ok: 31, slow: 2, stall: 7, error_late: 0, error_fast: 0 },
+    reads: { ok_eof: 3, stall_mid_body: 1, truncated_eof: 0, timeout: 0, http_error: 0, fetch_error: 0, decode_error: 0, too_large: 0 },
+    recent: [{ outcome: 'stall_mid_body', variant: 'preview', httpStatus: 200, size: '16-32k', expected: '64-256k', firstByte: '<100', idle: '1000-3000', total: '1000-3000' }],
+  };
+  const page = { observedAt: T0, companion: null, mainAvailable: true, counters: {}, previews };
+  const tabs: DiagnosticsFacts['tabs'] = [
+    { tabSessionId: TAB, site: 'chatspace', host: contract(), chatKey: null, page },
+    { tabSessionId: OP, site: 'fansly-web', host: null, chatKey: null, networkSession: session },
+    { tabSessionId: OP, site: 'fansly-web', host: null, chatKey: null },
+  ];
+  const freshness: NonNullable<DiagnosticsFacts['freshness']> = { since: T0, until: T0, resolutionMs: 3_600_000, persisted: true, dropped: 0, rows: [] };
+  const known = facts({ tabs, siteAccess: [], requestModes: [{ host: 'fansly-web', mode: 'relay' }], freshness });
+  const none = { records: [], sessions: [] };
+
+  it('a session is told by its state, never by whose it is or what its headers are called — cut short too', () => {
+    const state = { present: true, ageMs: 1200, hasAccount: true, headerCount: 2 };
+    const full = JSON.parse(exportJson(known, none, redactor()).body) as ExportBundle;
+    expect(full.tabs.map((tab) => tab.networkState)).toEqual([undefined, state, undefined]);
+    expect(full).toMatchObject({ siteAccess: [], requestModes: [{ host: 'fansly-web', mode: 'relay' }], freshness: { persisted: true } });
+    // Too small for the bundle even without its records and snapshots: the snapshot alone.
+    let small: { readonly truncated?: unknown; readonly snapshot?: { readonly tabs: ExportBundle['tabs'] } } = {};
+    for (let max = 1000; small.snapshot === undefined && max < 20_000; max += 200) small = JSON.parse(exportJson(known, none, redactor(), max).body) as typeof small;
+    expect(small.truncated).toEqual({ all: true });
+    expect(small.snapshot?.tabs[1]?.networkState).toEqual(state);
+    for (const body of [full, small]) for (const secret of ['70001', 'fansly-client-id', 'networkSession']) expect(JSON.stringify(body)).not.toContain(secret);
+    // The settings page keeps its own contract.
+    expect(diagnosticsSnapshot(known).tabs[1]?.networkSession).toEqual(session);
+  });
+
+  it('the text counts tabs by their own sites, in the browser’s time, with what became of the previews', () => {
+    const { body } = exportTxt(known, { records: records(2), sessions: [4] }, redactor());
+    expect(body).toMatch(/^ChatGoose diagnostics \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC[+-]\d{2}:\d{2} \(.+\)$/m);
+    expect(body).toMatch(/^── \d{4}-\d{2}-\d{2} · UTC[+-]\d{2}:\d{2} ──$/m);
+    expect(body).toMatch(/^tabs: 3$/m);
+    expect(body).toMatch(/^chatspace tabs: 1 · index-DEVowLko ok$/m);
+    expect(body).toMatch(/^fansly-web tabs: 2 · no-report \| no-report$/m);
+    expect(body).toContain('previews: seen 40, ok 31, slow 2, stall 7, error_late 0, error_fast 0 · our reads: ok_eof 3, stall_mid_body 1');
+    // The JSON stays in UTC.
+    expect((JSON.parse(exportJson(known, none, redactor()).body) as ExportBundle).generatedAt).toBe(new Date(T0).toISOString());
+  });
+
+  it('nothing seen of the page is not «all is well»', () => {
+    const unseen = facts({ tabs: [{ ...tabs[0]!, page: { ...page, previews: { ...previews, page: { seen: 0, ok: 0, slow: 0, stall: 0, error_late: 0, error_fast: 0 } } } }] });
+    expect(copyReport(unseen, [], redactor())).toContain('previews: превью страницы не наблюдались');
+    expect(copyReport(facts(), [], redactor())).not.toContain('previews:');
+  });
+
+  it('the quarter of an hour’s counters stand beside the day’s, never over them', () => {
+    const counted = facts({ healthCounters: { 'CG-HUB-TIMEOUT': 1, 'p1.insert-misplaced': 1, 'preview.page.stall': 7 } });
+    expect(diagnosticsSnapshot(counted).counters).toEqual({ 'CG-HUB-TIMEOUT': 3, 'CG-INSERT-MISPLACED': 1, 'p1.insert-misplaced': 1, 'preview.page.stall': 7 });
+    const bundle = JSON.parse(exportJson(counted, none, redactor()).body) as ExportBundle;
+    expect(bundle.counters.health).toEqual({ 'CG-HUB-TIMEOUT': 1, 'p1.insert-misplaced': 1, 'preview.page.stall': 7 });
+    const { healthCounters: _none, ...early } = facts();
+    expect((JSON.parse(exportJson(early, none, redactor()).body) as ExportBundle).counters.health).toBeNull();
+    expect(copyReport(early, [], redactor())).toContain('p1: no window yet');
+  });
+
+  it('no ticket, no address of a photo and no id of a message or a medium, a number included', () => {
+    const leaky: LogRecord[] = records(1, { msg: 'read https://pw365.ompcdn.com/cdn/v1/of/files/71.jpg?exp=1&sig=private CGD-AB12-CD34-EF56', fields: { mediaId: 710071, platformMessageId: '900900', nested: { media_id: 710071 }, count: 2 } });
+    const journal = [{ attemptId: OP, state: 'sentObserved', platformMessageId: 900900 }];
+    const world = facts({ sends: { open: 0, uncertain: 0, journal } });
+    for (const file of [exportJson(world, { records: leaky, sessions: [1] }, redactor()), exportTxt(world, { records: leaky, sessions: [1] }, redactor())]) expect(file.body).not.toMatch(/ompcdn\.com\/|sig=|exp=1|private|CGD-AB12|710071|900900/);
+    expect((JSON.parse(exportJson(world, { records: leaky, sessions: [1] }, redactor()).body) as ExportBundle).logs.records[0]?.fields).toEqual({ mediaId: '[redacted]', platformMessageId: '[redacted]', nested: { media_id: '[redacted]' }, count: 2 });
   });
 });

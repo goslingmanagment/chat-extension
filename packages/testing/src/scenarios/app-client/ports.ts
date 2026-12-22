@@ -176,11 +176,15 @@ export class FakeDialogs implements DialogPort {
 export class FakeMarks implements RenderMarks {
   readonly shown: string[] = [];
   readonly paints: { metric: UiPaintMetric; mark: string }[] = [];
+  readonly thumbs: boolean[] = [];
   resultShown(opId: string): void {
     this.shown.push(opId);
   }
   painted(metric: UiPaintMetric, mark: string): void {
     this.paints.push({ metric, mark });
+  }
+  thumb(loaded: boolean): void {
+    this.thumbs.push(loaded);
   }
 }
 

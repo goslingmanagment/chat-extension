@@ -34,6 +34,7 @@ import { recapByDefault } from '../../domain/settings';
 import { hotkeyRows } from './hotkeys';
 import { accountKeyOf, aliasesOf, boundPageOf, boundPageTagOf, button, errorOf, knownAccounts, msg, pageTagOf, personaOfPage, platformNameOf, valueOf, type PagesModel } from './model';
 import { type PagePorts } from './ports';
+import { previewCheckVm } from './preview-check';
 import { siteLabel } from './site-details';
 import { FEATURE_LABEL_KEYS, hubState } from './view-status';
 
@@ -326,6 +327,7 @@ export function diagnosticsBody(model: PagesModel): DiagnosticsBodyVM {
     cachesKB: footprint?.cachesKB ?? null,
     logsKB: footprint?.logsKB ?? (diagnostics === null ? null : Math.round(diagnostics.logs.bytes / 1024)),
     export: button('settings.diagnostics.export', { type: 'ExportDiagnostics' }),
+    previews: previewCheckVm(model),
     clear: button('settings.diagnostics.clear', { type: 'ClearLocalData', confirmed: true }),
     counters: todayCounters(model, null),
     journals: model.effective?.debug.enabled === true ? JOURNAL_KINDS.map((journal) => ({ journal, open: { type: 'Navigate', to: { kind: 'journal', journal } } })) : null,

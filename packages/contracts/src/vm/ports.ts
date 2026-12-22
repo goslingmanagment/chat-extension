@@ -84,6 +84,8 @@ export interface RenderMarks {
    * gives, both our texts. The click does nothing else; the log says it was pressed and why nothing happened.
    */
   offClick?(control: string, reason: string): void;
+  /** A medium's thumbnail in a window of ours loaded or did not: a count, never which one. */
+  thumb?(loaded: boolean): void;
 }
 
 /** A toast the UI raises itself, e.g. CG-UI-FAILED from a surface's error boundary (ER-020). */

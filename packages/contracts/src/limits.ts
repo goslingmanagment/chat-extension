@@ -146,6 +146,9 @@ export const TELEMETRY_LIMITS = {
   retryDelaysMs: [1 * SECOND, 2 * SECOND, 4 * SECOND, 8 * SECOND, 16 * SECOND],
   healthWindowMs: 15 * MINUTE,
   healthMinIntervalMs: 60 * SECOND,
+  /** Pauses between the tries of a `client_health` batch; the last one repeats until the window is `healthTtlMs` old. */
+  healthRetryDelaysMs: [5 * SECOND, 15 * SECOND, 60 * SECOND, 180 * SECOND, 300 * SECOND],
+  healthTtlMs: 120 * MINUTE,
   /** Handlers are measured 1 in this many; rare latency events always. */
   handlerSampleRate: 20,
   /** client_health report caps (hub H-11a). */

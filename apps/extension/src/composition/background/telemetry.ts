@@ -8,12 +8,11 @@
 
 import { type HostContractReport } from '@cg/contracts/host';
 import { type HostKind } from '@cg/contracts/hosts';
-import { type IngestResult } from '@cg/contracts/hub';
 import { STORAGE_KEYS } from '@cg/contracts/settings';
 import { type AcceptanceEvent, type TabHealthReport } from '@cg/contracts/telemetry';
 import { type Logger } from '@cg/core/domain/logging';
 import { AcceptanceTracker, type AcceptanceOutcome, type HealthClient, type HealthFootprint, type LinkSource, type PartPosition, type SentProof } from '@cg/core/domain/telemetry';
-import { AcceptanceReporter, HealthReporter, TelemetryQueue, type TelemetryBinding, type TelemetryEvent } from '@cg/core/services/telemetry';
+import { AcceptanceReporter, HealthReporter, TelemetryQueue, type HealthSupport, type TelemetryBinding, type TelemetryQueueDeps } from '@cg/core/services/telemetry';
 import { type KeyValueStore } from '@cg/platform';
 
 import { IDS, SCHEDULER, keyOf } from './ports';
@@ -28,13 +27,13 @@ export interface BackgroundTelemetryDeps {
   readonly session: KeyValueStore;
   readonly logger: Logger;
   /** HubFacade.ingest. */
-  readonly ingest: (events: readonly TelemetryEvent[]) => Promise<IngestResult>;
+  readonly ingest: TelemetryQueueDeps['ingest'];
   /** The current sign-in; null — signed out or not restored yet. */
   readonly binding: () => TelemetryBinding | null;
   /** true / false, or null while the browser has not answered. */
   readonly consent: () => boolean | null;
-  /** Bootstrap advertises `client-health-perf-v1`. */
-  readonly healthSupported: () => boolean;
+  /** Bootstrap advertises `client-health-perf-v1`; `unknown` — there is no bootstrap to ask. */
+  readonly healthSupported: () => HealthSupport;
   /** A tab of this site is registered (its `client_health` windows are reported). */
   readonly hostOpen: (site: HostKind) => boolean;
   readonly client: () => HealthClient;
@@ -76,6 +75,7 @@ export function createBackgroundTelemetry(deps: BackgroundTelemetryDeps): Backgr
     scheduler: SCHEDULER,
     store: keyOf(deps.local, STORAGE_KEYS.telemetryQueue),
     ingest: deps.ingest,
+    uuid: () => IDS.uuid(),
     logger: deps.logger,
     session: deps.binding,
     consent: deps.consent,

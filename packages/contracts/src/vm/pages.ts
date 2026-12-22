@@ -364,11 +364,20 @@ export interface AppearanceBodyVM {
   };
 }
 
+/** «Проверить превью» (E1a): the button, whether it runs, and what the last run found. */
+export interface PreviewCheckVM {
+  readonly check: ActionButtonVM;
+  readonly running: boolean;
+  readonly result: { readonly tone: 'ok' | 'warn' | 'bad'; readonly title: Msg; readonly lines: readonly Msg[] } | null;
+}
+
 export interface DiagnosticsBodyVM {
   readonly section: 'diagnostics';
   readonly cachesKB: number | null;
   readonly logsKB: number | null;
   readonly export: ActionButtonVM;
+  /** Absent or null — this page cannot probe. */
+  readonly previews?: PreviewCheckVM | null;
   /** Asks DialogPort, then dispatches ClearLocalData. */
   readonly clear: ActionButtonVM;
   readonly counters: readonly { readonly code: CgCode; readonly count: number }[];

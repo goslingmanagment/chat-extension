@@ -116,6 +116,26 @@ describe('[LG-003] secrets never reach a sink', () => {
     expect(fields['inputTokens']).toBe(1200);
   });
 
+  it('[LG-003] a Doctor ticket and an address of the media proxy go wherever they stand, signed or not', () => {
+    const signed = 'https://pw365.ompcdn.com/cdn/v1/of/av/public.onlyfans.com/files/7/71.jpg?exp=1790000000&m=1&sig=private';
+    const lines = [
+      `failed: ${signed}`, `failed: ${signed.replace('https://', '')}`, `img("${signed.split('?')[0] ?? ''}")`, 'retry /files/7/71.jpg?exp=1790000000&sig=private&m=1', 'open https://diag.gosling-agency.com/d/#CGD-AB12-CD34-EF56', 'DiagTicket CGD-AB12-CD34-EF56 refused',
+    ];
+    for (const line of lines) {
+      const said = scrubText(line);
+      expect(said).not.toMatch(/ompcdn\.com\/|sig=private|exp=1790000000|public\.onlyfans|CGD-AB12/);
+      expect(scrubText(said)).toBe(said);
+    }
+    expect(scrubText(lines[3] ?? '')).toBe('retry /files/7/71.jpg?exp=[redacted]&sig=[redacted]&m=1');
+    // Our own codes and the bare name of the server stay: they are what a fault is read by.
+    for (const plain of ['CG-GATE-CHAT-LOADING', 'CG-HOST-CHAT-UNKNOWN', 'pw365.ompcdn.com did not answer', 'ompcdn.com.example.test/a']) expect(scrubText(plain)).toBe(plain);
+  });
+
+  it('[LG-003] ids of a message or a medium never stay, a number included', () => {
+    const fields = sanitizeValue({ mediaId: 71, media_id: '71', photo: { mediaIds: ['71', '72'], platformMessageId: 9001 }, messageCount: 3, opId: 'op-1' }, createRedactor());
+    expect(fields).toEqual({ mediaId: '[redacted]', media_id: '[redacted]', photo: { mediaIds: '[redacted]', platformMessageId: '[redacted]' }, messageCount: 3, opId: 'op-1' });
+  });
+
   it('[LG-003] lets a string through only under an allowlisted field name', () => {
     const fields = sanitizeFields(
       {

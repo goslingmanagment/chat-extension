@@ -65,7 +65,7 @@ import type { TabProbe } from './probe';
 import { panelGeometryOf, toastPlaceOf, type DockBox } from './panel-geometry';
 import { startTabJournal, type TabJournal } from './journal';
 import { followRecapTab } from './recap-tab';
-import { photoCounter } from './photo-health';
+import { THUMB_COUNTERS, photoCounters } from './photo-health';
 import { createPinState, mountSurfaces, OVERLAY_MOUNTS, overlayRoot } from './surfaces';
 import { toastOfTab, type ToastFacts } from './toast-events';
 import { Value } from './values';
@@ -109,6 +109,8 @@ export interface TabApp {
   readonly tokens: TabActionTokens;
   /** A click on the popup or the options page that acts in this tab (`tab.command`): a window of ours, or an account. */
   command(command: PageCommand): void;
+  /** «Проверить превью» of the settings (`previews.check`): the host reads the previews on screen, the answer goes back. */
+  checkPreviews(asked: TabEventPayload<'previews.check'>): void;
   /**
    * 2026-10-25: «Hi» of a greeting reminder pressed in a tab of another model, handed here (`greet.start`); 2026-10-31 —
    * with this tab's page label and the tab it came from, for the card that says so.
@@ -235,12 +237,14 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
   // Diagnostics may already be buffered when the app arrives. Keep only fixed counts until tab-health loads.
   let health: HealthChunk.TabHealth | null = null;
   const earlyPhotos = new Map<string, number>();
+  const countPhoto = (name: string): void => {
+    if (health === null) earlyPhotos.set(name, (earlyPhotos.get(name) ?? 0) + 1);
+    else health.count(name);
+  };
   const onDiagnostic = (diagnostic: HostDiagnostic): void => {
-    if (diagnostic.event === 'ai-photo') {
-      const name = photoCounter(diagnostic.detail);
-      if (name === null) return;
-      if (health === null) earlyPhotos.set(name, (earlyPhotos.get(name) ?? 0) + 1);
-      else health.count(name);
+    const names = photoCounters(diagnostic);
+    if (names !== null) {
+      names.forEach(countPhoto);
       return;
     }
     const { code, count } = diagnostic;
@@ -720,6 +724,7 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
       resultShown: (opId) => ai.workspace.resultShown(opId),
       painted: (metric, mark) => health?.painted(metric, mark),
       offClick: (control, reason) => journal?.offClick(control, reason),
+      thumb: (loaded) => countPhoto(loaded ? THUMB_COUNTERS.ok : THUMB_COUNTERS.error),
     },
   };
 
@@ -1132,6 +1137,8 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
         for (const row of root.querySelectorAll('[data-cg-part]')) hit(`insert:${row.getAttribute('data-cg-part') ?? ''}`, row.querySelector('.cg-ins'));
         // The one button of the status banner («Войти», «Назначить персону», «Повторить», «Подробнее»).
         hit('banner', root.querySelector('.cg-banner > .cg-btn--line'));
+        // How the photos of the starts were read, for the e2e of cut bodies: outcomes and steps, as the diagnostics file has them.
+        void host.diagnostics?.().then((page) => probe.set('previews', page.previews ?? null));
         probe.set('dock', {
           styleMode: mounted.dockStyleMode,
           kind: mounts.points().dock.kind,
@@ -1283,6 +1290,12 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     );
   };
 
+  const checkPreviews = ({ checkId }: TabEventPayload<'previews.check'>): void => {
+    void (host.checkPreviews?.() ?? Promise.resolve([])).then((reads) => {
+      if (!disposed) void rpc.request('previews.checked', { checkId, reads: [...reads] });
+    });
+  };
+
   /**
    * 2026-10-25 (the owner: «может приходит только в одно окно активное?»): «Hi» of a greeting reminder's toast pressed in
    * a tab of another model. That tab spent its click's `navigate` token with the background, which brought this tab
@@ -1318,5 +1331,5 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     for (const take of [...toastListeners]) take(payload);
   };
 
-  return { redeem, tokens, command, greet, reportFind, toast, dispose };
+  return { redeem, tokens, command, checkPreviews, greet, reportFind, toast, dispose };
 }

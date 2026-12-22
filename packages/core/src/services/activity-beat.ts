@@ -8,11 +8,11 @@
 //   starts when the person opens the site, not a minute later.
 // - When the last bound tab goes, and on sign-out before the token is revoked: one beat with `closed` and no pages —
 //   the hub ends the shift there and drops «в разговоре» of this person. Best effort: a browser that dies says
-//   nothing, and the hub ends the shift after 3 silent minutes.
+//   nothing, and the hub reads the end of the work from its last beat.
 // - A report of what is, never owed: nothing is journaled or repeated; a lost beat is just lost.
 // - Its answer carries how many matters wait for the person (hub #1232): the toolbar icon's number (waiting.ts).
 
-import { ACTIVITY_INSTANCE_PATTERN, ACTIVITY_LIMITS, type ActivityBeatRequest, type ActivityBeatResult, type HubFacade } from '@cg/contracts/hub';
+import { ACTIVITY_INSTANCE_PATTERN, ACTIVITY_LIMITS, isHubCallError, isHubCheckError, type ActivityBeatRequest, type ActivityBeatResult, type HubFacade } from '@cg/contracts/hub';
 
 import { NO_LOG, type Clock, type LogSink } from './ports';
 
@@ -91,6 +91,14 @@ export interface ActivityBeatDeps {
   readonly log?: LogSink;
 }
 
+/** Why a beat did not arrive, as one code: the facade's own reading, else the answer's status or the transport's kind. */
+function failureCodeOf(error: unknown): string {
+  if (isHubCheckError(error)) return error.code;
+  if (!isHubCallError(error)) return 'CG-UNKNOWN';
+  const { failure, resolution } = error;
+  return resolution?.code ?? (failure.kind === 'http' ? `http-${failure.status}` : failure.kind === 'transport' ? failure.failure : 'CG-HUB-UNKNOWN');
+}
+
 export class ActivityBeat {
   /** A beat with pages went since the last `closed`: the install is open at the hub. */
   private open = false;
@@ -135,9 +143,10 @@ export class ActivityBeat {
     try {
       const result = await hub.activityBeat({ instanceId, ...body });
       this.deps.answered?.(result);
-    } catch {
-      // Lost: the next minute beats again; a lost `closed` ends the shift after the hub's 3 silent minutes.
-      this.log.write({ level: 'info', scope: 'bg.activity', msg: 'beat lost', fields: { pages: body.pages.length, closed: body.closed === true } });
+    } catch (error) {
+      // Lost: the next minute beats again; after a lost `closed` the hub hears nothing more and reads the end itself.
+      // The code is a field, not the record's own: the failed call has written (and counted) its error already.
+      this.log.write({ level: 'info', scope: 'bg.activity', msg: 'beat lost', fields: { pages: body.pages.length, closed: body.closed === true, failureCode: failureCodeOf(error) } });
     }
   }
 }

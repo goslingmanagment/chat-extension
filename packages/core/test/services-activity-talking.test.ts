@@ -7,7 +7,7 @@
 import { ACTIVITY_LIMITS, type ActivityBeatRequest, type InConversationResult } from '@cg/contracts';
 import { talkingKeyOfHandle } from '@cg/contracts/vm';
 import { createTalkingController } from '@cg/core/application/navigation';
-import { ActivityBeat, TalkingMarksService, beatPagesOf, beatTabsOf, talkingMarksOf, type BeatTab } from '@cg/core/services';
+import { ActivityBeat, TalkingMarksService, beatPagesOf, beatTabsOf, talkingMarksOf, type BeatTab, type LogEntry } from '@cg/core/services';
 import { describe, expect, it } from 'vitest';
 
 import { FakeClock, settle } from './support/clock';
@@ -101,6 +101,27 @@ describe('the beat', () => {
     await beat.tabsChanged();
     await beat.beat();
     expect(sent).toHaveLength(5);
+  });
+
+  it('a lost beat says why in a field of its own, never as an error of the day', async () => {
+    const failures: unknown[] = [
+      Object.assign(new Error('hub'), { name: 'HubCallError', route: 'clientActivity', epoch: 1, failure: { kind: 'transport', failure: 'network' }, resolution: { code: 'CG-NETWORK', disposition: 'show', retryAt: null, httpStatus: null } }),
+      Object.assign(new Error('hub'), { name: 'HubCallError', route: 'clientActivity', epoch: 1, failure: { kind: 'http', status: 502, error: null, reason: null, retryAfterMs: null } }),
+      Object.assign(new Error('hub'), { name: 'HubCheckError', check: 'noBootstrap', code: 'CG-DATA-NOT-READY', route: 'clientActivity', epoch: 1 }),
+      new Error('something with words'),
+    ];
+    const lines: LogEntry[] = [];
+    const beat = new ActivityBeat({
+      clock: new FakeClock(NOW),
+      hub: () => ({ activityBeat: () => Promise.reject(failures.shift()) }),
+      enabled: () => true,
+      signedInAt: () => SIGNED_IN_AT,
+      instanceId: () => INSTANCE,
+      tabs: () => [{ pageLabel: 'model-three-fansly', lastInputAt: null }],
+      log: { write: (entry) => lines.push(entry) },
+    });
+    for (let i = 0; i < 4; i += 1) await beat.beat();
+    expect(lines.map((line) => [line.msg, line.code, line.fields?.['failureCode']])).toEqual([['beat lost', undefined, 'CG-NETWORK'], ['beat lost', undefined, 'http-502'], ['beat lost', undefined, 'CG-DATA-NOT-READY'], ['beat lost', undefined, 'CG-UNKNOWN']]);
   });
 
   it.each([false, true])('a new sign-in rejects retained input and waits for this person\'s input (explicit sign-out: %s)', async (signOut) => {

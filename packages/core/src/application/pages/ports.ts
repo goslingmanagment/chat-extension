@@ -174,6 +174,21 @@ export interface PageLanguageSwitch {
   setLanguage(language: Locale): void;
 }
 
+/** How a series of small public pictures of one server went: it stops at the first that did not come. */
+export interface ImageProbe {
+  readonly asked: number;
+  readonly loaded: number;
+  /** `stall` — the picture hung, `error` — it was refused or the server is out of reach. */
+  readonly ended: 'ok' | 'stall' | 'error';
+}
+
+export interface PreviewCheckResult {
+  readonly previews: ImageProbe;
+  readonly site: ImageProbe;
+  /** null — the background did not answer the page. */
+  readonly tab: TabResponsePayload<'previews.check'> | null;
+}
+
 export interface PagePorts {
   readonly rpc: PageRpc;
   readonly clock: PageClock;
@@ -195,6 +210,8 @@ export interface PagePorts {
   readonly report?: (failure: { readonly scope: string; readonly code: string; readonly name: string }) => void;
   /** R20 P14b1: the sites that tell «Аккаунты» more than their tabs' reports (the options page reads them). */
   readonly siteAccounts?: readonly PageSiteAccounts[];
+  /** «Проверить превью»: a short series of a server's public pictures; absent — this page cannot. Never rejects. */
+  readonly probeImages?: (origin: string) => Promise<ImageProbe>;
 }
 
 /** Where the options page is: `#<section>:<CODE>`; `seq` grows on every hash change, the same one included (ST-009). */

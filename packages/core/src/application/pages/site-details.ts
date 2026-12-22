@@ -16,7 +16,8 @@ export function siteDetails(model: PagesModel, site: PageSite): readonly Detail[
   const access = diagnostic?.siteAccess?.find((entry) => entry.host === site.kind);
   const tabs = diagnostic?.tabs.filter((tab) => tab.site === site.kind || tab.host?.host === site.kind) ?? [];
   // The original site's page keeps its exact layout. Extra observations or access control opt a site in.
-  if (access === undefined && tabs.every((tab) => tab.page === undefined)) return undefined;
+  // Its count of previews is for the diagnostics file, not for this row.
+  if (access === undefined && tabs.every((tab) => tab.page === undefined || (tab.page.companion === null && Object.keys(tab.page.counters).length === 0))) return undefined;
   const noData = model.t.text('status.details.noData');
   const yesNo = (value: boolean | undefined): string => value === undefined ? noData : model.t.text(value ? 'status.details.yes' : 'status.details.no');
   const rows: Detail[] = [];

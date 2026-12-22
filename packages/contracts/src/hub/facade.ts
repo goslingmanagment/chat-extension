@@ -195,8 +195,11 @@ export interface HubFacade {
   claim(op: HubClaimOp, check?: HubRequestCheck): Promise<ClaimState>;
   /** H-7b GET: the same state, never a ticket. */
   claimStatus(pageLabel: string, fanRef: NativeId): Promise<ClaimState>;
-  /** `ai_acceptance` always; `client_health` only under `client-health-perf-v1`, in its own batch. */
-  ingest(events: readonly (AcceptanceEvent | ClientHealthV1)[]): Promise<IngestResult>;
+  /**
+   * `ai_acceptance` always; `client_health` only under `client-health-perf-v1`, in its own batch. `ids` — a health
+   * window's own id by its place in `events` (the queue gives one once per window); null or absent — derived from it.
+   */
+  ingest(events: readonly (AcceptanceEvent | ClientHealthV1)[], ids?: readonly (string | null)[]): Promise<IngestResult>;
   /** H-15, debug only; absent without `ai-usage-v1`. */
   aiUsage?(query: AiUsageQuery): Promise<AiUsageReport>;
   /**

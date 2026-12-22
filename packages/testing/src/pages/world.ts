@@ -26,7 +26,7 @@ import {
 import { CHATSPACE_CONTRACT } from '@cg/contracts/host';
 import { CHATSPACE_STATUS_TEXTS } from '@cg/contracts/vm';
 import { type FanslyPages } from '@cg/core/application/hosts/fansly/pages';
-import { createPagesClient, createSiteAccessControl, type PageEnv, type PagePorts, type PageTimers, type PagesClient } from '@cg/core/application/pages';
+import { createPagesClient, createSiteAccessControl, type ImageProbe, type PageEnv, type PagePorts, type PageTimers, type PagesClient } from '@cg/core/application/pages';
 import { withFanslyPageTexts } from '@cg/core/domain/hosts/fansly/i18n/pages';
 import { CHATSPACE_PHRASES } from '@cg/core/domain/hosts/chatspace/i18n';
 import { FANSLY_PHRASES } from '@cg/core/domain/hosts/fansly/i18n';
@@ -332,6 +332,8 @@ export interface FakeBrowser {
   consent: boolean | null;
   clipboardFails: boolean;
   downloadFails: boolean;
+  /** What the page's probe of a server answers, by its origin («Проверить превью»); one not named here answers whole. */
+  readonly probes: Map<string, ImageProbe>;
   hash: string;
   /** The tab is on screen (`document.visibilityState`); `focus()` is what the page hears when it comes back. */
   visible: boolean;
@@ -424,6 +426,7 @@ export function pagesWorld(options: PagesWorldOptions = {}): PagesWorld {
     consent: state.diagnostics.telemetry.consent,
     clipboardFails: false,
     downloadFails: false,
+    probes: new Map(),
     hash: options.hash ?? '',
     visible: true,
     record,
@@ -531,6 +534,7 @@ export function pagesWorld(options: PagesWorldOptions = {}): PagesWorld {
     },
     systemScheme,
     language: i18n,
+    ...(page === 'options' ? { probeImages: (origin: string) => Promise.resolve(shell.probes.get(origin) ?? { asked: 6, loaded: 6, ended: 'ok' as const }) } : {}),
   };
   const fanslyBackground = options.fansly === undefined ? null : new FanslyPagesBackground(options.fansly, page);
   // As the pages' composition root makes it: on the settings page only, its sessions told to «Аккаунты».

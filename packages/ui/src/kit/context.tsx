@@ -188,6 +188,19 @@ export function useOffClick(): (control: string, reason: string) => void {
   };
 }
 
+/** What a medium's thumbnail tells the count of previews (RenderMarks.thumb): spread over its `<img>`. */
+export function useThumbMarks(): { readonly onLoad: () => void; readonly onError: () => void } {
+  const env = useContext(KitContext);
+  const mark = (loaded: boolean) => (): void => {
+    try {
+      env?.deps.marks.thumb?.(loaded);
+    } catch {
+      // The count never breaks a picture.
+    }
+  };
+  return { onLoad: mark(true), onError: mark(false) };
+}
+
 export function useHints(): boolean {
   return useContext(HintsContext);
 }

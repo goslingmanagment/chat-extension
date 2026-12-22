@@ -285,7 +285,7 @@ export class BootstrapService {
       route: 'clientBootstrap',
       failures: this.failures,
       retryInMs: pause,
-      cached: cached === null ? 'none' : this.isFresh(cached) ? 'fresh' : 'expired',
+      cacheState: cached === null ? 'none' : this.isFresh(cached) ? 'fresh' : 'expired',
       epoch: connection.epoch,
     });
     this.schedule(pause);

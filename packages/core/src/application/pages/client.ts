@@ -29,6 +29,7 @@ import { WORKBOARD_MY_SHIFTS_PATH } from '@cg/contracts/hub';
 import { type Locale } from '@cg/contracts/i18n/keys';
 import { type SessionIdentity } from '@cg/contracts/ids';
 import { LOG_LIMITS } from '@cg/contracts/limits';
+import { PREVIEW_CHECK_LIMITS, PREVIEW_SERVER_ORIGIN } from '@cg/contracts/previews';
 import { HUB_ORIGIN_PATTERN } from '@cg/contracts/primitives';
 import { DEFAULT_HUB_ORIGIN, DEFAULT_SETTINGS, HOST_ACCOUNT_KEY_PATTERN, SETTINGS_RANGES, hostAccountKeyOf, type HostAccountKey, type SettingsPatch, type SettingsState, type UiTheme } from '@cg/contracts/settings';
 import { type AiLimitSnapshot, type TabRequestPayload, type TabResponsePayload } from '@cg/contracts/tab-messages';
@@ -204,6 +205,7 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
   let hostAccess: boolean | null = null;
   let check: PagesModel['check'] = { running: false, lastAt: null, allowedAt: 0, latencyMs: null };
   let sound: PagesModel['sound'] = { tested: false, error: null };
+  let previewCheck: PagesModel['previewCheck'] = ports.probeImages === undefined ? null : { running: false, found: null };
   let deepSavedAs: number | null = null;
   let deepRun = 0;
   /** The hub address write still on its way: a sign-in clicked meanwhile waits for it and learns how it ended. */
@@ -357,6 +359,7 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
       hostAccess,
       check,
       sound,
+      previewCheck,
       deepSavedAs,
       location: location.value,
       systemScheme: ports.systemScheme.value,
@@ -1166,17 +1169,30 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
 
   /**
    * «Выгрузить диагностику» of the settings and «Скачать лог» of the popup (2026-10-21): the log of the last 24 hours
-   * as a TXT to read and a JSON to parse (§9.2), both through a Blob, no `downloads` right. The popup names its site.
+   * as a TXT to read and a JSON to parse (§9.2), both through a Blob, no `downloads` right. Both hold every site's tabs,
+   * so neither names one: the popup used to say the build's first site whatever the person worked on.
    */
   async function exportDiagnostics(type: 'ExportDiagnostics' | 'DownloadLog'): Promise<ActionReceipt> {
-    const site = type === 'DownloadLog' ? env.sites[0]?.kind : undefined;
     // A day of the log is a few megabytes: the background takes its time to gather and redact it.
-    const txt = await ask('diagnostics.export', { format: 'txt', ...(site === undefined ? {} : { site }) }, { timeoutMs: EXPORT_TIMEOUT_MS });
+    const txt = await ask('diagnostics.export', { format: 'txt' }, { timeoutMs: EXPORT_TIMEOUT_MS });
     if (!txt.ok) return fail(type, txt.error);
     if (!ports.download(txt.payload)) return code(type, 'CG-UNKNOWN', 'download refused');
-    const json = await ask('diagnostics.export', { format: 'json', ...(site === undefined ? {} : { site }) }, { timeoutMs: EXPORT_TIMEOUT_MS });
+    const json = await ask('diagnostics.export', { format: 'json' }, { timeoutMs: EXPORT_TIMEOUT_MS });
     if (json.ok) ports.download(json.payload);
     return done(type);
+  }
+
+  /** «Проверить превью»: the two servers from this page and the chat's previews from its tab, at once; one run at a time. */
+  async function checkPreviews(): Promise<ActionReceipt> {
+    const probe = ports.probeImages;
+    if (probe === undefined || previewCheck === null) return code('CheckPreviews', 'CG-UNKNOWN', 'no probe');
+    if (previewCheck.running) return done('CheckPreviews', { outcome: 'noop' });
+    previewCheck = { ...previewCheck, running: true };
+    emit();
+    const [previews, site, tab] = await Promise.all([probe(PREVIEW_SERVER_ORIGIN), probe(env.hostOrigin), ask('previews.check', {}, { timeoutMs: PREVIEW_CHECK_LIMITS.answerMs + 5000 })]);
+    previewCheck = { running: false, found: { previews, site, tab: tab.ok ? tab.payload : null } };
+    emit();
+    return done('CheckPreviews');
   }
 
   async function testSound(action: UiActionOf<'TestSound'>): Promise<ActionReceipt> {
@@ -1323,6 +1339,7 @@ export function createPagesClient(env: PageEnv, ports: PagePorts): PagesClient {
     }
     if (action.type === 'Copy') return copy('Copy', artifactText(action.artifactHandle));
     if (action.type === 'ExportDiagnostics' || action.type === 'DownloadLog') return exportDiagnostics(action.type);
+    if (action.type === 'CheckPreviews') return checkPreviews();
     if (action.type === 'ClearLocalData') {
       const answer = await ask('data.clear', { confirmed: true });
       if (!answer.ok) return fail('ClearLocalData', answer.error);

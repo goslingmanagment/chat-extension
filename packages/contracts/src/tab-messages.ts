@@ -7,7 +7,7 @@
 import * as z from 'zod/mini';
 import { ChatLengthSchema } from './chat-length';
 import { AccountRegistrationSchema } from './registration';
-import { AccountAdvancedSchema, FreshnessDaySchema, LocalSpendReportSchema, NetworkSessionSnapshotSchema, PageDiagnosticsSchema } from './diagnostics';
+import { AccountAdvancedSchema, FreshnessDaySchema, LocalSpendReportSchema, NetworkSessionSnapshotSchema, PageDiagnosticsSchema, PreviewCheckReadsSchema } from './diagnostics';
 import { SiteAccessRequestSchema, SiteAccessStateSchema } from './site-access';
 
 import { CgCodeSchema, CgErrorWireSchema, SettingsRouteSchema } from './errors';
@@ -1071,6 +1071,17 @@ export const TAB_REQUESTS = {
     from: ANY,
   },
   'diagnostics.get': { req: Empty, res: DiagnosticsSnapshotSchema, from: PAGE },
+  /**
+   * «Проверить превью» of «Диагностика» (E1a): the ChatSpace tab in front reads up to three previews it shows again, to
+   * the last byte (`previews.check` event, `previews.checked` back). `no-tab` — none is open, `no-answer` — it did not
+   * answer in time. How each read ended and at which step of its size; never an address, an id or a byte.
+   */
+  'previews.check': {
+    req: Empty,
+    res: z.strictObject({ state: z.enum(['done', 'no-tab', 'no-answer']), reads: PreviewCheckReadsSchema }),
+    from: PAGE,
+    pages: ['options'],
+  },
   /** The debug journals (§9.2, NF-029): records without any message or prompt text, newest last. */
   'journal.read': {
     req: z.strictObject({ journal: z.enum(JOURNAL_KINDS), limit: z.int().check(z.gte(1), z.lte(LOG_LIMITS.exportRecentRecords)) }),
@@ -1220,6 +1231,8 @@ export const TAB_REQUESTS = {
    */
   'debug.open': { req: z.strictObject({ token: boundedText(128) }), res: z.strictObject({ opened: z.boolean() }), from: TAB },
   'health.report': { req: z.strictObject({ report: TabHealthReportSchema }), res: Ack, from: TAB },
+  /** The tab's answer to the `previews.check` event; `recorded: false` — nobody waits for it any more. */
+  'previews.checked': { req: z.strictObject({ checkId: UuidSchema, reads: PreviewCheckReadsSchema }), res: Ack, from: TAB },
   /**
    * One-time action token for a trusted (`isTrusted`) event inside our closed shadow root (§14). 1.39.0: `deferred`
    * — the insert of a Fix the person's click started, asked for by that Fix's own end (X68); the tab's gate answers
@@ -1364,6 +1377,8 @@ export const TAB_EVENTS = {
   /** The board asks these pages' OnlyFans statements to be read again now: a ChatSpace tab of them does it. */
   'report.statement': { payload: ReportStatementRequestSchema, to: TAB },
   'tab.command': { payload: z.strictObject({ command: PageCommandSchema }), to: TAB },
+  /** «Проверить превью» handed to one ChatSpace tab: it reads the previews it shows and answers with `previews.checked`. */
+  'previews.check': { payload: z.strictObject({ checkId: UuidSchema }), to: TAB },
   /**
    * 1.62.0: «Hi» of a greeting reminder's toast pressed in a tab of another model (the owner, 2026-10-25: «может
    * приходит только в одно окно активное?»). The background redeemed that tab's token of the click, brought a tab of

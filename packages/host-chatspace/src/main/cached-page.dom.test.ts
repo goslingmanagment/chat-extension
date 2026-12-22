@@ -33,7 +33,7 @@ describe('cachedOpenPage — the open chat from ChatSpace’s own cache', () => 
     };
     const page = OpenChatPageSchema.parse(cachedOpenPage(value, 50, NOW));
     expect(page.items.map((item) => item.platformMessageId)).toEqual(['9003', '9002', '9001']);
-    expect(page.items[0]).toMatchObject({ direction: 'fan', text: 'look', photos: [{ mediaId: '701', url: PHOTO }] });
+    expect(page.items[0]).toMatchObject({ direction: 'fan', text: 'look', photos: [{ mediaId: '701', url: PHOTO, variant: 'unknown' }] });
     expect(page.items[1]).toMatchObject({ direction: 'model', text: 'for you', price: 25, isFree: false, isOpened: true, mediaCount: 2, automatic: true });
     expect(page.items[2]).toMatchObject({ price: 15, isOpened: false, automatic: false });
     expect(page).toMatchObject({ capturedAt: '2026-10-22T15:00:00.000Z', hasMore: false, cursor: '9001' });

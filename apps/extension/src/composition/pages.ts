@@ -60,6 +60,7 @@ import { mediaSchemeSignal, type KitFailure } from '@cg/ui/kit';
 import { fanslyOptionsSlots } from '@cg/ui/hosts/fansly/pages';
 import { journalOfHash, mountDebugJournal, mountDebugPrompt, mountOptions, mountPopup, type PageDeps } from '@cg/ui/pages';
 
+import { probeImages } from './preview-probe';
 import { OPTIONAL_HOST, RELOAD_KEY, TELEGRAM_HOST, TELEGRAM_RELOAD_KEY, permissionSet, proxyPermissionSet, telegramPermissionSet } from './site-access';
 import { CHATSPACE_MATCHES, type PerHost } from '../hosts/runtime';
 import { CHATSPACE_FEATURE_SLICE } from './features/chatspace';
@@ -239,6 +240,7 @@ export function composePage(page: PageName, container: HTMLElement | null, deps:
     systemScheme,
     language: i18n,
     catalog,
+    ...(page === 'options' ? { probeImages: (origin: string) => probeImages(win, origin) } : {}),
     report: (failure) => logger.warn(`page.${page}`, 'controller failed', { fields: { scope: failure.scope, code: failure.code, name: failure.name } }),
   };
 

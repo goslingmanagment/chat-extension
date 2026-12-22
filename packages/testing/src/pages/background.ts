@@ -67,6 +67,8 @@ export interface BackgroundState {
   bootstrap: Bootstrap;
   catalog: PersonaCatalog;
   diagnostics: DiagnosticsSnapshot;
+  /** What a ChatSpace tab answers to «Проверить превью»; absent — none on its screen. */
+  previews?: TabResponsePayload<'previews.check'>;
   accounts: SeenAccountFixture[];
   quotas: Record<number, AiQuotaSnapshot | null>;
   /** The person's own daily AI limit (`ai-limit-v1`); absent or null — none known. */
@@ -384,6 +386,8 @@ export class FakePageBackground implements PageRpc {
               : { fileName: 'chatgoose-diagnostics-20261003-062000.txt', mime: 'text/plain', body: 'ChatGoose diagnostics' },
         };
       }
+      case 'previews.check':
+        return { ok: true, payload: state.previews ?? { state: state.diagnostics.tabs.length > 0 ? 'done' : 'no-tab', reads: [] } };
       case 'data.clear':
         state.diagnostics = { ...state.diagnostics, logs: { records: 0, bytes: 0, dropped: 0 }, footprint: { cachesKB: 0, logsKB: 0 } };
         return { ok: true, payload: { cleared: true } };
@@ -450,6 +454,7 @@ export class FakePageBackground implements PageRpc {
       case 'fan.dossier':
       case 'feed.read':
       case 'health.report':
+      case 'previews.checked':
       case 'newcomers.claim':
       case 'newcomers.backlog.state':
       case 'op.reportCopy':

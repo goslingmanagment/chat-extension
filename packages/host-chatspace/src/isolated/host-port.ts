@@ -112,17 +112,21 @@ import { PREVIEW_SEND_CONDITION_CODES, type PreviewSendConditionCode } from '@cg
 import { ATTACH_LIMITS, BRIDGE_LIMITS, CHAT_READ_LIMITS, DRAFT_MEDIA_LIMITS, FAN_NOTES_LIMITS, LIVE_IMAGE_LIMITS, LIVE_TEXT_LIMITS, MEDIA_LIMITS, ONLINE_SOURCE_LIMITS, OPEN_CHAT_LIMITS } from '@cg/contracts/limits';
 import type { MediaFanState, MediaFoldersPage, MediaItemsPage, MediaRead, MediaRequest } from '@cg/contracts/media';
 import type { MediaTags } from '@cg/contracts/send-media';
+import { PREVIEW_CHECK_LIMITS, type PhotoReadFact, type PhotoVariant } from '@cg/contracts/previews';
 
 import { BridgeCallError, type BridgeEvent, type MainBridgeClient } from './bridge-client';
-import { photoReader, type PhotoOutcome } from './cdn-photos';
+import { chatSpaceCdnFetch, photoReader, type PhotoOutcome } from './cdn-photos';
 import { buildContractReport, type ContractWireInput } from './contract';
 import { createSiteLauncher, type SiteLauncher } from '@cg/host-kit/isolated/launcher';
-import { composerMedia, drawLiveImages } from '@cg/host-kit/isolated/photos';
+import { composerMedia, drawLiveImages, type ReadTrace } from '@cg/host-kit/isolated/photos';
 import { sameReport } from '@cg/host-kit/isolated/report';
 import { readDraftMediaView, readStoredDraft, readStoredMedia, storedDraftAgrees, type DraftStorage, type StoredMedia } from './draft-store';
 import { createHeaderSlots, type HeaderSlots } from './header-slot';
 import { ADAPTER_VERSION } from './host-contract';
 import type { MountManager } from './mount';
+import { checkPreviews } from './preview-check';
+import { createPreviewFacts, readFact } from './preview-facts';
+import { watchPreviews } from './preview-watch';
 import { loadedScriptUrls, matchReceiptProfile, receiptModules, type ReceiptMatch } from './receipt-profile';
 import type { ThemeReader } from './theme';
 import type { ValidationLoader } from './validation';
@@ -271,6 +275,18 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
   };
   const diag = (diagnostic: HostDiagnostic): void => options.onDiagnostic?.(diagnostic);
   const photoReport = (source: 'draft' | 'live') => (outcome: PhotoOutcome): void => diag({ event: 'ai-photo', detail: { source, outcome } });
+  /** Whether the previews arrive whole (E1a): our own reads and the page's pictures, as outcomes and counts. */
+  const previewFacts = createPreviewFacts();
+  const onRead = (trace: ReadTrace, variant: PhotoVariant): void => {
+    const fact = readFact(trace, variant);
+    previewFacts.read(fact);
+    diag({ event: 'photo-read', detail: { outcome: fact.outcome, variant, size: fact.size } });
+  };
+  const previewWatch = watchPreviews(options.win, (outcome) => {
+    previewFacts.page(outcome);
+    diag({ event: 'preview-page', detail: { outcome } });
+  });
+  let checking: Promise<readonly PhotoReadFact[]> | null = null;
   const clock = (): number => Date.now();
 
   let route: RouteState = { epoch: 0, name: 'other', account: null, chat: null };
@@ -1030,13 +1046,28 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
       }
     },
 
+    diagnostics() {
+      return Promise.resolve({ observedAt: clock(), companion: null, mainAvailable: bridge !== null, counters: {}, previews: previewFacts.snapshot() });
+    },
+
+    /** One check at a time: a second click hears the same answer. */
+    checkPreviews(): Promise<readonly PhotoReadFact[]> {
+      if (disposed) return Promise.resolve([]);
+      checking ??= checkPreviews({ win: options.win, fetchPhoto: chatSpaceCdnFetch(options.win) }, previewWatch.onScreen(PREVIEW_CHECK_LIMITS.reads))
+        .catch((): PhotoReadFact[] => [])
+        .finally(() => {
+          checking = null;
+        });
+      return checking;
+    },
+
     /** The photos of the open chat the page shows, drawn from OnlyMonster's media proxy (it lets the page read them). */
     async loadImages(refs: readonly LiveImageRef[], wait: { readonly waitMs: number }): Promise<readonly LiveImage[]> {
       if (disposed || refs.length === 0) return [];
-      const select = photoReader(options.win, wait.waitMs);
+      const select = photoReader(options.win, wait.waitMs, onRead);
       const report = photoReport('live');
       for (let i = LIVE_IMAGE_LIMITS.maxImages; i < refs.length; i++) report('limit_skipped');
-      return drawLiveImages(refs, async (url) => select(url, report)?.() ?? null).catch(() => []);
+      return drawLiveImages(refs, async (url, variant) => select(url, report, variant)?.() ?? null).catch(() => []);
     },
 
     /** Read only the target chat's draft key, even if the person has already changed chats. */
@@ -1045,7 +1076,7 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
       if (disposed || !drafts || !chat) return null;
       const view = readDraftMediaView(drafts, chat);
       if (view === null) return null;
-      const select = photoReader(options.win, wait.waitMs);
+      const select = photoReader(options.win, wait.waitMs, onRead);
       const report = photoReport('draft');
       const onLimit = () => report('limit_skipped');
       const media = view.items.slice(0, DRAFT_MEDIA_LIMITS.itemsMax).map((item) => {
@@ -1311,6 +1342,7 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
       contractListeners.clear();
       sendListeners.clear();
       noteListeners.clear();
+      previewWatch.dispose();
       header.dispose();
       mounts.dispose();
       theme.dispose();

@@ -1191,12 +1191,13 @@ export class OpScheduler {
       const waitedMs = this.deps.clock.now() - (run.wire.at === 'idle' ? run.times.attemptAt : run.wire.since);
       const undelivered = (stage === 'not-sent' || stage === 'no-answer') && this.deps.online?.() === false;
       const code: CgCode = undelivered ? 'CG-NETWORK' : TIMEOUT_CODE;
+      // The line explains the end `settle` writes next, and only that one carries the code: every record with a code
+      // is an error of the day's count, and one deadline is one.
       this.log.write({
         level: 'warn',
         scope: 'bg.ops',
         msg: 'stream deadline passed',
-        code,
-        fields: { kind: deadline.kind, stage, waitedMs, ...(run.wire.at === 'answered' ? { status: run.wire.status } : {}), ...(this.deps.online === undefined ? {} : { online: this.deps.online() }) },
+        fields: { kind: deadline.kind, stage, waitedMs, failureCode: code, ...(run.wire.at === 'answered' ? { status: run.wire.status } : {}), ...(this.deps.online === undefined ? {} : { online: this.deps.online() }) },
         ctx: { opId: run.view.opId },
       });
       this.settle(run, { state: 'failed', code, detail: `${deadline.kind}: ${stage}`, toast: true });

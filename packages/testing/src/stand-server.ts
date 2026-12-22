@@ -322,15 +322,26 @@ export async function startStandServer(options: StandServerOptions = {}): Promis
 
     // A real, unprivileged origin on this listener. No cache: a fallback or retry must be visible in the journal.
     if (request.headers.host === `media.localhost:${request.socket.localPort}`) {
-      const valid = method === 'GET' && /^\/photos\/(ok|cors-denied)\/(draft|live)\.png$/.test(path);
-      const status = valid ? 200 : 404;
+      const mode = method === 'GET' ? (/^\/photos\/(ok|cors-denied|cut|broken|refused|garbage|silent)\/(?:draft|live)\.png$/.exec(path)?.[1] ?? null) : null;
+      const valid = mode !== null;
+      const status = !valid ? 404 : mode === 'refused' ? 403 : 200;
       journal.record({
         kind: 'http', origin: valid && classified.origin === 'foreign' && request.headers.origin === pageOrigin ? 'ours' : classified.origin, method, path, status,
         detail: { requestOrigin: request.headers.origin ?? null, referrer: !!request.headers.referer, credentials: !!(request.headers.cookie || request.headers.authorization) },
       });
-      if (valid && path.startsWith('/photos/ok/')) response.setHeader('access-control-allow-origin', pageOrigin);
+      if (valid && mode !== 'cors-denied') response.setHeader('access-control-allow-origin', pageOrigin);
+      // How a body may fail to arrive (E1a). `cut` is what a line that lets 16 KiB of a connection through does: the
+      // headers and the first bytes, then nothing at all; the reader's own deadline ends it.
+      if (mode === 'silent') return;
+      if (mode === 'cut' || mode === 'broken') {
+        const sent = mode === 'cut' ? 16_384 : 20_480;
+        response.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store', 'content-length': '210000' });
+        response.write(Buffer.alloc(sent));
+        if (mode === 'broken') setTimeout(() => response.destroy(), 100);
+        return;
+      }
       const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
-      response.writeHead(status, { 'content-type': 'image/png', 'cache-control': 'no-store' }).end(valid ? pixel : undefined);
+      response.writeHead(status, { 'content-type': 'image/png', 'cache-control': 'no-store' }).end(mode === 'garbage' ? Buffer.from('not a picture') : valid ? pixel : undefined);
       return;
     }
 

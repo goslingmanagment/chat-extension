@@ -1394,24 +1394,25 @@ export class ChatExtensionHub implements HubFacade {
    * capability the health events are not sent and come back counted in
    * `healthRefused` (CG-HUB-CAPABILITY, logged) — the caller drops them like
    * a refused batch, never retries them. The caller's queue keeps
-   * `clientEventId` stable across retries (the hub deduplicates). A health
-   * report's id comes from its kind, version, site, build and window: one
-   * report per window, and the background keeps a window per site and build
-   * (R20 F7) — without the site and the build in the id the hub would drop the
-   * second window of the same period as a duplicate.
+   * `clientEventId` stable across retries (the hub deduplicates): for a health
+   * window it is the id in `ids`, given once when the window was queued. One
+   * queued before windows had ids has it derived from its kind, version, site,
+   * build and window: one report per window, and the background keeps a window
+   * per site and build (R20 F7) — without the site and the build in the id the
+   * hub would drop the second window of the same period as a duplicate.
    */
-  async ingest(events: readonly (AcceptanceEvent | ClientHealthV1)[]): Promise<IngestOutcome> {
+  async ingest(events: readonly (AcceptanceEvent | ClientHealthV1)[], ids: readonly (string | null)[] = []): Promise<IngestOutcome> {
     await this.ready;
     const connection = this.ctx.connection('ingestObservations');
     const acceptance: IngestEvent[] = [];
     const health: IngestEvent[] = [];
-    for (const event of events) {
+    for (const [index, event] of events.entries()) {
       if (event.kind === 'ai_acceptance') {
         acceptance.push({ clientEventId: event.clientEventId, kind: event.kind, observedAt: event.observedAt, payload: { ...event.payload }, pageLabel: event.pageLabel });
       } else {
         const { kind, ...payload } = event;
         // Stable for the same report: a retried batch is deduplicated by the hub (TL-009).
-        health.push({ clientEventId: stableEventId(JSON.stringify([kind, event.client.version, event.host.kind, event.host.build, event.window.from, event.window.to])), kind, observedAt: event.window.to, payload });
+        health.push({ clientEventId: ids[index] ?? stableEventId(JSON.stringify([kind, event.client.version, event.host.kind, event.host.build, event.window.from, event.window.to])), kind, observedAt: event.window.to, payload });
       }
     }
     const batchesOf = (group: readonly IngestEvent[]) => {
