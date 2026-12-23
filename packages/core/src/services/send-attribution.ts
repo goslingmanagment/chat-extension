@@ -12,23 +12,25 @@
 //
 // A report of what already happened, never a send. Every answer of the hub
 // is final (`recorded`, `duplicate`, `conflict`, `out_of_range`): a fact the
-// hub answered is never said again, and a repeat of a lost answer reads
-// `duplicate` there. So what the hub has not answered is OWED: journaled
-// (storage.local, ids only) before the first call, delivered again by the
-// next instance of the event page, after a sign-in of the same person, and
-// whenever the hub is heard again (`resume`). Within one run a failure the
-// hub may not repeat (the network, a 5xx, a 429) is retried on the custody
-// report's schedule; a refusal of the hub layer itself (no capability on this
-// hub — a rollback, the page not granted by this bootstrap) or a lost sign-in
-// leaves the fact owed for the next such moment. Another answer of the hub
-// (a 4xx) is final: those facts are given up and logged.
+// hub answered is never said again — but once, to say how its text was
+// written (below) — and a repeat of a lost answer reads `duplicate` there. So
+// what the hub has not answered is OWED: journaled (storage.local, ids only)
+// before the first call, delivered again by the next instance of the event
+// page, after a sign-in of the same person, and whenever the hub is heard
+// again (`resume`). Within one run a failure the hub may not repeat (the
+// network, a 5xx, a 429) is retried on the custody report's schedule; a
+// refusal of the hub layer itself (no capability on this hub — a rollback,
+// the page not granted by this bootstrap) or a lost sign-in leaves the fact
+// owed for the next such moment. Another answer of the hub (a 4xx) is final:
+// those facts are given up and logged.
 //
 // Facts of one person, page and client go together, at most
-// SEND_ATTRIBUTION_LIMITS.maxFacts a request, after SEND_ATTRIBUTION_BATCH_MS
-// of quiet: a burst of sends is one request. A fact nobody could deliver for
-// SEND_ATTRIBUTION_KEEP_MS is given up (the hub takes 30 days at most), and
-// beyond SEND_ATTRIBUTIONS_MAX the oldest go. A fact the hub's own schema
-// would refuse is never taken: one such fact would hold its whole group.
+// SEND_ATTRIBUTION_LIMITS.maxFacts a request, SEND_ATTRIBUTION_BATCH_MS after
+// the first of them: a burst of sends is one request. A fact nobody could
+// deliver for SEND_ATTRIBUTION_KEEP_MS is given up (the hub takes 30 days at
+// most), and beyond SEND_ATTRIBUTIONS_MAX the oldest go. A fact the hub's own
+// schema would refuse is never taken: one such fact would hold its whole
+// group.
 //
 // The time is this browser's clock, and the hub takes nothing more than
 // 5 minutes ahead of its own. Every answer carries the hub's clock: a skew of
@@ -41,13 +43,21 @@
 // fact is never taken) and how its text was written (`composedWith`,
 // `edited`).
 //
-// A send seen only by its receipt (Fansly's `pageSent`: media, PPV, any send
-// of the page) is taken at once — journaled, under the person signed in at
-// that moment — and held SEND_ATTRIBUTION_RECEIPT_HOLD_MS before it goes: the
-// same message's human send may still come (the gesture waits up to a minute
-// for its echo) and tell how its text was written, which replaces the
-// receipt's `unknown` while it is held. A tab closed, or another person
-// signed in, under the hold changes nothing of whose send it was.
+// Whose send it was goes at once; how its text was written may follow. A send
+// seen only by its receipt (Fansly's `pageSent`: media, PPV, any send of the
+// page) is told as it comes, written in a way not known (`unknown`), under the
+// person signed in at that moment. The same message's human send may still
+// come (the gesture waits up to a minute for its echo) and tells the button,
+// or `hand`. While the receipt waits for its batch the two are one fact. When
+// it is on its way or answered already, the message goes a second time with
+// `composedWith` and `edited`, once: the hub writes them over the `unknown` of
+// the same person, fan and chat (a hub that cannot answers `duplicate`, final
+// too). The rest stays the receipt's — its person, whoever is signed in now,
+// and its time. The second fact goes only after the first was answered, and is
+// owed and journaled as the first was (owed-report.ts, `complete`). After an
+// event page's sleep the answered receipt is not known any more: the human
+// send is then a fact of its own, and the hub keeps the first one's author and
+// time. `unknown` never goes second.
 
 import {
   SEND_ATTRIBUTION_CHAT_SOURCES,
@@ -70,12 +80,10 @@ export const SEND_ATTRIBUTIONS_KEY = LOCAL_KEYS.sendAttributions;
 export const SEND_ATTRIBUTIONS_MAX = 1000;
 /** A fact nobody could deliver for this long is given up. */
 export const SEND_ATTRIBUTION_KEEP_MS = 14 * 24 * 60 * 60_000;
-/** How long a new fact waits for the next ones before its report goes. */
-export const SEND_ATTRIBUTION_BATCH_MS = 3_000;
+/** How long a new fact waits for the next ones before its report goes: the author is named beside the message at once. */
+export const SEND_ATTRIBUTION_BATCH_MS = 250;
 /** A difference from the hub's clock above this corrects the times sent; below it the browser's clock stands. */
 export const SEND_ATTRIBUTION_SKEW_MS = 60_000;
-/** How long a send seen only by its receipt waits for its human send before it goes as written in a way not known. */
-export const SEND_ATTRIBUTION_RECEIPT_HOLD_MS = 60_000;
 
 /** One send, as the background takes it: the page and client it is reported for, and the hub's own fact. */
 export interface SendAttributionInput {
@@ -93,12 +101,10 @@ export interface SendAttributionInput {
   readonly conversationRef?: string;
   readonly composedWith?: SendAttributionComposedWith;
   readonly edited?: boolean;
-  /** Seen only by its receipt: held for its human send (SEND_ATTRIBUTION_RECEIPT_HOLD_MS). */
-  readonly receipt?: true;
 }
 
 export type SendAttributionOutcome =
-  /** Owed now: it goes to the hub under the person signed in. */
+  /** Owed now: it goes to the hub under the person signed in, or completes the message's first fact under that one's. */
   | 'queued'
   /** The same message of the same page is owed or answered already: nothing new. */
   | 'known'
@@ -117,10 +123,15 @@ export interface SendAttributionDeps {
   readonly log?: LogSink;
 }
 
-type SendFact = Omit<SendAttributionInput, 'receipt'>;
 type HubFact = SendAttributionsRequest['facts'][number];
 
 const isText = (value: unknown, max = 512): value is string => typeof value === 'string' && value.length > 0 && value.length <= max;
+
+/** How the text was written, where the message's first fact could not say and the later one does; the hub's own rule. */
+function howAdded(first: SendAttributionInput, { composedWith, edited }: SendAttributionInput): Pick<SendAttributionInput, 'composedWith' | 'edited'> | null {
+  if ((first.composedWith ?? 'unknown') !== 'unknown' || composedWith === undefined || composedWith === 'unknown') return null;
+  return { composedWith, ...(edited === undefined ? {} : { edited }) };
+}
 
 /** The hub's fact of a send: its fields only, an absent one left out (the hub's body is strict). */
 function hubFactOf(input: Omit<SendAttributionInput, 'pageLabel' | 'source'>): HubFact {
@@ -138,12 +149,12 @@ function hubFactOf(input: Omit<SendAttributionInput, 'pageLabel' | 'source'>): H
 }
 
 export class SendAttributionReporter {
-  private readonly reports: OwedReports<SendFact, HubFact>;
+  private readonly reports: OwedReports<SendAttributionInput, HubFact>;
   private readonly log: LogSink;
 
   constructor(private readonly deps: SendAttributionDeps) {
     this.log = deps.log ?? NO_LOG;
-    const spec: OwedReportSpec<SendFact, HubFact> = {
+    const spec: OwedReportSpec<SendAttributionInput, HubFact> = {
       storageKey: SEND_ATTRIBUTIONS_KEY,
       noun: 'send attribution',
       scope: 'bg.attribution',
@@ -163,6 +174,7 @@ export class SendAttributionReporter {
         (item['composedWith'] === undefined || (SEND_ATTRIBUTION_COMPOSED_WITH as readonly unknown[]).includes(item['composedWith'])) &&
         (item['edited'] === undefined || typeof item['edited'] === 'boolean'),
       hubFactOf,
+      complete: howAdded,
       call: (pageLabel, source, facts) => deps.hub.sendAttributions({ pageLabel, source, facts }),
     };
     this.reports = new OwedReports(spec, { clock: deps.clock, owner: deps.owner, ...(deps.store === undefined ? {} : { store: deps.store }), log: this.log });
@@ -185,18 +197,7 @@ export class SendAttributionReporter {
       this.log.write({ level: 'warn', scope: 'bg.attribution', msg: 'send attribution not taken: its chat is not known', fields: { source: input.source } });
       return 'invalid';
     }
-    const { receipt, ...fact } = input;
-    // The human send of a message its receipt already gave: how its text was written replaces the receipt's `unknown`
-    // while the receipt is held — under the person signed in when the receipt was taken.
-    if (
-      receipt !== true &&
-      this.reports.release(
-        (owed) => owed.pageLabel === input.pageLabel && owed.platformMessageId === input.platformMessageId,
-        (owed) => ({ ...owed, ...fact, observedAt: owed.observedAt, owner: owed.owner, at: owed.at }),
-      )
-    )
-      return 'queued';
-    return this.reports.take(owner, fact, receipt === true ? SEND_ATTRIBUTION_RECEIPT_HOLD_MS : undefined);
+    return this.reports.take(owner, input);
   }
 
   /**

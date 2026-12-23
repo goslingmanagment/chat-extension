@@ -32,12 +32,11 @@
 //   Memory week 1: the fact says how the draft was written (`wrote`: ours,
 //   the person's own, not known) and, on Fansly, its chat's group. Fansly also says every message its page
 //   sent from this tab (`pageSent`: media, PPV, voice too, no gesture
-//   proven): it goes to the background at once as a receipt (`receipt`,
-//   written in a way not known) — taken there under the person signed in
-//   now and journaled, so a tab closed or a sign-in changed a moment later
-//   loses nothing and names nobody else — and the same message's
-//   `humanSend`, heard after, tells the background its draft while the
-//   receipt waits there;
+//   proven): it goes to the background at once, written in a way not known
+//   — taken there under the person signed in now, journaled and told to the
+//   hub, so a tab closed or a sign-in changed a moment later loses nothing
+//   and names nobody else — and the same message's `humanSend`, heard after,
+//   tells its draft: the background completes the first fact with it;
 // - what the bootstrap switches in the site's host port goes to it through
 //   the application's half of the site's adapter (tab/adapter.ts; ChatSpace:
 //   the owner's switches and the receipt profiles configure its part B — the
@@ -293,7 +292,6 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
         media: fact.media,
         conversationRef: fact.conversationRef,
         wrote: 'unknown',
-        receipt: true,
         ...(signInEpoch === undefined ? {} : { signInEpoch }),
       });
       return;

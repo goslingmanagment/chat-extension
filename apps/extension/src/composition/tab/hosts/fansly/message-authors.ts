@@ -5,8 +5,8 @@
 //
 // - An open one-to-one chat of an account bound to a page: read when the chat opens, kept while it stays open.
 // - A person's message of the model that came with no sender yet (the port says it): read again SOON_MS later, and once
-//   more LATE_MS after the last such message — a sender's report reaches the hub a few seconds after the send, another
-//   chatter's after their tab tells it.
+//   more LATE_MS after the last such message — a sender's report reaches the hub within a second or two of the send, how
+//   the text was written sometimes a little later.
 // - The page context says whose it is (the same as «Метки фана»): signed out, a page no longer granted or a hub without
 //   `message-authors-v1` draws nothing, whatever was drawn goes; once it is known again the open chat is read. A read
 //   that failed keeps what is drawn and is tried again, then waits for the next event. One request per read; no read

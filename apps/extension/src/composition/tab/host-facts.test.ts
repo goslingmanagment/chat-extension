@@ -389,7 +389,7 @@ describe('facts of the page → the background', () => {
     w.emit(pageSent);
     w.emit(humanSend({ platformMessageId: '9402', insertIntentId: null, edited: null, provenance: 'human-or-unknown', conversationRef: '810000000000000001' }));
     expect(w.attributions.sent).toEqual([
-      { fact: expect.objectContaining({ platformMessageId: '9401', receipt: true, signInEpoch: 7 }) },
+      { fact: expect.objectContaining({ platformMessageId: '9401', wrote: 'unknown', signInEpoch: 7 }) },
       { fact: expect.objectContaining({ platformMessageId: '9402', wrote: 'hand', signInEpoch: 7 }) },
     ]);
     // Another person signs in BEFORE the first person's in-flight RPCs return CG-RUNTIME-UNREACHABLE.
@@ -415,10 +415,10 @@ describe('facts of the page → the background', () => {
     expect(w.attributions.sent).toHaveLength(1);
   });
 
-  it('Chat Memory week 1: a page’s send seen only by its receipt goes to the background at once, as a receipt — a tab closed a moment later loses nothing; its humanSend after tells the draft', () => {
+  it('Chat Memory week 1: a page’s send seen only by its receipt goes to the background at once, written in a way not known — a tab closed a moment later loses nothing; its humanSend after tells the draft', () => {
     const w = world();
     const pageSent = (platformMessageId: string, media = false): HostEvent => ({ type: 'pageSent', fact: { chat: CHAT, conversationRef: '810000000000000001', platformMessageId, media } });
-    const receipt = (platformMessageId: string, media: boolean) => ({ fact: { chat: CHAT, platformMessageId, observedAt: '2026-10-17T12:00:00.000Z', priced: false, media, conversationRef: '810000000000000001', wrote: 'unknown', receipt: true } });
+    const receipt = (platformMessageId: string, media: boolean) => ({ fact: { chat: CHAT, platformMessageId, observedAt: '2026-10-17T12:00:00.000Z', priced: false, media, conversationRef: '810000000000000001', wrote: 'unknown' } });
     // A typed send: the receipt first — said at once — then the gesture's humanSend of the same message with its draft.
     w.emit(pageSent('9101'));
     expect(w.attributions.sent).toEqual([receipt('9101', false)]);
@@ -440,9 +440,9 @@ describe('facts of the page → the background', () => {
     w.emit(pageSent('9201'));
     w.emit(pageSent('9202'));
     w.emit(pageSent('9202'));
-    expect(w.attributions.sent.map((sent) => (sent as { fact: { platformMessageId: string; receipt?: true } }).fact)).toMatchObject([
+    expect(w.attributions.sent.map((sent) => (sent as { fact: { platformMessageId: string } }).fact)).toMatchObject([
       { platformMessageId: '9201', wrote: 'hand' },
-      { platformMessageId: '9202', receipt: true },
+      { platformMessageId: '9202', wrote: 'unknown' },
     ]);
     expect(w.attributions.sent).toHaveLength(2);
   });
