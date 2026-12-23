@@ -80,8 +80,7 @@ const failedForGood: string[] = [];
 export const config: WebdriverIO.Config = {
   runner: 'local',
   // Not the perf probes (e2e/perf, P16a among them): `pnpm perf` names them
-  // with --spec, and CI runs that only by hand (.github/workflows/perf.yml),
-  // not on a PR or a push.
+  // with --spec, by hand; CI does not run them.
   specs: shardFiles === null ? ['./specs/**/*.e2e.ts'] : shardFiles.map((name) => `./specs/${name}`),
   maxInstances: 1,
   capabilities: [

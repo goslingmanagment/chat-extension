@@ -2,6 +2,7 @@
 // was observed. cli.ts observes (git, GitHub, the feed, the hub) and calls
 // these; nothing here does I/O, so every rule is tested as a table.
 
+import { vendorProblems, type VendorObservation } from '../vendor-pin/pins.ts';
 import { parseFeed, type FeedEntry } from './feed.ts';
 import type { VendorRef } from './records.ts';
 import { compareVersions, isVersion } from './version.ts';
@@ -111,23 +112,11 @@ export function evaluateHubAncestry(compareStatus: string | null, commit: string
   return fail(`the SDK is vendored from ${commit.slice(0, 12)}, which is not on ${hubRepo} main (${compareStatus}) — a release is vendored only from a merged and deployed hub commit: merge, deploy the hub, re-vendor`);
 }
 
-export interface VendorObservation {
-  readonly sdk: { readonly contractHash?: unknown; readonly sourceCommit?: unknown };
-  readonly hotkeys: { readonly sha256?: unknown; readonly sourceCommit?: unknown };
-  readonly pins: { readonly kernelSdk?: { readonly contractHash?: unknown; readonly sourceCommit?: unknown }; readonly chatgooseHotkeys?: { readonly sha256?: unknown } };
-}
-
-/** The vendored packages come from exact hub commits and are the pinned ones (HB-005, HK-033). */
+/** The vendored packages as the release takes them: `vendorProblems` finds nothing, and what goes into the record. */
 export function evaluateVendor(observed: VendorObservation): Verdict & { readonly vendor: VendorRef | null } {
   const { contractHash, sourceCommit } = observed.sdk;
   const hotkeys = observed.hotkeys.sha256;
-  const problems: string[] = [];
-  if (typeof contractHash !== 'string' || !/^[0-9a-f]{64}$/.test(contractHash)) problems.push('the SDK manifest has no contract hash');
-  // A `-dirty` suffix means the SDK was generated from an uncommitted hub tree: it cannot be tied to a commit.
-  if (typeof sourceCommit !== 'string' || !/^[0-9a-f]{40}$/.test(sourceCommit)) problems.push(`the SDK's sourceCommit ${JSON.stringify(sourceCommit)} is not an exact clean hub commit`);
-  if (typeof hotkeys !== 'string' || !/^[0-9a-f]{64}$/.test(hotkeys)) problems.push('the hotkeys manifest has no sha256');
-  if (contractHash !== observed.pins.kernelSdk?.contractHash || sourceCommit !== observed.pins.kernelSdk?.sourceCommit) problems.push('the SDK differs from tests/vendor-pins.json');
-  if (hotkeys !== observed.pins.chatgooseHotkeys?.sha256) problems.push('the hotkeys differ from tests/vendor-pins.json');
+  const problems = vendorProblems(observed);
   if (problems.length > 0 || typeof contractHash !== 'string' || typeof sourceCommit !== 'string' || typeof hotkeys !== 'string') {
     return { ...fail(problems.join('; ')), vendor: null };
   }
@@ -139,7 +128,7 @@ export function evaluateVendor(observed: VendorObservation): Verdict & { readonl
 
 export function evaluateVersions(packageVersion: string, builtManifestVersion: string | null): Verdict {
   if (!isVersion(packageVersion)) return fail(`the version ${JSON.stringify(packageVersion)} is not X.Y.Z`);
-  if (builtManifestVersion === null) return fail('no release build in .output/ — the gate builds it with `pnpm check`');
+  if (builtManifestVersion === null) return fail('no release build in .output/ — the release makes it with `pnpm build`');
   return packageVersion === builtManifestVersion
     ? pass(`package.json and the built manifest both say ${packageVersion}`)
     : fail(`package.json says ${packageVersion}, the built manifest says ${builtManifestVersion} — rebuild`);

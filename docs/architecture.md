@@ -2982,8 +2982,7 @@ type PreviewSendView =
 
 **CI.**
 - `.github/workflows/ci.yml` на PR и push в `main`.
-- `runs-on`: при `vars.CI_POOL == 'pc'` и первой попытке — `["self-hosted", "ci-pc"]`,
-  иначе `ubuntu-24.04`, как у остальных репозиториев.
+- `runs-on`: `ubuntu-24.04`, раннеры GitHub.
 - Джобы: `check` (§3) и `e2e` — Firefox и geckodriver в rootless Docker на раннере, образ
   закреплён по digest.
 - **Node 26 на раннерах.** Сейчас self-hosted ставит pnpm через corepack из Node 22

@@ -23,19 +23,8 @@
 # «pnpm e2e» green on the release commit's run here. A red main is fixed by
 # whoever releases.
 #
-# Not here: `pnpm perf` (the §11 and Fansly P16a probes, about 50 minutes)
-# runs only by hand in perf.yml.
-#
-# A tree that already passed does not run again. A full green run leaves the
-# proof of the tree it tested — an artifact `ci-proof-<tree>` from the job
-# «pnpm e2e», once `check` and every part passed. Each job of a later run asks
-# for its own tree first (tools/ci/ci-proof.ts): with a proof from a completed,
-# successful run of this workflow, every step after the question is skipped
-# and the job ends green — the jobs still run, so no check reads a «skipped».
-# Since PRs run no e2e, only a full run on main leaves a proof, and a later run
-# meets the same tree rarely (a revert to it). A tree is the whole checkout,
-# workflow files included; a manual run and a re-run always run in full, and a
-# failed lookup is a miss.
+# Not here: `pnpm perf` (the §11 and Fansly P16a probes, about 50 minutes) runs
+# only by hand, locally.
 #
 # A change of documents alone — docs/**, site/**, changes/**, *.md in the root — does not
 # run the e2e suite: each part starts, sees what the push changed (its second
@@ -49,21 +38,16 @@
 # nothing, and a PR with a required check would wait for it forever. Why not a
 # job of its own in front: that is a second wait for a runner.
 #
-# Runners: GitHub-hosted, unless the repository variable CI_POOL=pc sends the
-# jobs to the owner's own runners (label ci-pc): since 2026-11-04 a Linux VM on
-# his Mac with no access to the Mac's files or keys, because GitHub locked its
-# hosted runners over billing. A fork's PR never picks them here, yet it can
-# edit this file, so the real fence is the repository's setting: a PR from an
-# outside contributor runs nothing until someone approves it. Unset CI_POOL to
-# go back. The parts run on ubuntu-24.04 (4 vCPUs each), the gates «pnpm check»
-# and «pnpm e2e» too (ubuntu-slim got no runner on 2026-11-17). The e2e suite (a smoke set of the core flows,
-# packages/testing/e2e/specs) runs in four parts. The ruleset of main requires
-# «pnpm check» by the job's `name:`, and the release gate reads «pnpm check»
-# and «pnpm e2e» by theirs: keep the names.
+# Runners: GitHub-hosted. The repository asks for approval of a run by an
+# outside contributor. The parts run on ubuntu-24.04 (4 vCPUs each), the gates
+# «pnpm check» and «pnpm e2e» too (ubuntu-slim got no runner on 2026-11-17).
+# The e2e suite (a smoke set of the core flows, packages/testing/e2e/specs) runs
+# in four parts. The ruleset of main requires «pnpm check» by the job's `name:`,
+# and the release gate reads «pnpm check» and «pnpm e2e» by theirs: keep the names.
 #
-# Caches: the pnpm store by lockfile (GitHub-hosted only: our own runners keep
-# one store in $HOME), the `tsc -b` outputs (.tsbuild, incremental) for the
-# typecheck part. The e2e image downloads in the background while pnpm installs.
+# Caches: the pnpm store by lockfile, the `tsc -b` outputs (.tsbuild,
+# incremental) for the typecheck part. The e2e image downloads in the background
+# while pnpm installs.
 #
 # No secret is read here and none is needed: the jobs build, lint and test
 # against the synthetic stand and the fake hub on loopback. The runners hold no
@@ -94,19 +78,12 @@ concurrency:
 jobs:
   check-part:
     name: "pnpm check: ${{ matrix.part }}"
-    runs-on: ${{ vars.CI_POOL == 'pc' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","ci-pc"]') || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
-    # Reading earlier runs' proofs (tools/ci/ci-proof.ts) needs actions:read,
-    # the PR's title and description (tools/gates/notes.ts) pull-requests:read.
+    # The PR's title and description (tools/gates/notes.ts) need pull-requests:read.
     permissions:
-      actions: read
       contents: read
       pull-requests: read
-    # For the gate jobs: the tree this run tested, and the run that already
-    # had. Every part computes the same two values.
-    outputs:
-      tree: ${{ steps.proof.outputs.tree }}
-      proven_by: ${{ steps.proof.outputs.proven_by }}
     strategy:
       # Every part reports, so one run names every failing part.
       fail-fast: false
@@ -155,21 +132,12 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # The same tree already passed (see the top of the file): every step
-      # below is skipped and the job ends green.
-      - name: Did this tree already pass?
-        id: proof
-        if: steps.scope.outputs.run != 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/ci-proof.ts >> "$GITHUB_OUTPUT"
-
       # Node 26 ships no corepack (the other repositories take pnpm from the
       # corepack of Node 22), so npm installs pnpm at the exact version
       # package.json "packageManager" pins — one pin, no drift — into this
       # job's runner temp.
       - name: Setup pnpm
-        if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == ''
+        if: steps.scope.outputs.run != 'false'
         run: |
           pinned="$(node -p 'require("./package.json").packageManager')"
           pinned="${pinned%%+*}"
@@ -180,15 +148,14 @@ jobs:
           [ "pnpm@$running" = "$pinned" ] || { echo "::error::pnpm $running is installed but package.json pins $pinned"; exit 1; }
           echo "$prefix/bin" >> "$GITHUB_PATH"
 
-      # GitHub-hosted: the pnpm store comes from the Actions cache, keyed by
-      # the lockfile (our own runners share a persistent store instead).
+      # The pnpm store comes from the Actions cache, keyed by the lockfile.
       - name: Locate the pnpm store
         id: pnpm-store
-        if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == '' && runner.environment == 'github-hosted'
+        if: steps.scope.outputs.run != 'false'
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
       - name: Restore the pnpm store
-        if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == '' && runner.environment == 'github-hosted'
+        if: steps.scope.outputs.run != 'false'
         uses: actions/cache@v4
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
@@ -199,7 +166,7 @@ jobs:
       # earlier run, so `tsc -b` re-checks only what changed
       # (an exact key per commit; the newest earlier one is restored).
       - name: Restore the tsc -b outputs
-        if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == ''  && matrix.part == 'typecheck'
+        if: steps.scope.outputs.run != 'false' && matrix.part == 'typecheck'
         uses: actions/cache@v4
         with:
           path: |
@@ -209,7 +176,7 @@ jobs:
           restore-keys: tsbuild-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', '**/tsconfig*.json') }}-
 
       - name: Install dependencies
-        if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == ''
+        if: steps.scope.outputs.run != 'false'
         run: pnpm install --frozen-lockfile
 
       # The part's share of `pnpm check` (package.json), in its order. Each
@@ -218,7 +185,7 @@ jobs:
       # run, so the gate of the notes asks GitHub for the title and the
       # description as they are now.
       - name: Check (${{ matrix.part }})
-        if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == ''
+        if: steps.scope.outputs.run != 'false'
         env:
           PART: ${{ matrix.part }}
           GITHUB_TOKEN: ${{ github.event_name == 'pull_request' && matrix.part == 'build' && github.token || '' }}
@@ -234,7 +201,7 @@ jobs:
       # architecture.md §14: known vulnerabilities are reported, they do not
       # fail the job (the registry's answer changes without a commit of ours).
       - name: Dependency audit (warnings only)
-        if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == '' && matrix.part == 'test'
+        if: steps.scope.outputs.run != 'false' && matrix.part == 'test'
         run: pnpm audit --audit-level high || echo "::warning title=pnpm audit::pnpm audit reports vulnerabilities or could not reach the registry — see the log of this step"
 
   # The privacy gate (tools/privacy/check.ts, `pnpm privacy`): every tracked
@@ -247,7 +214,7 @@ jobs:
   # which entry, never the text: this log is public.
   privacy:
     name: privacy
-    runs-on: ${{ vars.CI_POOL == 'pc' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","ci-pc"]') || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -264,19 +231,16 @@ jobs:
 
   # «pnpm check», the check main's ruleset requires and the release gate reads.
   # It only reads the parts' result and the privacy gate's: green when every
-  # part is (a part that saw prose alone or a proven tree is green too) and the
-  # privacy gate passed — a PR of prose included —, red when any failed or never
+  # part is (a part that saw prose alone is green too) and the privacy gate
+  # passed — a PR of prose included —, red when any failed or never
   # ran. `!cancelled()`: a failed part still gets a red gate, a superseded run
   # does not hold its runner. Seconds of shell on the smallest GitHub runner.
   check:
     name: pnpm check
     needs: [check-part, privacy]
     if: ${{ !cancelled() }}
-    runs-on: ${{ vars.CI_POOL == 'pc' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","ci-pc"]') || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
-    outputs:
-      tree: ${{ needs.check-part.outputs.tree }}
-      proven_by: ${{ needs.check-part.outputs.proven_by }}
     steps:
       - name: Every part of pnpm check and the privacy gate passed
         env:
@@ -291,12 +255,9 @@ jobs:
     name: e2e ${{ matrix.shard }}
     # Not on a PR: the suite runs on main and gates the release (see the top of the file).
     if: github.event_name != 'pull_request'
-    runs-on: ${{ vars.CI_POOL == 'pc' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","ci-pc"]') || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     # A part is a few minutes; slower runners get room.
     timeout-minutes: 30
-    permissions:
-      actions: read
-      contents: read
     strategy:
       # Every part reports: a red part does not cancel the others, so one run
       # names every failing spec file.
@@ -326,7 +287,7 @@ jobs:
       # The pinned image (Firefox, geckodriver) downloads while pnpm installs;
       # e2e-docker.sh finds it, or joins the pull still running.
       - name: Pull the e2e image in the background
-        if: steps.scope.outputs.e2e != 'false' 
+        if: steps.scope.outputs.e2e != 'false'
         run: |
           # shellcheck source=tools/ci/e2e-image.sh
           . tools/ci/e2e-image.sh
@@ -338,19 +299,10 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # The same tree already passed: the steps below are skipped, as for
-      # documents alone.
-      - name: Did this tree already pass?
-        id: proof
-        if: steps.scope.outputs.e2e != 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/ci-proof.ts >> "$GITHUB_OUTPUT"
-
       # The same step as in `check-part`; tools/ci/e2e-docker.sh mounts this
       # prefix into the container.
       - name: Setup pnpm
-        if: steps.scope.outputs.e2e != 'false' && steps.proof.outputs.proven_by == ''
+        if: steps.scope.outputs.e2e != 'false'
         run: |
           pinned="$(node -p 'require("./package.json").packageManager')"
           pinned="${pinned%%+*}"
@@ -363,11 +315,11 @@ jobs:
 
       - name: Locate the pnpm store
         id: pnpm-store
-        if: steps.scope.outputs.e2e != 'false' && steps.proof.outputs.proven_by == '' && runner.environment == 'github-hosted'
+        if: steps.scope.outputs.e2e != 'false'
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
       - name: Restore the pnpm store
-        if: steps.scope.outputs.e2e != 'false' && steps.proof.outputs.proven_by == '' && runner.environment == 'github-hosted'
+        if: steps.scope.outputs.e2e != 'false'
         uses: actions/cache@v4
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
@@ -375,7 +327,7 @@ jobs:
           restore-keys: pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install dependencies
-        if: steps.scope.outputs.e2e != 'false' && steps.proof.outputs.proven_by == ''
+        if: steps.scope.outputs.e2e != 'false'
         run: pnpm install --frozen-lockfile
 
       # Both builds, the stand, the fake hub, WebdriverIO, geckodriver and
@@ -389,7 +341,7 @@ jobs:
       # dies, and the container goes on running the suite in this checkout.
       # With it the script takes the signal and removes its container.
       - name: e2e (headless Firefox in the pinned image, no network)
-        if: steps.scope.outputs.e2e != 'false' && steps.proof.outputs.proven_by == ''
+        if: steps.scope.outputs.e2e != 'false'
         env:
           CG_E2E_SHARD: ${{ matrix.shard }}
           # Shared cloud runners: timings catch a 3× regression; local runs stay strict.
@@ -416,14 +368,13 @@ jobs:
   # result: green when every part is (a part that saw documents alone is green
   # too), red when any failed, was cancelled or never ran. `always()`: without
   # it a failed or cancelled part would make this job «skipped». Not on a PR,
-  # as the parts. It also waits for «pnpm check»: with both green it leaves the
-  # proof of the tree.
+  # as the parts.
   e2e:
     name: pnpm e2e
-    needs: [check, e2e-part]
+    needs: [e2e-part]
     if: always() && github.event_name != 'pull_request'
     # Seconds of shell on a GitHub runner.
-    runs-on: ${{ vars.CI_POOL == 'pc' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","ci-pc"]') || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
@@ -433,27 +384,3 @@ jobs:
         run: |
           echo "the parts of the e2e suite: $PARTS"
           [ "$PARTS" = success ] || { echo "::error title=pnpm e2e::a part of the e2e suite did not pass ($PARTS) — see the e2e jobs of this run"; exit 1; }
-
-      # The proof for a later run of the same tree (tools/ci/ci-proof.ts):
-      # `pnpm check` and every part green, and the tree not proven before.
-      # The run's own success is what the lookup checks; this only names it.
-      - name: Record the proof of this tree
-        if: needs.check.result == 'success' && needs.e2e-part.result == 'success' && needs.check.outputs.proven_by == ''
-        env:
-          TREE: ${{ needs.check.outputs.tree }}
-        run: |
-          [[ "$TREE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error title=pnpm e2e::pnpm check named no tree ($TREE)"; exit 1; }
-          mkdir -p "$RUNNER_TEMP/ci-proof"
-          printf '%s\n' "$GITHUB_RUN_ID" > "$RUNNER_TEMP/ci-proof/run-id"
-
-      # Only saves work: without the proof a later identical tree runs the suite again. A green
-      # suite is not red over it (under a billing lock GitHub refuses every new artifact).
-      - name: Publish the proof
-        if: needs.check.result == 'success' && needs.e2e-part.result == 'success' && needs.check.outputs.proven_by == ''
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: ci-proof-${{ needs.check.outputs.tree }}
-          path: ${{ runner.temp }}/ci-proof/run-id
-          if-no-files-found: error
-          retention-days: 30

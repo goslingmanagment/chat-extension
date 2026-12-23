@@ -9,12 +9,12 @@ import { dirname, join, sep } from 'node:path';
 import { builtArtifacts } from '../lib/artifacts.ts';
 import { listTree } from '../lib/files.ts';
 import type { ZipEntry } from '../lib/zip.ts';
+import type { VendorObservation } from '../vendor-pin/pins.ts';
 import { SITE_PAGES as EXTENSION_LINKS } from '../../apps/extension/src/site.ts';
 import { parseChangelog, type Changelog } from './changelog.ts';
 import { NOTES_DIR, noteSlug, parseNote, type Note } from './changes.ts';
 import { CHANGELOG_FILE, RELEASE_DIR, releaseTarget, signedXpiNames, SITE_DIR, VERSION_FILE, type ReleaseTarget } from './config.ts';
 import { mustRun, type Exec } from './exec.ts';
-import type { VendorObservation } from './gate.ts';
 import type { LocalFile } from './publish.ts';
 import {
   parseAnnouncedRecord,
