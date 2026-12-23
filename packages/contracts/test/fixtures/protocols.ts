@@ -287,6 +287,10 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
     },
     res: { valid: [{ status: 200, body: '{}' }, { error: 'refused' }, { error: 'signed_out' }], invalid: [{ status: 200 }, { error: 'other' }] },
   },
+  'report.warm': {
+    req: { valid: [{}], invalid: [{ path: '/api/v1/shift-reports/41' }] },
+    res: { valid: [{ recorded: true }, { recorded: false }], invalid: [{}] },
+  },
   'report.find': {
     // A row «Нет в Hub» has no Hub id: it is found on the site by its platform id.
     req: {

@@ -18,8 +18,8 @@ import { PageLabelSchema } from './hub/wire';
  * answer a broadcast of the frame first). The extension makes a random key, puts it into the frame's address fragment
  * (`#k=<key>&v=2&caps=find-null`, unreadable to the site: a closed root, another origin; `caps` says what this build can
  * do beyond the protocol, host-kit frame-host.ts FRAME_CAPS) and posts the port with the key on the frame's `load`,
- * again with a fresh channel every 500 ms until the frame says `ready` on the port. The frame sends nothing to its
- * parent; a window message that claims to be a frame's hello is ignored.
+ * again with a fresh channel after short, then half-second waits until the frame says `ready` on the port. The frame
+ * sends nothing to its parent; a window message that claims to be a frame's hello is ignored.
  */
 export const REPORT_BOARD_PROTOCOL = 2;
 /** The extension's port, transferred with the key, to the frame's origin only. */
@@ -91,6 +91,13 @@ export type WorkboardLauncherScreen = (typeof WORKBOARD_LAUNCHER_SCREENS)[number
  * joins CLIENT_HUB_CAPABILITY_NAMES (hub/wire.ts) once the SDK is vendored from a hub that lists it.
  */
 export const CUSTOMS_FRAME_CAPABILITY = 'customs-frame-v1';
+/**
+ * Hub's switch for reading the board while its frame still loads (`report.warm`; the bootstrap's top-level `flags`, true
+ * alone switches it on): absent, as on an older hub, nothing is read ahead. Not a page's feature: the board is the person's.
+ */
+export const WARM_REPORT_FLAG = 'workboardWarmReport';
+/** What the board's frame reads first (`shiftReportCurrent`): the one request `report.warm` starts ahead of it. */
+export const REPORT_CURRENT_PATH = '/api/v1/shift-reports/current';
 /** Who a form is for: the open chat's page and fan, as Workboard's form takes them filled in. */
 export interface WorkboardFormFor {
   readonly pageLabel: string;

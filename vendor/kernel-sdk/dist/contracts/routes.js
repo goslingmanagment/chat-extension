@@ -36,6 +36,7 @@ import { agentCustomOrderResponseSchema, agentCustomOrdersResponseSchema, custom
 import { accountReportsRouteSchemas } from "./routes-account-reports";
 import { peopleRouteSchemas } from "./routes-people";
 import { teamRouteSchemas } from "./routes-teams";
+import { workboardLiveRouteSchemas } from "./routes-workboard-live";
 import { workboardTodayRouteSchemas } from "./routes-workboard-today";
 import { teamQuestionRouteSchemas } from "./routes-team-questions";
 import { forbiddenWordRouteSchemas } from "./routes-forbidden-words";
@@ -7651,6 +7652,7 @@ export const routeSchemas = {
     ...saleDecisionRouteSchemas,
     ...saleHomesRouteSchemas,
     ...potsRouteSchemas,
+    ...workboardLiveRouteSchemas,
     ...workboardTodayRouteSchemas,
     ...shiftLiveRouteSchemas,
     ...personDoorRouteSchemas,

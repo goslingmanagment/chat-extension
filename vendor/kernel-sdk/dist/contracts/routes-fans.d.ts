@@ -70,6 +70,50 @@ export declare const fanRouteSchemas: {
                         fansly: "fansly";
                         onlyfans: "onlyfans";
                     }>;
+                    counts: z.ZodOptional<z.ZodRecord<z.ZodEnum<{
+                        other: "other";
+                        all: "all";
+                        pause: "pause";
+                        shift: "shift";
+                        check: "check";
+                        mine: "mine";
+                        answer: "answer";
+                        archive: "archive";
+                        sent: "sent";
+                        tips: "tips";
+                        personal: "personal";
+                        upcoming: "upcoming";
+                        cohort: "cohort";
+                        reviewed: "reviewed";
+                        return: "return";
+                        written: "written";
+                        risk: "risk";
+                        soon: "soon";
+                        whales: "whales";
+                        whaleRisk: "whaleRisk";
+                        afterGoal: "afterGoal";
+                        important: "important";
+                        returns: "returns";
+                        guard: "guard";
+                        tasks: "tasks";
+                    }> & z.core.$partial, z.ZodNumber>>;
+                    standing: z.ZodOptional<z.ZodObject<{
+                        fans: z.ZodNumber;
+                        chats: z.ZodNumber;
+                        visibleChats: z.ZodNumber;
+                        asOf: z.ZodString;
+                        total: z.ZodNumber;
+                        loaded: z.ZodNumber;
+                        legacy: z.ZodNumber;
+                        service: z.ZodNumber;
+                        awards: z.ZodNumber;
+                        zero: z.ZodNumber;
+                        legacyTotal: z.ZodNumber;
+                        tiers: z.ZodArray<z.ZodObject<{
+                            total: z.ZodNumber;
+                            unavailable: z.ZodNumber;
+                        }, z.core.$strip>>;
+                    }, z.core.$strip>>;
                 }, z.core.$strip>>;
             }, z.core.$strip>;
         };
@@ -83,6 +127,37 @@ export declare const fanRouteSchemas: {
         readonly summary: "One page’s lifetime spenders and conversation signals, without message text";
         readonly params: z.ZodObject<{
             pageLabel: z.ZodString;
+        }, z.core.$strip>;
+        readonly querystring: z.ZodObject<{
+            queue: z.ZodOptional<z.ZodEnum<{
+                other: "other";
+                all: "all";
+                pause: "pause";
+                shift: "shift";
+                check: "check";
+                mine: "mine";
+                answer: "answer";
+                archive: "archive";
+                sent: "sent";
+                tips: "tips";
+                personal: "personal";
+                upcoming: "upcoming";
+                cohort: "cohort";
+                reviewed: "reviewed";
+                return: "return";
+                written: "written";
+                risk: "risk";
+                soon: "soon";
+                whales: "whales";
+                whaleRisk: "whaleRisk";
+                afterGoal: "afterGoal";
+                important: "important";
+                returns: "returns";
+                guard: "guard";
+                tasks: "tasks";
+            }>>;
+            limit: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            cursor: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>;
         readonly response: {
             readonly 503: z.ZodObject<{
@@ -121,23 +196,9 @@ export declare const fanRouteSchemas: {
                 statusUrl: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
             readonly 200: z.ZodObject<{
-                page: z.ZodObject<{
-                    pageLabel: z.ZodString;
-                    model: z.ZodString;
-                    account: z.ZodString;
-                    platform: z.ZodEnum<{
-                        fansly: "fansly";
-                        onlyfans: "onlyfans";
-                    }>;
-                }, z.core.$strip>;
-                asOf: z.ZodString;
-                total: z.ZodNumber;
-                loaded: z.ZodNumber;
-                legacy: z.ZodNumber;
-                service: z.ZodNumber;
-                awards: z.ZodNumber;
-                zero: z.ZodNumber;
-                legacyTotal: z.ZodNumber;
+                fans: z.ZodOptional<z.ZodNumber>;
+                chats: z.ZodOptional<z.ZodNumber>;
+                visibleChats: z.ZodOptional<z.ZodNumber>;
                 rows: z.ZodArray<z.ZodObject<{
                     member: z.ZodNumber;
                     ref: z.ZodString;
@@ -190,9 +251,9 @@ export declare const fanRouteSchemas: {
                         missing: "missing";
                         quiet: "quiet";
                         pay: "pay";
+                        soon: "soon";
                         fade: "fade";
                         lost: "lost";
-                        soon: "soon";
                         stable: "stable";
                         few: "few";
                     }>;
@@ -382,15 +443,15 @@ export declare const fanRouteSchemas: {
                         confirmed: "confirmed";
                         returning: "returning";
                         history: "history";
-                        recent: "recent";
                         repeat: "repeat";
+                        recent: "recent";
+                        later: "later";
                         budget: "budget";
                         boundary: "boundary";
                         hold: "hold";
                         access: "access";
                         attachment: "attachment";
                         question: "question";
-                        later: "later";
                         low: "low";
                         space: "space";
                         consent: "consent";
@@ -479,10 +540,83 @@ export declare const fanRouteSchemas: {
                     }, z.core.$strip>>;
                     sunday: z.ZodString;
                 }, z.core.$strip>>;
+                counts: z.ZodOptional<z.ZodRecord<z.ZodEnum<{
+                    other: "other";
+                    all: "all";
+                    pause: "pause";
+                    shift: "shift";
+                    check: "check";
+                    mine: "mine";
+                    answer: "answer";
+                    archive: "archive";
+                    sent: "sent";
+                    tips: "tips";
+                    personal: "personal";
+                    upcoming: "upcoming";
+                    cohort: "cohort";
+                    reviewed: "reviewed";
+                    return: "return";
+                    written: "written";
+                    risk: "risk";
+                    soon: "soon";
+                    whales: "whales";
+                    whaleRisk: "whaleRisk";
+                    afterGoal: "afterGoal";
+                    important: "important";
+                    returns: "returns";
+                    guard: "guard";
+                    tasks: "tasks";
+                }> & z.core.$partial, z.ZodNumber>>;
+                queue: z.ZodOptional<z.ZodEnum<{
+                    other: "other";
+                    all: "all";
+                    pause: "pause";
+                    shift: "shift";
+                    check: "check";
+                    mine: "mine";
+                    answer: "answer";
+                    archive: "archive";
+                    sent: "sent";
+                    tips: "tips";
+                    personal: "personal";
+                    upcoming: "upcoming";
+                    cohort: "cohort";
+                    reviewed: "reviewed";
+                    return: "return";
+                    written: "written";
+                    risk: "risk";
+                    soon: "soon";
+                    whales: "whales";
+                    whaleRisk: "whaleRisk";
+                    afterGoal: "afterGoal";
+                    important: "important";
+                    returns: "returns";
+                    guard: "guard";
+                    tasks: "tasks";
+                }>>;
+                matched: z.ZodOptional<z.ZodNumber>;
+                next: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                asOf: z.ZodString;
+                total: z.ZodNumber;
+                loaded: z.ZodNumber;
+                legacy: z.ZodNumber;
+                service: z.ZodNumber;
+                awards: z.ZodNumber;
+                zero: z.ZodNumber;
+                legacyTotal: z.ZodNumber;
                 tiers: z.ZodArray<z.ZodObject<{
                     total: z.ZodNumber;
                     unavailable: z.ZodNumber;
                 }, z.core.$strip>>;
+                page: z.ZodObject<{
+                    pageLabel: z.ZodString;
+                    model: z.ZodString;
+                    account: z.ZodString;
+                    platform: z.ZodEnum<{
+                        fansly: "fansly";
+                        onlyfans: "onlyfans";
+                    }>;
+                }, z.core.$strip>;
             }, z.core.$strip>;
         };
     };

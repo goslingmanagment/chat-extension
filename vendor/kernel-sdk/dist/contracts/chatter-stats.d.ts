@@ -397,12 +397,17 @@ export declare const teamShiftSalesQuerySchema: z.ZodObject<{
     days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
     until: z.ZodOptional<z.ZodString>;
     pageLabel: z.ZodOptional<z.ZodString>;
+    with: z.ZodOptional<z.ZodEnum<{
+        numbers: "numbers";
+    }>>;
 }, z.core.$strip>;
 /**
  * Where «вне смен» shows a sale: a look-in's, a person's with no work of theirs to hold it (the owner gave it to someone
  * who had no shift then), the page's pot, a PPV waiting for its sender, the owner's decision, nobody's.
  */
 export declare const OUTSIDE_SALE_HOMES: readonly ["visit", "person", "pot", "waiting", "decide", "nobody"];
+/** Where a shift's numbers (or a period's) come from: the stored table, counted now, or not yet (never a zero). */
+export declare const TEAM_QUALITY_STATUSES: readonly ["stored", "live", "pending"];
 export declare const teamShiftSalesResponseSchema: z.ZodObject<{
     weeklyPace: z.ZodOptional<z.ZodObject<{
         from: z.ZodString;
@@ -505,6 +510,21 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
         salesNetMills: z.ZodNumber;
         overlapNetMills: z.ZodNumber;
         sales: z.ZodNumber;
+        quality: z.ZodOptional<z.ZodObject<{
+            status: z.ZodEnum<{
+                pending: "pending";
+                stored: "stored";
+                live: "live";
+            }>;
+            value: z.ZodNullable<z.ZodObject<{
+                replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+                unansweredAtEnd: z.ZodNumber;
+                aiUneditedShare: z.ZodNullable<z.ZodNumber>;
+                messages: z.ZodNumber;
+                replies: z.ZodNumber;
+                repliesWithinHour: z.ZodNumber;
+            }, z.core.$strip>>;
+        }, z.core.$strip>>;
     }, z.core.$strip>>;
     outside: z.ZodObject<{
         daily: z.ZodArray<z.ZodObject<{
@@ -558,8 +578,6 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
 }, z.core.$strip>;
 export type TeamShiftSalesQuery = z.infer<typeof teamShiftSalesQuerySchema>;
 export type TeamShiftSalesResponse = z.infer<typeof teamShiftSalesResponseSchema>;
-/** Moscow days from `from` to `to`, both included. Pure. */
-export declare function teamPeriodDays(from: string, to: string): number;
 export declare const teamPersonShiftsQuerySchema: z.ZodObject<{
     userId: z.ZodCoercedNumber<unknown>;
     from: z.ZodString;
@@ -571,8 +589,6 @@ export declare const teamPeopleSummaryQuerySchema: z.ZodObject<{
     to: z.ZodString;
     pageLabel: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
-/** Where a shift's numbers (or a period's) come from: the stored table, counted now, or not yet (never a zero). */
-export declare const TEAM_QUALITY_STATUSES: readonly ["stored", "live", "pending"];
 export declare const teamPersonShiftsResponseSchema: z.ZodObject<{
     meta: z.ZodObject<{
         asOf: z.ZodString;

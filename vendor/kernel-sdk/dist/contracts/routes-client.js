@@ -25,7 +25,7 @@
 import { MOSCOW_TIME_ZONE, diffBusinessDays, isValidBusinessDateString, nextBusinessDate, platforms, userRoles, } from "../shared/index";
 import { z } from "zod";
 import { chargebackRiskSummarySchema } from "./payment-reversals";
-import { businessDate, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
+import { businessDate, errorResponseSchema, intId, isoTimestamp, mills, teamPeriodDays } from "./primitives";
 import { shiftReportPulseSchema } from "./shift-report-board";
 /** Open token: the wire form of every growing vocabulary (reason, flag, capability, platform, role…). */
 export const clientOpenToken = z.string().min(1).max(64);
@@ -2545,10 +2545,33 @@ export const teamAuthorshipResponseSchema = z.object({
 // docs/plans/2026-10-24-chat-memory/week-6.md §В. Read-only over what Hub holds.
 /** The longest window of the coverage analytics, Moscow days. */
 export const TEAM_COVERAGE_MAX_DAYS = 31;
-export const teamCoverageQuerySchema = z.object({
-    /** Whole Moscow days back from today, today included. */
-    days: z.coerce.number().int().min(1).max(TEAM_COVERAGE_MAX_DAYS).default(7),
-});
+/**
+ * The window of the five reads of «Продажи»: `days` whole Moscow days back from today, today included, or `from`–`to`,
+ * both included, never both. Read, it always has `days`: the window's length.
+ */
+function salesPeriodQuery(maxDays, defaultDays) {
+    return z.object({
+        days: z.coerce.number().int().min(1).max(maxDays).optional(),
+        from: businessDate.optional(),
+        to: businessDate.optional(),
+    }).superRefine((value, ctx) => {
+        const refuse = (path, message) => ctx.addIssue({ code: "custom", path: [path], message });
+        if (value.from === undefined && value.to === undefined)
+            return;
+        if (value.days !== undefined)
+            return refuse("days", "days or from and to, not both");
+        if (value.from === undefined || value.to === undefined)
+            return refuse(value.from === undefined ? "from" : "to", "from and to go together");
+        if (value.from > value.to)
+            return refuse("to", "from must be on or before to");
+        if (teamPeriodDays(value.from, value.to) > maxDays)
+            refuse("to", `at most ${maxDays} days`);
+    }).transform((value) => ({
+        ...value,
+        days: value.days ?? (value.from !== undefined && value.to !== undefined ? teamPeriodDays(value.from, value.to) : defaultDays),
+    }));
+}
+export const teamCoverageQuerySchema = salesPeriodQuery(TEAM_COVERAGE_MAX_DAYS, 7);
 export const teamEmptyHoursResponseSchema = z.object({
     from: isoTimestamp,
     to: isoTimestamp,
@@ -2950,10 +2973,8 @@ export const clientWinBackAttemptResponseSchema = z.object({
     /** The fan leaves the list for a week; the next read shows the rest. */
     list: clientWinBackResponseSchema,
 });
-export const teamWinBackResultsQuerySchema = z.object({
-    /** Picks of the last `days` Moscow days, today included. */
-    days: z.coerce.number().int().min(1).max(90).default(30),
-});
+/** The picks of the window. */
+export const teamWinBackResultsQuerySchema = salesPeriodQuery(90, 30);
 export const teamWinBackResultsResponseSchema = z.object({
     from: isoTimestamp,
     to: isoTimestamp,
@@ -3375,10 +3396,7 @@ export const PPV_PRICE_BUCKETS = [
     { key: "50to100", upToMills: 100_000 },
     { key: "over100", upToMills: null },
 ];
-export const teamSalesQuerySchema = z.object({
-    /** Whole Moscow days back from today, today included. */
-    days: z.coerce.number().int().min(1).max(TEAM_SALES_MAX_DAYS).default(30),
-});
+export const teamSalesQuerySchema = salesPeriodQuery(TEAM_SALES_MAX_DAYS, 30);
 const ppvCountsSchema = z.object({
     sent: count,
     bought: count,
@@ -4069,6 +4087,7 @@ export const clientRouteSchemas = {
             400: errorResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
+            503: errorResponseSchema,
         },
     },
     teamGreetings: {
@@ -4087,6 +4106,7 @@ export const clientRouteSchemas = {
             400: errorResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
+            503: errorResponseSchema,
         },
     },
     clientFanCard: {
@@ -4365,6 +4385,7 @@ export const clientRouteSchemas = {
             400: errorResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
+            503: errorResponseSchema,
         },
     },
     teamWinBackApproaches: {
@@ -4455,6 +4476,7 @@ export const clientRouteSchemas = {
             400: errorResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
+            503: errorResponseSchema,
         },
     },
     teamSalesReplies: {
@@ -4470,6 +4492,7 @@ export const clientRouteSchemas = {
             400: errorResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,
+            503: errorResponseSchema,
         },
     },
     clientAudienceNew: {

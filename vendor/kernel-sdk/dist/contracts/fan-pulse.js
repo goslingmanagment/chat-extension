@@ -5,9 +5,38 @@ const instant = isoTimestamp.nullable();
 const page = z.object({
     pageLabel: z.string(), model: z.string(), account: z.string(), platform: z.enum(["fansly", "onlyfans"]),
 });
-/** A signal invites inspection. It never gives permission to contact someone or acquire a turn. */
-export const fanPulsePagesSchema = z.object({ pages: z.array(page) });
 const lane = z.enum(["answer", "personal", "return", "check", "wait", "hold", "archive"]);
+/** The queues of a page's list, as its screen names them; those of a reader's own marks («Отложены», «Просмотрено») are the browser's. */
+export const FAN_PULSE_QUEUES = [
+    "shift", "risk", "answer", "return", "personal", "check", "all", "soon", "whales", "whaleRisk", "afterGoal", "cohort", "reviewed",
+    "important", "written", "upcoming", "returns", "guard", "sent", "tips", "tasks", "mine", "pause", "other", "archive",
+];
+const queueName = z.enum(FAN_PULSE_QUEUES);
+const queueCounts = z.partialRecord(queueName, count);
+/** The longest signed cursor a list gives (services/fan-pulse.ts signs about 270 characters). */
+export const FAN_PULSE_CURSOR_MAX = 512;
+/** Of everyone in «Пульс» (`fans`): with a chat, and with a chat of those the page sees. */
+const everyone = { fans: count, chats: count, visibleChats: count };
+/** A page's figures without a single fan: what its list opens with. */
+const standings = {
+    asOf: isoTimestamp, total: count, loaded: count, legacy: count, service: count, awards: count, zero: count, legacyTotal: count,
+    tiers: z.array(z.object({ total: count, unavailable: count })),
+};
+const standing = z.object({ ...standings, ...everyone });
+/** A signal invites inspection. It never gives permission to contact someone or acquire a turn. */
+export const fanPulsePagesSchema = z.object({
+    /** `counts` — the people in each queue, `standing` — the page's figures of that moment; absent — not counted: the page's list says. */
+    pages: z.array(page.extend({ counts: queueCounts.optional(), standing: standing.optional() })),
+});
+/** Without any of them — the whole list, as ever. */
+export const fanPulseListQuerySchema = z.object({
+    /** One queue's people, in its order. */
+    queue: queueName.optional(),
+    /** At most this many rows, and the cursor of the rest (`next`). */
+    limit: z.coerce.number().int().min(1).max(200).optional(),
+    /** The `next` of the answer before. */
+    cursor: z.string().min(1).max(FAN_PULSE_CURSOR_MAX).optional(),
+});
 const disposition = z.enum(["hold", "done", "check", "answer", "team", "live", "back"]);
 const caution = z.enum(["budget", "space", "consent", "approval", "complaint", "promise", "attachment", "occasion", "thanks"]).nullable();
 const review = z.object({
@@ -80,9 +109,14 @@ const row = z.object({
         "budgetTopic", "followUp", "checkIn", "fanPromise"]),
 });
 export const fanPulseListSchema = z.object({
-    page, asOf: isoTimestamp, total: count, loaded: count, legacy: count, service: count, awards: count,
-    zero: count, legacyTotal: count, rows: z.array(row), calibration: calibration.nullable(),
-    tiers: z.array(z.object({ total: count, unavailable: count })),
+    page, ...standings, rows: z.array(row), calibration: calibration.nullable(),
+    /**
+     * Of an answer cut by `queue`, `limit` or `cursor`: the people in each queue, the queue it is and all its people
+     * (`matched`), and the cursor of the next rows (null — no more). Absent — `rows` is everyone. The calibration comes
+     * with the first part alone.
+     */
+    counts: queueCounts.optional(), queue: queueName.optional(), matched: count.optional(), next: z.string().nullable().optional(),
+    ...z.object(everyone).partial().shape,
 });
 export const fanPulseHistorySchema = z.object({
     member: intId, before: z.string().nullable(), asOf: isoTimestamp,

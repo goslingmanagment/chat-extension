@@ -787,12 +787,14 @@ export declare const accountPotsQuerySchema: z.ZodObject<{
     from: z.ZodString;
     to: z.ZodString;
 }, z.core.$strip>;
-/** One pot the caller has a share in: their own lines only, never anyone else's code, base or count of lines. */
+/** A pot the caller participates in. Only their own share and aggregate figures, never a colleague's line. */
 export declare const accountPotSchema: z.ZodObject<{
     code: z.ZodString;
     name: z.ZodString;
     pageLabels: z.ZodArray<z.ZodString>;
     mineMills: z.ZodNumber;
+    distributedMills: z.ZodNumber;
+    balanceMills: z.ZodNullable<z.ZodNumber>;
     distributions: z.ZodNumber;
     lastSplit: z.ZodNullable<z.ZodNumber>;
     lastFormula: z.ZodNullable<z.ZodEnum<{
@@ -810,12 +812,15 @@ export declare const accountPotsResponseSchema: z.ZodObject<{
     from: z.ZodString;
     to: z.ZodString;
     totalMills: z.ZodNumber;
+    distributedMills: z.ZodNumber;
     pendingMills: z.ZodNumber;
     pots: z.ZodArray<z.ZodObject<{
         code: z.ZodString;
         name: z.ZodString;
         pageLabels: z.ZodArray<z.ZodString>;
         mineMills: z.ZodNumber;
+        distributedMills: z.ZodNumber;
+        balanceMills: z.ZodNullable<z.ZodNumber>;
         distributions: z.ZodNumber;
         lastSplit: z.ZodNullable<z.ZodNumber>;
         lastFormula: z.ZodNullable<z.ZodEnum<{
@@ -1885,7 +1890,7 @@ export declare const potsRouteSchemas: {
             readonly kind: "any-session";
         };
         readonly tags: readonly ["client"];
-        readonly summary: "The caller's own share of the pots: their lines of the window's distributions and their expected share of the base not distributed yet";
+        readonly summary: "The caller's pot shares, the totals they came from and the current balances of their active pots";
         readonly description: string;
         readonly querystring: z.ZodObject<{
             from: z.ZodString;
@@ -1898,12 +1903,15 @@ export declare const potsRouteSchemas: {
                 from: z.ZodString;
                 to: z.ZodString;
                 totalMills: z.ZodNumber;
+                distributedMills: z.ZodNumber;
                 pendingMills: z.ZodNumber;
                 pots: z.ZodArray<z.ZodObject<{
                     code: z.ZodString;
                     name: z.ZodString;
                     pageLabels: z.ZodArray<z.ZodString>;
                     mineMills: z.ZodNumber;
+                    distributedMills: z.ZodNumber;
+                    balanceMills: z.ZodNullable<z.ZodNumber>;
                     distributions: z.ZodNumber;
                     lastSplit: z.ZodNullable<z.ZodNumber>;
                     lastFormula: z.ZodNullable<z.ZodEnum<{

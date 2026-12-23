@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { businessDate, intId, isoTimestamp, mills } from "./primitives";
+import { businessDate, intId, isoTimestamp, mills, teamPeriodDays } from "./primitives";
 import { teamShiftSchema } from "./routes-client";
 // A chatter's own statistics (the cabinet's «Статистика»): the money of their
 // actual shifts, how they write and sell, their records. One read, database
@@ -207,6 +207,8 @@ export const teamShiftSalesQuerySchema = z.object({
     until: businessDate.optional(),
     /** One page only: the shifts made of the work on it, its sales. */
     pageLabel: z.string().min(1).max(120).optional(),
+    /** `numbers` — each shift with its review's numbers (`quality`). */
+    with: z.enum(["numbers"]).optional(),
 });
 /**
  * Where «вне смен» shows a sale: a look-in's, a person's with no work of theirs to hold it (the owner gave it to someone
@@ -240,6 +242,22 @@ const weeklyPaceSchema = z.object({
         neededMills: mills.nullable(),
         state: z.enum(["behind", "on_pace", "upcoming", "starting", "reached", "stretch", "missed", "leave", "no_schedule", "learning", "pending"]),
     })),
+});
+/** Where a shift's numbers (or a period's) come from: the stored table, counted now, or not yet (never a zero). */
+export const TEAM_QUALITY_STATUSES = ["stored", "live", "pending"];
+/** A shift's numbers of the review's rules (`shiftQualityOf`), and its replies. */
+const shiftNumbersSchema = z.object({
+    replyMedianSeconds: count.nullable(),
+    unansweredAtEnd: count,
+    aiUneditedShare: z.number().min(0).max(1).nullable(),
+    messages: count,
+    replies: count,
+    repliesWithinHour: count,
+});
+const shiftQualitySchema = z.object({
+    status: z.enum(TEAM_QUALITY_STATUSES),
+    /** null — pending. */
+    value: shiftNumbersSchema.nullable(),
 });
 export const teamShiftSalesResponseSchema = z.object({
     /** Full live owner only, last seven days through today, all pages. May be absent while unavailable. */
@@ -278,6 +296,8 @@ export const teamShiftSalesResponseSchema = z.object({
         salesNetMills: mills,
         overlapNetMills: mills,
         sales: count,
+        /** With `with=numbers`: the whole shift's, whatever page is asked. Absent — not asked, or not counted by this Hub: `teamChatterNumbers`. */
+        quality: shiftQualitySchema.optional(),
     })),
     /**
      * The window's sales no shift holds, outside the money above: `visits` — a look-in's, its person the last to write to
@@ -328,10 +348,6 @@ const teamPeriodQuery = {
     /** One page only: the shifts made of the work on it, its sales. The shifts' numbers stay the whole shift's. */
     pageLabel: z.string().min(1).max(120).optional(),
 };
-/** Moscow days from `from` to `to`, both included. Pure. */
-export function teamPeriodDays(from, to) {
-    return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
-}
 const periodRefine = (value) => value.from <= value.to && teamPeriodDays(value.from, value.to) <= CHATTER_STATS_MAX_DAYS;
 const periodMessage = { message: `from must be on or before to, at most ${CHATTER_STATS_MAX_DAYS} days` };
 export const teamPersonShiftsQuerySchema = z.object({
@@ -340,8 +356,6 @@ export const teamPersonShiftsQuerySchema = z.object({
     userId: z.coerce.number().int().positive(),
 }).refine(periodRefine, periodMessage);
 export const teamPeopleSummaryQuerySchema = z.object(teamPeriodQuery).refine(periodRefine, periodMessage);
-/** Where a shift's numbers (or a period's) come from: the stored table, counted now, or not yet (never a zero). */
-export const TEAM_QUALITY_STATUSES = ["stored", "live", "pending"];
 /** The window an answer counts: the period, and the one of the same length right before it, cut at the same point. */
 const teamPeriodMetaSchema = z.object({
     /** When the answer was counted. */
@@ -384,20 +398,6 @@ const periodWorkSchema = workTotalsSchema.extend({
     withoutShiftNetMills: mills,
     /** Of `salesNetMills`: sales another person's shift holds too and neither wrote last. */
     overlapNetMills: mills,
-});
-/** A shift's numbers of the review's rules (`shiftQualityOf`), and its replies. */
-const shiftNumbersSchema = z.object({
-    replyMedianSeconds: count.nullable(),
-    unansweredAtEnd: count,
-    aiUneditedShare: z.number().min(0).max(1).nullable(),
-    messages: count,
-    replies: count,
-    repliesWithinHour: count,
-});
-const shiftQualitySchema = z.object({
-    status: z.enum(TEAM_QUALITY_STATUSES),
-    /** null — pending. */
-    value: shiftNumbersSchema.nullable(),
 });
 /**
  * A period's numbers: the average over its finished shifts («…, в среднем за смену»), `averageShiftQuality`. `value`

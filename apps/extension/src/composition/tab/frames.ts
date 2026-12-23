@@ -9,6 +9,9 @@
 //   board; no bar (its row is the way back). It says only its requests, `copy` and `collapse`, and hears `show` on
 //   each open (it reads itself again).
 // Another sign-in, or none (`reset`): every screen made for the old one goes, and the origin is asked again.
+// The person's click on «Отчёт» that makes its frame says so to the background at once (`report.warm`), before anything
+// else: while Hub's switch is on, the board's first read starts there and the frame's own request joins it. A board
+// opened by us (a sale not found), one already made, a hover or a press say nothing.
 //
 // What the frame says over its port, and what this does with it:
 // - `fetch` — one API request; the background runs it with the device token if the screen's allow-list has it, and
@@ -76,11 +79,16 @@ export interface WorkboardFramesEnv {
    * under the site's own windows (Fansly: 900, the corner card's). Absent — in <html> over everything (ChatSpace).
    */
   readonly pageLayer?: number;
+  /**
+   * The frames' origin as the tab knows it already (the sign-in it holds): the first open asks the background nothing.
+   * null — not known yet: the background is asked (`report.state`), as when this is absent.
+   */
+  readonly frameOrigin?: () => string | null;
   readonly log: (message: string, fields: Readonly<Record<string, unknown>>) => void;
 }
 
 export interface WorkboardFrames {
-  /** The launcher's «Отчёт» or «Кастомы», or the bar's button: the screen shows (made the first time). */
+  /** The person clicked the launcher's «Отчёт» or «Кастомы»: the screen shows (made the first time). Only for a click. */
   open(screen: WorkboardLauncherScreen): void;
   /**
    * Products package R5: Workboard's form («Записать кастом») or question window («Спросить») for one fan, over the
@@ -182,14 +190,15 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
     }, SCREEN_WATCH_MS);
   };
 
+  const originFrom = (found: unknown): string | null => (typeof found === 'string' && /^https?:\/\/[^/]+$/.test(found) ? found : null);
   const originOf = async (): Promise<string | null> => {
+    origin ??= originFrom(env.frameOrigin?.());
     if (origin !== null) return origin;
     const asked = generation;
     const answer = await request('report.state', {}).catch(() => null);
     // Asked for the sign-in before this one: its origin is not kept for this one.
     if (asked !== generation) return null;
-    const found = (answer?.payload as { readonly origin?: unknown } | undefined)?.origin;
-    origin = typeof found === 'string' && /^https?:\/\/[^/]+$/.test(found) ? found : null;
+    origin = originFrom((answer?.payload as { readonly origin?: unknown } | undefined)?.origin);
     return origin;
   };
 
@@ -381,7 +390,7 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
         env.log('frame no port', { screen });
         collapse(screen);
       },
-      onBarButton: () => open(screen),
+      onBarButton: () => clicked(screen),
     });
     frame.inset(barLeft);
     hosts.set(screen, frame);
@@ -469,13 +478,19 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
     });
   };
 
+  /** The person's own click on a launcher's row or the bar: a board whose frame is yet to be made is read ahead of it. */
+  const clicked = (screen: WorkboardLauncherScreen): void => {
+    if (screen === 'report' && hosts.get(screen)?.exists() !== true) void request('report.warm', {}).catch(() => undefined);
+    open(screen);
+  };
+
   const offScheme = env.scheme.subscribe(() => {
     for (const frame of hosts.values()) frame.scheme();
     formNow?.frame.scheme();
   });
 
   return {
-    open,
+    open: clicked,
     form,
     find(sale) {
       void findHere(sale);

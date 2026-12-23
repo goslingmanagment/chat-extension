@@ -648,6 +648,548 @@ export declare const teamShiftReviewResponseSchema: z.ZodObject<{
     ruleFrom: z.ZodOptional<z.ZodString>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
+/** A chat of the summary: who the fan is and what is in it, counted; the messages themselves — `teamShiftReviewChat`. */
+declare const shiftReviewChatLineSchema: z.ZodObject<{
+    pageLabel: z.ZodString;
+    platform: z.ZodString;
+    key: z.ZodString;
+    fanRef: z.ZodNullable<z.ZodString>;
+    fanUsername: z.ZodNullable<z.ZodString>;
+    conversationRef: z.ZodString;
+    ai: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        feature: z.ZodString;
+        count: z.ZodNumber;
+    }, z.core.$strip>>>;
+    shiftNetMills: z.ZodNumber;
+    earlierHidden: z.ZodNumber;
+    fanDisplayName: z.ZodNullable<z.ZodString>;
+    fanLifetimeNetMills: z.ZodNullable<z.ZodNumber>;
+    fanLastBefore: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    followedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    mine: z.ZodNumber;
+    fan: z.ZodNumber;
+    others: z.ZodNumber;
+    lastAt: z.ZodNullable<z.ZodString>;
+    ppv: z.ZodNumber;
+    ppvBought: z.ZodNumber;
+    origins: z.ZodObject<{
+        ai: z.ZodNumber;
+        fix: z.ZodNumber;
+        own: z.ZodNumber;
+    }, z.core.$strip>;
+    marks: z.ZodArray<z.ZodEnum<{
+        dash: "dash";
+        cyrillic: "cyrillic";
+        leak: "leak";
+    }>>;
+    repeated: z.ZodNumber;
+}, z.core.$strip>;
+export declare const teamShiftReviewSummaryResponseSchema: z.ZodObject<{
+    shift: z.ZodObject<{
+        userId: z.ZodNumber;
+        username: z.ZodString;
+        kind: z.ZodEnum<{
+            shift: "shift";
+            visit: "visit";
+        }>;
+        startedAt: z.ZodString;
+        endedAt: z.ZodString;
+        ongoing: z.ZodBoolean;
+        workedMinutes: z.ZodNumber;
+        pauses: z.ZodArray<z.ZodObject<{
+            from: z.ZodString;
+            to: z.ZodString;
+        }, z.core.$strip>>;
+        pausePolicy: z.ZodOptional<z.ZodObject<{
+            breaks: z.ZodArray<z.ZodObject<{
+                from: z.ZodString;
+                to: z.ZodString;
+                minutes: z.ZodNumber;
+                kind: z.ZodEnum<{
+                    rest: "rest";
+                    away: "away";
+                    away_excess: "away_excess";
+                }>;
+                overrunMinutes: z.ZodNumber;
+                awayIndex: z.ZodNullable<z.ZodNumber>;
+            }, z.core.$strip>>;
+            restMinutes: z.ZodNumber;
+            restOverrunMinutes: z.ZodNumber;
+            awayCount: z.ZodNumber;
+            awayExcessCount: z.ZodNumber;
+            awayMinutes: z.ZodNumber;
+            preliminary: z.ZodBoolean;
+        }, z.core.$strip>>;
+        lastInputAt: z.ZodString;
+        lastBeatAt: z.ZodString;
+        pages: z.ZodArray<z.ZodObject<{
+            pageLabel: z.ZodString;
+            platform: z.ZodString;
+            messages: z.ZodNumber;
+            worked: z.ZodBoolean;
+            allFans: z.ZodOptional<z.ZodBoolean>;
+            watchFrom: z.ZodOptional<z.ZodString>;
+            watchTo: z.ZodOptional<z.ZodString>;
+            sales: z.ZodOptional<z.ZodObject<{
+                netMills: z.ZodNumber;
+                byKind: z.ZodArray<z.ZodObject<{
+                    kind: z.ZodEnum<{
+                        subscription: "subscription";
+                        tip: "tip";
+                        post: "post";
+                        ppv: "ppv";
+                    }>;
+                    count: z.ZodNumber;
+                    netMills: z.ZodNumber;
+                }, z.core.$strip>>;
+            }, z.core.$strip>>;
+        }, z.core.$strip>>;
+        salesNetMills: z.ZodNumber;
+    }, z.core.$strip>;
+    serverNow: z.ZodString;
+    deleted: z.ZodNumber;
+    nextAt: z.ZodNullable<z.ZodString>;
+    sales: z.ZodArray<z.ZodObject<{
+        saleRef: z.ZodString;
+        at: z.ZodString;
+        pageLabel: z.ZodString;
+        fanRef: z.ZodNullable<z.ZodString>;
+        fanName: z.ZodNullable<z.ZodString>;
+        chatKey: z.ZodNullable<z.ZodString>;
+        kind: z.ZodEnum<{
+            subscription: "subscription";
+            tip: "tip";
+            post: "post";
+            ppv: "ppv";
+        }>;
+        netMills: z.ZodNumber;
+        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        verdict: z.ZodEnum<{
+            none: "none";
+            mine: "mine";
+            both: "both";
+            theirs: "theirs";
+        }>;
+        holderName: z.ZodNullable<z.ZodString>;
+        ppvSender: z.ZodNullable<z.ZodString>;
+        ppvSentAt: z.ZodNullable<z.ZodString>;
+        lastWriter: z.ZodNullable<z.ZodString>;
+        writers: z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            messages: z.ZodNumber;
+        }, z.core.$strip>>;
+        origin: z.ZodEnum<{
+            own: "own";
+            colleague_ppv: "colleague_ppv";
+            no_author_ppv: "no_author_ppv";
+            other_wrote: "other_wrote";
+            nobody_wrote_48h: "nobody_wrote_48h";
+            post_tip: "post_tip";
+            campaign: "campaign";
+        }>;
+        home: z.ZodOptional<z.ZodObject<{
+            kind: z.ZodEnum<{
+                unknown: "unknown";
+                shift: "shift";
+                waiting: "waiting";
+                pot: "pot";
+                nobody: "nobody";
+                decide: "decide";
+                visit: "visit";
+                before_rule: "before_rule";
+            }>;
+            text: z.ZodString;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>;
+    ruleFrom: z.ZodOptional<z.ZodString>;
+    activity: z.ZodArray<z.ZodObject<{
+        at: z.ZodString;
+        input: z.ZodBoolean;
+    }, z.core.$strip>>;
+    unarchived: z.ZodNumber;
+    previousAt: z.ZodNullable<z.ZodString>;
+    beforeSales: z.ZodArray<z.ZodObject<{
+        saleRef: z.ZodString;
+        at: z.ZodString;
+        pageLabel: z.ZodString;
+        fanRef: z.ZodNullable<z.ZodString>;
+        fanName: z.ZodNullable<z.ZodString>;
+        chatKey: z.ZodNullable<z.ZodString>;
+        kind: z.ZodEnum<{
+            subscription: "subscription";
+            tip: "tip";
+            post: "post";
+            ppv: "ppv";
+        }>;
+        netMills: z.ZodNumber;
+        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        verdict: z.ZodEnum<{
+            none: "none";
+            mine: "mine";
+            both: "both";
+            theirs: "theirs";
+        }>;
+        holderName: z.ZodNullable<z.ZodString>;
+        ppvSender: z.ZodNullable<z.ZodString>;
+        ppvSentAt: z.ZodNullable<z.ZodString>;
+        lastWriter: z.ZodNullable<z.ZodString>;
+        writers: z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            messages: z.ZodNumber;
+        }, z.core.$strip>>;
+        origin: z.ZodEnum<{
+            own: "own";
+            colleague_ppv: "colleague_ppv";
+            no_author_ppv: "no_author_ppv";
+            other_wrote: "other_wrote";
+            nobody_wrote_48h: "nobody_wrote_48h";
+            post_tip: "post_tip";
+            campaign: "campaign";
+        }>;
+        home: z.ZodOptional<z.ZodObject<{
+            kind: z.ZodEnum<{
+                unknown: "unknown";
+                shift: "shift";
+                waiting: "waiting";
+                pot: "pot";
+                nobody: "nobody";
+                decide: "decide";
+                visit: "visit";
+                before_rule: "before_rule";
+            }>;
+            text: z.ZodString;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>;
+    laterSales: z.ZodArray<z.ZodObject<{
+        saleRef: z.ZodString;
+        at: z.ZodString;
+        pageLabel: z.ZodString;
+        fanRef: z.ZodNullable<z.ZodString>;
+        fanName: z.ZodNullable<z.ZodString>;
+        chatKey: z.ZodNullable<z.ZodString>;
+        kind: z.ZodEnum<{
+            subscription: "subscription";
+            tip: "tip";
+            post: "post";
+            ppv: "ppv";
+        }>;
+        netMills: z.ZodNumber;
+        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        verdict: z.ZodEnum<{
+            none: "none";
+            mine: "mine";
+            both: "both";
+            theirs: "theirs";
+        }>;
+        holderName: z.ZodNullable<z.ZodString>;
+        ppvSender: z.ZodNullable<z.ZodString>;
+        ppvSentAt: z.ZodNullable<z.ZodString>;
+        lastWriter: z.ZodNullable<z.ZodString>;
+        writers: z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            messages: z.ZodNumber;
+        }, z.core.$strip>>;
+        origin: z.ZodEnum<{
+            own: "own";
+            colleague_ppv: "colleague_ppv";
+            no_author_ppv: "no_author_ppv";
+            other_wrote: "other_wrote";
+            nobody_wrote_48h: "nobody_wrote_48h";
+            post_tip: "post_tip";
+            campaign: "campaign";
+        }>;
+        home: z.ZodOptional<z.ZodObject<{
+            kind: z.ZodEnum<{
+                unknown: "unknown";
+                shift: "shift";
+                waiting: "waiting";
+                pot: "pot";
+                nobody: "nobody";
+                decide: "decide";
+                visit: "visit";
+                before_rule: "before_rule";
+            }>;
+            text: z.ZodString;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>;
+    withoutShiftSales: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        saleRef: z.ZodString;
+        at: z.ZodString;
+        pageLabel: z.ZodString;
+        fanRef: z.ZodNullable<z.ZodString>;
+        fanName: z.ZodNullable<z.ZodString>;
+        chatKey: z.ZodNullable<z.ZodString>;
+        kind: z.ZodEnum<{
+            subscription: "subscription";
+            tip: "tip";
+            post: "post";
+            ppv: "ppv";
+        }>;
+        netMills: z.ZodNumber;
+        shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        verdict: z.ZodEnum<{
+            none: "none";
+            mine: "mine";
+            both: "both";
+            theirs: "theirs";
+        }>;
+        holderName: z.ZodNullable<z.ZodString>;
+        ppvSender: z.ZodNullable<z.ZodString>;
+        ppvSentAt: z.ZodNullable<z.ZodString>;
+        lastWriter: z.ZodNullable<z.ZodString>;
+        writers: z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            messages: z.ZodNumber;
+        }, z.core.$strip>>;
+        origin: z.ZodEnum<{
+            own: "own";
+            colleague_ppv: "colleague_ppv";
+            no_author_ppv: "no_author_ppv";
+            other_wrote: "other_wrote";
+            nobody_wrote_48h: "nobody_wrote_48h";
+            post_tip: "post_tip";
+            campaign: "campaign";
+        }>;
+        home: z.ZodOptional<z.ZodObject<{
+            kind: z.ZodEnum<{
+                unknown: "unknown";
+                shift: "shift";
+                waiting: "waiting";
+                pot: "pot";
+                nobody: "nobody";
+                decide: "decide";
+                visit: "visit";
+                before_rule: "before_rule";
+            }>;
+            text: z.ZodString;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>>;
+    waits: z.ZodArray<z.ZodObject<{
+        chat: z.ZodString;
+        since: z.ZodString;
+        from: z.ZodString;
+        to: z.ZodString;
+        by: z.ZodNullable<z.ZodEnum<{
+            other: "other";
+            none: "none";
+            me: "me";
+        }>>;
+        pending: z.ZodOptional<z.ZodBoolean>;
+    }, z.core.$strip>>;
+    colleagueSpans: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        pageLabel: z.ZodString;
+        name: z.ZodString;
+        from: z.ZodString;
+        to: z.ZodString;
+    }, z.core.$strip>>>;
+    follows: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        pageLabel: z.ZodString;
+        fanRef: z.ZodNullable<z.ZodString>;
+        fanUsername: z.ZodNullable<z.ZodString>;
+        chatKey: z.ZodNullable<z.ZodString>;
+        at: z.ZodString;
+        kind: z.ZodEnum<{
+            subscription: "subscription";
+            follow: "follow";
+        }>;
+    }, z.core.$strip>>>;
+    aiUse: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        pageLabel: z.ZodString;
+        feature: z.ZodString;
+        count: z.ZodNumber;
+    }, z.core.$strip>>>;
+    chats: z.ZodArray<z.ZodObject<{
+        pageLabel: z.ZodString;
+        platform: z.ZodString;
+        key: z.ZodString;
+        fanRef: z.ZodNullable<z.ZodString>;
+        fanUsername: z.ZodNullable<z.ZodString>;
+        conversationRef: z.ZodString;
+        ai: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            feature: z.ZodString;
+            count: z.ZodNumber;
+        }, z.core.$strip>>>;
+        shiftNetMills: z.ZodNumber;
+        earlierHidden: z.ZodNumber;
+        fanDisplayName: z.ZodNullable<z.ZodString>;
+        fanLifetimeNetMills: z.ZodNullable<z.ZodNumber>;
+        fanLastBefore: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        followedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        mine: z.ZodNumber;
+        fan: z.ZodNumber;
+        others: z.ZodNumber;
+        lastAt: z.ZodNullable<z.ZodString>;
+        ppv: z.ZodNumber;
+        ppvBought: z.ZodNumber;
+        origins: z.ZodObject<{
+            ai: z.ZodNumber;
+            fix: z.ZodNumber;
+            own: z.ZodNumber;
+        }, z.core.$strip>;
+        marks: z.ZodArray<z.ZodEnum<{
+            dash: "dash";
+            cyrillic: "cyrillic";
+            leak: "leak";
+        }>>;
+        repeated: z.ZodNumber;
+    }, z.core.$strip>>;
+    totals: z.ZodObject<{
+        messages: z.ZodNumber;
+        massMessages: z.ZodNumber;
+        replies: z.ZodNumber;
+        tailReplies: z.ZodNumber;
+        replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+        unanswered: z.ZodNumber;
+        waitingSilently: z.ZodNumber;
+        ppvSent: z.ZodNumber;
+        ppvBought: z.ZodNumber;
+        textMessages: z.ZodNumber;
+        aiUnedited: z.ZodNumber;
+    }, z.core.$strip>;
+}, z.core.$strip>;
+export declare const teamShiftReviewChatQuerySchema: z.ZodObject<{
+    userId: z.ZodCoercedNumber<unknown>;
+    at: z.ZodISODateTime;
+    chat: z.ZodString;
+    after: z.ZodOptional<z.ZodString>;
+    before: z.ZodOptional<z.ZodString>;
+    around: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+/** One run of a conversation, oldest first: a long one comes in several, about 28 KB of messages each. */
+export declare const teamShiftReviewChatResponseSchema: z.ZodObject<{
+    chat: z.ZodObject<{
+        key: z.ZodString;
+        pageLabel: z.ZodString;
+        platform: z.ZodString;
+        conversationRef: z.ZodString;
+        fanRef: z.ZodNullable<z.ZodString>;
+        fanUsername: z.ZodNullable<z.ZodString>;
+        fanDisplayName: z.ZodNullable<z.ZodString>;
+        fanLifetimeNetMills: z.ZodNullable<z.ZodNumber>;
+        shiftNetMills: z.ZodNumber;
+        earlierHidden: z.ZodNumber;
+        fanLastBefore: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        followedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        ai: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            feature: z.ZodString;
+            count: z.ZodNumber;
+        }, z.core.$strip>>>;
+        messages: z.ZodArray<z.ZodObject<{
+            ref: z.ZodString;
+            at: z.ZodString;
+            side: z.ZodEnum<{
+                page: "page";
+                fan: "fan";
+            }>;
+            text: z.ZodString;
+            priceMills: z.ZodNullable<z.ZodNumber>;
+            bought: z.ZodNullable<z.ZodBoolean>;
+            tipMills: z.ZodNullable<z.ZodNumber>;
+            media: z.ZodNumber;
+            inShift: z.ZodBoolean;
+            by: z.ZodNullable<z.ZodEnum<{
+                other: "other";
+                auto: "auto";
+                none: "none";
+                me: "me";
+            }>>;
+            mass: z.ZodBoolean;
+            unarchived: z.ZodOptional<z.ZodBoolean>;
+            deletedAt: z.ZodOptional<z.ZodString>;
+            byName: z.ZodNullable<z.ZodString>;
+            mine: z.ZodNullable<z.ZodObject<{
+                composedWith: z.ZodNullable<z.ZodString>;
+                part: z.ZodOptional<z.ZodNumber>;
+                edited: z.ZodNullable<z.ZodBoolean>;
+                origin: z.ZodNullable<z.ZodEnum<{
+                    fix: "fix";
+                    ai: "ai";
+                    own: "own";
+                }>>;
+                aiShare: z.ZodNullable<z.ZodNumber>;
+                aiFeature: z.ZodNullable<z.ZodString>;
+                aiText: z.ZodNullable<z.ZodString>;
+                draft: z.ZodNullable<z.ZodString>;
+                fixExpanded: z.ZodOptional<z.ZodBoolean>;
+                replySeconds: z.ZodNullable<z.ZodNumber>;
+                replyTail: z.ZodOptional<z.ZodBoolean>;
+                repeats: z.ZodNumber;
+                marks: z.ZodArray<z.ZodEnum<{
+                    dash: "dash";
+                    cyrillic: "cyrillic";
+                    leak: "leak";
+                }>>;
+            }, z.core.$strip>>;
+            hi: z.ZodOptional<z.ZodBoolean>;
+            pricedHint: z.ZodOptional<z.ZodBoolean>;
+            meaningful: z.ZodOptional<z.ZodBoolean>;
+        }, z.core.$strip>>;
+    }, z.core.$strip>;
+    earlier: z.ZodNullable<z.ZodString>;
+    later: z.ZodNullable<z.ZodString>;
+    total: z.ZodNumber;
+    serverNow: z.ZodString;
+}, z.core.$strip>;
+/** The most hits a search gives, and of them chats found by the fan or the page. */
+export declare const SHIFT_REVIEW_SEARCH_MAX = 50;
+export declare const SHIFT_REVIEW_SEARCH_CHATS_MAX = 20;
+export declare const teamShiftReviewSearchBodySchema: z.ZodObject<{
+    userId: z.ZodNumber;
+    at: z.ZodISODateTime;
+    q: z.ZodString;
+    side: z.ZodOptional<z.ZodEnum<{
+        page: "page";
+        fan: "fan";
+    }>>;
+}, z.core.$strict>;
+/** Where the words stand in the text beside them: [from, to) in UTF-16 units, as a browser slices. */
+declare const matchSchema: z.ZodObject<{
+    from: z.ZodNumber;
+    to: z.ZodNumber;
+}, z.core.$strip>;
+export declare const teamShiftReviewSearchResponseSchema: z.ZodObject<{
+    chats: z.ZodArray<z.ZodObject<{
+        chat: z.ZodString;
+        in: z.ZodEnum<{
+            page: "page";
+            name: "name";
+            username: "username";
+            fan: "fan";
+        }>;
+        text: z.ZodString;
+        match: z.ZodObject<{
+            from: z.ZodNumber;
+            to: z.ZodNumber;
+        }, z.core.$strip>;
+    }, z.core.$strip>>;
+    found: z.ZodArray<z.ZodObject<{
+        chat: z.ZodString;
+        ref: z.ZodString;
+        at: z.ZodString;
+        side: z.ZodEnum<{
+            page: "page";
+            fan: "fan";
+        }>;
+        inShift: z.ZodBoolean;
+        excerpt: z.ZodString;
+        match: z.ZodObject<{
+            from: z.ZodNumber;
+            to: z.ZodNumber;
+        }, z.core.$strip>;
+    }, z.core.$strip>>;
+    total: z.ZodNumber;
+    chatsTotal: z.ZodNumber;
+    serverNow: z.ZodString;
+}, z.core.$strip>;
+export type TeamShiftReviewSummaryResponse = z.infer<typeof teamShiftReviewSummaryResponseSchema>;
+export type ShiftReviewChatLine = z.infer<typeof shiftReviewChatLineSchema>;
+export type ShiftReviewTotals = TeamShiftReviewSummaryResponse["totals"];
+export type ShiftReviewChatAsk = Pick<TeamShiftReviewChatQuery, "after" | "before" | "around">;
+export type ShiftReviewMatch = z.infer<typeof matchSchema>;
+export type TeamShiftReviewChatQuery = z.infer<typeof teamShiftReviewChatQuerySchema>;
+export type TeamShiftReviewChatResponse = z.infer<typeof teamShiftReviewChatResponseSchema>;
+export type TeamShiftReviewSearchBody = z.infer<typeof teamShiftReviewSearchBodySchema>;
+export type TeamShiftReviewSearchResponse = z.infer<typeof teamShiftReviewSearchResponseSchema>;
 export type TeamShiftReviewQuery = z.infer<typeof teamShiftReviewQuerySchema>;
 export type TeamShiftReviewResponse = z.infer<typeof teamShiftReviewResponseSchema>;
 export type ShiftReviewChat = z.infer<typeof shiftReviewChatSchema>;
@@ -1079,6 +1621,633 @@ export declare const shiftReviewRouteSchemas: {
                 statusCode: z.ZodNumber;
                 reason: z.ZodOptional<z.ZodString>;
                 statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+        };
+    };
+    readonly teamShiftReviewSummary: {
+        readonly auth: {
+            readonly kind: "any-session";
+        };
+        readonly tags: readonly ["client"];
+        readonly summary: "One chatter's shift without the messages' words: its pulse, sales and waits, and its chats counted";
+        readonly description: "The shift of `teamShiftReview`, read by whoever reads that one, cut as it is; read-only, database only. 404 when the person has no shift there.";
+        readonly querystring: z.ZodObject<{
+            userId: z.ZodCoercedNumber<unknown>;
+            at: z.ZodISODateTime;
+        }, z.core.$strip>;
+        readonly response: {
+            readonly 503: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 404: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 200: z.ZodObject<{
+                shift: z.ZodObject<{
+                    userId: z.ZodNumber;
+                    username: z.ZodString;
+                    kind: z.ZodEnum<{
+                        shift: "shift";
+                        visit: "visit";
+                    }>;
+                    startedAt: z.ZodString;
+                    endedAt: z.ZodString;
+                    ongoing: z.ZodBoolean;
+                    workedMinutes: z.ZodNumber;
+                    pauses: z.ZodArray<z.ZodObject<{
+                        from: z.ZodString;
+                        to: z.ZodString;
+                    }, z.core.$strip>>;
+                    pausePolicy: z.ZodOptional<z.ZodObject<{
+                        breaks: z.ZodArray<z.ZodObject<{
+                            from: z.ZodString;
+                            to: z.ZodString;
+                            minutes: z.ZodNumber;
+                            kind: z.ZodEnum<{
+                                rest: "rest";
+                                away: "away";
+                                away_excess: "away_excess";
+                            }>;
+                            overrunMinutes: z.ZodNumber;
+                            awayIndex: z.ZodNullable<z.ZodNumber>;
+                        }, z.core.$strip>>;
+                        restMinutes: z.ZodNumber;
+                        restOverrunMinutes: z.ZodNumber;
+                        awayCount: z.ZodNumber;
+                        awayExcessCount: z.ZodNumber;
+                        awayMinutes: z.ZodNumber;
+                        preliminary: z.ZodBoolean;
+                    }, z.core.$strip>>;
+                    lastInputAt: z.ZodString;
+                    lastBeatAt: z.ZodString;
+                    pages: z.ZodArray<z.ZodObject<{
+                        pageLabel: z.ZodString;
+                        platform: z.ZodString;
+                        messages: z.ZodNumber;
+                        worked: z.ZodBoolean;
+                        allFans: z.ZodOptional<z.ZodBoolean>;
+                        watchFrom: z.ZodOptional<z.ZodString>;
+                        watchTo: z.ZodOptional<z.ZodString>;
+                        sales: z.ZodOptional<z.ZodObject<{
+                            netMills: z.ZodNumber;
+                            byKind: z.ZodArray<z.ZodObject<{
+                                kind: z.ZodEnum<{
+                                    subscription: "subscription";
+                                    tip: "tip";
+                                    post: "post";
+                                    ppv: "ppv";
+                                }>;
+                                count: z.ZodNumber;
+                                netMills: z.ZodNumber;
+                            }, z.core.$strip>>;
+                        }, z.core.$strip>>;
+                    }, z.core.$strip>>;
+                    salesNetMills: z.ZodNumber;
+                }, z.core.$strip>;
+                serverNow: z.ZodString;
+                deleted: z.ZodNumber;
+                nextAt: z.ZodNullable<z.ZodString>;
+                sales: z.ZodArray<z.ZodObject<{
+                    saleRef: z.ZodString;
+                    at: z.ZodString;
+                    pageLabel: z.ZodString;
+                    fanRef: z.ZodNullable<z.ZodString>;
+                    fanName: z.ZodNullable<z.ZodString>;
+                    chatKey: z.ZodNullable<z.ZodString>;
+                    kind: z.ZodEnum<{
+                        subscription: "subscription";
+                        tip: "tip";
+                        post: "post";
+                        ppv: "ppv";
+                    }>;
+                    netMills: z.ZodNumber;
+                    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    verdict: z.ZodEnum<{
+                        none: "none";
+                        mine: "mine";
+                        both: "both";
+                        theirs: "theirs";
+                    }>;
+                    holderName: z.ZodNullable<z.ZodString>;
+                    ppvSender: z.ZodNullable<z.ZodString>;
+                    ppvSentAt: z.ZodNullable<z.ZodString>;
+                    lastWriter: z.ZodNullable<z.ZodString>;
+                    writers: z.ZodArray<z.ZodObject<{
+                        name: z.ZodString;
+                        messages: z.ZodNumber;
+                    }, z.core.$strip>>;
+                    origin: z.ZodEnum<{
+                        own: "own";
+                        colleague_ppv: "colleague_ppv";
+                        no_author_ppv: "no_author_ppv";
+                        other_wrote: "other_wrote";
+                        nobody_wrote_48h: "nobody_wrote_48h";
+                        post_tip: "post_tip";
+                        campaign: "campaign";
+                    }>;
+                    home: z.ZodOptional<z.ZodObject<{
+                        kind: z.ZodEnum<{
+                            unknown: "unknown";
+                            shift: "shift";
+                            waiting: "waiting";
+                            pot: "pot";
+                            nobody: "nobody";
+                            decide: "decide";
+                            visit: "visit";
+                            before_rule: "before_rule";
+                        }>;
+                        text: z.ZodString;
+                    }, z.core.$strip>>;
+                }, z.core.$strip>>;
+                ruleFrom: z.ZodOptional<z.ZodString>;
+                activity: z.ZodArray<z.ZodObject<{
+                    at: z.ZodString;
+                    input: z.ZodBoolean;
+                }, z.core.$strip>>;
+                unarchived: z.ZodNumber;
+                previousAt: z.ZodNullable<z.ZodString>;
+                beforeSales: z.ZodArray<z.ZodObject<{
+                    saleRef: z.ZodString;
+                    at: z.ZodString;
+                    pageLabel: z.ZodString;
+                    fanRef: z.ZodNullable<z.ZodString>;
+                    fanName: z.ZodNullable<z.ZodString>;
+                    chatKey: z.ZodNullable<z.ZodString>;
+                    kind: z.ZodEnum<{
+                        subscription: "subscription";
+                        tip: "tip";
+                        post: "post";
+                        ppv: "ppv";
+                    }>;
+                    netMills: z.ZodNumber;
+                    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    verdict: z.ZodEnum<{
+                        none: "none";
+                        mine: "mine";
+                        both: "both";
+                        theirs: "theirs";
+                    }>;
+                    holderName: z.ZodNullable<z.ZodString>;
+                    ppvSender: z.ZodNullable<z.ZodString>;
+                    ppvSentAt: z.ZodNullable<z.ZodString>;
+                    lastWriter: z.ZodNullable<z.ZodString>;
+                    writers: z.ZodArray<z.ZodObject<{
+                        name: z.ZodString;
+                        messages: z.ZodNumber;
+                    }, z.core.$strip>>;
+                    origin: z.ZodEnum<{
+                        own: "own";
+                        colleague_ppv: "colleague_ppv";
+                        no_author_ppv: "no_author_ppv";
+                        other_wrote: "other_wrote";
+                        nobody_wrote_48h: "nobody_wrote_48h";
+                        post_tip: "post_tip";
+                        campaign: "campaign";
+                    }>;
+                    home: z.ZodOptional<z.ZodObject<{
+                        kind: z.ZodEnum<{
+                            unknown: "unknown";
+                            shift: "shift";
+                            waiting: "waiting";
+                            pot: "pot";
+                            nobody: "nobody";
+                            decide: "decide";
+                            visit: "visit";
+                            before_rule: "before_rule";
+                        }>;
+                        text: z.ZodString;
+                    }, z.core.$strip>>;
+                }, z.core.$strip>>;
+                laterSales: z.ZodArray<z.ZodObject<{
+                    saleRef: z.ZodString;
+                    at: z.ZodString;
+                    pageLabel: z.ZodString;
+                    fanRef: z.ZodNullable<z.ZodString>;
+                    fanName: z.ZodNullable<z.ZodString>;
+                    chatKey: z.ZodNullable<z.ZodString>;
+                    kind: z.ZodEnum<{
+                        subscription: "subscription";
+                        tip: "tip";
+                        post: "post";
+                        ppv: "ppv";
+                    }>;
+                    netMills: z.ZodNumber;
+                    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    verdict: z.ZodEnum<{
+                        none: "none";
+                        mine: "mine";
+                        both: "both";
+                        theirs: "theirs";
+                    }>;
+                    holderName: z.ZodNullable<z.ZodString>;
+                    ppvSender: z.ZodNullable<z.ZodString>;
+                    ppvSentAt: z.ZodNullable<z.ZodString>;
+                    lastWriter: z.ZodNullable<z.ZodString>;
+                    writers: z.ZodArray<z.ZodObject<{
+                        name: z.ZodString;
+                        messages: z.ZodNumber;
+                    }, z.core.$strip>>;
+                    origin: z.ZodEnum<{
+                        own: "own";
+                        colleague_ppv: "colleague_ppv";
+                        no_author_ppv: "no_author_ppv";
+                        other_wrote: "other_wrote";
+                        nobody_wrote_48h: "nobody_wrote_48h";
+                        post_tip: "post_tip";
+                        campaign: "campaign";
+                    }>;
+                    home: z.ZodOptional<z.ZodObject<{
+                        kind: z.ZodEnum<{
+                            unknown: "unknown";
+                            shift: "shift";
+                            waiting: "waiting";
+                            pot: "pot";
+                            nobody: "nobody";
+                            decide: "decide";
+                            visit: "visit";
+                            before_rule: "before_rule";
+                        }>;
+                        text: z.ZodString;
+                    }, z.core.$strip>>;
+                }, z.core.$strip>>;
+                withoutShiftSales: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    saleRef: z.ZodString;
+                    at: z.ZodString;
+                    pageLabel: z.ZodString;
+                    fanRef: z.ZodNullable<z.ZodString>;
+                    fanName: z.ZodNullable<z.ZodString>;
+                    chatKey: z.ZodNullable<z.ZodString>;
+                    kind: z.ZodEnum<{
+                        subscription: "subscription";
+                        tip: "tip";
+                        post: "post";
+                        ppv: "ppv";
+                    }>;
+                    netMills: z.ZodNumber;
+                    shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    verdict: z.ZodEnum<{
+                        none: "none";
+                        mine: "mine";
+                        both: "both";
+                        theirs: "theirs";
+                    }>;
+                    holderName: z.ZodNullable<z.ZodString>;
+                    ppvSender: z.ZodNullable<z.ZodString>;
+                    ppvSentAt: z.ZodNullable<z.ZodString>;
+                    lastWriter: z.ZodNullable<z.ZodString>;
+                    writers: z.ZodArray<z.ZodObject<{
+                        name: z.ZodString;
+                        messages: z.ZodNumber;
+                    }, z.core.$strip>>;
+                    origin: z.ZodEnum<{
+                        own: "own";
+                        colleague_ppv: "colleague_ppv";
+                        no_author_ppv: "no_author_ppv";
+                        other_wrote: "other_wrote";
+                        nobody_wrote_48h: "nobody_wrote_48h";
+                        post_tip: "post_tip";
+                        campaign: "campaign";
+                    }>;
+                    home: z.ZodOptional<z.ZodObject<{
+                        kind: z.ZodEnum<{
+                            unknown: "unknown";
+                            shift: "shift";
+                            waiting: "waiting";
+                            pot: "pot";
+                            nobody: "nobody";
+                            decide: "decide";
+                            visit: "visit";
+                            before_rule: "before_rule";
+                        }>;
+                        text: z.ZodString;
+                    }, z.core.$strip>>;
+                }, z.core.$strip>>>;
+                waits: z.ZodArray<z.ZodObject<{
+                    chat: z.ZodString;
+                    since: z.ZodString;
+                    from: z.ZodString;
+                    to: z.ZodString;
+                    by: z.ZodNullable<z.ZodEnum<{
+                        other: "other";
+                        none: "none";
+                        me: "me";
+                    }>>;
+                    pending: z.ZodOptional<z.ZodBoolean>;
+                }, z.core.$strip>>;
+                colleagueSpans: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    pageLabel: z.ZodString;
+                    name: z.ZodString;
+                    from: z.ZodString;
+                    to: z.ZodString;
+                }, z.core.$strip>>>;
+                follows: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    pageLabel: z.ZodString;
+                    fanRef: z.ZodNullable<z.ZodString>;
+                    fanUsername: z.ZodNullable<z.ZodString>;
+                    chatKey: z.ZodNullable<z.ZodString>;
+                    at: z.ZodString;
+                    kind: z.ZodEnum<{
+                        subscription: "subscription";
+                        follow: "follow";
+                    }>;
+                }, z.core.$strip>>>;
+                aiUse: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    pageLabel: z.ZodString;
+                    feature: z.ZodString;
+                    count: z.ZodNumber;
+                }, z.core.$strip>>>;
+                chats: z.ZodArray<z.ZodObject<{
+                    pageLabel: z.ZodString;
+                    platform: z.ZodString;
+                    key: z.ZodString;
+                    fanRef: z.ZodNullable<z.ZodString>;
+                    fanUsername: z.ZodNullable<z.ZodString>;
+                    conversationRef: z.ZodString;
+                    ai: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        feature: z.ZodString;
+                        count: z.ZodNumber;
+                    }, z.core.$strip>>>;
+                    shiftNetMills: z.ZodNumber;
+                    earlierHidden: z.ZodNumber;
+                    fanDisplayName: z.ZodNullable<z.ZodString>;
+                    fanLifetimeNetMills: z.ZodNullable<z.ZodNumber>;
+                    fanLastBefore: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    followedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    mine: z.ZodNumber;
+                    fan: z.ZodNumber;
+                    others: z.ZodNumber;
+                    lastAt: z.ZodNullable<z.ZodString>;
+                    ppv: z.ZodNumber;
+                    ppvBought: z.ZodNumber;
+                    origins: z.ZodObject<{
+                        ai: z.ZodNumber;
+                        fix: z.ZodNumber;
+                        own: z.ZodNumber;
+                    }, z.core.$strip>;
+                    marks: z.ZodArray<z.ZodEnum<{
+                        dash: "dash";
+                        cyrillic: "cyrillic";
+                        leak: "leak";
+                    }>>;
+                    repeated: z.ZodNumber;
+                }, z.core.$strip>>;
+                totals: z.ZodObject<{
+                    messages: z.ZodNumber;
+                    massMessages: z.ZodNumber;
+                    replies: z.ZodNumber;
+                    tailReplies: z.ZodNumber;
+                    replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
+                    unanswered: z.ZodNumber;
+                    waitingSilently: z.ZodNumber;
+                    ppvSent: z.ZodNumber;
+                    ppvBought: z.ZodNumber;
+                    textMessages: z.ZodNumber;
+                    aiUnedited: z.ZodNumber;
+                }, z.core.$strip>;
+            }, z.core.$strip>;
+        };
+    };
+    readonly teamShiftReviewChat: {
+        readonly auth: {
+            readonly kind: "any-session";
+        };
+        readonly tags: readonly ["client"];
+        readonly summary: "One conversation of a chatter's shift, as `teamShiftReview` shows it";
+        readonly description: "The shift of `teamShiftReview`, read by whoever reads that one, cut as it is; read-only, database only. 404 when the person has no shift there, or the chat is not of the shift, or the message named is not in the chat. A long conversation comes in runs: `earlier` and `later` name the next ones.";
+        readonly querystring: z.ZodObject<{
+            userId: z.ZodCoercedNumber<unknown>;
+            at: z.ZodISODateTime;
+            chat: z.ZodString;
+            after: z.ZodOptional<z.ZodString>;
+            before: z.ZodOptional<z.ZodString>;
+            around: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>;
+        readonly response: {
+            readonly 503: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 404: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 200: z.ZodObject<{
+                chat: z.ZodObject<{
+                    key: z.ZodString;
+                    pageLabel: z.ZodString;
+                    platform: z.ZodString;
+                    conversationRef: z.ZodString;
+                    fanRef: z.ZodNullable<z.ZodString>;
+                    fanUsername: z.ZodNullable<z.ZodString>;
+                    fanDisplayName: z.ZodNullable<z.ZodString>;
+                    fanLifetimeNetMills: z.ZodNullable<z.ZodNumber>;
+                    shiftNetMills: z.ZodNumber;
+                    earlierHidden: z.ZodNumber;
+                    fanLastBefore: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    followedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    ai: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        feature: z.ZodString;
+                        count: z.ZodNumber;
+                    }, z.core.$strip>>>;
+                    messages: z.ZodArray<z.ZodObject<{
+                        ref: z.ZodString;
+                        at: z.ZodString;
+                        side: z.ZodEnum<{
+                            page: "page";
+                            fan: "fan";
+                        }>;
+                        text: z.ZodString;
+                        priceMills: z.ZodNullable<z.ZodNumber>;
+                        bought: z.ZodNullable<z.ZodBoolean>;
+                        tipMills: z.ZodNullable<z.ZodNumber>;
+                        media: z.ZodNumber;
+                        inShift: z.ZodBoolean;
+                        by: z.ZodNullable<z.ZodEnum<{
+                            other: "other";
+                            auto: "auto";
+                            none: "none";
+                            me: "me";
+                        }>>;
+                        mass: z.ZodBoolean;
+                        unarchived: z.ZodOptional<z.ZodBoolean>;
+                        deletedAt: z.ZodOptional<z.ZodString>;
+                        byName: z.ZodNullable<z.ZodString>;
+                        mine: z.ZodNullable<z.ZodObject<{
+                            composedWith: z.ZodNullable<z.ZodString>;
+                            part: z.ZodOptional<z.ZodNumber>;
+                            edited: z.ZodNullable<z.ZodBoolean>;
+                            origin: z.ZodNullable<z.ZodEnum<{
+                                fix: "fix";
+                                ai: "ai";
+                                own: "own";
+                            }>>;
+                            aiShare: z.ZodNullable<z.ZodNumber>;
+                            aiFeature: z.ZodNullable<z.ZodString>;
+                            aiText: z.ZodNullable<z.ZodString>;
+                            draft: z.ZodNullable<z.ZodString>;
+                            fixExpanded: z.ZodOptional<z.ZodBoolean>;
+                            replySeconds: z.ZodNullable<z.ZodNumber>;
+                            replyTail: z.ZodOptional<z.ZodBoolean>;
+                            repeats: z.ZodNumber;
+                            marks: z.ZodArray<z.ZodEnum<{
+                                dash: "dash";
+                                cyrillic: "cyrillic";
+                                leak: "leak";
+                            }>>;
+                        }, z.core.$strip>>;
+                        hi: z.ZodOptional<z.ZodBoolean>;
+                        pricedHint: z.ZodOptional<z.ZodBoolean>;
+                        meaningful: z.ZodOptional<z.ZodBoolean>;
+                    }, z.core.$strip>>;
+                }, z.core.$strip>;
+                earlier: z.ZodNullable<z.ZodString>;
+                later: z.ZodNullable<z.ZodString>;
+                total: z.ZodNumber;
+                serverNow: z.ZodString;
+            }, z.core.$strip>;
+        };
+    };
+    readonly teamShiftReviewSearch: {
+        readonly auth: {
+            readonly kind: "any-session";
+        };
+        readonly tags: readonly ["client"];
+        readonly summary: "The messages of a chatter's shift that hold the words looked for, and the chats whose fan or page they name";
+        readonly description: "The shift of `teamShiftReview`, read by whoever reads that one, cut as it is; read-only, database only. 404 when the person has no shift there. A read, though a POST: the words looked for are in the body, so no log and no history keeps them.";
+        readonly body: z.ZodObject<{
+            userId: z.ZodNumber;
+            at: z.ZodISODateTime;
+            q: z.ZodString;
+            side: z.ZodOptional<z.ZodEnum<{
+                page: "page";
+                fan: "fan";
+            }>>;
+        }, z.core.$strict>;
+        readonly response: {
+            readonly 503: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 404: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 200: z.ZodObject<{
+                chats: z.ZodArray<z.ZodObject<{
+                    chat: z.ZodString;
+                    in: z.ZodEnum<{
+                        page: "page";
+                        name: "name";
+                        username: "username";
+                        fan: "fan";
+                    }>;
+                    text: z.ZodString;
+                    match: z.ZodObject<{
+                        from: z.ZodNumber;
+                        to: z.ZodNumber;
+                    }, z.core.$strip>;
+                }, z.core.$strip>>;
+                found: z.ZodArray<z.ZodObject<{
+                    chat: z.ZodString;
+                    ref: z.ZodString;
+                    at: z.ZodString;
+                    side: z.ZodEnum<{
+                        page: "page";
+                        fan: "fan";
+                    }>;
+                    inShift: z.ZodBoolean;
+                    excerpt: z.ZodString;
+                    match: z.ZodObject<{
+                        from: z.ZodNumber;
+                        to: z.ZodNumber;
+                    }, z.core.$strip>;
+                }, z.core.$strip>>;
+                total: z.ZodNumber;
+                chatsTotal: z.ZodNumber;
+                serverNow: z.ZodString;
             }, z.core.$strip>;
         };
     };

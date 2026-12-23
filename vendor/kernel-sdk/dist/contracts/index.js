@@ -143,6 +143,7 @@ export * from "./routes-system-state";
 export * from "./routes-team-ledger";
 export * from "./routes-team-questions";
 export * from "./routes-teams";
+export * from "./routes-workboard-live";
 export * from "./routes-workboard-today";
 export * from "./routes";
 export * from "./sale-claims";
@@ -152,6 +153,8 @@ export * from "./shift-live-rules";
 export * from "./shift-pause-policy";
 export * from "./shift-report-board";
 export * from "./shift-review-audit";
+// «Разбор смены» in parts: the summary, one chat and a search, cut from the one review.
+export * from "./shift-review-parts";
 // The shift review's quality numbers, one definition for the review's screen and «Смены» (`teamChatterNumbers`).
 export * from "./shift-review-rules";
 export * from "./system-state";

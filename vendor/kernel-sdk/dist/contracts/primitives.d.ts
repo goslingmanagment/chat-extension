@@ -96,3 +96,5 @@ export declare const fanLookupParamsSchema: z.ZodObject<{
     }>;
     platformUserId: z.ZodString;
 }, z.core.$strip>;
+/** Moscow days from `from` to `to`, both included. Pure. */
+export declare function teamPeriodDays(from: string, to: string): number;

@@ -558,6 +558,7 @@ export class FakePageBackground implements PageRpc {
       case 'notes.written':
       case 'report.state':
       case 'frame.fetch':
+      case 'report.warm':
       case 'report.find':
       case 'report.statement':
       case 'report.sightings':

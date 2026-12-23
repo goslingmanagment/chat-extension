@@ -1,5 +1,5 @@
 {
-  "contractHash": "19cd5c4eeab205af487f7bae125105b49592caf2733b20d8224a00edfc6cf94e",
-  "sourceCommit": "9da49d57145bef2bccfc05b330658271e1663377",
+  "contractHash": "50a7b9277661c8d1fde1a1c32717ed1744fb8a726730b413acd22125e805c134",
+  "sourceCommit": "5e5eed1d021c92791724a668939876bcbd83d302",
   "source": "core scripts/vendor-sdk.mjs"
 }

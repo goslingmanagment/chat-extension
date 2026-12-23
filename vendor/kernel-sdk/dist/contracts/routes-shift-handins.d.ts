@@ -2823,6 +2823,9 @@ export declare const teamShiftReportsQuerySchema: z.ZodObject<{
     until: z.ZodOptional<z.ZodString>;
     pageLabel: z.ZodOptional<z.ZodString>;
     userId: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+    only: z.ZodOptional<z.ZodEnum<{
+        totals: "totals";
+    }>>;
 }, z.core.$strip>;
 /** What a report's sales are made of, or a shift's by the rule: counted on the server, the parts add up to `mills`. */
 export declare const teamShiftReportPartsSchema: z.ZodObject<{
@@ -7400,6 +7403,9 @@ export declare const shiftHandinRouteSchemas: {
             until: z.ZodOptional<z.ZodString>;
             pageLabel: z.ZodOptional<z.ZodString>;
             userId: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            only: z.ZodOptional<z.ZodEnum<{
+                totals: "totals";
+            }>>;
         }, z.core.$strip>;
         readonly response: {
             readonly 400: z.ZodObject<{
