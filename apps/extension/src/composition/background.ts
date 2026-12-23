@@ -83,7 +83,7 @@ import { LOCAL_KEYS, SESSION_KEYS, SYSTEM_LOCALE_REWRITE, resolveHubError, rewri
 import { AI_FEATURE_DRIVERS, featurePresent } from '@cg/core/domain/features';
 import { resolveLocale } from '@cg/core/domain/i18n/live';
 import { logEvent, logStart } from '@cg/core/domain/logging';
-import { currentPersona, flagUsable, flagsOnSomePage, followedPersonas, type OpsEnvironment, type PersonaChoice } from '@cg/core/domain/ops';
+import { currentPersona, flagUsable, flagsOnSomePage, followedPersonas, personFlag, type OpsEnvironment, type PersonaChoice } from '@cg/core/domain/ops';
 import { profileRequestOf, recapSaveAnswer } from '@cg/core/domain/recap';
 import { composedWithOf, composedWithOfFeature } from '@cg/core/domain/send';
 import {
@@ -184,7 +184,7 @@ import { createBackgroundNotes } from './background/notes';
 import { readNotesFillOpView } from '@cg/core/services/notes';
 import { createBackgroundVoice } from './background/voice';
 import { createReportBoardBackground } from './background/report-board';
-import { CUSTOMS_FRAME_CAPABILITY, TEST_FAN_STAND_IN_KEY, TEST_FRAME_ORIGIN_KEY, TEST_REPORT_PULSE_KEY, frameOriginOf, teamOriginOf } from '@cg/contracts/report-board';
+import { CUSTOMS_FRAME_CAPABILITY, TEST_FAN_STAND_IN_KEY, TEST_FRAME_ORIGIN_KEY, TEST_REPORT_PULSE_KEY, WARM_REPORT_FLAG, frameOriginOf, teamOriginOf } from '@cg/contracts/report-board';
 import { reportPulseOf } from '@cg/core/domain/report-board';
 import { EGRESS_PROBE_KEY, fireEgressProbe } from './egress-probe';
 import { featuresOf as coreFeaturesOf } from './features';
@@ -909,6 +909,8 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     focus: (tabId) => tabFocus.focus(tabId),
     // An open token of the bootstrap (contracts report-board.ts): no SDK of an older hub knows it, none needs to.
     servesCustoms: () => (hubInstance?.session() ? (hubInstance.cachedBootstrap()?.bootstrap.capabilities ?? []).includes(CUSTOMS_FRAME_CAPABILITY) : false),
+    signInEpoch: () => hubInstance?.session()?.epoch ?? null,
+    warmsReport: () => personFlag(hubInstance?.cachedBootstrap()?.bootstrap ?? null, WARM_REPORT_FLAG),
     emit: (type, payload, tabSessionId) => (rpc.emit as (type: string, payload: unknown, target?: { readonly tabSessionId: string }) => number)(type, payload, tabSessionId === undefined ? undefined : { tabSessionId }),
     now: () => Date.now(),
     log: (message, fields) => logger.info('bg.report', message, { fields }),
@@ -1833,6 +1835,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     return ok({ recorded: true });
   });
   rpc.handle('frame.fetch', async (request) => ok(await reportBoard.fetch(request)));
+  rpc.handle('report.warm', () => ok({ recorded: reportBoard.warm() }));
   rpc.handle('report.find', async ({ sale }, sender) => (sender.kind === 'tab' ? ok(await reportBoard.find(sale, sender.tabSessionId)) : fail('CG-UNKNOWN', 'tab only')));
   rpc.handle('report.statement', ({ pages }) => {
     reportBoard.statement(pages);

@@ -8,8 +8,9 @@
 //   the fan panel is made for its fan and disposed when it closes (tab/frames.ts).
 // - The handshake (version 2): a random key in the frame's address fragment, with what this build can do beyond the
 //   protocol (`caps`, FRAME_CAPS); on the frame's `load` the port is posted with the key to the frame origin, again
-//   with a fresh channel every 500 ms until the frame says `ready` on it. Nothing secret crosses: the frame asks for
-//   what it needs over the port, and the extension's background answers (the device token never leaves it).
+//   with a fresh channel after 25, 50, 100, 200 and then every 500 ms until the frame says `ready` on it. Nothing secret
+//   crosses: the frame asks for what it needs over the port, and the extension's background answers (the device token
+//   never leaves it).
 // - Keys: while the layer shows, the frame has the focus; a key that still lands on the site's page (the layer just
 //   opened) stops in the capture phase of the window and never reaches the site's hotkeys; Esc collapses.
 // - The bar (`.mini` of the prototype, 8-docs 2026-11-13-products report-panel-mockups/columns.html): 44 px at the
@@ -34,11 +35,16 @@ export const FRAME_PROTOCOL = 2;
  * the board offers it there (an older extension dropped that find without a word).
  */
 export const FRAME_CAPS: readonly string[] = ['find-null'];
-/** The port is offered this often after the frame's `load`, at most this many times (R-protocol, handshake v2). */
-export const FRAME_PORT_EVERY_MS = 500;
-export const FRAME_PORT_TRIES = 20;
+/**
+ * The waits between the port's offers after the frame's `load` (R-protocol, handshake v2), the last one from then on: a
+ * document that was not listening yet at `load` gets the next offer in milliseconds, not in half a second. The frame
+ * takes the first offer it hears and the rest are closed, so offers close together never cross.
+ */
+export const FRAME_PORT_BACKOFF_MS: readonly number[] = [25, 50, 100, 200, 500];
+/** The offers go on this long after the frame's `load`. */
+export const FRAME_PORT_SPAN_MS = 10_000;
 /** No port this long after the frame was made: the layer folds back (the offers' span and a little more). */
-export const FRAME_NO_PORT_MS = FRAME_PORT_EVERY_MS * FRAME_PORT_TRIES + 2_000;
+export const FRAME_NO_PORT_MS = FRAME_PORT_SPAN_MS + 2_000;
 
 /** A random 128-bit key, hex. */
 function randomKey(win: Window): string {
@@ -237,9 +243,9 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
 
   /**
    * The handshake (version 2): the key is ours alone — in the frame's address fragment, which no page script reads
-   * (a closed root, another origin). On every `load` of the frame the port goes with the key, a fresh channel each
-   * 500 ms, until the frame answers `ready` on one of them (at most FRAME_PORT_TRIES); that one is the port. Nothing
-   * the frame or the page posts to this window is listened to.
+   * (a closed root, another origin). On every `load` of the frame the port goes with the key, a fresh channel
+   * after each wait of FRAME_PORT_BACKOFF_MS, until the frame answers `ready` on one of them (for FRAME_PORT_SPAN_MS at
+   * most); that one is the port. Nothing the frame or the page posts to this window is listened to.
    */
   const key = randomKey(win);
   let offers: MessagePort[] = [];
@@ -258,9 +264,10 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
     failed = true;
     env.onNoPort?.();
   };
-  const offer = (tries: number): void => {
+  /** `waited`: ms of the waits since the frame's `load`. */
+  const offer = (tries: number, waited: number): void => {
     if (iframe === null || port !== null) return;
-    if (tries >= FRAME_PORT_TRIES) {
+    if (waited >= FRAME_PORT_SPAN_MS) {
       fail();
       return;
     }
@@ -282,7 +289,9 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
     };
     mine.start();
     iframe.contentWindow?.postMessage({ cg: FRAME_PORT, v: FRAME_PROTOCOL, key }, env.origin, [channel.port2]);
-    offerTimer = setTimeout(() => offer(tries + 1), FRAME_PORT_EVERY_MS);
+    const step = FRAME_PORT_BACKOFF_MS[Math.min(tries, FRAME_PORT_BACKOFF_MS.length - 1)] as number;
+    const wait = Math.min(step, FRAME_PORT_SPAN_MS - waited);
+    offerTimer = setTimeout(() => offer(tries + 1, waited + wait), wait);
   };
   /** The frame (re)loaded: its old port is gone with its document; the handshake starts over. */
   const onLoad = (): void => {
@@ -290,7 +299,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
     port = null;
     failed = false;
     stopOffers(null);
-    offer(0);
+    offer(0, 0);
   };
 
   /** While the layer shows, the site's page hears no key: Esc collapses, the rest stops here. */

@@ -570,6 +570,11 @@ export const TAB_REQUESTS = {
    * allow-list has it (core domain/report-board.ts); the token never leaves the background.
    */
   'frame.fetch': { req: ReportFetchRequestSchema, res: ReportFetchAnswerSchema, from: TAB },
+  /**
+   * «Отчёт» was clicked and its frame is being made: the background may start the board's first read now, for the frame's
+   * own `frame.fetch` to join (WARM_REPORT_FLAG; background/report-board.ts). `recorded`: the read is on its way.
+   */
+  'report.warm': { req: Empty, res: Ack, from: TAB },
   /** «Show on the site»: here, in another tab of the sale's page (brought forward), or nowhere yet (kept for it). */
   'report.find': { req: z.strictObject({ sale: ReportSaleSchema }), res: ReportFindRouteSchema, from: TAB },
   /** The board asks the OnlyFans statements of these pages to be read again now (ChatSpace's tabs of them do it). */

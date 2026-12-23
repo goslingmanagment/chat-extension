@@ -21,7 +21,10 @@ import { createKernelClient, kernelOperations, type KernelOperationDef, type Ker
 import { describe, expect, it } from 'vitest';
 
 /** The frame screens' operations Hub has and the vendored SDK does not yet (hub packages/sdk/src/operations.ts). */
-const LATER: Readonly<Record<string, KernelOperationDef>> = {};
+const LATER: Readonly<Record<string, KernelOperationDef>> = {
+  // The cheap «did anything move» of a screen (`workboard/live`), at `wait=0` in the frame.
+  workboardLive: { method: 'GET', path: '/api/v1/workboard/live' } as KernelOperationDef,
+};
 const OPERATIONS: Readonly<Record<string, KernelOperationDef>> = { ...kernelOperations, ...LATER };
 
 interface Call {
@@ -73,6 +76,7 @@ const CALLS: Readonly<Record<WorkboardFrameScreen, readonly Call[]>> = {
     { op: 'customOrderChanges' },
     { op: 'customOrderTakers', query: { pageLabel: PAGE, transactionRef: '981337562090745305' } },
     { op: 'customOrderAct', params: CODE },
+    { op: 'workboardLive', query: { since: 'r1.42', wait: 0 } },
   ],
 };
 
@@ -81,7 +85,7 @@ const NEVER: Readonly<Record<WorkboardFrameScreen, readonly Call[]>> = {
   // A neighbour of the board's prefix, and a write of another screen.
   report: [{ op: 'shiftReportNotes' }, { op: 'customOrderCreate' }],
   // The page comes from the fan panel; the order's steps are the fan panel's own route, not the form's.
-  custom: [{ op: 'pages' }, { op: 'customOrdersBoard' }, { op: 'customOrderAct', params: CODE }],
+  custom: [{ op: 'workboardLive' }, { op: 'pages' }, { op: 'customOrdersBoard' }, { op: 'customOrderAct', params: CODE }],
   ask: [{ op: 'pages' }, { op: 'teamQuestions' }],
   // A finding's resolution needs the password, a new order is the fan panel's, the page list stays off.
   customs: [{ op: 'customFindingAct', params: { findingId: 6 } }, { op: 'customSaleDismiss', params: { transactionRef: '981337562090745305' } }, { op: 'customOrderCreate' }, { op: 'pages' }],
@@ -157,5 +161,18 @@ describe('Workboard frame screens against the allow-lists', () => {
       const { method, path } = await asked(call);
       expect(frameRequestAllowed(screen, method, path), `${screen}: ${call.op} ${method} ${path}`).toBe(false);
     }
+  });
+
+  it('«Кастомы» reads `workboard/live` itself and nothing beside or under it', () => {
+    expect(frameRequestAllowed('customs', 'GET', '/api/v1/workboard/live?since=r1.42&wait=0')).toBe(true);
+    for (const [method, path] of [
+      ['POST', '/api/v1/workboard/live'],
+      ['GET', '/api/v1/workboard/live/x'],
+      ['GET', '/api/v1/workboard/nav'],
+      ['GET', '/api/v1/workboard'],
+      ['GET', '/api/v1/client/live'],
+      ['GET', '/api/v1/shift-reports/live'],
+    ] as const)
+      expect(frameRequestAllowed('customs', method, path), `${method} ${path}`).toBe(false);
   });
 });

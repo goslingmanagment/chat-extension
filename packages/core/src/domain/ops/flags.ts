@@ -125,6 +125,14 @@ export function starFlag(bootstrap: Bootstrap | null, flag: ClientFeatureFlag): 
 }
 
 /**
+ * A switch of the person's own, no page's (Workboard's `workboardWarmReport`): the bootstrap's top-level `flags` are its
+ * only home. A name the hub does not send (an older one) is off.
+ */
+export function personFlag(bootstrap: Bootstrap | null, flag: string): boolean {
+  return bootstrap !== null && own(bootstrap.flags, flag) === true;
+}
+
+/**
  * The one reason every feature a page lists is unavailable for, or null: a blanket answer of the hub about the
  * whole page (its features disagree, or one is available — no blanket reason).
  *

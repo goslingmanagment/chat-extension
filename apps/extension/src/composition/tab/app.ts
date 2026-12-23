@@ -54,7 +54,7 @@ import type * as HealthChunk from '../../../lazy/entries/tab-health';
 import { createActionTokens, createGestureGate, onScreen, type TabActionTokens } from './action-gate';
 import type { HostAppAdapter, HostDiagnostic, HostMounts, HostThemeSource, SiteAppEnv, TokenRedeemer } from './adapter';
 import { createWorkboardFrames } from './frames';
-import type { ReportSale } from '@cg/contracts/report-board';
+import { frameOriginOf, type ReportSale } from '@cg/contracts/report-board';
 import { THEME_CSS } from '@cg/ui/kit/tokens';
 import { adopt, boardReceiptToast, chatOnScreen, closesPalette, controllerRpc, createTabClient, handoverToast, heldSilently, paletteReceiptToast } from './client';
 import { dockChatBridge, startAi, startAnalysis, startBoards, startNavigation, type DraftStore, type OutreachSavedStore, type TabBoards, type TabClock, type TabWorld } from './controllers';
@@ -784,6 +784,15 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
     ...(site.saleScreen === undefined ? {} : { saleScreen: () => (site.saleScreen as NonNullable<typeof site.saleScreen>)(win) }),
     ...(site.pageLayer === undefined ? {} : { pageLayer: site.pageLayer }),
     ...(site.findSale === undefined ? {} : { findRow: (sale: ReportSale) => (site.findSale as NonNullable<typeof site.findSale>)(win, sale) }),
+    // The sign-in the tab holds names its hub; a test build asks the background, which the stand may point elsewhere.
+    ...(__CG_TEST_HOSTS__
+      ? {}
+      : {
+          frameOrigin: () => {
+            const session = ai.workspace.env.session;
+            return session ? frameOriginOf(session.hubOrigin) : null;
+          },
+        }),
     log: (message, fields) => logger.info('tab.frames', message, { fields }),
   });
   offs.push(() => frames.dispose());

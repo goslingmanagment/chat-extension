@@ -161,7 +161,7 @@ describe('the board asks to show a sale on the site (find)', () => {
     board.say({ t: 'find', sale: SALE });
     await vi.waitFor(() => expect(board.heard).toHaveLength(2));
     expect(board.heard).toEqual([{ t: 'show' }, { t: 'found', transactionId: null, ok: false, words: openTabWords('mia-2') }]);
-    expect(asked).toEqual(['report.state', 'report.find']);
+    expect(asked).toEqual(['report.warm', 'report.state', 'report.find']);
   });
 
   it('a sale this build cannot read: the board hears at once that the row was not found, nothing is asked', async () => {
@@ -172,7 +172,7 @@ describe('the board asks to show a sale on the site (find)', () => {
     board.say({ t: 'find', sale: { transactionId: 77, pageLabel: 'mia-2' } });
     await vi.waitFor(() => expect(board.heard).toHaveLength(2));
     expect(board.heard).toEqual([{ t: 'show' }, { t: 'found', transactionId: 77, ok: false, words: NOT_FOUND_WORDS }]);
-    expect(asked).toEqual(['report.state']);
+    expect(asked).toEqual(['report.warm', 'report.state']);
   });
 
   it('an OnlyFans sale (its ref is ChatSpace\'s feed\'s, `chatspace:…`) is asked for and looked for on the site', async () => {
@@ -185,7 +185,7 @@ describe('the board asks to show a sale on the site (find)', () => {
     board.say({ t: 'find', sale });
     await vi.waitFor(() => expect(findRow).toHaveBeenCalledTimes(1));
     expect(findRow).toHaveBeenCalledWith(sale);
-    expect(asked).toEqual(['report.state', 'report.find']);
+    expect(asked).toEqual(['report.warm', 'report.state', 'report.find']);
   });
 
   it('the answer comes after another sign-in: the old sale is looked for nowhere, no board is made for it', async () => {
@@ -202,7 +202,7 @@ describe('the board asks to show a sale on the site (find)', () => {
     answer.resolve({ ok: true, payload: { where: 'here' } });
     await settle();
     expect(findRow).not.toHaveBeenCalled();
-    expect(asked).toEqual(['report.state', 'report.find']);
+    expect(asked).toEqual(['report.warm', 'report.state', 'report.find']);
     expect(registry.hosts()).toEqual([]);
   });
 
@@ -226,5 +226,68 @@ describe('the board asks to show a sale on the site (find)', () => {
     await vi.waitFor(() => expect(boardFrame(registry)).not.toBeNull());
     expect(boardFrame(registry)?.getAttribute('src')).toMatch(/^https:\/\/next\.example\.test\/workboard\/frame\/report#/);
     expect(document.querySelectorAll(LAYER)).toHaveLength(1);
+  });
+});
+
+describe('a click on «Отчёт» warms the board (report.warm) and opens it on the origin the tab knows', () => {
+  const known = 'https://known.example.test';
+
+  it('the click that makes the frame says so before anything else; folded and opened again it does not', async () => {
+    const registry = createShadowRootRegistry();
+    const { rpc, asked } = background({ 'report.state': async () => ORIGIN });
+    const tab = frames(rpc, { registry });
+    expect(asked).toEqual([]);
+    tab.open('report');
+    expect(asked[0]).toBe('report.warm');
+    const board = await workboard(registry);
+    board.say({ t: 'collapse' });
+    await settle();
+    tab.open('report');
+    await settle();
+    expect(asked).toEqual(['report.warm', 'report.state']);
+  });
+
+  it('«Кастомы», a form and a sale handed here by another tab warm nothing', async () => {
+    const { rpc, asked } = background({ 'report.state': async () => ORIGIN });
+    const tab = frames(rpc, { registry: createShadowRootRegistry(), findRow: async () => null, saleScreen: () => false });
+    tab.open('customs');
+    await settle();
+    void tab.form('ask', FOR);
+    await settle();
+    tab.find(SALE);
+    await settle();
+    expect(document.querySelectorAll(LAYER).length).toBeGreaterThan(0);
+    expect(asked).not.toContain('report.warm');
+  });
+
+  it('an origin the tab knows makes the frame without asking the background', async () => {
+    const registry = createShadowRootRegistry();
+    const { rpc, asked } = background({});
+    frames(rpc, { registry, frameOrigin: () => known }).open('report');
+    await flush();
+    expect(boardFrame(registry)?.getAttribute('src')).toMatch(/^https:\/\/known\.example\.test\/workboard\/frame\/report#/);
+    expect(asked).toEqual(['report.warm']);
+  });
+
+  it.each([null, 'javascript:alert(1)', 'https://known.example.test/path'])('an origin not known or not one (%s): the background is asked', async (origin) => {
+    const registry = createShadowRootRegistry();
+    const { rpc, asked } = background({ 'report.state': async () => ORIGIN });
+    frames(rpc, { registry, frameOrigin: () => origin }).open('report');
+    await settle();
+    expect(boardFrame(registry)?.getAttribute('src')).toMatch(/^https:\/\/team\.example\.test\//);
+    expect(asked).toEqual(['report.warm', 'report.state']);
+  });
+
+  it('after another sign-in the known origin is read again', async () => {
+    const registry = createShadowRootRegistry();
+    let origin = known;
+    const tab = frames(background({}).rpc, { registry, frameOrigin: () => origin });
+    tab.open('report');
+    await flush();
+    tab.reset();
+    origin = 'https://next.example.test';
+    tab.open('report');
+    await flush();
+    expect(boardFrame(registry)?.getAttribute('src')).toMatch(/^https:\/\/next\.example\.test\//);
   });
 });

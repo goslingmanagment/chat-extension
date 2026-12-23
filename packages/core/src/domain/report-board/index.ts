@@ -47,7 +47,8 @@ export const FRAME_ALLOW_LISTS: Readonly<Record<WorkboardFrameScreen, readonly F
   // The launcher's «Кастомы»: Workboard's customs facts screen reads the board (`customOrdersBoard`), the given and the
   // closed (`customOrdersDone`), the findings (`customFindingsList`), what changed by itself (`customOrderChanges`), an
   // order (`customOrder`) and «Принял» of one (`customOrderTakers`), and takes a step of one (`customOrderAct`, a narrow
-  // session's steps: Hub decides). Exactly these paths: a finding's resolution needs the password, the page list stays
+  // session's steps: Hub decides). It asks whether anything moved with `workboardLive` at `wait=0` only: a long poll
+  // through the background would read as a slow Hub (hub context.ts SLOW_CALL_MS). Exactly these paths: a finding's resolution needs the password, the page list stays
   // off, a new order is the fan panel's.
   customs: [
     { methods: ['GET'], path: '/api/v1/custom-orders' },
@@ -56,6 +57,7 @@ export const FRAME_ALLOW_LISTS: Readonly<Record<WorkboardFrameScreen, readonly F
     { methods: ['GET'], path: '/api/v1/custom-orders/changes' },
     { methods: ['GET'], path: '/api/v1/custom-orders/takers' },
     { methods: ['GET', 'POST'], path: '/api/v1/custom-orders/:code' },
+    { methods: ['GET'], path: '/api/v1/workboard/live' },
     { methods: ['GET'], path: '/api/v1/auth/me' },
   ],
 };
