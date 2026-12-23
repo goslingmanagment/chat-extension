@@ -96,10 +96,12 @@ jobs:
     name: "pnpm check: ${{ matrix.part }}"
     runs-on: ${{ vars.CI_POOL == 'pc' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","ci-pc"]') || 'ubuntu-24.04' }}
     timeout-minutes: 25
-    # Reading earlier runs' proofs (tools/ci/ci-proof.ts) needs actions:read.
+    # Reading earlier runs' proofs (tools/ci/ci-proof.ts) needs actions:read,
+    # the PR's title and description (tools/gates/notes.ts) pull-requests:read.
     permissions:
       actions: read
       contents: read
+      pull-requests: read
     # For the gate jobs: the tree this run tested, and the run that already
     # had. Every part computes the same two values.
     outputs:
@@ -211,11 +213,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # The part's share of `pnpm check` (package.json), in its order. Each
-      # part has a fresh checkout: none reads another's output.
+      # part has a fresh checkout: none reads another's output. The token, read
+      # only, is for `pnpm gates` on a PR: a re-run gets the event of the first
+      # run, so the gate of the notes asks GitHub for the title and the
+      # description as they are now.
       - name: Check (${{ matrix.part }})
         if: steps.scope.outputs.run != 'false' && steps.proof.outputs.proven_by == ''
         env:
           PART: ${{ matrix.part }}
+          GITHUB_TOKEN: ${{ github.event_name == 'pull_request' && matrix.part == 'build' && github.token || '' }}
         run: |
           case "$PART" in
             typecheck) pnpm typecheck ;;
