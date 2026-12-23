@@ -33,7 +33,8 @@ export type SendAttributionComposedWith = (typeof SEND_ATTRIBUTION_COMPOSED_WITH
 
 /**
  * What the hub did with one fact (hub CLIENT_SEND_ATTRIBUTION_OUTCOMES). Every one is final: `recorded` — the first
- * report of the message; `duplicate` — the same person already reported it for the same fan (a lost answer
+ * report of the message, or the one that said how its text was written where the first could not (`unknown`, the same
+ * person, fan and chat; once: the first report's time and marks stand); `duplicate` — the same person already reported it for the same fan (a lost answer
  * repeated); `conflict` — someone else, or another fan, came first, and the first report stands; `out_of_range` — the
  * time is more than 5 minutes ahead of the hub's clock or more than 30 days old, nothing is stored.
  */

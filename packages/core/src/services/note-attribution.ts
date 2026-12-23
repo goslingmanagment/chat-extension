@@ -84,7 +84,7 @@ function hubFactOf(input: Omit<NoteAttributionInput, 'pageLabel' | 'source'>): H
 }
 
 /** What a journal entry may hold: the fact's own fields and the engine's marks — an entry with anything more (a text) goes. */
-const OWED_KEYS: ReadonlySet<string> = new Set(['pageLabel', 'source', 'eventId', 'fanRef', 'noteRef', 'noteKind', 'action', 'origin', 'fields', 'observedAt', 'owner', 'at', 'ahead', 'holdUntil']);
+const OWED_KEYS: ReadonlySet<string> = new Set(['pageLabel', 'source', 'eventId', 'fanRef', 'noteRef', 'noteKind', 'action', 'origin', 'fields', 'observedAt', 'owner', 'at', 'ahead']);
 
 const isSource = (source: unknown): boolean => (NOTE_ATTRIBUTION_SOURCES as readonly unknown[]).includes(source);
 

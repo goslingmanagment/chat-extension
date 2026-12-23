@@ -1,10 +1,12 @@
 // Who sent each message (decision X48; hub `clientSendAttributions`): every
 // send of the person that the page's own response named is reported to the
 // hub under their sign-in — a report of what happened, never a send. What
-// the hub has not answered is owed and journaled; every answer is final.
+// the hub has not answered is owed and journaled; every answer is final. A
+// send seen only by its receipt goes at once, and how its text was written
+// follows it once.
 
 import { SendAttributionsRequestSchema, type SendAttributionsRequest, type SendAttributionsResult } from '@cg/contracts';
-import { SEND_ATTRIBUTIONS_KEY, SEND_ATTRIBUTION_BATCH_MS, SEND_ATTRIBUTION_KEEP_MS, SEND_ATTRIBUTION_RECEIPT_HOLD_MS, SendAttributionReporter, type SendAttributionInput } from '@cg/core/services';
+import { SEND_ATTRIBUTIONS_KEY, SEND_ATTRIBUTION_BATCH_MS, SEND_ATTRIBUTION_KEEP_MS, SendAttributionReporter, type SendAttributionInput } from '@cg/core/services';
 import { describe, expect, it } from 'vitest';
 
 import { FakeClock, LogRecorder, MemoryStore, settle } from './support/clock';
@@ -39,9 +41,50 @@ class ScriptedHub {
   }
 }
 
+/**
+ * A hub that keeps its rows as the real one does: the first report of a message wins, and one later report of the same
+ * person, fan and chat writes how the text was written where the first could not say (`refines`; an older hub does not).
+ */
+class KeepingHub extends ScriptedHub {
+  readonly rows = new Map<string, SendAttributionsRequest['facts'][number] & { readonly by: string | null }>();
+  readonly outcomes: string[] = [];
+  /** Set: a call is answered only when the test lets it. */
+  gate: Promise<void> | null = null;
+
+  constructor(
+    private readonly owner: { now: string | null },
+    private readonly refines = true,
+  ) {
+    super();
+  }
+
+  override async sendAttributions(request: SendAttributionsRequest): Promise<SendAttributionsResult> {
+    const by = this.owner.now;
+    this.calls.push(request);
+    await this.gate;
+    const answer = this.answers.shift();
+    if (answer instanceof Error) throw answer;
+    const results = request.facts.map((fact) => ({ platformMessageId: fact.platformMessageId, outcome: this.keep(fact, by) }));
+    this.outcomes.push(...results.map((result) => result.outcome));
+    return { pageLabel: request.pageLabel, results, serverNow: new Date(NOW_MS).toISOString() };
+  }
+
+  private keep(fact: SendAttributionsRequest['facts'][number], by: string | null): string {
+    const row = this.rows.get(fact.platformMessageId);
+    if (row === undefined) {
+      this.rows.set(fact.platformMessageId, { ...fact, by });
+      return 'recorded';
+    }
+    if (row.by !== by || row.fanRef !== fact.fanRef || row.conversationRef !== fact.conversationRef) return 'conflict';
+    if (!this.refines || (row.composedWith ?? 'unknown') !== 'unknown' || (fact.composedWith ?? 'unknown') === 'unknown') return 'duplicate';
+    this.rows.set(fact.platformMessageId, { ...row, composedWith: fact.composedWith, edited: fact.edited });
+    return 'recorded';
+  }
+}
+
 const transportError = (): Error => Object.assign(new Error('offline'), { name: 'HubCallError', failure: { kind: 'transport', failure: 'network' } });
 
-function world(owner: { now: string | null } = { now: OWNER }, shared?: { readonly store: MemoryStore; readonly hub: ScriptedHub; readonly clock: FakeClock }) {
+function world(owner: { now: string | null } = { now: OWNER }, shared?: { readonly store?: MemoryStore; readonly hub: ScriptedHub; readonly clock?: FakeClock }) {
   const clock = shared?.clock ?? new FakeClock(NOW_MS);
   const hub = shared?.hub ?? new ScriptedHub();
   const store = shared?.store ?? new MemoryStore();
@@ -128,46 +171,263 @@ describe('the report', () => {
   });
 });
 
-describe('a send seen only by its receipt (Fansly `pageSent`)', () => {
-  const receipt = (over: Partial<SendAttributionInput> = {}): SendAttributionInput => send({ source: 'fansly-extension', conversationRef: '810000000000000001', withMedia: true, composedWith: 'unknown', receipt: true, ...over });
+describe('a send seen only by its receipt (Fansly `pageSent`), and how its text was written', () => {
+  const CHAT = '810000000000000001';
+  const receipt = (over: Partial<SendAttributionInput> = {}): SendAttributionInput => send({ source: 'fansly-extension', conversationRef: CHAT, composedWith: 'unknown', ...over });
+  /** The same message's human send, heard later: its draft was our Reply, changed before the send. */
+  const human = (of: SendAttributionInput, over: Partial<SendAttributionInput> = {}): SendAttributionInput => ({ ...of, observedAt: new Date(NOW_MS + 5_000).toISOString(), composedWith: 'reply', edited: true, ...over });
+  const factOf = (of: SendAttributionInput, how: { composedWith: string; edited?: boolean }) => ({ platformMessageId: of.platformMessageId, fanRef: of.fanRef, conversationRef: CHAT, observedAt: of.observedAt, priced: of.priced, withMedia: of.withMedia, ...how });
 
-  it('is taken at once under the person signed in now, journaled, and held for its human send before it goes', async () => {
-    const { clock, hub, reporter, store, owner } = world();
-    const media = receipt();
+  /** Two people of one browser, a hub that keeps rows, and the next instance of the event page over the same journal. */
+  function kept(refines = true) {
+    const owner: { now: string | null } = { now: OWNER };
+    const hub = new KeepingHub(owner, refines);
+    const first = world(owner, { hub });
+    return {
+      ...first,
+      hub,
+      told: () => hub.calls.map((call) => call.facts),
+      /** The event page is gone with its timers and memory; the next one starts with the journal alone. */
+      slept: () => world(owner, { hub, store: first.store, clock: new FakeClock(NOW_MS) }),
+    };
+  }
+
+  it('goes at once under the person signed in when it was taken, whoever signs in after', async () => {
+    const { clock, reporter, store, owner, told } = kept();
+    const media = receipt({ withMedia: true });
     expect(reporter.report(media)).toBe('queued');
     await settle();
     expect(owedIn(store).map((owed) => [owed.platformMessageId, owed.owner])).toEqual([[media.platformMessageId, OWNER]]);
-    // Another person signs in under the hold: the send stays its sender's.
     owner.now = OTHER;
-    await clock.advance(SEND_ATTRIBUTION_RECEIPT_HOLD_MS);
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
     await reporter.idle();
-    expect(hub.calls).toEqual([]);
+    expect(told()).toEqual([]);
     owner.now = OWNER;
     reporter.resume();
     await reporter.idle();
-    expect(hub.calls.map((call) => call.facts)).toEqual([[{ platformMessageId: media.platformMessageId, fanRef: media.fanRef, conversationRef: '810000000000000001', observedAt: media.observedAt, priced: false, withMedia: true, composedWith: 'unknown' }]]);
+    expect(told()).toEqual([[factOf(media, { composedWith: 'unknown' })]]);
   });
 
-  it('its human send under the hold tells how the text was written — one fact, its first time, its sender', async () => {
-    const { clock, hub, reporter, owner } = world();
-    const typed = receipt({ withMedia: false });
-    expect(reporter.report(typed)).toBe('queued');
-    await clock.advance(SEND_ATTRIBUTION_RECEIPT_HOLD_MS / 2);
+  it('its human send before the batch left makes one fact of both: the receipt’s time and person, the human send’s button', async () => {
+    const { clock, reporter, owner, told } = kept();
+    const typed = receipt();
+    reporter.report(typed);
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS - 1);
     // The person signed in now is another one: the receipt's sender stays.
     owner.now = OTHER;
-    const { receipt: _receipt, ...typedSend } = typed;
-    expect(reporter.report({ ...typedSend, composedWith: 'hand', observedAt: new Date(NOW_MS + 30_000).toISOString() })).toBe('queued');
+    expect(reporter.report(human(typed))).toBe('queued');
     owner.now = OWNER;
     await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
     await reporter.idle();
-    expect(hub.calls.map((call) => call.facts)).toEqual([[{ platformMessageId: typed.platformMessageId, fanRef: typed.fanRef, conversationRef: '810000000000000001', observedAt: typed.observedAt, priced: false, withMedia: false, composedWith: 'hand' }]]);
+    expect(told()).toEqual([[factOf(typed, { composedWith: 'reply', edited: true })]]);
     expect(reporter.pending).toBe(0);
   });
 
-  it('leaves an unreadable journal intact and wakes a held receipt recovered by a later save', async () => {
+  it('its human send after the hub answered goes as a second fact of the same message, once: the first one’s time, never its own', async () => {
+    const { clock, hub, reporter, told } = kept();
+    const typed = receipt();
+    reporter.report(typed);
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    expect(told()).toEqual([[factOf(typed, { composedWith: 'unknown' })]]);
+    expect(reporter.report(human(typed))).toBe('queued');
+    expect(reporter.report(human(typed))).toBe('known');
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    expect(reporter.report(human(typed))).toBe('known');
+    expect(reporter.report(typed)).toBe('known');
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    await reporter.idle();
+    expect(told()).toEqual([[factOf(typed, { composedWith: 'unknown' })], [factOf(typed, { composedWith: 'reply', edited: true })]]);
+    expect(SendAttributionsRequestSchema.safeParse(hub.calls[1]).success).toBe(true);
+    expect(hub.outcomes).toEqual(['recorded', 'recorded']);
+    expect(reporter.pending).toBe(0);
+  });
+
+  it('its human send while the first fact is on its way waits for that answer, through its retries too, and only then goes', async () => {
+    const { clock, hub, reporter, told } = kept();
+    let open = (): void => undefined;
+    hub.gate = new Promise((resolve) => (open = resolve));
+    hub.answers.push(transportError());
+    const typed = receipt();
+    reporter.report(typed);
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    expect(reporter.report(human(typed))).toBe('queued');
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    // Neither beside the first one nor instead of it.
+    expect(told()).toEqual([[factOf(typed, { composedWith: 'unknown' })]]);
+    open();
+    await clock.advance(5_000);
+    await reporter.idle();
+    expect(told()).toEqual([[factOf(typed, { composedWith: 'unknown' })], [factOf(typed, { composedWith: 'unknown' })], [factOf(typed, { composedWith: 'reply', edited: true })]]);
+    expect(hub.outcomes).toEqual(['recorded', 'recorded']);
+    expect(reporter.report(human(typed))).toBe('known');
+    expect(reporter.pending).toBe(0);
+  });
+
+  it('the human send first and its receipt after is one fact; `unknown` never follows anything', async () => {
+    const { clock, reporter, told } = kept();
+    const typed = human(receipt());
+    const lost = receipt();
+    reporter.report(typed);
+    expect(reporter.report({ ...typed, composedWith: 'unknown' })).toBe('known');
+    reporter.report(lost);
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    expect(reporter.report({ ...typed, composedWith: 'unknown' })).toBe('known');
+    expect(reporter.report(human(lost, { composedWith: 'unknown', edited: true }))).toBe('known');
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    await reporter.idle();
+    expect(told()).toEqual([[factOf(typed, { composedWith: 'reply', edited: true }), factOf(lost, { composedWith: 'unknown' })]]);
+  });
+
+  it('a hub that does not refine yet answers `duplicate`: final, the second fact is not repeated', async () => {
+    const { clock, hub, reporter } = kept(false);
+    const typed = receipt();
+    reporter.report(typed);
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    reporter.report(human(typed));
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    await reporter.idle();
+    expect(hub.outcomes).toEqual(['recorded', 'duplicate']);
+    expect(reporter.report(human(typed))).toBe('known');
+    expect(reporter.pending).toBe(0);
+  });
+
+  it('another person signed in between the two: the second fact is the sender’s and waits for their sign-in, over the event page’s sleep too', async () => {
+    const w = kept();
+    const typed = receipt();
+    w.reporter.report(typed);
+    await w.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    w.owner.now = OTHER;
+    expect(w.reporter.report(human(typed))).toBe('queued');
+    await w.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    await w.reporter.idle();
+    expect(w.hub.calls).toHaveLength(1);
+    expect(owedIn(w.store)).toMatchObject([{ platformMessageId: typed.platformMessageId, owner: OWNER, observedAt: typed.observedAt, composedWith: 'reply' }]);
+
+    const next = w.slept();
+    expect(await next.reporter.restore()).toBe(1);
+    await next.reporter.idle();
+    expect(w.hub.calls).toHaveLength(1);
+    w.owner.now = OWNER;
+    expect(next.reporter.resume()).toBe(1);
+    await next.reporter.idle();
+    expect(w.told()[1]).toEqual([factOf(typed, { composedWith: 'reply', edited: true })]);
+    expect(w.hub.rows.get(typed.platformMessageId)).toMatchObject({ by: OWNER, observedAt: typed.observedAt, composedWith: 'reply', edited: true });
+  });
+
+  it('the event page slept after the first fact was answered: the human send still tells how, and changes neither the author nor the time', async () => {
+    const w = kept();
+    const typed = receipt();
+    const theirs = receipt();
+    w.reporter.report(typed);
+    w.reporter.report(theirs);
+    await w.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    await w.reporter.idle();
+    expect(owedIn(w.store)).toEqual([]);
+
+    const next = w.slept();
+    await next.reporter.restore();
+    expect(next.reporter.report(human(typed))).toBe('queued');
+    await next.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    // And with another person signed in by then: the first report stands whole.
+    w.owner.now = OTHER;
+    next.reporter.report(human(theirs));
+    await next.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    await next.reporter.idle();
+    expect(w.hub.outcomes).toEqual(['recorded', 'recorded', 'recorded', 'conflict']);
+    expect(w.hub.rows.get(typed.platformMessageId)).toMatchObject({ by: OWNER, observedAt: typed.observedAt, composedWith: 'reply', edited: true });
+    expect(w.hub.rows.get(theirs.platformMessageId)).toMatchObject({ by: OWNER, observedAt: theirs.observedAt, composedWith: 'unknown' });
+  });
+
+  it('the event page slept with the first fact unanswered: the next one tells the message once, whole, however early its human send comes', async () => {
+    const w = kept();
+    w.hub.gate = new Promise(() => undefined);
+    const before = receipt();
+    const after = receipt();
+    const wholesReceipt = receipt();
+    const whole = human(wholesReceipt);
+    w.reporter.report(before);
+    w.reporter.report(after);
+    w.reporter.report(whole);
+    await w.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    expect(w.hub.calls).toHaveLength(1);
+    // Heard while the first fact was on its way, and journaled there.
+    w.reporter.report(human(before));
+    await settle();
+
+    w.hub.gate = null;
+    const next = w.slept();
+    // Before the journal is read: a human send of an owed receipt, and the receipt of an owed human send.
+    next.reporter.report(human(after));
+    next.reporter.report(wholesReceipt);
+    await next.reporter.restore();
+    await next.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    await next.reporter.idle();
+    expect(w.told().slice(1)).toEqual([[factOf(before, { composedWith: 'reply', edited: true }), factOf(after, { composedWith: 'reply', edited: true }), factOf(whole, { composedWith: 'reply', edited: true })]]);
+    expect(next.reporter.pending).toBe(0);
+  });
+
+  it('a second fact the hub did not hear survives the event page as the first one does', async () => {
+    const w = kept();
+    const typed = receipt();
+    w.reporter.report(typed);
+    await w.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    w.hub.answers.push(transportError());
+    w.reporter.report(human(typed));
+    await w.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    expect(w.hub.outcomes).toEqual(['recorded']);
+
+    const next = w.slept();
+    expect(await next.reporter.restore()).toBe(1);
+    await next.reporter.idle();
+    expect(w.hub.rows.get(typed.platformMessageId)).toMatchObject({ observedAt: typed.observedAt, composedWith: 'reply' });
+    expect(owedIn(w.store)).toEqual([]);
+  });
+
+  it('a clock that runs fast: the fact completed while the hub refused its time goes once more, corrected and whole', async () => {
+    const { clock, hub, reporter } = kept();
+    const ahead = 10 * 60_000;
+    clock.t = NOW_MS + ahead;
+    const typed = receipt({ observedAt: new Date(NOW_MS + ahead).toISOString() });
+    const calls: SendAttributionsRequest[] = [];
+    let open = (): void => undefined;
+    const gate = new Promise<void>((resolve) => (open = resolve));
+    hub.sendAttributions = async (request) => {
+      calls.push(request);
+      await gate;
+      return { pageLabel: request.pageLabel, results: request.facts.map((fact) => ({ platformMessageId: fact.platformMessageId, outcome: Date.parse(fact.observedAt) > NOW_MS + 5 * 60_000 ? 'out_of_range' : 'recorded' })), serverNow: new Date(NOW_MS).toISOString() };
+    };
+    reporter.report(typed);
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    reporter.report(human(typed));
+    open();
+    await reporter.idle();
+    expect(calls).toHaveLength(2);
+    const second = calls[1]?.facts[0];
+    expect(second).toMatchObject({ composedWith: 'reply', edited: true });
+    expect(Math.abs(Date.parse(second?.observedAt ?? '') - NOW_MS)).toBeLessThan(1_000);
+    expect(reporter.pending).toBe(0);
+  });
+
+  it('a journal of the build that held receipts is read as it is: the held one goes at once, a broken one is dropped', async () => {
+    const w = kept();
+    const typed = receipt();
+    const old = { ...typed, owner: OWNER, at: NOW_MS, holdUntil: NOW_MS + 60_000 };
+    w.store.data.set(SEND_ATTRIBUTIONS_KEY, { v: 1, owed: [old, { ...old, platformMessageId: '7011', composedWith: 'guess' }] });
+    expect(await w.reporter.restore()).toBe(1);
+    await w.reporter.idle();
+    expect(w.told()).toEqual([[factOf(typed, { composedWith: 'unknown' })]]);
+    expect(owedIn(w.store)).toEqual([]);
+    // And its human send completes it, as a receipt of this build.
+    w.reporter.report(human(typed));
+    await w.clock.advance(SEND_ATTRIBUTION_BATCH_MS);
+    await w.reporter.idle();
+    expect(w.hub.rows.get(typed.platformMessageId)).toMatchObject({ composedWith: 'reply' });
+  });
+
+  it('leaves an unreadable journal intact, and sends the receipt a later save recovers', async () => {
     const first = world();
-    const held = receipt();
-    first.reporter.report(held);
+    const old = receipt();
+    first.reporter.report(old);
     await first.reporter.idle();
     const { store, hub } = first;
     const writes = store.writes;
@@ -179,35 +439,18 @@ describe('a send seen only by its receipt (Fansly `pageSent`)', () => {
     reporter.report(one);
     await reporter.idle();
     expect(store.writes).toBe(writes);
-    expect(owedIn(store).map((fact) => fact.platformMessageId)).toEqual([held.platformMessageId]);
+    expect(owedIn(store).map((fact) => fact.platformMessageId)).toEqual([old.platformMessageId]);
     expect(log.entries).toMatchObject([{ level: 'warn', code: 'CG-STORAGE-READ' }]);
 
     store.failReads = false;
     reporter.report(two);
     await reporter.idle();
-    expect(owedIn(store).map((fact) => fact.platformMessageId)).toEqual([held.platformMessageId, one.platformMessageId, two.platformMessageId]);
+    expect(owedIn(store).map((fact) => fact.platformMessageId)).toEqual([old.platformMessageId, one.platformMessageId, two.platformMessageId]);
     expect(hub.calls).toEqual([]);
-    await clock.advance(SEND_ATTRIBUTION_RECEIPT_HOLD_MS - 1);
-    expect(owedIn(store).map((fact) => fact.platformMessageId)).toEqual([held.platformMessageId]);
-    await clock.advance(1);
-    expect(hub.calls.at(-1)?.facts).toMatchObject([{ platformMessageId: held.platformMessageId }]);
-    expect(owedIn(store)).toEqual([]);
-  });
-
-  it('a held receipt survives the event page: the next instance keeps its hold and its sender', async () => {
-    const { clock, hub, reporter, store } = world();
-    const media = receipt();
-    reporter.report(media);
-    const successor = world({ now: OWNER }, { store, hub, clock });
-    await settle();
-    expect(await successor.reporter.restore()).toBe(1);
-    await clock.advance(SEND_ATTRIBUTION_RECEIPT_HOLD_MS - 1_000);
-    await successor.reporter.idle();
-    expect(hub.calls).toEqual([]);
-    await clock.advance(1_000);
+    await clock.advance(SEND_ATTRIBUTION_BATCH_MS);
     await reporter.idle();
-    await successor.reporter.idle();
-    expect(hub.calls.flatMap((call) => call.facts.map((fact) => fact.platformMessageId))).toContain(media.platformMessageId);
+    expect(hub.calls.flatMap((call) => call.facts.map((fact) => fact.platformMessageId)).sort()).toEqual([old.platformMessageId, one.platformMessageId, two.platformMessageId].sort());
+    expect(owedIn(store)).toEqual([]);
   });
 });
 

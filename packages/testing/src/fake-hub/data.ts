@@ -1350,7 +1350,8 @@ export class DataModel {
    * on ChatSpace and Fansly the extension on fansly.com (Chat Memory week 1; every Fansly fact names its group, else
    * 400), one row per message of a page — the first report wins, a repeat of the same person, fan and chat is
    * `duplicate`, anything else `conflict` — and a time more than 5 minutes ahead or 30 days back is `out_of_range`,
-   * stored nowhere.
+   * stored nowhere. One repeat adds something: where the row does not say how the text was written, the same person's
+   * fact that does writes it (`recorded`, `enriched`) — once, and nothing else of the row moves.
    */
   sendAttributions(page: FakePage, userId: number, request: SendAttributionsRequest, now: number): Read<SendAttributionsResult> {
     const admitted = page.platform === 'onlyfans' ? 'chatspace-extension' : page.platform === 'fansly' ? 'fansly-extension' : null;
@@ -1367,7 +1368,12 @@ export class DataModel {
         this.queuesModel.sentFromChat(page, userId, fact.fanRef, fact.composedWith, now);
         return { platformMessageId: fact.platformMessageId, outcome: 'recorded' };
       }
-      return { platformMessageId: fact.platformMessageId, outcome: known.userId === userId && known.fanRef === fact.fanRef && known.conversationRef === fact.conversationRef ? 'duplicate' : 'conflict' };
+      if (known.userId !== userId || known.fanRef !== fact.fanRef || known.conversationRef !== fact.conversationRef) return { platformMessageId: fact.platformMessageId, outcome: 'conflict' };
+      if ((known.composedWith ?? 'unknown') === 'unknown' && (fact.composedWith ?? 'unknown') !== 'unknown') {
+        this.attributions.set(key, { ...known, composedWith: fact.composedWith, edited: fact.edited });
+        return { platformMessageId: fact.platformMessageId, outcome: 'recorded', enriched: true };
+      }
+      return { platformMessageId: fact.platformMessageId, outcome: 'duplicate' };
     });
     return ok({ pageLabel: page.pageLabel, results, serverNow: iso(now) });
   }

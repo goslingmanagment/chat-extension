@@ -990,7 +990,6 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       readonly conversationRef?: string;
       readonly composedWith?: SendAttributionComposedWith;
       readonly edited?: boolean;
-      readonly receipt?: true;
     },
   ): { readonly queued: boolean; readonly reason?: string } => {
     const target = attributionTarget(host, pageId, hubInstance?.cachedBootstrap()?.bootstrap ?? null, featuresOf);
@@ -2040,7 +2039,6 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
         ...(fact.conversationRef === undefined ? {} : { conversationRef: fact.conversationRef }),
         composedWith: composedWithOf(fact.wrote, learned?.composedWith ?? null),
         ...(learned === null ? {} : { edited: learned.edited }),
-        ...(fact.receipt === true ? { receipt: true as const } : {}),
       }),
     );
   });

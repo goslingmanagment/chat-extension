@@ -29,8 +29,13 @@
 // and a fact the hub found ahead of its clock is sent once more, corrected —
 // a computer whose clock runs fast must not lose every fact of its person.
 //
-// A fact may be held (`holdUntil`): taken and journaled at once, it goes only
-// after its hold, or when its report releases it earlier.
+// One id is one fact, reported once. A later fact of the same id may still say
+// what the first one could not, where its report allows it (`complete`): the
+// first stays whole — whose it is, its time — and takes only what was missing.
+// Not told yet, it goes as one fact. On its way or answered already, it is
+// owed again and told a second time, only after the first was answered: an id
+// has one entry in the journal, and one person, page and client one report at
+// a time. Said whole, it is never completed again.
 
 import type { HubFailure } from '@cg/contracts/hub';
 
@@ -50,8 +55,6 @@ export type Owed<F extends OwedFact> = F & {
   readonly at: number;
   /** The hub found its time ahead of its clock once: sent again corrected, and final the next time. */
   readonly ahead?: true;
-  /** Waits until then (local clock) before it goes; absent — it goes with the next report. */
-  readonly holdUntil?: number;
 };
 
 /** The hub's answer of one report: an outcome per fact, in the order of the request, and its clock. */
@@ -84,6 +87,8 @@ export interface OwedReportSpec<F extends OwedFact, H extends { readonly observe
   isFact(item: Readonly<Record<string, unknown>>): boolean;
   /** The hub's fact: its fields only. */
   hubFactOf(fact: F): H;
+  /** What `later`, a fact of the same page and id, says that `first` could not; null — nothing. Absent — a first fact is always whole. */
+  complete?(first: F, later: F): Partial<F> | null;
   /** One report to the hub. */
   call(pageLabel: string, source: string, facts: H[]): Promise<OwedAnswer>;
 }
@@ -112,13 +117,11 @@ type Journal = 'unreadable' | 'none' | { readonly dropped: number; readonly over
 export class OwedReports<F extends OwedFact, H extends { readonly observedAt: string }> {
   /** What the hub has not answered yet, by `owner|page|id`, oldest first; journaled. */
   private readonly owed = new Map<string, Owed<F>>();
-  /** What the hub already answered while this event page lives: a late repeat asks nothing again. */
-  private readonly answered = new Set<string>();
+  /** What the hub already answered while this event page lives, by the same key: a late repeat asks nothing again. */
+  private readonly answered = new Map<string, Owed<F>>();
   /** Deliveries in flight, by `owner|page|source`. */
   private readonly running = new Map<string, Promise<void>>();
   private timer: TimerHandle | null = null;
-  /** Wakes the report when the first held fact's hold ends. */
-  private holdTimer: { readonly handle: TimerHandle; readonly at: number } | null = null;
   /** The hub's clock less this browser's, as the last answer said; 0 — not known, or within `skewMs`. */
   private skewMs = 0;
   private readonly writes = new WriteQueue();
@@ -149,7 +152,6 @@ export class OwedReports<F extends OwedFact, H extends { readonly observedAt: st
       typeof item['at'] === 'number' &&
       Number.isFinite(item['at']) &&
       (item['ahead'] === undefined || item['ahead'] === true) &&
-      (item['holdUntil'] === undefined || (typeof item['holdUntil'] === 'number' && Number.isFinite(item['holdUntil']))) &&
       this.spec.isFact(item)
     );
   }
@@ -167,13 +169,13 @@ export class OwedReports<F extends OwedFact, H extends { readonly observedAt: st
     if (journal.dropped > 0 || journal.over) this.save();
     if (this.owed.size > 0) this.log.write({ level: 'info', scope: spec.scope, msg: `owed ${spec.noun}s restored`, fields: { owed: this.owed.size, dropped: journal.dropped } });
     this.resume();
-    this.scheduleHold();
     return this.owed.size;
   }
 
   /**
    * The previous instance's journal, once readable, merged under what this one took before it (that wins on its key and
-   * goes after it): a fact taken before `restore` never writes over what the previous instance owed. Never rejects.
+   * goes after it, but completes a first fact of its id): a fact taken before `restore` never writes over what the
+   * previous instance owed. Never rejects.
    */
   private async load(): Promise<Journal> {
     const pending = (this.loaded ??= this.read());
@@ -204,6 +206,14 @@ export class OwedReports<F extends OwedFact, H extends { readonly observedAt: st
     }
     // Oldest first: what this instance took goes after what the previous one owed.
     for (const [key, owed] of taken) {
+      const whole = this.completed(this.owed, owed);
+      if (whole !== null) {
+        this.owed.set(whole.key, whole.owed);
+        continue;
+      }
+      // The other way round: what the previous instance owed says more of the same id than this one took.
+      const kept = this.owed.get(key);
+      if (kept !== undefined && this.added(owed, kept) !== null) continue;
       this.owed.delete(key);
       this.owed.set(key, owed);
     }
@@ -214,17 +224,42 @@ export class OwedReports<F extends OwedFact, H extends { readonly observedAt: st
       this.owed.delete(oldest);
       over = true;
     }
-    // A save can be the first successful read after restore failed.
-    this.scheduleHold();
     return { dropped, over };
   }
 
-  /** A fact of `owner`, checked by the caller: owed now, or `known` — the same id of the same page is owed or answered already. */
-  take(owner: string, fact: F, holdMs?: number): 'queued' | 'known' {
-    const key = this.keyOf(owner, fact);
-    if (this.owed.has(key) || this.answered.has(key)) return 'known';
-    const now = this.deps.clock.now();
-    this.owed.set(key, { ...fact, owner, at: now, ...(holdMs === undefined ? {} : { holdUntil: now + holdMs }) });
+  /** What `later` says that `first`, a fact of the same page and id, could not; null — nothing, or another fact. */
+  private added(first: F, later: F): Partial<F> | null {
+    const { spec } = this;
+    return first.pageLabel === later.pageLabel && spec.idOf(first) === spec.idOf(later) ? (spec.complete?.(first, later) ?? null) : null;
+  }
+
+  /** The first fact among `facts` that `later` completes, whoever's it is, completed; null — there is none. */
+  private completed(facts: ReadonlyMap<string, Owed<F>>, later: F): { readonly key: string; readonly owed: Owed<F> } | null {
+    for (const [key, first] of facts) {
+      const added = this.added(first, later);
+      if (added !== null) return { key, owed: { ...first, ...added } };
+    }
+    return null;
+  }
+
+  /** The answered fact `later` completes, to be owed again; ahead of the hub's clock, it has a second try of its own. */
+  private reopened(later: F): { readonly key: string; readonly owed: Owed<F> } | null {
+    const whole = this.completed(this.answered, later);
+    if (whole === null) return null;
+    this.answered.delete(whole.key);
+    const { ahead: _ahead, ...owed } = whole.owed;
+    return { key: whole.key, owed: owed as unknown as Owed<F> };
+  }
+
+  /**
+   * A fact of `owner`, checked by the caller: owed now, or `known` — the same id of the same page is owed or answered
+   * already. One that completes a first fact of its id goes as that fact, under that fact's person.
+   */
+  take(owner: string, fact: F): 'queued' | 'known' {
+    const whole = this.completed(this.owed, fact) ?? this.reopened(fact);
+    const key = whole?.key ?? this.keyOf(owner, fact);
+    if (whole === null && (this.owed.has(key) || this.answered.has(key))) return 'known';
+    this.owed.set(key, whole?.owed ?? { ...fact, owner, at: this.deps.clock.now() });
     while (this.owed.size > this.spec.max) {
       const oldest = this.owed.keys().next().value;
       if (oldest === undefined || oldest === key) break;
@@ -232,23 +267,8 @@ export class OwedReports<F extends OwedFact, H extends { readonly observedAt: st
       this.log.write({ level: 'warn', scope: this.spec.scope, msg: `owed ${this.spec.noun} given up: too many owed` });
     }
     this.save();
-    if (holdMs === undefined) this.schedule();
-    else this.scheduleHold();
-    return 'queued';
-  }
-
-  /**
-   * The first held fact `match` finds, whoever's it is, goes with the next report as `merge` makes it (its hold ended);
-   * false — none is held.
-   */
-  release(match: (owed: Owed<F>) => boolean, merge: (owed: Owed<F>) => Owed<F>): boolean {
-    const held = [...this.owed.entries()].find(([, owed]) => owed.holdUntil !== undefined && match(owed));
-    if (held === undefined) return false;
-    const [key, { holdUntil: _hold, ...owed }] = held;
-    this.owed.set(key, merge(owed as Owed<F>));
-    this.save();
     this.schedule();
-    return true;
+    return 'queued';
   }
 
   /**
@@ -290,23 +310,6 @@ export class OwedReports<F extends OwedFact, H extends { readonly observedAt: st
     });
   }
 
-  /** A wake-up for the first held fact whose hold ends; it goes with the next report then. */
-  private scheduleHold(): void {
-    // A hold that ended already is no wake-up: such a fact goes with the next report like any other.
-    const now = this.deps.clock.now();
-    const holds = [...this.owed.values()].map((owed) => owed.holdUntil).filter((at): at is number => at !== undefined && at > now);
-    if (holds.length === 0) return;
-    const at = Math.min(...holds);
-    if (this.holdTimer !== null && this.holdTimer.at <= at) return;
-    if (this.holdTimer !== null) this.deps.clock.clearTimer(this.holdTimer.handle);
-    const handle = this.deps.clock.setTimer(at - now, () => {
-      this.holdTimer = null;
-      this.resume();
-      this.scheduleHold();
-    });
-    this.holdTimer = { handle, at };
-  }
-
   private start(group: string): void {
     const run = this.deliver(group).finally(() => {
       this.running.delete(group);
@@ -319,8 +322,7 @@ export class OwedReports<F extends OwedFact, H extends { readonly observedAt: st
     // The journal first: an event page unloaded before the hub answers leaves the facts to its successor.
     await this.writes.idle();
     for (;;) {
-      const now = this.deps.clock.now();
-      const batch = [...this.owed.values()].filter((owed) => this.groupOf(owed) === group && (owed.holdUntil === undefined || owed.holdUntil <= now)).slice(0, this.spec.maxFacts);
+      const batch = [...this.owed.values()].filter((owed) => this.groupOf(owed) === group).slice(0, this.spec.maxFacts);
       const first = batch[0];
       if (first === undefined) return;
       const facts = batch.map((owed) => this.spec.hubFactOf({ ...owed, observedAt: this.corrected(owed.observedAt) }));
@@ -329,15 +331,18 @@ export class OwedReports<F extends OwedFact, H extends { readonly observedAt: st
       const hubNow = outcome.answer === null ? Number.NaN : Date.parse(outcome.answer.serverNow);
       batch.forEach((owed, index) => {
         const key = this.keyOf(owed.owner, owed);
+        const current = this.owed.get(key) ?? owed;
         // Ahead of the hub's clock the first time: the skew is known now, and it goes once more, corrected.
         if (outcome.answer?.results[index]?.outcome === 'out_of_range' && owed.ahead !== true && Date.parse(facts[index]?.observedAt ?? '') > hubNow) {
-          this.owed.set(key, { ...owed, ahead: true });
+          this.owed.set(key, { ...current, ahead: true });
           return;
         }
+        // Completed while its report was on its way: what it says now goes next.
+        if (current !== owed) return;
         this.owed.delete(key);
-        this.answered.add(key);
+        this.answered.set(key, owed);
       });
-      while (this.answered.size > this.spec.max) this.answered.delete(this.answered.values().next().value ?? '');
+      while (this.answered.size > this.spec.max) this.answered.delete(this.answered.keys().next().value ?? '');
       this.save();
     }
   }

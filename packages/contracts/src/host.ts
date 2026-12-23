@@ -1144,11 +1144,6 @@ export const SendAttributionFactSchema = z.strictObject({
   /** Chat Memory week 1: how the draft was written; absent — `unknown`. */
   wrote: z.optional(z.enum(SEND_WROTE)),
   /**
-   * The page's send seen only by its receipt (Fansly `pageSent`): the background takes it at once — under the person
-   * signed in now — and holds it a while for the same message's human send, which may still tell its draft.
-   */
-  receipt: z.optional(z.literal(true)),
-  /**
    * The sign-in the send was pressed under (HumanSendFact `signInEpoch`). Present: the background takes the fact only
    * while that sign-in is still the one signed in — another person's sign-in never gets it. Absent — not known.
    */
