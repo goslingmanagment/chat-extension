@@ -680,6 +680,10 @@ await browser.storage.local.set({ 'dev.compatPageAccounts': { '<метка ст�
 приходит в SDK, у него в `packages/contracts/src/hub/routes.ts` ставят `since: 'sdk'` —
 тест `sdk-alignment` скажет, каким.
 
+После выпуска с новым SDK впиши его в хаб: `node scripts/register-client-sdk.mjs <этот репозиторий>/vendor/kernel-sdk
+--client chat-extension --version X.Y.Z --operations <вызываемые маршруты>`, и удали строку версии, которой никто не
+пользуется. CI хаба гоняет эти SDK против каждого изменения сервера, а сам выпуск об этом не напоминает.
+
 `pnpm archive-check` смотрит и на вендоренный код в архиве исходников для AMO: настоящий
 id или имя файла сборки ChatSpace в комментарии хаба роняет проверку. Такое правится в
 хабе (пример в комментарии заменить на выдуманный), потом перевендоринг.
