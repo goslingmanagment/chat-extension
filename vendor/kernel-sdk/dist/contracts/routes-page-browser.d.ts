@@ -473,8 +473,8 @@ export type PageBrowserProxyCheckBody = z.infer<typeof pageBrowserProxyCheckBody
  *  port may speak SOCKS5 too (`spoken`). */
 export declare const pageBrowserProxyProblemSchema: z.ZodEnum<{
     refused: "refused";
-    unreachable: "unreachable";
     ipv6: "ipv6";
+    unreachable: "unreachable";
     dns: "dns";
     no_answer: "no_answer";
     not_socks5: "not_socks5";
@@ -504,8 +504,8 @@ export declare const pageBrowserProxyCheckResponseSchema: z.ZodObject<{
     problem: z.ZodNullable<z.ZodObject<{
         code: z.ZodEnum<{
             refused: "refused";
-            unreachable: "unreachable";
             ipv6: "ipv6";
+            unreachable: "unreachable";
             dns: "dns";
             no_answer: "no_answer";
             not_socks5: "not_socks5";
@@ -1557,8 +1557,8 @@ export declare const pageBrowserRouteSchemas: {
                 problem: z.ZodNullable<z.ZodObject<{
                     code: z.ZodEnum<{
                         refused: "refused";
-                        unreachable: "unreachable";
                         ipv6: "ipv6";
+                        unreachable: "unreachable";
                         dns: "dns";
                         no_answer: "no_answer";
                         not_socks5: "not_socks5";

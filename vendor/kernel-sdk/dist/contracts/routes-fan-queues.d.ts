@@ -1217,9 +1217,9 @@ export declare const fanQueueRouteSchemas: {
             }>>;
             templateId: import("zod").ZodOptional<import("zod").ZodString>;
             skipReason: import("zod").ZodOptional<import("zod").ZodEnum<{
+                later: "later";
                 dismiss: "dismiss";
                 not_fit: "not_fit";
-                later: "later";
                 talking: "talking";
             }>>;
             uncertain: import("zod").ZodOptional<import("zod").ZodBoolean>;

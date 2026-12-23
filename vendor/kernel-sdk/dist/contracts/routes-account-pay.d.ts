@@ -33,6 +33,14 @@ export declare const accountPayDeductionSchema: z.ZodObject<{
 export type AccountPayDeduction = z.infer<typeof accountPayDeductionSchema>;
 export declare const accountPaySchema: z.ZodObject<{
     accruedMills: z.ZodNumber;
+    potPay: z.ZodNullable<z.ZodObject<{
+        amountMills: z.ZodNumber;
+        pots: z.ZodArray<z.ZodObject<{
+            code: z.ZodString;
+            distributions: z.ZodNumber;
+            amountMills: z.ZodNumber;
+        }, z.core.$strip>>;
+    }, z.core.$strip>>;
     paidMills: z.ZodNumber;
     balanceMills: z.ZodNumber;
     oldestUnpaidDate: z.ZodNullable<z.ZodString>;
@@ -43,6 +51,7 @@ export declare const accountPaySchema: z.ZodObject<{
     days: z.ZodArray<z.ZodObject<{
         date: z.ZodString;
         amountMills: z.ZodNumber;
+        potPayMills: z.ZodNullable<z.ZodNumber>;
         state: z.ZodEnum<{
             none: "none";
             paid: "paid";
@@ -78,6 +87,14 @@ export declare const accountPayResponseSchema: z.ZodObject<{
     to: z.ZodString;
     pay: z.ZodNullable<z.ZodObject<{
         accruedMills: z.ZodNumber;
+        potPay: z.ZodNullable<z.ZodObject<{
+            amountMills: z.ZodNumber;
+            pots: z.ZodArray<z.ZodObject<{
+                code: z.ZodString;
+                distributions: z.ZodNumber;
+                amountMills: z.ZodNumber;
+            }, z.core.$strip>>;
+        }, z.core.$strip>>;
         paidMills: z.ZodNumber;
         balanceMills: z.ZodNumber;
         oldestUnpaidDate: z.ZodNullable<z.ZodString>;
@@ -88,6 +105,7 @@ export declare const accountPayResponseSchema: z.ZodObject<{
         days: z.ZodArray<z.ZodObject<{
             date: z.ZodString;
             amountMills: z.ZodNumber;
+            potPayMills: z.ZodNullable<z.ZodNumber>;
             state: z.ZodEnum<{
                 none: "none";
                 paid: "paid";
@@ -141,6 +159,14 @@ export declare const accountPayRouteSchemas: {
                 to: z.ZodString;
                 pay: z.ZodNullable<z.ZodObject<{
                     accruedMills: z.ZodNumber;
+                    potPay: z.ZodNullable<z.ZodObject<{
+                        amountMills: z.ZodNumber;
+                        pots: z.ZodArray<z.ZodObject<{
+                            code: z.ZodString;
+                            distributions: z.ZodNumber;
+                            amountMills: z.ZodNumber;
+                        }, z.core.$strip>>;
+                    }, z.core.$strip>>;
                     paidMills: z.ZodNumber;
                     balanceMills: z.ZodNumber;
                     oldestUnpaidDate: z.ZodNullable<z.ZodString>;
@@ -151,6 +177,7 @@ export declare const accountPayRouteSchemas: {
                     days: z.ZodArray<z.ZodObject<{
                         date: z.ZodString;
                         amountMills: z.ZodNumber;
+                        potPayMills: z.ZodNullable<z.ZodNumber>;
                         state: z.ZodEnum<{
                             none: "none";
                             paid: "paid";

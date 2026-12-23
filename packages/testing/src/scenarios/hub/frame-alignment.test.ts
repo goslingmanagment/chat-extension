@@ -21,10 +21,7 @@ import { createKernelClient, kernelOperations, type KernelOperationDef, type Ker
 import { describe, expect, it } from 'vitest';
 
 /** The frame screens' operations Hub has and the vendored SDK does not yet (hub packages/sdk/src/operations.ts). */
-const LATER: Readonly<Record<string, KernelOperationDef>> = {
-  // The cheap «did anything move» of a screen (`workboard/live`), at `wait=0` in the frame.
-  workboardLive: { method: 'GET', path: '/api/v1/workboard/live' } as KernelOperationDef,
-};
+const LATER: Readonly<Record<string, KernelOperationDef>> = {};
 const OPERATIONS: Readonly<Record<string, KernelOperationDef>> = { ...kernelOperations, ...LATER };
 
 interface Call {
@@ -45,6 +42,8 @@ const EVERY_SCREEN: readonly Call[] = [{ op: 'me' }];
 const CALLS: Readonly<Record<WorkboardFrameScreen, readonly Call[]>> = {
   report: [
     { op: 'shiftReportCurrent' },
+    // «Did anything move», every four seconds while the board is seen (hub screens/report/frameLive.ts).
+    { op: 'shiftReportLive', query: { since: 'r1.42', wait: 0 } },
     { op: 'shiftReport', params: SHIFT },
     { op: 'shiftReportClaimable', params: SHIFT },
     { op: 'shiftReportLineSet', params: { ...SHIFT, transactionId: 77 } },

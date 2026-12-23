@@ -217,11 +217,15 @@ export declare const connectivityReportV1Schema: z.ZodObject<{
     truncated: z.ZodBoolean;
 }, z.core.$strict>;
 export type ConnectivityReportV1 = z.infer<typeof connectivityReportV1Schema>;
-/** What a ticket opens the program for, and the suites it runs, in order. */
+/**
+ * What a ticket opens the program for, and the suites of the reports it sends, in order. `session` at the end is the
+ * watch, which goes on while the window is open. `vpnprobe` is only offered: it runs after the person's own click.
+ * The program has its own copy; `TestPresetsMatchHub` in tools/connection-doctor compares the two.
+ */
 export declare const DIAG_PRESET_SUITES: {
     readonly outage: readonly ["previews", "network", "session"];
-    readonly chatter: readonly ["network", "previews", "stream", "ecosystem"];
-    readonly onboarding: readonly ["network", "previews", "stream", "ecosystem"];
+    readonly chatter: readonly ["network", "previews", "stream", "ecosystem", "session"];
+    readonly onboarding: readonly ["onboarding"];
     readonly contentops: readonly ["network", "contentops", "ecosystem"];
     readonly vpn: readonly ["ab_vpn", "vpnprobe"];
 };

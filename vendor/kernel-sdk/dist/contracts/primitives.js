@@ -103,3 +103,7 @@ export const fanLookupParamsSchema = z.object({
     platform: platformEnum,
     platformUserId: z.string().min(1),
 });
+/** Moscow days from `from` to `to`, both included. Pure. */
+export function teamPeriodDays(from, to) {
+    return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
+}

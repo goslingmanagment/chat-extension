@@ -2335,6 +2335,10 @@ export declare const kernelOperations: {
         readonly method: "PUT";
         readonly path: "/api/v1/shift-reports/:shiftId/lines/:transactionId";
     };
+    readonly shiftReportLive: {
+        readonly method: "GET";
+        readonly path: "/api/v1/shift-reports/live";
+    };
     readonly shiftReportMove: {
         readonly method: "POST";
         readonly path: "/api/v1/shift-reports/:shiftId/moves";
@@ -2563,6 +2567,18 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/team/shift-review";
     };
+    readonly teamShiftReviewChat: {
+        readonly method: "GET";
+        readonly path: "/api/v1/team/shift-review/chat";
+    };
+    readonly teamShiftReviewSearch: {
+        readonly method: "POST";
+        readonly path: "/api/v1/team/shift-review/search";
+    };
+    readonly teamShiftReviewSummary: {
+        readonly method: "GET";
+        readonly path: "/api/v1/team/shift-review/summary";
+    };
     readonly teamShiftSales: {
         readonly method: "GET";
         readonly path: "/api/v1/team/shift-sales";
@@ -2606,6 +2622,14 @@ export declare const kernelOperations: {
     readonly voiceNoteStatus: {
         readonly method: "GET";
         readonly path: "/api/v1/pages/:pageLabel/voice-notes/:id";
+    };
+    readonly workboardLive: {
+        readonly method: "GET";
+        readonly path: "/api/v1/workboard/live";
+    };
+    readonly workboardNav: {
+        readonly method: "GET";
+        readonly path: "/api/v1/workboard/nav";
     };
     readonly workboardPreviewChatters: {
         readonly method: "GET";

@@ -2392,9 +2392,19 @@ export declare const teamAuthorshipResponseSchema: z.ZodObject<{
 }, z.core.$strip>;
 /** The longest window of the coverage analytics, Moscow days. */
 export declare const TEAM_COVERAGE_MAX_DAYS = 31;
-export declare const teamCoverageQuerySchema: z.ZodObject<{
-    days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
-}, z.core.$strip>;
+export declare const teamCoverageQuerySchema: z.ZodPipe<z.ZodObject<{
+    days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+    from: z.ZodOptional<z.ZodString>;
+    to: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>, z.ZodTransform<{
+    days: number;
+    from?: string | undefined;
+    to?: string | undefined;
+}, {
+    days?: number | undefined;
+    from?: string | undefined;
+    to?: string | undefined;
+}>>;
 export declare const teamEmptyHoursResponseSchema: z.ZodObject<{
     from: z.ZodString;
     to: z.ZodString;
@@ -3045,9 +3055,20 @@ export declare const clientWinBackAttemptResponseSchema: z.ZodObject<{
         serverNow: z.ZodString;
     }, z.core.$strip>;
 }, z.core.$strip>;
-export declare const teamWinBackResultsQuerySchema: z.ZodObject<{
-    days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
-}, z.core.$strip>;
+/** The picks of the window. */
+export declare const teamWinBackResultsQuerySchema: z.ZodPipe<z.ZodObject<{
+    days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+    from: z.ZodOptional<z.ZodString>;
+    to: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>, z.ZodTransform<{
+    days: number;
+    from?: string | undefined;
+    to?: string | undefined;
+}, {
+    days?: number | undefined;
+    from?: string | undefined;
+    to?: string | undefined;
+}>>;
 export declare const teamWinBackResultsResponseSchema: z.ZodObject<{
     from: z.ZodString;
     to: z.ZodString;
@@ -3593,9 +3614,19 @@ export declare const PPV_PRICE_BUCKETS: readonly [{
     readonly key: "over100";
     readonly upToMills: null;
 }];
-export declare const teamSalesQuerySchema: z.ZodObject<{
-    days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
-}, z.core.$strip>;
+export declare const teamSalesQuerySchema: z.ZodPipe<z.ZodObject<{
+    days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+    from: z.ZodOptional<z.ZodString>;
+    to: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>, z.ZodTransform<{
+    days: number;
+    from?: string | undefined;
+    to?: string | undefined;
+}, {
+    days?: number | undefined;
+    from?: string | undefined;
+    to?: string | undefined;
+}>>;
 export declare const teamSalesPpvResponseSchema: z.ZodObject<{
     from: z.ZodString;
     to: z.ZodString;
@@ -5611,9 +5642,19 @@ export declare const clientRouteSchemas: {
         readonly tags: readonly ["client"];
         readonly summary: "Empty hours of each page and who waited in them";
         readonly description: string;
-        readonly querystring: z.ZodObject<{
-            days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
-        }, z.core.$strip>;
+        readonly querystring: z.ZodPipe<z.ZodObject<{
+            days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            from: z.ZodOptional<z.ZodString>;
+            to: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>, z.ZodTransform<{
+            days: number;
+            from?: string | undefined;
+            to?: string | undefined;
+        }, {
+            days?: number | undefined;
+            from?: string | undefined;
+            to?: string | undefined;
+        }>>;
         readonly response: {
             readonly 200: z.ZodObject<{
                 from: z.ZodString;
@@ -5653,6 +5694,13 @@ export declare const clientRouteSchemas: {
                 reason: z.ZodOptional<z.ZodString>;
                 statusUrl: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
+            readonly 503: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
         };
     };
     readonly teamGreetings: {
@@ -5662,9 +5710,19 @@ export declare const clientRouteSchemas: {
         readonly tags: readonly ["client"];
         readonly summary: "Greetings of new subscribers and replies to broadcasts";
         readonly description: string;
-        readonly querystring: z.ZodObject<{
-            days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
-        }, z.core.$strip>;
+        readonly querystring: z.ZodPipe<z.ZodObject<{
+            days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            from: z.ZodOptional<z.ZodString>;
+            to: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>, z.ZodTransform<{
+            days: number;
+            from?: string | undefined;
+            to?: string | undefined;
+        }, {
+            days?: number | undefined;
+            from?: string | undefined;
+            to?: string | undefined;
+        }>>;
         readonly response: {
             readonly 200: z.ZodObject<{
                 from: z.ZodString;
@@ -5716,6 +5774,13 @@ export declare const clientRouteSchemas: {
                 statusUrl: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
             readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 503: z.ZodObject<{
                 error: z.ZodString;
                 message: z.ZodString;
                 statusCode: z.ZodNumber;
@@ -6879,9 +6944,19 @@ export declare const clientRouteSchemas: {
         readonly tags: readonly ["client"];
         readonly summary: "Win-back results by approach and chatter";
         readonly description: string;
-        readonly querystring: z.ZodObject<{
-            days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
-        }, z.core.$strip>;
+        readonly querystring: z.ZodPipe<z.ZodObject<{
+            days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            from: z.ZodOptional<z.ZodString>;
+            to: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>, z.ZodTransform<{
+            days: number;
+            from?: string | undefined;
+            to?: string | undefined;
+        }, {
+            days?: number | undefined;
+            from?: string | undefined;
+            to?: string | undefined;
+        }>>;
         readonly response: {
             readonly 200: z.ZodObject<{
                 from: z.ZodString;
@@ -6917,6 +6992,13 @@ export declare const clientRouteSchemas: {
                 statusUrl: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
             readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 503: z.ZodObject<{
                 error: z.ZodString;
                 message: z.ZodString;
                 statusCode: z.ZodNumber;
@@ -7392,9 +7474,19 @@ export declare const clientRouteSchemas: {
         readonly tags: readonly ["client"];
         readonly summary: "PPV conversion by page, chatter and price";
         readonly description: string;
-        readonly querystring: z.ZodObject<{
-            days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
-        }, z.core.$strip>;
+        readonly querystring: z.ZodPipe<z.ZodObject<{
+            days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            from: z.ZodOptional<z.ZodString>;
+            to: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>, z.ZodTransform<{
+            days: number;
+            from?: string | undefined;
+            to?: string | undefined;
+        }, {
+            days?: number | undefined;
+            from?: string | undefined;
+            to?: string | undefined;
+        }>>;
         readonly response: {
             readonly 200: z.ZodObject<{
                 from: z.ZodString;
@@ -7459,6 +7551,13 @@ export declare const clientRouteSchemas: {
                 reason: z.ZodOptional<z.ZodString>;
                 statusUrl: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
+            readonly 503: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
         };
     };
     readonly teamSalesReplies: {
@@ -7468,9 +7567,19 @@ export declare const clientRouteSchemas: {
         readonly tags: readonly ["client"];
         readonly summary: "How fast the page answered a fan, against whether the fan bought within 24 hours";
         readonly description: string;
-        readonly querystring: z.ZodObject<{
-            days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
-        }, z.core.$strip>;
+        readonly querystring: z.ZodPipe<z.ZodObject<{
+            days: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
+            from: z.ZodOptional<z.ZodString>;
+            to: z.ZodOptional<z.ZodString>;
+        }, z.core.$strip>, z.ZodTransform<{
+            days: number;
+            from?: string | undefined;
+            to?: string | undefined;
+        }, {
+            days?: number | undefined;
+            from?: string | undefined;
+            to?: string | undefined;
+        }>>;
         readonly response: {
             readonly 200: z.ZodObject<{
                 from: z.ZodString;
@@ -7518,6 +7627,13 @@ export declare const clientRouteSchemas: {
                 statusUrl: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
             readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 503: z.ZodObject<{
                 error: z.ZodString;
                 message: z.ZodString;
                 statusCode: z.ZodNumber;

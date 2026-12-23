@@ -454,6 +454,9 @@ export declare const chatterStatsRouteSchemas: {
             days: import("zod").ZodDefault<import("zod").ZodCoercedNumber<unknown>>;
             until: import("zod").ZodOptional<import("zod").ZodString>;
             pageLabel: import("zod").ZodOptional<import("zod").ZodString>;
+            with: import("zod").ZodOptional<import("zod").ZodEnum<{
+                numbers: "numbers";
+            }>>;
         }, import("zod/v4/core").$strip>;
         readonly response: {
             readonly 404: import("zod").ZodObject<{
@@ -586,6 +589,21 @@ export declare const chatterStatsRouteSchemas: {
                     salesNetMills: import("zod").ZodNumber;
                     overlapNetMills: import("zod").ZodNumber;
                     sales: import("zod").ZodNumber;
+                    quality: import("zod").ZodOptional<import("zod").ZodObject<{
+                        status: import("zod").ZodEnum<{
+                            pending: "pending";
+                            stored: "stored";
+                            live: "live";
+                        }>;
+                        value: import("zod").ZodNullable<import("zod").ZodObject<{
+                            replyMedianSeconds: import("zod").ZodNullable<import("zod").ZodNumber>;
+                            unansweredAtEnd: import("zod").ZodNumber;
+                            aiUneditedShare: import("zod").ZodNullable<import("zod").ZodNumber>;
+                            messages: import("zod").ZodNumber;
+                            replies: import("zod").ZodNumber;
+                            repliesWithinHour: import("zod").ZodNumber;
+                        }, import("zod/v4/core").$strip>>;
+                    }, import("zod/v4/core").$strip>>;
                 }, import("zod/v4/core").$strip>>;
                 outside: import("zod").ZodObject<{
                     daily: import("zod").ZodArray<import("zod").ZodObject<{
