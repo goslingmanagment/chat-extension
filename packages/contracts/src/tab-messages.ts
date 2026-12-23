@@ -562,7 +562,7 @@ export const TAB_REQUESTS = {
    */
   'report.state': {
     req: Empty,
-    res: z.strictObject({ report: z.nullable(ReportPulseSchema), customs: z.optional(z.boolean()), origin: z.nullable(HubOriginSchema), fanStandIn: z.optional(NativeIdSchema) }),
+    res: z.strictObject({ report: z.nullable(ReportPulseSchema), customs: z.optional(z.boolean()), origin: z.nullable(HubOriginSchema) }),
     from: TAB,
   },
   /**
