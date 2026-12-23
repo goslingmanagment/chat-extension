@@ -2275,7 +2275,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     // The tab's site is its registration's, never the report's word (R20 F7: a window per site and build).
     const site = hostOfTab(sender.tabSessionId);
     if (site !== null) telemetry.mergeTab(sender.tabSessionId, site, report);
-    connectivity.tabCounted(report.counters);
+    connectivity.tabCounted(report);
     return ok({ recorded: consent.granted() });
   });
 

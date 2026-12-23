@@ -2244,7 +2244,7 @@ export const EN: I18nCatalog<'en'> = {
   'settings.diagnostics.reports.ex.probes': 'Test requests: the hub answered 0 of 6, the check server 6 of 6, the longest answer',
   'settings.diagnostics.reports.ex.computer': 'Computer: ChatGoose {version}, the Firefox version, the system, the processor, whether DNS over HTTPS is on',
   'settings.diagnostics.reports.ex.previews': 'Previews: 12 loaded, 5 broke off, 1 did not start, the address group of their server',
-  'settings.diagnostics.reports.ex.address': 'The hub also records the IP address the report came from',
+  'settings.diagnostics.reports.ex.address': 'The hub does not record the IP address the report came from',
   'settings.diagnostics.reports.ex.never': 'Never sent: conversations, fan names, photos and links to them',
   'settings.diagnostics.reports.askTitle': 'Report connection breaks with your name?',
   'settings.diagnostics.reports.askBody': 'When the hub is unavailable or previews break off, ChatGoose sends a report by itself. You can change the answer in Diagnostics.',

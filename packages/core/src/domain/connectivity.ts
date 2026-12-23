@@ -19,4 +19,18 @@ export function connectionVerdict(probes: readonly Pick<ConnectivityProbeResult,
   return answered(of('diag_main')) || answered(of('diag_spare')) ? 'hub_blocked' : 'offline';
 }
 
+/**
+ * The same reading of a whole outage: how many rounds of the probes each name answered. The hub's site is the hub here
+ * too: while it answers, the computer is not offline and the way to the hub is there. null — the counts tell nothing apart
+ * (both came back together, or no round was asked).
+ */
+export function outageVerdict(answeredBy: (id: ConnectivityProbeResult['id']) => number, rounds: number): Exclude<ConnectionVerdict, 'network_ok'> | null {
+  if (rounds === 0) return null;
+  const hub = Math.max(answeredBy('hub_api'), answeredBy('hub_site'));
+  const others = Math.max(answeredBy('diag_main'), answeredBy('diag_spare'));
+  if (hub === 0 && others === 0) return 'offline';
+  if (others > hub) return 'hub_blocked';
+  return answeredBy('hub_site') > answeredBy('hub_api') ? 'hub_error' : null;
+}
+
 export const CONNECTION_STATUS = { network_ok: 'ok', hub_error: 'warn', hub_blocked: 'fail', offline: 'fail' } as const satisfies Record<ConnectionVerdict, 'ok' | 'warn' | 'fail'>;
