@@ -72,10 +72,7 @@ read back by its sha256).
 5. A version is spent once it reached AMO: never reused, never skipped, its tag never moved or
    deleted. A release that stopped is the same `pnpm release` again.
 
-**Pages ahead of their version.** A page of `site/` may declare the first version it belongs to, in its head,
-exactly so and once: `<meta name="cg-first-version" content="X.Y.Z">` (`site/index.html` carries 3.0.0, long
-released). While the highest one declared is above the version the notes give, that version is the next release, on
-the owner's word only, and a lower one is refused. A note with `release: X.Y.Z` waits for that version the same way.
+A note with `release: X.Y.Z` waits for that version and stays out of every release before it.
 
 ## 3. Keys
 
@@ -178,8 +175,8 @@ there.
   reads (`docs/**/*.md`, `AGENTS.md`, `CLAUDE.md`) is green in seconds.
 - Push to `main`: `pnpm check` and the e2e smoke set in four parts (`e2e 1/4` … `4/4`, with `pnpm e2e` over them).
   This is the release gate. A change of only `docs/`, `site/`, `changes/` and `*.md` in the root does not run e2e.
-- `.github/workflows/ci.yml` runs on GitHub-hosted runners (the repo variable `CI_POOL` stays unset). The repository
-  asks for approval of every outside contributor's run.
-- `.github/workflows/perf.yml` — `pnpm perf` only by hand on a GitHub-hosted runner; not part of a release.
+- `.github/workflows/ci.yml` runs on GitHub-hosted runners. The repository asks for approval of every outside
+  contributor's run.
+- `pnpm perf` is not in CI and not part of a release: by hand, locally.
 - e2e locally, as in CI: `tools/ci/e2e-docker-local.sh` (needs Docker; one part —
   `CG_E2E_SHARD=2/2`). The Firefox image is pinned by digest in `tools/ci/e2e-image.sh`.

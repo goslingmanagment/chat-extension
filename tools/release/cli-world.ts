@@ -68,7 +68,6 @@ export interface World {
   /** No git at all: the checkout is a copy of the tree (the e2e image's); every git command fails to start. */
   noGit: boolean;
   // ── the gate ──
-  checkExit: number;
   hubCompare: string | null;
   /** GitHub's check runs of a commit of this repository (`commits/<sha>/check-runs`): the CI of main. */
   mainCi: string;
@@ -138,7 +137,7 @@ const BUILD = buildOf(VERSION);
 
 /**
  * A small site of its own, every page the release checks (site.ts): the tests do not hang on what the real pages say
- * or show (the 3.0 landing declares its launch and shows the screenshots of its own notes).
+ * or show (the landing shows the screenshots of its own notes).
  */
 const page = (title: string, body: string, head = ''): string =>
   `<!doctype html>\n<html lang="ru">\n<head>\n  <meta charset="utf-8">${head}\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>${title}</title>\n  <link rel="stylesheet" href="site.css">\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
@@ -196,7 +195,6 @@ export function makeHarness(): Harness {
     originLock: null,
     githubReleases: new Map(),
     noGit: false,
-    checkExit: 0,
     hubCompare: 'ahead',
     mainCi: JSON.stringify({ check_runs: ['pnpm check', 'pnpm e2e'].map((name, index) => ({ id: index + 1, name, status: 'completed', conclusion: 'success' })) }),
     feed: null,
@@ -327,7 +325,6 @@ export function makeHarness(): Harness {
     }
     if (program === 'gh' && spec.args[0] === 'api') return Promise.resolve(world.hubCompare === null ? answer('', 1, 'gh: Not Found (HTTP 404)') : answer(`${world.hubCompare}\n`));
     if (line === 'pnpm --version') return Promise.resolve(answer('10.33.1\n'));
-    if (line === 'pnpm check') return Promise.resolve(answer('', world.checkExit));
     if (line === 'pnpm install --frozen-lockfile --offline') return Promise.resolve(answer());
     if (line === 'pnpm build') {
       if (spec.cwd !== undefined && spec.cwd.startsWith(checkout)) {

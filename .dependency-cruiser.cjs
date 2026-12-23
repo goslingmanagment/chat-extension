@@ -1,8 +1,8 @@
 // dependency-cruiser: the package graph of architecture.md §4 on RESOLVED paths
 // (workspace symlinks resolve to packages/<name>/src/...), plus cycles,
 // cross-package relative imports and what each bundle root can reach (`hub`
-// and the SDK only from the background). ESLint checks single import
-// specifiers.
+// and the SDK only from the background). ESLint does not repeat it: it holds the
+// banned globals, deep imports, and the app's use of `wxt/browser` and Node.
 //
 // The two sites (docs/project-unite/architecture.md §1.8, R20 F9a): whose file
 // is whose comes from tools/gates/site-paths.cjs, the table the gates read too.
@@ -115,6 +115,12 @@ module.exports = {
       to: { couldNotResolve: true },
     },
     only('contracts-only-zod', pkg('contracts'), [ZOD], '`contracts` imports only zod (§4).'),
+    only(
+      'core-only-contracts',
+      pkg('core/src'),
+      [pkg('contracts'), HOTKEYS, LOOK],
+      '`core`, whatever the folder: contracts, the vendored hotkey engine and Hub\'s look only — no DOM, browser.*, Preact, SDK or zod (§4).',
+    ),
     only(
       'core-domain-pure',
       pkg('core/src/domain'),
@@ -366,12 +372,12 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: ['node_modules', '^vendor/'] },
-    // Our own .d.ts files are not code. The vendored packages resolve to theirs
-    // (`types` comes first in their `exports`): excluding those would hide every
-    // SDK and hotkey-engine edge from the rules above.
+    // Our own .d.ts files are not code. The vendored and npm packages resolve to
+    // theirs (`types` comes first in their `exports`): excluding those would hide
+    // every SDK, hotkey-engine and Preact edge from the rules above.
     // The build configs of the sites' background chunks and lazy chunks are build code (they read the host registry),
     // like wxt.config.ts.
-    exclude: { path: ['\\.test\\.tsx?$', '^(?!vendor/).*\\.d\\.ts$', '(^|/)\\.tsbuild/', '(^|/)\\.output/', '(^|/)\\.wxt/', '^packages/testing/(e2e|stand|spike)/', '^apps/extension/(bg|lazy)/vite\\.config\\.ts$'] },
+    exclude: { path: ['\\.test\\.tsx?$', '^(?!vendor/|node_modules/).*\\.d\\.ts$', '(^|/)\\.tsbuild/', '(^|/)\\.output/', '(^|/)\\.wxt/', '^packages/testing/(e2e|stand|spike)/', '^apps/extension/(bg|lazy)/vite\\.config\\.ts$'] },
     tsPreCompilationDeps: true,
     combinedDependencies: false,
     enhancedResolveOptions: {

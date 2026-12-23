@@ -10,6 +10,7 @@ import { checkManifest } from '../../apps/extension/build/manifest.ts';
 import { hostOf, HOSTS } from '../../apps/extension/src/hosts/index.ts';
 import { readSources, readTree } from '../lib/files.ts';
 import { fail, RELEASE_DIR, REPO_ROOT, TEST_DIR } from '../lib/paths.ts';
+import { vendorProblems } from '../vendor-pin/pins.ts';
 import {
   checkIsolatedStart,
   checkMainWorldBundles,
@@ -24,7 +25,6 @@ import {
   type Violation,
 } from './checks.ts';
 import { notesViolations } from './notes.ts';
-import { vendorPinViolations } from './vendor.ts';
 import { checkBuildData, checkSiteLiterals, checkSiteMarkers, deriveSiteMarkers, SITES } from './sites.ts';
 
 const sources = readSources();
@@ -33,9 +33,11 @@ const violations: Violation[] = [...runSourceGates(sources)];
 // The notes of changes parse; a PR keeps the rules of notes and versions (notes.ts).
 violations.push(...(await notesViolations()));
 
-// The vendored SDK and hotkeys are the pinned ones (vendor.ts): the release gate reads the same pins.
+// The vendored SDK and hotkeys are the pinned ones, from clean hub commits: the release gate asks the same (vendor-pin/pins.ts).
 const vendorJson = (path: string): Record<string, unknown> => JSON.parse(readFileSync(`${REPO_ROOT}${path}`, 'utf8')) as Record<string, unknown>;
-violations.push(...vendorPinViolations({ sdk: vendorJson('vendor/kernel-sdk/kernel-sdk.vendor.json'), hotkeys: vendorJson('vendor/chatgoose-hotkeys/chatgoose-hotkeys.vendor.json'), pins: vendorJson('tests/vendor-pins.json') }));
+for (const message of vendorProblems({ sdk: vendorJson('vendor/kernel-sdk/kernel-sdk.vendor.json'), hotkeys: vendorJson('vendor/chatgoose-hotkeys/chatgoose-hotkeys.vendor.json'), pins: vendorJson('tests/vendor-pins.json') })) {
+  violations.push({ gate: 'vendor-pins', path: 'tests/vendor-pins.json', line: 1, message });
+}
 
 // Site literals: shared code names no site, a site's own code no other site.
 violations.push(...checkSiteLiterals(sources));

@@ -14,12 +14,9 @@
 // the server (XPI, feed, pages), the tag, the GitHub release with notes from
 // the commits since the previous tag and, from 3.0.0 on, the post of the
 // version's notes to the chatters' channel (once per version; `--no-announce`
-// skips it; its failure never undoes the release). A site that declares a
-// later first version than the notes give (site.ts, the 3.0 launch) makes that
-// version the next release — on the owner's word only. A run that stopped is
-// run again: what is signed is not signed twice, what is published is not
-// published twice. `--dry-run` makes the read-only checks and prints the notes
-// and the plan.
+// skips it; its failure never undoes the release). A run that stopped is run
+// again: what is signed is not signed twice, what is published is not published
+// twice. `--dry-run` makes the read-only checks and prints the notes and the plan.
 //
 // Other commands:
 //   status                         what this checkout holds: tags, build, records
@@ -59,13 +56,13 @@ import { pagesOnlySteps, publishSteps, rollbackSteps, servedFeed, type Http, typ
 import { importProblems, type AnnouncedRecord, type ArtifactRef, type GateCheck, type GateRecord, type ReleaseRecord, type VendorRef } from './records.ts';
 import { checkRemoteDir, checkSiteFolder, sshTransport } from './remote.ts';
 import { amoMetadata, importSigned, releaseRecord, reviewerNotes, signBuild, signCommand } from './sign.ts';
-import { historyImages, renderSite, siteFirstVersion, siteProblems, SITE_FILES, SITE_PAGES, SITE_STYLESHEET, type SiteFirstVersion } from './site.ts';
+import { historyImages, renderSite, siteProblems, SITE_FILES, SITE_PAGES, SITE_STYLESHEET } from './site.ts';
 import { bumpVersion, compareVersions, isVersion, reservedVersionProblem, setPackageVersion, type BumpKind } from './version.ts';
 import { sha256Hex } from './xpi.ts';
 
 const USAGE = `pnpm release [--dry-run] [--no-announce]   the whole release, in one go; the version comes from the notes,
           from 3.0.0 its post goes to the chatters' channel last (--no-announce: not this time)
-pnpm release major|X.Y.Z --confirm <version>   another version, or the launch site/ declares — only on the owner's word
+pnpm release major|X.Y.Z --confirm <version>   another version — only on the owner's word
 
           notes   check the notes of changes, preview the next release (.cache/notes/)
           status · unlock · rollback --to <version> · announce [<version>] [--check|--again|--preview|--silent]
@@ -214,23 +211,6 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
     return (await checkout.versionTags()).at(-1) ?? null;
   }
 
-  /** The first version site/ declares (site.ts); a declaration not in its exact form stops the command. */
-  function siteFirst(): SiteFirstVersion | null {
-    try {
-      return siteFirstVersion(checkout.siteFiles());
-    } catch (error) {
-      return refuse(message(error));
-    }
-  }
-
-  /** The launch: the first version site/ declares, when it is above the version the notes give — then it is the next release. */
-  function launchAbove(byNotes: string, first: SiteFirstVersion | null = siteFirst()): SiteFirstVersion | null {
-    return first !== null && compareVersions(first.version, byNotes) > 0 ? first : null;
-  }
-
-  const launchLine = (launch: SiteFirstVersion): string =>
-    `site/ is the ${launch.version} launch (cg-first-version in ${launch.pages.join(', ')}): the next release is ${launch.version} — pnpm release ${launch.version} --confirm ${launch.version}, on the owner's word`;
-
   // ── the post ───────────────────────────────────────────────────────────────
 
   /** The screenshots of a post with their bytes, from changes/. */
@@ -329,10 +309,7 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
     const all = checkout.notes();
     const pending = await checkout.pendingNotes(head, { all });
     const byNotes = bumpVersion(floor, bumpOf(pending));
-    // A site that declares a later first version than the notes give is a launch: that version is the next release.
-    const first = siteFirst();
-    const launch = launchAbove(byNotes, first);
-    const version = asked === '' ? (launch?.version ?? byNotes) : isVersion(asked) ? asked : bumpVersion(floor, asked as BumpKind);
+    const version = asked === '' ? byNotes : isVersion(asked) ? asked : bumpVersion(floor, asked as BumpKind);
     const together = releaseProblems([...pending, ...heldFor(all, version)]);
     if (together.length > 0) refuse(`the notes of ${version}: ${together.join('; ')}`);
     for (const held of checkout.heldVersions(all).filter((other) => other !== version)) print(`note: ${heldFor(all, held).length} note(s) wait for ${held} and stay out of ${version}`);
@@ -340,12 +317,9 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
     const reserved = reservedVersionProblem(version);
     if (reserved !== null) refuse(reserved);
     const finishing = checkout.unfinished(latest).includes(version);
-    // The pages of a launch go out with it and never under a lower version; the launch itself is the owner's word.
-    if (first !== null && compareVersions(version, first.version) < 0) refuse(`${version} would publish the pages of ${first.version} early — ${launchLine(first)}`);
-    if (launch !== null && asked === '' && !finishing) refuse(launchLine(launch));
-    // Any other version than the notes give is the owner's call — the launch too — but finishing one this checkout began is not.
+    // Any other version than the notes give is the owner's call, but finishing one this checkout began is not.
     if (version !== byNotes && !finishing) {
-      const ask = `${version} ${launch?.version === version ? 'is the launch site/ declares' : `is not what the notes give (${byNotes})`}: a major or a chosen version is the owner's call`;
+      const ask = `${version} is not what the notes give (${byNotes}): a major or a chosen version is the owner's call`;
       if (dryRun) print(`note: ${ask} — a real run needs --confirm ${version}.`);
       else if (values.confirm !== version) refuse(`${ask}. With the owner's word: pnpm release ${asked} --confirm ${version}`);
     }
@@ -585,7 +559,7 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
 
   /** What a release carries for chatters, and the feat/fix commits that came without a note. */
   async function printNotes(version: string, notes: readonly Note[], latest: string | null, head: string): Promise<void> {
-    // «so minor» only where the notes did give the version: not for the launch or another chosen one.
+    // «so minor» only where the notes did give the version: not for a chosen one.
     const gives = latest === null || bumpVersion(latest, bumpOf(notes)) === version ? `, so ${bumpOf(notes)}` : '';
     print(`notes of ${version} (the site, CHANGELOG.md, the post) — ${notes.length === 0 ? 'none: «nothing changes for the work»' : `${notes.length}${gives}`}:`);
     for (const note of sortNotes(notes)) print(`  ${KIND_EMOJI[note.kind]} ${KIND_LABEL[note.kind].padEnd(10)} ${note.title.map((part) => part.text).join('')}  (${NOTES_DIR}/${note.slug}.md)`);
@@ -595,7 +569,7 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
   }
 
   /**
-   * Checks every note; shows the next release's notes and version, and the notes held for a later one (the launch);
+   * Checks every note; shows the next release's notes and version, and the notes held for a later one;
    * writes previews of the page and the post of each: .cache/notes/ and .cache/notes/<held version>/.
    */
   async function notesCommand(): Promise<void> {
@@ -605,13 +579,10 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
     const all = checkout.notes();
     const pending = await checkout.pendingNotes('HEAD', { all, uncommitted: true });
     const floor = latest === null || compareVersions(checkout.version(), latest) > 0 ? checkout.version() : latest;
-    const byNotes = bumpVersion(floor, bumpOf(pending));
-    const launch = launchAbove(byNotes);
-    const next = launch?.version ?? byNotes;
+    const next = bumpVersion(floor, bumpOf(pending));
     const together = releaseProblems([...pending, ...heldFor(all, next)]);
     if (together.length > 0) refuse(together.join('; '));
-    print(`next release: ${next} (${launch === null ? `pnpm release; ${latest === null ? 'no tag yet' : `v${latest} + ${bumpOf(pending)}`}` : `the launch; by the notes alone ${byNotes}`})`);
-    if (launch !== null) print(launchLine(launch));
+    print(`next release: ${next} (pnpm release; ${latest === null ? 'no tag yet' : `v${latest} + ${bumpOf(pending)}`})`);
     await printNotes(next, [...pending, ...heldFor(all, next)], latest, 'HEAD');
     const out = checkout.path(join('.cache', 'notes'));
     rmSync(out, { recursive: true, force: true });
@@ -664,9 +635,7 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
     try {
       const pending = await checkout.pendingNotes('HEAD', { uncommitted: true });
       const floor = latest === null || compareVersions(checkout.version(), latest) > 0 ? checkout.version() : latest;
-      const byNotes = bumpVersion(floor, bumpOf(pending));
-      const launch = launchAbove(byNotes);
-      print(`next         ${launch === null ? `${byNotes} by the notes (${pending.length} since ${latest === null ? 'the start' : `v${latest}`}; pnpm release notes)` : `${launch.version} — ${launchLine(launch)}`}`);
+      print(`next         ${bumpVersion(floor, bumpOf(pending))} by the notes (${pending.length} since ${latest === null ? 'the start' : `v${latest}`}; pnpm release notes)`);
     } catch (error) {
       print(`next         unknown: ${message(error)}`);
     }
