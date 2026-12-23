@@ -469,8 +469,12 @@ describe('§12 п. 4 on the wired extension — X8: a part sent from a preview b
     expect(queueAdds(await pageJournal(mark))).toHaveLength(1);
     await expectCustody(hubMark, a2, ['dispatch:200', 'sent:200']);
     // Who sent it: the hub is told the message with its price and media (X48).
+    // This chat's own report: the one of the test before may still be on its way.
     let attributed: unknown[] = [];
-    await browser.waitUntil(async () => (attributed = callsTo((await hub().journal(hubMark)).entries, 'clientSendAttributions')).length > 0, { timeout: 10_000, interval: 100 }).catch(() => undefined);
+    const ofThisChat = (call: unknown) => JSON.stringify(call).includes(`"fanRef":"${a2}"`);
+    await browser
+      .waitUntil(async () => (attributed = callsTo((await hub().journal(hubMark)).entries, 'clientSendAttributions').filter(ofThisChat)).length > 0, { timeout: 10_000, interval: 100 })
+      .catch(() => undefined);
     expect(JSON.stringify(attributed)).toContain('"priced":true');
     expect(JSON.stringify(attributed)).toContain('"withMedia":true');
     // The picks went with it; the next part is text alone.
