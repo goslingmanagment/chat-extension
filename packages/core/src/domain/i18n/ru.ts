@@ -2358,7 +2358,7 @@ export const RU: I18nCatalog<'ru'> = {
   'settings.diagnostics.reports.ex.probes': 'Пробные запросы: хаб ответил 0 из 6, сервер проверки 6 из 6, самый долгий ответ',
   'settings.diagnostics.reports.ex.computer': 'Компьютер: ChatGoose {version}, версия Firefox, система, процессор, включён ли DNS через HTTPS',
   'settings.diagnostics.reports.ex.previews': 'Превью: загрузилось 12, оборвалось 5, не началось 1, группа адресов их сервера',
-  'settings.diagnostics.reports.ex.address': 'Хаб запишет и IP-адрес, с которого пришёл отчёт',
+  'settings.diagnostics.reports.ex.address': 'Хаб не записывает IP-адрес, с которого пришёл отчёт',
   'settings.diagnostics.reports.ex.never': 'Не уходит: переписка, имена фанов, фото и ссылки на них',
   'settings.diagnostics.reports.askTitle': 'Сообщать об обрывах связи с вашим именем?',
   'settings.diagnostics.reports.askBody': 'Если хаб недоступен или превью обрываются, ChatGoose сам отправит отчёт. Ответ можно поменять в «Диагностике».',

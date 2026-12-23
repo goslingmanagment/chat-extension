@@ -7,7 +7,7 @@
 
 import { type ConnectivityBrowser, type ConnectivityCheck, type ConnectivityFacts, type ConnectivityField, type ConnectivityPreviews, type ConnectivityProbeId, type ConnectivityReport, type ConnectivityVerdict } from '@cg/contracts/hub';
 
-import { CONNECTION_STATUS, connectionVerdict, type ConnectionVerdict } from '../../domain/connectivity';
+import { CONNECTION_STATUS, connectionVerdict, outageVerdict, type ConnectionVerdict } from '../../domain/connectivity';
 import { type EndedOutage, type EndedPreviews, type ProbeTally } from './outage-tracker';
 
 /** The extension and the browser a report is of. */
@@ -56,8 +56,9 @@ function firefoxCheck({ browser: firefox, os }: ReportClient): ConnectivityCheck
   };
 }
 
-function previewCheck({ pool }: ConnectivityBrowser, seen: ConnectivityPreviews | null): ConnectivityCheck {
-  const broken = seen === null ? 0 : seen.cut + seen.failed;
+/** `failed` — how many did not start; not there when nobody counted them (`PreviewsSeen`). */
+function previewCheck({ pool }: ConnectivityBrowser, seen: (Pick<ConnectivityPreviews, 'ok' | 'cut'> & Partial<Pick<ConnectivityPreviews, 'failed'>>) | null): ConnectivityCheck {
+  const broken = seen === null ? 0 : seen.cut + (seen.failed ?? 0);
   return {
     type: 'media.preview',
     v: 1,
@@ -67,7 +68,8 @@ function previewCheck({ pool }: ConnectivityBrowser, seen: ConnectivityPreviews 
     fields: [
       field('pool', 'Группа адресов', pool),
       field('pool_name', 'Группа адресов словами', POOL_NAMES[pool]),
-      ...(seen === null ? [] : [count('ok', 'Загрузилось целиком', seen.ok, 'good'), count('cut', 'Оборвалось на середине', seen.cut, 'bad'), count('failed', 'Не началось', seen.failed, 'bad')]),
+      ...(seen === null ? [] : [count('ok', 'Загрузилось целиком', seen.ok, 'good'), count('cut', 'Оборвалось на середине', seen.cut, 'bad')]),
+      ...(seen?.failed === undefined ? [] : [count('failed', 'Не началось', seen.failed, 'bad')]),
     ],
   };
 }
@@ -109,18 +111,11 @@ function base(client: ReportClient, at: number): Pick<ConnectivityReport, 'schem
 
 export function outageReport(episode: EndedOutage, client: ReportClient): ConnectivityReport {
   const { utcOffsetMin, ...rest } = base(client, episode.startedAt);
-  const { failures } = episode;
+  const { failures, offline } = episode;
   const total = failures.before_headers + failures.after_headers + failures.body_read;
-  const of = (id: ConnectivityProbeId): number => episode.probes.find((probe) => probe.id === id)?.answered ?? 0;
-  const others = Math.max(of('diag_main'), of('diag_spare'));
-  const aside: ConnectivityVerdict[] =
-    episode.probes.length === 0
-      ? []
-      : others > of('hub_api')
-        ? [{ code: 'hub_blocked', status: 'fail', title: VERDICTS.hub_blocked, checks: ['net.probes'] }]
-        : others === 0 && of('hub_api') === 0
-          ? [{ code: 'offline', status: 'fail', title: VERDICTS.offline, checks: ['net.probes'] }]
-          : [];
+  const probed = outageVerdict((id) => episode.probes.find((probe) => probe.id === id)?.answered ?? 0, episode.probes.length);
+  // Firefox saw no network at most of the failures: the computer's own Wi-Fi or cable, and no word about the hub.
+  const unplugged = offline * 2 > total;
   return {
     ...rest,
     suite: 'ext_outage',
@@ -128,6 +123,7 @@ export function outageReport(episode: EndedOutage, client: ReportClient): Connec
     run: { episodeId: episode.episodeId, phase: 'closed', startedAt: iso(episode.startedAt), endedAt: iso(episode.endedAt) },
     clock: { status: episode.how === 'gap' ? 'gap' : 'ok', offsetMs: null, utcOffsetMin },
     verdicts: [
+      ...(unplugged ? [{ code: 'computer_offline', status: 'fail', title: 'Компьютер был без сети', detail: `Так говорил сам Firefox при ${offline} из ${total} неудачных запросов.`, checks: ['browser.online'] } satisfies ConnectivityVerdict] : []),
       {
         code: 'hub_unreachable',
         status: 'fail',
@@ -135,7 +131,8 @@ export function outageReport(episode: EndedOutage, client: ReportClient): Connec
         detail: `Запросов без успеха: ${total}. ${episode.how === 'gap' ? 'Конец не виден: компьютер спал или браузер был закрыт.' : 'Потом связь вернулась.'}`,
         checks: ['hub.calls'],
       },
-      ...aside,
+      // «No address answers» of a computer without a network is the same said twice.
+      ...(probed === null || (unplugged && probed === 'offline') ? [] : [{ code: probed, status: CONNECTION_STATUS[probed], title: VERDICTS[probed], checks: ['net.probes'] } satisfies ConnectivityVerdict]),
     ],
     checks: [
       {
@@ -154,6 +151,7 @@ export function outageReport(episode: EndedOutage, client: ReportClient): Connec
         ],
       },
       probesCheck(episode.probes),
+      { type: 'browser.online', v: 1, group: 'network', title: 'Firefox о подключении', status: offline === 0 ? 'ok' : 'warn', fields: [count('offline_failures', 'Неудачных, когда компьютер был без сети', offline, 'warn')] },
       firefoxCheck(client),
       previewCheck(client.browser, null),
     ],
@@ -166,15 +164,14 @@ export function outageReport(episode: EndedOutage, client: ReportClient): Connec
 
 export function previewsReport(episode: EndedPreviews, client: ReportClient): ConnectivityReport {
   const { utcOffsetMin, ...rest } = base(client, episode.startedAt);
-  const broken = episode.cut + episode.failed;
   return {
     ...rest,
     suite: 'ext_previews',
     trigger: 'auto',
     run: { episodeId: episode.episodeId, phase: 'closed', startedAt: iso(episode.startedAt), endedAt: iso(episode.endedAt) },
     clock: { status: 'ok', offsetMs: null, utcOffsetMin },
-    verdicts: [previewVerdict(episode.cut, broken, broken + episode.ok)],
-    checks: [previewCheck(client.browser, episode), firefoxCheck(client)],
+    verdicts: [previewVerdict(episode.cut, episode.cut, episode.cut + episode.ok)],
+    checks: [previewCheck(client.browser, { ok: episode.ok, cut: episode.cut }), firefoxCheck(client)],
     events: [],
   };
 }

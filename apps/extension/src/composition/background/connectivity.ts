@@ -56,13 +56,16 @@ export interface ConnectivityDeps {
   readonly log: ServiceLog;
 }
 
-/** What the tabs' counters say of the previews; a slow one arrived, and an answer of the server that is no picture is no break. */
-export function previewsOf(counters: TabHealthReport['counters']): ConnectivityPreviews {
+/**
+ * What the tabs' counters say of the previews; a slow one arrived. Of our own reads only the `preview` rendition counts: a
+ * full photo or a thumb is another file, and neither its break nor its success is one of a preview. A picture that
+ * failed at once is not counted either way: an address whose time is up fails the same as a refused connection.
+ */
+export function previewsOf(counters: TabHealthReport['counters']): Pick<ConnectivityPreviews, 'ok' | 'cut'> {
   const sum = (...names: string[]): number => names.reduce((total, name) => total + (counters[name] ?? 0), 0);
   return {
-    ok: sum('preview.page.ok', 'preview.page.slow', 'photo.read.ok_eof', 'preview.own.ok'),
-    cut: sum('preview.page.stall', 'preview.page.error_late', 'photo.read.stall_mid_body', 'photo.read.truncated_eof'),
-    failed: sum('preview.page.error_fast', 'photo.read.fetch_error', 'preview.own.error'),
+    ok: sum('preview.page.ok', 'preview.page.slow', 'photo.variant.preview.ok', 'preview.own.ok'),
+    cut: sum('preview.page.stall', 'preview.page.error_late', 'photo.variant.preview.cut'),
   };
 }
 
@@ -83,25 +86,26 @@ export function createConnectivity(deps: ConnectivityDeps) {
     if (signedIn === null || (!deps.testBuild && signedIn.hubOrigin !== CONNECTIVITY_REPORT_ORIGIN)) return null;
     return { hubOrigin: signedIn.hubOrigin, userId: signedIn.userId, epoch: signedIn.epoch };
   };
-  const enabled = (): boolean => deps.consent.granted() && consents.granted(person());
 
   const outbox = new OutageOutbox({
     store: keyOf(deps.local, LOCAL_KEYS.connectivityOutbox),
     now,
     owner: () => {
       const who = person();
-      return who === null || !enabled() ? null : { ...who, noticeVersion: CONNECTIVITY_NOTICE_VERSION };
+      return who !== null && deps.consent.granted() && consents.granted(who) ? { ...who, noticeVersion: CONNECTIVITY_NOTICE_VERSION } : null;
     },
     async send(report): Promise<SendOutcome> {
       const instance = deps.hub();
-      if (instance === null) return 'later';
+      if (instance === null) return { kind: 'offline' };
       try {
         await instance.connectivityReport(report);
-        return 'sent';
+        return { kind: 'sent' };
       } catch (error) {
-        const status = isHubCallError(error) && error.failure.kind === 'http' ? error.failure.status : null;
-        deps.log({ level: 'warn', scope: 'bg.hub', msg: 'connection report not taken', fields: { status } });
-        return status !== null && REFUSED_FOR_GOOD.has(status) ? 'drop' : 'later';
+        const failure = isHubCallError(error) ? error.failure : null;
+        deps.log({ level: 'warn', scope: 'bg.hub', msg: 'connection report not taken', fields: { status: failure?.kind === 'http' ? failure.status : null } });
+        if (failure?.kind === 'http') return REFUSED_FOR_GOOD.has(failure.status) ? { kind: 'drop' } : { kind: 'later', retryAfterMs: failure.retryAfterMs };
+        // Without an answer it waits for the network; a check of our own (the hub does not list the capability) is a «not now» of the hub.
+        return failure?.kind === 'transport' ? { kind: 'offline' } : { kind: 'later', retryAfterMs: null };
       }
     },
   });
@@ -112,7 +116,6 @@ export function createConnectivity(deps: ConnectivityDeps) {
     uuid: () => IDS.uuid(),
     store: keyOf(deps.session, SESSION_KEYS.connectivityWatch),
     outbox,
-    enabled,
     probe: deps.probe,
     async browser() {
       const [runtime, reached] = await Promise.all([readFirefoxRuntime(deps.api), readPoolOf(new URL(PREVIEW_SERVER_ORIGIN).hostname, deps.api)]);
@@ -184,9 +187,9 @@ export function createConnectivity(deps: ConnectivityDeps) {
     },
 
     /** The counters of a tab's `health.report`. */
-    tabCounted(counters: TabHealthReport['counters']): void {
+    tabCounted({ counters, windowFrom }: Pick<TabHealthReport, 'counters' | 'windowFrom'>): void {
       const seen = previewsOf(counters);
-      if (seen.ok + seen.cut + seen.failed > 0) watch.previews({ at: now(), ...seen });
+      if (seen.ok + seen.cut > 0) watch.previews({ from: windowFrom, at: now(), ...seen });
     },
 
     alarm: () => watch.alarm(),
@@ -198,7 +201,7 @@ export function createConnectivity(deps: ConnectivityDeps) {
     },
 
     sessionChanged(): void {
-      if (started) void watch.sessionChanged().catch(() => undefined);
+      void watch.sessionChanged().catch(() => undefined);
     },
 
     state,
@@ -207,7 +210,10 @@ export function createConnectivity(deps: ConnectivityDeps) {
     async answer(granted: boolean): Promise<ConnectivityConsent> {
       const who = person();
       if (who !== null && (!granted || (await deps.consent.refresh()))) {
-        await consents.set({ hubOrigin: who.hubOrigin, userId: who.userId }, granted).finally(() => watch.consentChanged());
+        const kept = consents.set({ hubOrigin: who.hubOrigin, userId: who.userId }, granted).finally(() => watch.consentChanged());
+        // A «no» holds from this moment: what is on its way is let go before the disk answers, and a quick «yes» after it
+        // cannot bring it back.
+        await Promise.all([kept, granted ? undefined : watch.consentChanged()]);
       }
       return state();
     },

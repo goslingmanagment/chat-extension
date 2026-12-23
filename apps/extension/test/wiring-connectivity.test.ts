@@ -45,6 +45,22 @@ const network = (): Record<string, number> => Object.fromEntries(Object.entries(
 const outbox = (): unknown[] => (w.fake.areas.local.get(LOCAL_KEYS.connectivityOutbox) as { items: unknown[] } | undefined)?.items ?? [];
 const followed = (): unknown => (w.fake.areas.session.get(SESSION_KEYS.connectivityWatch) as { outage: unknown } | undefined)?.outage ?? null;
 const reports = () => callsTo(w.hub.read().entries, 'clientConnectivityReport');
+const REPORTS_PATH = '/api/v1/client/connectivity-reports';
+const tries = (): number => w.wire.filter((call) => call.url === REPORTS_PATH).length;
+
+/** Moves the clock of the event page on; it goes on ticking. */
+function later(ms: number): void {
+  const real = Date.now.bind(Date);
+  vi.spyOn(Date, 'now').mockImplementation(() => real() + ms);
+}
+
+/** The hub answers the reports' route with this, and every other one as before. */
+function reportsAnswer(status: number, headers: Record<string, string> = {}): void {
+  const { fetch } = w.hub;
+  vi.spyOn(w.hub, 'fetch').mockImplementation((input, init) =>
+    new URL(typeof input === 'string' || input instanceof URL ? input : input.url).pathname === REPORTS_PATH ? Promise.resolve(new Response(JSON.stringify({ error: 'refused', message: 'refused', statusCode: status }), { status, headers: { 'content-type': 'application/json', ...headers } })) : fetch.call(w.hub, input, init),
+  );
+}
 
 async function granted(): Promise<ReturnType<World['page']>> {
   w.fake.permissions.data_collection.add(TECHNICAL);
@@ -103,13 +119,13 @@ describe('the named reports', () => {
     await until(() => w.fake.alarms.has(CONNECTIVITY_ALARM), 'its alarm is armed');
     expect(reports()).toHaveLength(0);
     w.net.down = false;
-    await sleep(20);
+    later(20_000);
     // The minute of the probes is not up yet by the clock: the answers of the hub themselves end the episode.
     await page.request('bootstrap.get', { force: true });
     await page.request('catalog.get', { force: true });
     w.fake.fireAlarm(CONNECTIVITY_ALARM);
     await until(() => reports().length === 1, 'the report arrived');
-    const [report] = w.wire.filter((call) => call.url === '/api/v1/client/connectivity-reports').map((call) => JSON.parse(call.body ?? 'null') as unknown);
+    const [report] = w.wire.filter((call) => call.url === REPORTS_PATH).map((call) => JSON.parse(call.body ?? 'null') as unknown);
     const parsed = ConnectivityReportSchema.parse(report);
     expect(parsed).toMatchObject({ suite: 'ext_outage', trigger: 'auto', run: { phase: 'closed' } });
     expect(parsed).not.toHaveProperty('source');
@@ -118,6 +134,51 @@ describe('the named reports', () => {
     await until(() => outbox().length === 0, 'nothing waits');
     await until(() => !w.fake.alarms.has(CONNECTIVITY_ALARM), 'the alarm is gone');
     expect(reports()).toHaveLength(1);
+  });
+
+  it('a hub that takes no reports now is asked once and left alone for as long as it says, whatever else it answers', async () => {
+    const page = await granted();
+    const facts = await page.request('connectivity.check', {});
+    if (!facts.ok) throw new Error(facts.error.code);
+    reportsAnswer(429, { 'retry-after': '1800' });
+    expect(await page.request('connectivity.send', { facts: facts.payload, previews: null })).toEqual({ ok: true, payload: { result: 'queued' } });
+    const asked = tries();
+    expect(asked).toBeGreaterThan(0);
+    for (let i = 0; i < 5; i += 1) expect(await page.request('bootstrap.get', { force: true })).toMatchObject({ ok: true });
+    w.fake.fireAlarm(CONNECTIVITY_ALARM);
+    await sleep(100);
+    expect(tries()).toBe(asked);
+    expect(outbox()).toHaveLength(1);
+    expect((w.fake.areas.local.get(LOCAL_KEYS.connectivityOutbox) as { pause: { by: string; until: number } }).pause).toMatchObject({ by: 'hub' });
+    expect((w.fake.areas.local.get(LOCAL_KEYS.connectivityOutbox) as { pause: { until: number } }).pause.until).toBeGreaterThan(Date.now() + 1_700_000);
+  });
+
+  it.each([400, 409, 413, 422])('a check the hub refuses for good (%i) is not «sent»', async (status) => {
+    const page = await granted();
+    const facts = await page.request('connectivity.check', {});
+    if (!facts.ok) throw new Error(facts.error.code);
+    reportsAnswer(status);
+    expect(await page.request('connectivity.send', { facts: facts.payload, previews: null })).toEqual({ ok: true, payload: { result: 'refused' } });
+    expect(outbox()).toEqual([]);
+  });
+
+  it('only previews that stop half-way are reported as breaking off: not full photos, and not addresses whose time is up', async () => {
+    await granted();
+    const tab = await workingTab(w);
+    const told = async (counted: Record<string, number>) => {
+      const at = Date.now();
+      expect(await tab.client.request('health.report', { report: { windowFrom: at - 60_000, windowTo: at, host: null, perf: [], counters: counted, footprint: { cachesKB: 0, domNodes: 0 } } })).toMatchObject({ ok: true });
+    };
+    await told({ 'photo.read.truncated_eof': 3, 'photo.variant.full.cut': 3 });
+    await told({ 'photo.read.stall_mid_body': 3, 'photo.variant.thumb.cut': 3 });
+    await told({ 'preview.page.error_fast': 5, 'photo.read.http_error': 5, 'photo.variant.preview.failed': 5, 'preview.own.error': 5 });
+    await sleep(100);
+    expect(tries()).toBe(0);
+    // Nor do full photos that loaded hide the previews that did not.
+    await told({ 'photo.read.ok_eof': 9, 'photo.variant.full.ok': 9, 'photo.read.truncated_eof': 1, 'photo.variant.preview.cut': 1, 'preview.page.stall': 2 });
+    await until(() => reports().length === 1, 'the report arrived');
+    const [report] = w.wire.filter((call) => call.url === REPORTS_PATH).map((call) => ConnectivityReportSchema.parse(JSON.parse(call.body ?? 'null')));
+    expect(report).toMatchObject({ suite: 'ext_previews', verdicts: [{ code: 'preview_cut', detail: 'Не догрузились 3 из 3.' }] });
   });
 
   it('without the named consent nothing is followed and nothing is kept', async () => {

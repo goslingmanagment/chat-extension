@@ -1,7 +1,7 @@
 import { type ConnectivityProbeResult } from '@cg/contracts/hub';
 import { describe, expect, it } from 'vitest';
 
-import { OUTAGE_RULES, OutageTracker, type CallSeen, type EndedOutage, type TrackerEvent } from './outage-tracker';
+import { OUTAGE_RULES, OutageTracker, isBlink, type CallSeen, type EndedOutage, type PreviewsSeen, type TrackerEvent } from './outage-tracker';
 
 const T0 = Date.UTC(2026, 11, 22, 14, 30, 0);
 const S = 1000;
@@ -11,6 +11,8 @@ let ids = 0;
 const uuid = (): string => `00000000-0000-4000-8000-${String((ids += 1)).padStart(12, '0')}`;
 const fail = (at: number, over: Partial<CallSeen> = {}): CallSeen => ({ route: 'clientChatMessages' as CallSeen['route'], at, ok: false, status: null, stage: 'before_headers', code: 'CG-NETWORK', ...over });
 const ok = (at: number): CallSeen => ({ route: 'clientBootstrap', at, ok: true, status: 200, stage: null, code: null });
+/** A tab's minute of previews, told at `at`. */
+const seen = (at: number, ok: number, cut: number, from = at - MIN): PreviewsSeen => ({ from, at, ok, cut });
 const ended = (events: readonly TrackerEvent[]): readonly EndedOutage[] => events.flatMap((event) => (event.kind === 'ended' ? [event.episode] : []));
 const failed = (episode: EndedOutage): number => episode.failures.before_headers + episode.failures.after_headers + episode.failures.body_read;
 const probe = (outcome: ConnectivityProbeResult['outcome'], id: ConnectivityProbeResult['id'] = 'hub_api'): ConnectivityProbeResult => ({ id, outcome, status: outcome === 'ok' ? 200 : null, ms: 40 });
@@ -54,6 +56,32 @@ describe('an outage of the hub', () => {
     for (const status of [401, 403, 404, 429, 500, 503]) expect(opens([fail(T0, { stage: 'after_headers', status }), fail(T0 + 5 * S, { stage: 'after_headers', status })])).toBe(false);
     expect(opens([fail(T0, { stage: 'body_read' }), fail(T0 + 5 * S, { stage: 'body_read' })])).toBe(false);
     expect(opens([fail(T0, { stage: null }), fail(T0 + 5 * S, { stage: null })])).toBe(false);
+  });
+
+  it('two lost calls with the hub answering between them are two mishaps, not an outage', () => {
+    const tracker = new OutageTracker(uuid);
+    const events = [...tracker.call(fail(T0, { code: 'CG-HUB-TIMEOUT' }))];
+    for (let i = 1; i <= 10; i += 1) events.push(...tracker.call(ok(T0 + i * 3 * S)));
+    events.push(...tracker.call(fail(T0 + 40 * S, { code: 'CG-HUB-TIMEOUT' })));
+    expect(events).toEqual([]);
+    expect(tracker.outage).toBeNull();
+    // The second one with no answer after it is where an outage may begin.
+    expect(tracker.call(fail(T0 + 45 * S)).map((event) => event.kind)).toEqual(['opened']);
+    expect(tracker.outage?.startedAt).toBe(T0 + 40 * S);
+  });
+
+  it('four seconds without the Wi-Fi are a blink, twenty are an outage; the calls lost with no network are told apart', () => {
+    const lasting = (ms: number): EndedOutage => {
+      const tracker = new OutageTracker(uuid);
+      tracker.call(fail(T0, { offline: true }));
+      tracker.call(fail(T0 + S, { offline: true }));
+      tracker.call(fail(T0 + 2 * S, { offline: false }));
+      tracker.call(ok(T0 + ms));
+      return ended(tracker.call(ok(T0 + ms + S)))[0] as EndedOutage;
+    };
+    expect(isBlink(lasting(4 * S))).toBe(true);
+    expect(isBlink(lasting(20 * S))).toBe(false);
+    expect(lasting(20 * S)).toMatchObject({ startedAt: T0, endedAt: T0 + 20 * S, offline: 2, failures: { before_headers: 3 } });
   });
 
   it('ends on two working answers in a row, or on a good health and one', () => {
@@ -105,7 +133,7 @@ describe('an outage of the hub', () => {
     second.call(fail(T0 + 40 * S));
     second.call(ok(T0 + 50 * S));
     expect(ended(second.call(ok(T0 + 51 * S)))[0]).toMatchObject({ episodeId: first.outage?.episodeId, startedAt: T0, failures: { before_headers: 3 } });
-    for (const stored of [null, 7, { v: 2 }, { v: 1, recent: [], previews: [], previewEpisodes: [], outage: { episodeId: 4 } }]) expect(new OutageTracker(uuid, stored).outage).toBeNull();
+    for (const stored of [null, 7, { v: 1, recent: [], previews: [], previewEpisodes: [], outage: null }, { v: 2, recent: [], previews: [], previewEpisodes: [], outageEndedAt: null, outage: { episodeId: 4 } }]) expect(new OutageTracker(uuid, stored).outage).toBeNull();
   });
 });
 
@@ -113,16 +141,16 @@ describe('previews that break off', () => {
   it('are an episode of their own while the hub answers', () => {
     const tracker = new OutageTracker(uuid);
     tracker.call(ok(T0));
-    expect(tracker.previews({ at: T0, ok: 1, cut: 1, failed: 0 })).toEqual([]);
-    const [event] = tracker.previews({ at: T0 + MIN, ok: 1, cut: 2, failed: 0 });
-    expect(event).toMatchObject({ kind: 'previews', episode: { startedAt: T0, endedAt: T0 + MIN, ok: 2, cut: 3, failed: 0 } });
+    expect(tracker.previews(seen(T0, 1, 1))).toEqual([]);
+    const [event] = tracker.previews(seen(T0 + MIN, 1, 2));
+    expect(event).toMatchObject({ kind: 'previews', episode: { startedAt: T0, endedAt: T0 + MIN, ok: 2, cut: 3 } });
     expect(tracker.outage).toBeNull();
   });
 
   it('need three of them, half of what was seen, and five minutes', () => {
-    const fires = (...seen: readonly (readonly [number, number, number])[]): boolean => {
+    const fires = (...told: readonly (readonly [number, number, number])[]): boolean => {
       const tracker = new OutageTracker(uuid);
-      return seen.flatMap(([at, good, cut]) => tracker.previews({ at: T0 + at, ok: good, cut, failed: 0 })).length > 0;
+      return told.flatMap(([at, good, cut]) => tracker.previews(seen(T0 + at, good, cut))).length > 0;
     };
     expect(fires([0, 0, 2])).toBe(false);
     expect(fires([0, 0, 3])).toBe(true);
@@ -135,14 +163,16 @@ describe('previews that break off', () => {
     const tracker = new OutageTracker(uuid);
     tracker.call(fail(T0));
     tracker.call(fail(T0 + 5 * S));
-    expect(tracker.previews({ at: T0 + 10 * S, ok: 0, cut: 9, failed: 0 })).toEqual([]);
+    expect(tracker.previews(seen(T0 + 10 * S, 0, 9))).toEqual([]);
     tracker.call(ok(T0 + 20 * S));
     tracker.call(ok(T0 + 21 * S));
-    // What was counted during the outage does not come back after it.
-    expect(tracker.previews({ at: T0 + 30 * S, ok: 0, cut: 1, failed: 0 })).toEqual([]);
+    // The tabs tell of it a minute later: what they counted during the outage, and just after it, does not come back.
+    expect(tracker.previews(seen(T0 + 50 * S, 0, 9))).toEqual([]);
+    expect(tracker.previews(seen(T0 + 110 * S, 0, 9))).toEqual([]);
+    expect(tracker.snapshot().previews).toEqual([]);
 
     let fired = 0;
-    for (let at = T0 + 10 * MIN; at < T0 + 20 * 60 * MIN; at += MIN) fired += tracker.previews({ at, ok: 0, cut: 3, failed: 0 }).length;
+    for (let at = T0 + 10 * MIN; at < T0 + 20 * 60 * MIN; at += MIN) fired += tracker.previews(seen(at, 0, 3)).length;
     expect(fired).toBe(OUTAGE_RULES.previewsPerDay);
   });
 });
