@@ -27,7 +27,7 @@ export interface DevOptions {
 
 export type DevRunner = 'launch-services' | 'web-ext';
 
-/** macOS never gets a child Firefox (launch-macos.ts; AGENTS.md «Commands»). */
+/** macOS never gets a child Firefox (launch-macos.ts; README «Живые проверки»). */
 export const devRunner = (platform: string): DevRunner => (platform === 'darwin' ? 'launch-services' : 'web-ext');
 
 export function parseDebuggerPort(raw: string, source: string): number {

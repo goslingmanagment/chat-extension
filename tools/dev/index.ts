@@ -7,7 +7,7 @@
 // server on a loopback port, and the build is installed — and after every
 // rebuild installed again, which reloads it — as a temporary add-on over that
 // port (launch-macos.ts, rdp.ts). Never a child Firefox, never `web-ext run`
-// there (AGENTS.md «Commands»). Ctrl+C stops the watcher only; Firefox keeps
+// there (README «Живые проверки»). Ctrl+C stops the watcher only; Firefox keeps
 // running and the next `pnpm dev` of the same profile picks it up by its port.
 // Other platforms: `web-ext run`, which reloads the add-on on a rebuild itself.
 //
