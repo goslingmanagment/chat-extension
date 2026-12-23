@@ -47,11 +47,6 @@ export function readTree(dir: string, filter: (path: string) => boolean = () => 
     .map((path) => ({ path: toPosix(path), text: readFileSync(join(dir, path), 'utf8') }));
 }
 
-/** Every file under `dir` as it lies on disk, paths relative to `dir`. */
-export function readTreeBytes(dir: string): Array<{ readonly path: string; readonly data: Uint8Array }> {
-  return listTree(dir).map((path) => ({ path: toPosix(path), data: readFileSync(join(dir, path)) }));
-}
-
 export function repoRelative(path: string): string {
   return toPosix(relative(REPO_ROOT, path));
 }

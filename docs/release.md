@@ -51,8 +51,8 @@ What `pnpm release` does, in order:
 chatter's words, who it is for and why, `## Как это устроено` (the technical side) and 0–4
 screenshots from `pnpm see`. The format, the tone and the commands — `changes/README.md`.
 `pnpm check` (`pnpm gates`) fails a `feat`/`fix` PR without a note, unless its description says
-`No chatter note: <why>`. `pnpm release notes` checks the notes, names the next version and writes
-previews of the page and the post to `.cache/notes/`. A released note may be corrected (a typo, an
+`No chatter note: <why>` (after an edit of the description alone, re-run the job: it reads the
+current one). `pnpm release notes` checks the notes, names the next version and writes previews of the page and the post to `.cache/notes/`. A released note may be corrected (a typo, an
 inaccuracy), never renamed: the next release republishes the pages, or at once, from a clean `main` —
 `pnpm release pages --confirm <version>` (the pages alone, for the version the feed serves; `--with-site` when
 `site/` changed since the tag too and describes only released work; `--all-images` when a screenshot of an
@@ -67,8 +67,8 @@ read back by its sha256).
    --confirm <version>` only on the owner's word. Finishing a version this checkout began
    (`pnpm release status` names it) needs no confirmation.
 3. 1.x and 2.x were the old Fansly extension's numbers: the tool refuses them.
-4. No version in a PR title, a commit or a note, and no edit of the version in
-   `apps/extension/package.json`: `pnpm gates` fails a PR that does either. The tags hold the version.
+4. No version of the extension in a PR title, a commit or a note, and no edit of the version in
+   `apps/extension/package.json`: `pnpm gates` fails a PR that edits it. The tags hold the version.
 5. A version is spent once it reached AMO: never reused, never skipped, its tag never moved or
    deleted. A release that stopped is the same `pnpm release` again.
 

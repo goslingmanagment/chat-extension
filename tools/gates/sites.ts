@@ -10,24 +10,18 @@
 //    counts wherever it stands — a comparison, a switch, a literal type, an
 //    object key written without quotes — and only a value does:
 //    `platform === 'mac'`, `host === null`, a comment, a longer text or an i18n
-//    key never trip it. The debt list of §1.9 is empty since F9b; the gate
-//    fails on a literal outside the list and on an entry the code has
-//    outgrown — so the list only shrinks.
-// 2. Bytes per site, on demand only (`pnpm gates:bytes`, pin-bytes.ts): the
-//    size and hash of ChatSpace's built files — its scripts, its lazy build,
-//    its background chunk and the background core — against
-//    chatspace-bytes.json. `pnpm gates` does not compare them.
-// 3. No Fansly data in ChatSpace's bundles: the strings only Fansly's own
+//    key never trip it. Every literal found is a violation: there is no list
+//    of tolerated ones.
+// 2. No Fansly data in ChatSpace's bundles: the strings only Fansly's own
 //    modules carry (its bridge types, tab requests, error codes, text keys,
 //    API address) are derived from the source and searched for in the build.
-// 4. No build field of the host registry in any bundle.
+// 3. No build field of the host registry in any bundle.
 //
 // The package graph itself is .dependency-cruiser.cjs; whose path is whose is
 // one table for both, site-paths.cjs.
 //
 // Relative imports carry `.ts`: this file runs under plain Node 26.
 
-import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 import ts from 'typescript';
@@ -182,94 +176,21 @@ export function findSiteLiterals(files: readonly SourceFile[]): SiteLiteral[] {
   return found;
 }
 
-/** One place shared code still names a site: the file, the value, how many times. */
-export interface SiteLiteralDebt {
-  readonly path: string;
-  readonly value: string;
-  /** How many times the file names the value today (strings and keys alike). Only ever lowered. */
-  readonly count: number;
-  /** What it is now and what it becomes (architecture.md §1.9). */
-  readonly note: string;
-}
-
-/**
- * The debt of architecture.md §1.9. An entry is a file and a value, not a line: lines move with every edit of the
- * file, the count moves only when a literal comes or goes. The PR that removes a literal lowers the count or drops the
- * entry in the same commit. The final gate (F9b) emptied the list of every entry no PR in flight owns: the platforms'
- * names went to the sites' phrases, the default tones to the background's table of the sites, `settings.ext` is read
- * by the sections its schema names, the compat bootstrap takes the build's platforms from the composition root. F10
- * took the last one: the Ping rule of one site left the shared gate for the sites' AI policy (`AiHostPolicy.preflight`).
- */
-export const SITE_LITERAL_DEBT: readonly SiteLiteralDebt[] = [];
-
 const quote = (value: string): string => `'${value}'`;
-const DEBT_FILE = 'tools/gates/sites.ts';
 
-/**
- * Site literals against the debt list: a literal the list does not allow is a violation at its line; an entry the
- * file no longer fills and an entry written twice are violations of the list itself.
- */
-export function checkSiteLiterals(files: readonly SourceFile[], debt: readonly SiteLiteralDebt[] = SITE_LITERAL_DEBT): Violation[] {
-  const violations: Violation[] = [];
-  const keyOf = (path: string, value: string): string => `${path}\n${value}`;
-  const found = new Map<string, SiteLiteral[]>();
-  for (const literal of findSiteLiterals(files)) {
-    const key = keyOf(literal.path, literal.value);
-    found.set(key, [...(found.get(key) ?? []), literal]);
-  }
-  const allowed = new Map<string, SiteLiteralDebt>();
-  for (const entry of debt) {
-    const key = keyOf(entry.path, entry.value);
-    if (allowed.has(key)) violations.push({ gate: 'site-literal-debt', path: DEBT_FILE, line: 1, message: `the debt list names ${quote(entry.value)} in ${entry.path} twice.` });
-    allowed.set(key, entry);
-    if (entry.count < 1) violations.push({ gate: 'site-literal-debt', path: DEBT_FILE, line: 1, message: `the debt entry ${quote(entry.value)} in ${entry.path} has no count: drop it.` });
-    if (forbiddenSiteValues(entry.path)?.has(entry.value) !== true) {
-      violations.push({ gate: 'site-literal-debt', path: DEBT_FILE, line: 1, message: `the debt entry ${quote(entry.value)} in ${entry.path} is not debt: the gate does not forbid that value there.` });
-    }
-  }
-  for (const [key, literals] of found) {
-    const entry = allowed.get(key);
-    const first = literals[0];
-    if (first === undefined) continue;
-    if (entry === undefined) {
-      const owner = siteOfPath(first.path);
-      const why = owner === null ? 'shared code names no site: take it from the binding, the site profile or the feature manifest' : `${owner.kind}'s own code names no other site`;
-      for (const literal of literals) {
-        violations.push({ gate: 'site-literal', path: literal.path, line: literal.line, message: `${quote(literal.value)} as a ${literal.use} — ${why} (docs/project-unite/architecture.md §1.8).` });
-      }
-    } else if (literals.length > entry.count) {
-      violations.push({
-        gate: 'site-literal',
-        path: first.path,
-        line: first.line,
-        message: `${quote(first.value)} ×${literals.length} (lines ${literals.map((literal) => literal.line).join(', ')}), the debt list allows ×${entry.count} (${entry.note}): a new site literal in shared code (docs/project-unite/architecture.md §1.8).`,
-      });
-    }
-  }
-  for (const entry of debt) {
-    const now = found.get(keyOf(entry.path, entry.value))?.length ?? 0;
-    if (now < entry.count) {
-      violations.push({
-        gate: 'site-literal-debt',
-        path: entry.path,
-        line: 1,
-        message: `names ${quote(entry.value)} ×${now} now, the debt list says ×${entry.count} (${entry.note}): ${now === 0 ? 'drop the entry' : `lower it to ${now}`} in ${DEBT_FILE} — the list only shrinks.`,
-      });
-    }
-  }
-  return violations;
+/** 1. No site literal where it may not stand: each one found is a violation at its line. */
+export function checkSiteLiterals(files: readonly SourceFile[]): Violation[] {
+  return findSiteLiterals(files).map((literal) => {
+    const owner = siteOfPath(literal.path);
+    const why = owner === null ? 'shared code names no site: take it from the binding, the site profile or the feature manifest' : `${owner.kind}'s own code names no other site`;
+    return { gate: 'site-literal', path: literal.path, line: literal.line, message: `${quote(literal.value)} as a ${literal.use} — ${why} (docs/project-unite/architecture.md §1.8).` };
+  });
 }
 
-// ── 2. Bytes per site ───────────────────────────────────────────────────────
+// ── 2. No Fansly data in ChatSpace's bundles ────────────────────────────────
 
 /** The background core: the event page both sites load. Counted with ChatSpace's files (architecture.md §1.8). */
 export const BACKGROUND_CORE_FILE = 'background.js';
-
-/** A built file, by its path inside the extension. */
-export interface BuiltFile {
-  readonly path: string;
-  readonly data: Uint8Array;
-}
 
 /**
  * Whether a built file is the site's own — one of its scripts, a file of its lazy build, its background chunk — or
@@ -279,92 +200,6 @@ export function isSiteArtifact(host: HostDescriptor, path: string): boolean {
   const scripts = [...(host.scripts.main === undefined ? [] : [host.scripts.main]), host.scripts.isolated, ...(host.scripts.notice === undefined ? [] : [host.scripts.notice]), ...(host.scripts.extra ?? [])];
   return path === BACKGROUND_CORE_FILE || path === host.background?.file || path.startsWith(`${host.lazy.root}/`) || scripts.some((script) => script.file === path);
 }
-
-export interface ArtifactPin {
-  /** The file as it ships, in bytes. */
-  readonly bytes: number;
-  readonly sha256: string;
-}
-
-/** What a site's built files are in the release build: tools/gates/<site>-bytes.json. */
-export interface SiteBytes {
-  readonly site: string;
-  readonly files: Readonly<Record<string, ArtifactPin>>;
-}
-
-/** Where ChatSpace's pins are kept. */
-export const CHATSPACE_BYTES_PATH = 'tools/gates/chatspace-bytes.json';
-
-export function measureSiteBytes(host: HostDescriptor, built: readonly BuiltFile[]): SiteBytes {
-  const files: Record<string, ArtifactPin> = {};
-  for (const file of [...built].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
-    if (isSiteArtifact(host, file.path)) files[file.path] = { bytes: file.data.byteLength, sha256: createHash('sha256').update(file.data).digest('hex') };
-  }
-  return { site: host.kind, files };
-}
-
-/** One file a line, sorted: a diff of the pins is the list of files that moved, and two PRs collide only on a file both changed. */
-export function serializeSiteBytes(pins: SiteBytes): string {
-  const lines = Object.entries(pins.files).map(([path, pin]) => `    ${JSON.stringify(path)}: { "bytes": ${pin.bytes}, "sha256": "${pin.sha256}" }`);
-  return `{\n  "site": ${JSON.stringify(pins.site)},\n  "files": {\n${lines.join(',\n')}\n  }\n}\n`;
-}
-
-export function parseSiteBytes(text: string): SiteBytes {
-  const parsed = JSON.parse(text) as { site?: unknown; files?: unknown };
-  if (typeof parsed.site !== 'string' || typeof parsed.files !== 'object' || parsed.files === null) throw new Error('not a site bytes file: no `site` or no `files`');
-  const files: Record<string, ArtifactPin> = {};
-  for (const [path, pin] of Object.entries(parsed.files as Record<string, { bytes?: unknown; sha256?: unknown }>)) {
-    if (typeof pin.bytes !== 'number' || typeof pin.sha256 !== 'string') throw new Error(`not a site bytes file: ${path} has no bytes or no sha256`);
-    files[path] = { bytes: pin.bytes, sha256: pin.sha256 };
-  }
-  return { site: parsed.site, files };
-}
-
-/** A chunk's name without the hash the bundler gives it (`chunks/ai-CG6HL9UU.js` → `chunks/ai-*.js`): the same chunk before and after a change. */
-function chunkStem(path: string): string {
-  return path.replace(/-[A-Za-z0-9_-]{8}(\.[a-z]+)$/, '-*$1');
-}
-
-export interface ByteChange {
-  /** The file now; for a file that is gone, the file as it was. */
-  readonly path: string;
-  /** The pinned name, when the bundler renamed the chunk. */
-  readonly was?: string;
-  readonly before: number | null;
-  readonly after: number | null;
-}
-
-/** What differs between the pins and a build: changed, new and gone files; a renamed chunk is one change, not two. */
-export function diffSiteBytes(pinned: SiteBytes, built: SiteBytes): ByteChange[] {
-  const changes: ByteChange[] = [];
-  const gone = Object.keys(pinned.files).filter((path) => built.files[path] === undefined);
-  const added = Object.keys(built.files).filter((path) => pinned.files[path] === undefined);
-  for (const [path, pin] of Object.entries(built.files)) {
-    const before = pinned.files[path];
-    if (before !== undefined && before.sha256 !== pin.sha256) changes.push({ path, before: before.bytes, after: pin.bytes });
-  }
-  const renamedFrom = new Set<string>();
-  for (const path of added) {
-    const candidates = gone.filter((old) => chunkStem(old) === chunkStem(path) && chunkStem(old) !== old);
-    const twins = added.filter((other) => chunkStem(other) === chunkStem(path));
-    const old = candidates.length === 1 && twins.length === 1 ? candidates[0] : undefined;
-    if (old !== undefined) renamedFrom.add(old);
-    changes.push({ path, ...(old === undefined ? {} : { was: old }), before: old === undefined ? null : (pinned.files[old]?.bytes ?? null), after: built.files[path]?.bytes ?? null });
-  }
-  for (const path of gone) if (!renamedFrom.has(path)) changes.push({ path, before: pinned.files[path]?.bytes ?? null, after: null });
-  return changes.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-}
-
-const signed = (bytes: number): string => (bytes > 0 ? `+${bytes}` : String(bytes));
-
-export function describeByteChange(change: ByteChange): string {
-  if (change.before === null) return `new file, ${change.after ?? 0} B`;
-  if (change.after === null) return `gone (was ${change.before} B)`;
-  const renamed = change.was === undefined ? '' : ` (was ${change.was})`;
-  return `${change.before} → ${change.after} B (${signed(change.after - change.before)})${renamed}`;
-}
-
-// ── 3. No Fansly data in ChatSpace's bundles ────────────────────────────────
 
 /**
  * A marker is a name out of a registry of the site — not a word, a sentence or a token of the web platform (a MIME
@@ -405,7 +240,7 @@ export function deriveSiteMarkers(files: readonly SourceFile[], site: Site): str
 
 
 /**
- * 3. No built file of `host` carries a marker of another site: a marker counts as a whole string of the bundle (a
+ * 2. No built file of `host` carries a marker of another site: a marker counts as a whole string of the bundle (a
  * minifier keeps a string literal verbatim between its quotes), so a longer text that happens to contain one is not
  * a hit.
  */
@@ -432,7 +267,7 @@ export function checkSiteMarkers(built: ReadonlyArray<{ readonly path: string; r
   return violations;
 }
 
-// ── 4. No build field in a bundle ───────────────────────────────────────────
+// ── 3. No build field in a bundle ───────────────────────────────────────────
 
 /** What of the host registry is build data and must never ship (architecture.md §1.2): the strings its entries carry for the tools alone. */
 export function registryBuildFields(hosts: readonly HostDescriptor[]): string[] {
@@ -445,7 +280,7 @@ export function registryBuildFields(hosts: readonly HostDescriptor[]): string[] 
   ]);
 }
 
-/** 4. No built file carries a build field of the host registry: they are for the tools. */
+/** 3. No built file carries a build field of the host registry: they are for the tools. */
 export function checkBuildData(built: ReadonlyArray<{ readonly path: string; readonly text: string }>, hosts: readonly HostDescriptor[]): Violation[] {
   const fields = registryBuildFields(hosts);
   if (fields.length === 0) throw new Error('checkBuildData: the host registry has no build field to look for.');
