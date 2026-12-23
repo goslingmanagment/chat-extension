@@ -22,7 +22,7 @@
     "@cg/ui": "workspace:*",
     "@preact/signals": "2.11.3",
     "preact": "11.0.0",
-    "zod": "4.6.5"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "vite": "8.3.2",
