@@ -1,18 +1,16 @@
 // Workboard's rows on the stand (hub `workboardRows`, `workboardStream`, `scope=narrow`), for the one frame of a tab
 // (workboard-host.ts). Off by default (config `workboardRows`): both answer 404, as Hub does to whoever it does not serve
-// from the rows. On: the stub board's sales, the stand's custom orders and a line about the fan whose chat is open, in the
-// hub's own envelope — an epoch, a cursor of revisions, `more: null` — and the stream of what changes after a cursor, a
-// beat every five seconds. A row's own shape (`x`) is the stub's.
+// from the rows. On: the stub board's sales and the stand's custom orders, in the hub's own envelope — an epoch, a cursor
+// of revisions, `more: null` — and the stream of what changes after a cursor, a beat every five seconds. A row's own
+// shape (`x`) is the stub's. With `CG_SEE_BOARD_API` both are Hub's demo's (report-board.ts `forwardBoard`).
 
-import type { WorkboardRow, WorkboardRows, WorkboardRowsQuery, WorkboardStreamQuery } from '@cg/contracts/hub';
+import type { WorkboardRow, WorkboardRows, WorkboardStreamQuery } from '@cg/contracts/hub';
 
 const SCHEMA = 1;
 const BUILD = 'stand';
 const RIGHTS = 'narrow';
 const BEAT_MS = 5_000;
 const HEALTH = { unverified: [], rebuilding: [], ledger: { ok: true, asOf: null } };
-
-type Scope = Pick<WorkboardRowsQuery, 'page' | 'fan'>;
 
 export class StandRows {
   private readonly epoch = 'stand-1';
@@ -34,15 +32,11 @@ export class StandRows {
     return this.cursor;
   }
 
-  answer(scope: Scope, now: number): WorkboardRows {
+  answer(now: number): WorkboardRows {
     const rows = new Map(this.base().map((row) => [`${row.k}:${row.i}`, { ...row, r: 1 } as WorkboardRow]));
     for (const change of this.changes) {
       if ('del' in change) rows.delete(`${change.k}:${change.i}`);
       else rows.set(`${change.k}:${change.i}`, change);
-    }
-    if (scope.page !== undefined && scope.fan !== undefined) {
-      const i = `${scope.page}:${scope.fan}`;
-      rows.set(`fan:${i}`, { k: 'fan', i, r: 1, x: { page: scope.page, fan: scope.fan } });
     }
     return {
       schema: SCHEMA, build: BUILD, epoch: this.epoch, cursor: this.cursor, now: new Date(now).toISOString(), viewer: null, rights: RIGHTS,

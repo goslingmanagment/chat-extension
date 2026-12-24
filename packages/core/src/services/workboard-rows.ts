@@ -7,15 +7,14 @@
 // - They are kept in storage.session (the browser's memory, never the disk), at most every SAVE_GAP_MS: a background that
 //   was unloaded hands them out at once and catches up with the one request of the stream. They carry whose they are:
 //   for another person, or nobody, they are erased before anything is shown.
-// - The open chat (its page and fan) is part of what is asked for. Another chat: the rows of the fan before are dropped
-//   here and in storage, and everything is read anew for the new one once the person stays on it.
+// - They are the person's, whichever chat is open: nothing is asked anew as they go from fan to fan.
 // - The hub refuses (404 — it does not serve this person from the rows; 400, 403): `rows:off`, the frame reads as before,
 //   and the hub is asked again only after OFF_MS, by a background that started anew too.
 // - Politeness as Workboard's own tab has it (hub apps/workboard shared/rows/feed.ts): a break is waited out, longer each
 //   time; `bye` and a word to begin anew are never answered by every browser at once; a stream something on the way holds
 //   back is a long poll of the same events for a while; a timer that is late slept with the machine: nobody was silent.
 
-import { isHubCallError, isHubCheckError, WorkboardEventSchema, WorkboardRowsKeptSchema, type HubFacade, type WorkboardRow, type WorkboardRows, type WorkboardRowsKept, type WorkboardRowsScope } from '@cg/contracts/hub';
+import { isHubCallError, isHubCheckError, WorkboardEventSchema, WorkboardRowsKeptSchema, type HubFacade, type WorkboardRow, type WorkboardRows, type WorkboardRowsKept } from '@cg/contracts/hub';
 import type { WorkboardRowsMessage } from '@cg/contracts/report-board';
 
 import { SESSION_KEYS } from '../domain/storage';
@@ -39,27 +38,12 @@ const PAUSES_MS = [SECOND, 2 * SECOND, 5 * SECOND, 15 * SECOND] as const;
 const SLEPT_MS = 5 * SECOND;
 /** The hub refused: asked again this much later. */
 export const OFF_MS = 10 * 60 * SECOND;
-/** The person clicks through the fans of a list: the chat they stay on is asked for. */
-export const CHAT_STAYS_MS = 700;
 export const SAVE_GAP_MS = 2 * SECOND;
 /** A frame that asks for the rows again so soon after they were read gets the ones just read. */
 const JUST_READ_MS = SECOND;
 const KEY = SESSION_KEYS.workboardRows;
 
-const sameScope = (a: WorkboardRowsScope | null, b: WorkboardRowsScope | null): boolean => a === b || (a !== null && b !== null && a.page === b.page && a.fan === b.fan);
 const keyOf = (row: WorkboardRow): string => `${row.k}:${row.i}`;
-
-/** The chat to ask the rows for, of those the tabs show: the one the person is in; while they are in none, the one asked for now. */
-export function rowsScopeOf(
-  tabs: readonly { readonly scope: WorkboardRowsScope | null; readonly inFront: boolean; readonly updatedAt: number }[],
-  now: WorkboardRowsScope | null,
-): WorkboardRowsScope | null {
-  const open = tabs.filter((tab) => tab.scope !== null).sort((a, b) => b.updatedAt - a.updatedAt);
-  const front = open.find((tab) => tab.inFront);
-  if (front !== undefined) return front.scope;
-  // No chat in front (another window, the list of chats): nothing is asked anew for that.
-  return now !== null || open[0] === undefined ? now : open[0].scope;
-}
 
 export interface WorkboardRowsDeps {
   readonly clock: Clock;
@@ -70,8 +54,6 @@ export interface WorkboardRowsDeps {
   readonly owner: () => string | null;
   /** Registered tabs of the sites. */
   readonly tabs: () => number;
-  /** The chat to ask for (rowsScopeOf), told the one asked for now. */
-  readonly chat: (now: WorkboardRowsScope | null) => WorkboardRowsScope | null;
   readonly session: Pick<KeyValuePort, 'get' | 'set' | 'remove'>;
   readonly tell: (message: WorkboardRowsMessage, tabSessionId: string) => void;
   readonly log?: LogSink;
@@ -90,7 +72,6 @@ export class WorkboardRowsFeed {
   private readonly log: LogSink;
   private readonly followers = new Set<string>();
   private held: Held | null = null;
-  private scope: WorkboardRowsScope | null = null;
   /** The hub's clock less this machine's. */
   private ahead = 0;
   /** The hub does not serve the rows; asked again not before `offUntil`. */
@@ -111,8 +92,6 @@ export class WorkboardRowsFeed {
   private streaming = false;
   private endPause: (() => void) | null = null;
   private silence: TimerHandle | null = null;
-  private moved: TimerHandle | null = null;
-  private movedTo: WorkboardRowsScope | null = null;
   private saving: TimerHandle | null = null;
   private savedAt = 0;
   /** What the background before this one kept; read once. */
@@ -140,8 +119,6 @@ export class WorkboardRowsFeed {
     await (this.kept ??= this.restore());
     if (asked !== this.generation) return;
     this.followers.add(tabSessionId);
-    // Whatever was kept or held, nothing of another chat's fan goes out.
-    this.look();
     if (this.off) this.deps.tell({ t: 'rows:off' }, tabSessionId);
     else if (this.held !== null && what === 'resync' && this.deps.clock.now() - this.readAt >= JUST_READ_MS) this.renew(0);
     else if (this.held !== null) {
@@ -154,21 +131,6 @@ export class WorkboardRowsFeed {
   tabGone(tabSessionId: string): void {
     this.followers.delete(tabSessionId);
     if (this.deps.tabs() === 0) this.stop();
-    else this.chatMoved();
-  }
-
-  /** A tab said what it shows. */
-  chatMoved(): void {
-    const next = this.deps.chat(this.scope);
-    // The same chat said again (a tab's beat): it is waited for already.
-    if (this.moved !== null && sameScope(next, this.movedTo)) return;
-    this.clear('moved');
-    if (!this.running || sameScope(next, this.scope)) return;
-    this.movedTo = next;
-    this.moved = this.deps.clock.setTimer(CHAT_STAYS_MS, () => {
-      this.moved = null;
-      this.look();
-    });
   }
 
   /** Another person, or nobody: nothing of the one before stays, here or in storage. Their frames go with the tabs' own reset. */
@@ -177,7 +139,6 @@ export class WorkboardRowsFeed {
     this.stop();
     this.followers.clear();
     this.kept = Promise.resolve();
-    this.scope = null;
     this.off = false;
     this.offUntil = 0;
     this.drop();
@@ -199,15 +160,6 @@ export class WorkboardRowsFeed {
     this.held = null;
     this.clear('saving');
     void this.deps.session.remove([KEY]);
-  }
-
-  /** The chat asked for is another one now: its fan's rows are not these. */
-  private look(): void {
-    const next = this.deps.chat(this.scope);
-    if (sameScope(next, this.scope)) return;
-    this.scope = next;
-    this.renewals = 0;
-    this.renew(0);
   }
 
   private renewIn = 0;
@@ -291,7 +243,7 @@ export class WorkboardRowsFeed {
       this.savedAt = clock.now();
       const owner = this.deps.owner();
       if (owner === null || (this.held === null && !this.off)) return;
-      const value: WorkboardRowsKept = { v: 1, owner, scope: this.scope, ahead: this.ahead, heardAt: this.heardAt, state: this.held === null ? null : this.snapshot(this.held), offUntil: this.offUntil };
+      const value: WorkboardRowsKept = { v: 1, owner, ahead: this.ahead, heardAt: this.heardAt, state: this.held === null ? null : this.snapshot(this.held), offUntil: this.offUntil };
       // Too large for its budget, or no room: what was kept before is older than the stream may go on from.
       void this.deps.session.set({ [KEY]: value }).then((saved) => (saved.ok ? undefined : this.deps.session.remove([KEY])));
     });
@@ -306,8 +258,7 @@ export class WorkboardRowsFeed {
       await this.deps.session.remove([KEY]);
       return;
     }
-    const { scope, ahead, heardAt, state, offUntil } = kept.data;
-    this.scope = scope;
+    const { ahead, heardAt, state, offUntil } = kept.data;
     this.ahead = ahead;
     this.offUntil = offUntil;
     this.off = offUntil > this.deps.clock.now();
@@ -329,12 +280,11 @@ export class WorkboardRowsFeed {
     this.running = false;
     this.round += 1;
     this.clear('silence');
-    this.clear('moved');
     this.cut?.abort();
     this.endPause?.();
   }
 
-  private clear(timer: 'silence' | 'moved' | 'saving'): void {
+  private clear(timer: 'silence' | 'saving'): void {
     const handle = this[timer];
     if (handle !== null) this.deps.clock.clearTimer(handle);
     this[timer] = null;
@@ -372,7 +322,7 @@ export class WorkboardRowsFeed {
     if (wait > 0) return wait;
     const hub = this.deps.hub();
     const cut = (this.cut = new AbortSwitch());
-    const query = { scope: 'narrow', ...this.scope } as const;
+    const query = { scope: 'narrow' } as const;
     const startedAt = clock.now();
     let whole: WorkboardRows | null = null;
     const rows = new Map<string, WorkboardRow>();
@@ -402,7 +352,7 @@ export class WorkboardRowsFeed {
     this.offUntil = 0;
     this.readAt = clock.now();
     this.save();
-    this.log.write({ level: 'info', scope: 'bg.rows', msg: 'rows read', fields: { rows: rows.size, ms: this.readAt - startedAt, chat: this.scope !== null, followers: this.followers.size } });
+    this.log.write({ level: 'info', scope: 'bg.rows', msg: 'rows read', fields: { rows: rows.size, ms: this.readAt - startedAt, followers: this.followers.size } });
     this.tellAll({ t: 'rows:snapshot', state: this.snapshot(this.held) });
     this.heard();
     return 0;
@@ -427,7 +377,7 @@ export class WorkboardRowsFeed {
       cut.abort();
     });
     try {
-      await hub.workboardStream({ scope: 'narrow', ...this.scope, cursor, epoch, rights, schema, build, ...(poll ? { wait: WAIT_SEC } : {}) }, (event) => {
+      await hub.workboardStream({ scope: 'narrow', cursor, epoch, rights, schema, build, ...(poll ? { wait: WAIT_SEC } : {}) }, (event) => {
         if (cut.aborted || !live()) return;
         if (!poll) clock.clearTimer(limit);
         word = true;

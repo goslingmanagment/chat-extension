@@ -1,6 +1,6 @@
 // Workboard's rows for the frames over the site (hub `workboardRows`, `workboardStream`, both with `scope=narrow`): the
-// person's own shifts and reports, what waits for them, their pages' customs and the one fan whose chat is open. The
-// background alone reads them (core services/workboard-rows.ts) and hands them to the frame as the hub said them.
+// person's own shifts and reports and their pages' customs, whichever chat is open. The background alone reads them
+// (core services/workboard-rows.ts) and hands them to the frame as the hub said them.
 //
 // Only what the background itself needs is named here: the rows' own shapes are the hub's and its frame's, so every
 // object is open and nothing the hub adds is lost on the way. A hub that does not serve them answers 404, which is an
@@ -8,24 +8,18 @@
 
 import * as z from 'zod/mini';
 
-import { NativeIdSchema } from '../primitives';
-import { PageLabelSchema } from './wire';
-
 /** The longest wait of the stream's JSON form (hub WORKBOARD_STREAM_MAX_WAIT_SECONDS). */
 export const WORKBOARD_STREAM_MAX_WAIT_SEC = 25;
 
-/** Whose chat is open: with a page and a fan the rows hold that fan's too. */
-const scope = { scope: z.literal('narrow'), page: z.optional(PageLabelSchema), fan: z.optional(NativeIdSchema) };
-
 export const WorkboardRowsQuerySchema = z.strictObject({
-  ...scope,
+  scope: z.literal('narrow'),
   /** The rest of an answer, by its own word. */
   more: z.optional(z.string().check(z.maxLength(8_000))),
 });
 export type WorkboardRowsQuery = z.infer<typeof WorkboardRowsQuerySchema>;
 
 export const WorkboardStreamQuerySchema = z.strictObject({
-  ...scope,
+  scope: z.literal('narrow'),
   /** Where to go on from, and what the rows held are: another epoch, rights or schema now, and the hub says so first. */
   cursor: z.string().check(z.maxLength(64)),
   epoch: z.string().check(z.maxLength(100)),
@@ -73,18 +67,11 @@ export type WorkboardEvent = z.infer<typeof WorkboardEventSchema>;
 
 export const WorkboardEventsSchema = z.looseObject({ events: z.array(z.looseObject({ t: z.string() })) });
 
-/** The open chat the rows are asked for: a page of the person's and the fan as the site names them. */
-export interface WorkboardRowsScope {
-  readonly page: string;
-  readonly fan: string;
-}
-
 /** What the background keeps of them in storage.session (the browser's memory): whose they are first of all. */
 export const WorkboardRowsKeptSchema = z.strictObject({
   v: z.literal(1),
   /** The hub and the person of the sign-in. */
   owner: z.string(),
-  scope: z.nullable(z.strictObject({ page: PageLabelSchema, fan: NativeIdSchema })),
   /** The hub's clock less this machine's, ms. */
   ahead: z.number(),
   /** When the hub was last heard (epoch ms). */

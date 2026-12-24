@@ -58,7 +58,9 @@ refused, Esc and the row again; the fake hub's stub, or Hub's own screen with `C
 `CG_SEE_BOARD_API` both its demo Workboard; `report-facts.json`), `one-frame` (`--site fansly` too: the four screens in the one
 frame of a tab on a hub that has it, made before any click, drawn from Workboard's rows; a form closed with its text and
 opened again, another fan's, a custom that comes by the stream; then the same hub without the frame; `report-facts.json`
-what the hub was asked for and the ms from each click to the screen), `waiting` («Ждут вас»: the toolbar icon's number from the beat, then the popup's line with 0, 1 and 5 matters and «Сдать смену» for a shift not handed in; `toolbar-*.png` the toolbar from the chrome context, the icon pinned), `ai-limit` (the person's own daily AI limit on the fake hub: «$2.90 / $3.50» in the dock with the 80 % toast, the popup's «ИИ сегодня», a Reply that spends it, the «исчерпан» toast and «Ещё раз» refused with CG-AI-LIMIT), `fansly-dock`, `dock-widths` (the bar on narrower composers, Fansly
+what the hub was asked for and the ms from each click to the screen), `one-frame-hub` (`--site fansly` too: the same frame
+with Workboard's own screens in it, `CG_SEE_FRAME_ORIGIN` and `CG_SEE_BOARD_API` both Hub's demo Workboard: «Отчёт»,
+«Кастомы», an order, a custom's form closed with its text and opened again; `report-facts.json` the same), `waiting` («Ждут вас»: the toolbar icon's number from the beat, then the popup's line with 0, 1 and 5 matters and «Сдать смену» for a shift not handed in; `toolbar-*.png` the toolbar from the chrome context, the icon pinned), `ai-limit` (the person's own daily AI limit on the fake hub: «$2.90 / $3.50» in the dock with the 80 % toast, the popup's «ИИ сегодня», a Reply that spends it, the «исчерпан» toast and «Ещё раз» refused with CG-AI-LIMIT), `fansly-dock`, `dock-widths` (the bar on narrower composers, Fansly
 first), `log-download` (Hi on in a long chat, Ping off in a short one by its
 gate, pressed, then «Скачать лог» in the popup; the files land in
 the run's `downloads/`), `chatspace-chat-length` (the chat's length after «Заметки» in ChatSpace's header: «428» from the

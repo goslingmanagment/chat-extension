@@ -87,7 +87,6 @@ import {
   type StatsQuery,
   type VoiceNoteCreateRequest,
   type VoiceNoteRef,
-  type WorkboardRowsQuery,
   type WorkboardStreamQuery,
 } from '@cg/contracts';
 import { WORKBOARD_HOST_FRAME_CAPABILITY, WORKBOARD_HOST_FRAME_PATH } from '@cg/contracts/report-board';
@@ -795,7 +794,7 @@ export class FakeHub {
     }
     // `CG_SEE_BOARD_API` (the stand with Hub's demo Workboard): the board's own routes go to the demo's API as its
     // chatter, so Hub's real board reads Hub's own demo shift; the sightings stay the stub's.
-    const upstream = match.kind === 'route' ? null : await forwardBoard(method, url.pathname + url.search, bodyText);
+    const upstream = match.kind === 'route' ? null : await forwardBoard(method, url.pathname + url.search, bodyText, signal);
     if (upstream !== null) {
       if (!verdict.ok) return refuse({ kind: 'legacy', operation: 'report-board:demo', servedBy: 'check' }, 'unauthorized', verdict.reason ?? undefined);
       this.journal.record({ ...base, kind: 'legacy', operation: 'report-board:demo', status: upstream.status, servedBy: 'model', token: tokenOf({ token: verdict.token, user: verdict.user }) });
@@ -987,6 +986,14 @@ export class FakeHub {
     if (route === 'clientFanClaimStatus' && !s.config.master) return refuse({ ...record, servedBy: 'check' }, 'client_feature_disabled', 'disabled');
     if (route === 'clientFanClaimStatus' && page !== null && !custodyExistsOn(page.platform)) return refuse({ ...record, servedBy: 'check' }, 'client_feature_disabled', 'platform_unsupported');
 
+    // `CG_SEE_BOARD_API`: Hub's demo has rows of its own, and its stream of them.
+    if ((route === 'workboardRows' || route === 'workboardStream') && s.config.workboardRows) {
+      const demo = await forwardBoard(method, url.pathname + url.search, '', AbortSignal.any([signal, s.streams.signal]), request.headers.get('accept') ?? undefined);
+      if (demo !== null) {
+        this.journal.record({ ...base, kind: 'route', ...record, status: demo.status, servedBy: 'model' });
+        return demo;
+      }
+    }
     if (route === 'workboardStream' && s.config.workboardRows && request.headers.get('accept')?.includes('text/event-stream') === true) {
       this.journal.record({ ...base, kind: 'route', ...record, status: 200, servedBy: 'model' });
       return s.rows.stream(valid.request as WorkboardStreamQuery, () => this.clock.now(), [signal, s.streams.signal]);
@@ -1285,7 +1292,7 @@ export class FakeHub {
     };
     switch (route) {
       case 'workboardRows':
-        return s.config.workboardRows ? { kind: 'json', status: 200, body: s.rows.answer(request as WorkboardRowsQuery, now) } : { kind: 'refuse', refusal: { error: 'not_found' } };
+        return s.config.workboardRows ? { kind: 'json', status: 200, body: s.rows.answer(now) } : { kind: 'refuse', refusal: { error: 'not_found' } };
       // Its JSON form is for a network that keeps a stream to itself: the stand has none.
       case 'workboardStream':
         return { kind: 'refuse', refusal: { error: 'not_found' } };

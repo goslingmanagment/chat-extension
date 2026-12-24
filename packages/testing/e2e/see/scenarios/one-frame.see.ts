@@ -64,7 +64,7 @@ const typed = (text: string): Promise<void> =>
       field.dispatchEvent(new Event('input', { bubbles: true }));
     }, text);
   });
-const formSays = (): Promise<{ readonly text: string; readonly known: string }> => inFrame(async () => browser.execute(() => ({ text: document.querySelector<HTMLTextAreaElement>('#text')?.value ?? '-', known: document.querySelector('#known')?.textContent ?? '-' })));
+const formSays = (): Promise<string> => inFrame(async () => browser.execute(() => document.querySelector<HTMLTextAreaElement>('#text')?.value ?? '-'));
 const address = async (): Promise<string> => ((await $(FRAME_LAYER).shadow$('iframe').getAttribute('src')) ?? '').replace(/^https?:\/\/[^/]+|#.*$/g, '');
 
 /** What the hub was asked for since `mark`: Workboard's frames, its rows and what the screens read through the port. */
@@ -115,7 +115,6 @@ scenario(
       await fold();
       await s.openChat(a2);
       await s.see('panel', 'Записать кастом', 20_000);
-      await browser.waitUntil(async () => (await s.hub.journal()).entries.some((call) => call.path === '/api/v1/workboard/rows' && JSON.stringify(call.request).includes(a2)), { timeout: 15_000, interval: 200, timeoutMsg: 'the rows were not asked for the other fan' });
       await open(() => s.press(/^Записать кастом/, 'panel'), /^$/);
       facts['otherFan'] = await formSays();
       await s.shot('form-other-fan');

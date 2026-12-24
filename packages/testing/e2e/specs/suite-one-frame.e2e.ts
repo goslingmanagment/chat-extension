@@ -2,8 +2,8 @@
 // core services/workboard-rows.ts), against the fake hub that has them (`HOST_FRAME_HUB`):
 // - the frame is made ahead of any click, out of sight; the background reads the rows once and holds one stream; the
 //   screens are drawn from the rows, and nothing is asked of the hub for them;
-// - another chat is asked for by its own fan; a background unloaded by Firefox and started again hands the kept rows out
-//   and goes on by the one request of the stream;
+// - another chat asks for nothing anew; a background unloaded by Firefox and started again hands the kept rows out and
+//   goes on by the one request of the stream;
 // - the rows live in storage.session alone, and a sign-out takes them and the frame away;
 // - a hub that has the frame and does not serve the rows (404): one refusal, and the screens read through the port.
 
@@ -20,7 +20,7 @@ import { startShift, type Shift } from '../support/shift';
 import { callStand, foreignCalls, STAND_IDS, standServer, waitForChatReady } from '../support/stand';
 
 const ACC = STAND_IDS.accounts.a;
-const { a1, a2 } = STAND_IDS.fans;
+const { a2 } = STAND_IDS.fans;
 const RAIL = '[data-host="rail"]';
 /** The rows' key in storage.session (core domain/storage/keys.ts). */
 const KEPT = 'workboard.rows';
@@ -28,7 +28,6 @@ const KEPT = 'workboard.rows';
 /** What the screens of the frame are made of: the frames themselves, the rows, and what they would read through the port. */
 const WORKBOARD = /^\/workboard\/|^\/api\/v1\/(workboard|shift-reports|custom-orders)/;
 const asked = (entries: readonly FakeHubJournalEntry[]): string[] => entries.filter((entry) => WORKBOARD.test(entry.path)).map((entry) => `${entry.method} ${entry.path} ${String(entry.status)}`);
-const fanOf = (entry: FakeHubJournalEntry): unknown => (entry.request as { fan?: unknown } | null)?.fan;
 
 describe('the one frame of a tab and Workboard’s rows on the wired extension', () => {
   useNetworkTrap();
@@ -76,13 +75,12 @@ describe('the one frame of a tab and Workboard’s rows on the wired extension',
     expect(foreignCalls((await standServer.journal(standStart)).entries)).toEqual([]);
   });
 
-  it('before any click: one frame, out of sight, one reading of the rows for the open chat, one stream', async () => {
+  it('before any click: one frame, out of sight, one reading of the rows, one stream', async () => {
     await until((entries) => callsTo(entries, 'workboardStream').length > 0, hubStart, 'no stream of the rows');
     await rowShown();
     expect(await layerShown()).toBe(false);
     const { entries } = await hub().journal(hubStart);
     expect(asked(entries)).toEqual(['GET /workboard/frame/host 200', 'GET /api/v1/workboard/rows 200', 'GET /api/v1/workboard/stream 200']);
-    expect(callsTo(entries, 'workboardRows').map(fanOf)).toEqual([a1]);
   });
 
   it('«Отчёт» and «Кастомы» are drawn from the rows: nothing is asked for them, the first time or again', async () => {
@@ -96,14 +94,13 @@ describe('the one frame of a tab and Workboard’s rows on the wired extension',
     expect(asked((await hub().journal(mark)).entries)).toEqual([]);
   });
 
-  it('another chat: the rows are read for its fan and the stream goes on from them; the frame stays', async () => {
+  it('another chat: nothing is asked anew, the same rows draw the screens', async () => {
     const mark = await hub().mark();
     await callStand('openChat', ACC, a2);
     await waitForChatReady(ACC, a2);
-    await until((entries) => callsTo(entries, 'workboardStream').length > 0, mark, 'no stream for the other chat');
-    const { entries } = await hub().journal(mark);
-    expect(asked(entries)).toEqual(['GET /api/v1/workboard/rows 200', 'GET /api/v1/workboard/stream 200']);
-    expect([...callsTo(entries, 'workboardRows'), ...callsTo(entries, 'workboardStream')].map(fanOf)).toEqual([a2, a2]);
+    await open('report', /^из строк: [1-9]/);
+    await fold();
+    expect(asked((await hub().journal(mark)).entries)).toEqual([]);
   });
 
   it('a background unloaded and started again: the rows are not read again, the stream goes on from the kept place', async () => {

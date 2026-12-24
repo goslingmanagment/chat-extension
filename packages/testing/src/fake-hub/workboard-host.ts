@@ -71,13 +71,12 @@ textarea, input { font: inherit; color: var(--ink); background: var(--bg); borde
   };
   const formOf = (view, fan) => {
     const made = document.createElement('div'); made.className = 'fields';
-    made.innerHTML = '<div>Страница <b></b></div><div>Фан <b></b></div><div id="known"></div><textarea id="text" rows="4"></textarea><button id="go">Готово</button>';
+    made.innerHTML = '<div>Страница <b></b></div><div>Фан <b></b></div><textarea id="text" rows="4"></textarea><button id="go">Готово</button>';
     const [page, who] = made.querySelectorAll('b');
     page.textContent = fan.pageLabel; who.textContent = (fan.name || '') + ' (' + fan.fanRef + ')';
     const text = made.querySelector('#text'), pair = view.screen + '|' + fan.pageLabel + '|' + fan.fanRef;
     text.value = drafts.get(pair) ?? '';
     text.oninput = () => drafts.set(pair, text.value);
-    if (rows !== null) made.querySelector('#known').textContent = of('fan').filter((one) => one.page === fan.pageLabel).map((one) => 'строки фана ' + one.fan).join(', ');
     made.querySelector('#go').onclick = async () => {
       const custom = view.screen === 'custom';
       const answer = custom ? await api(view, 'POST', '/api/v1/custom-orders', { pageLabel: fan.pageLabel, fan: fan.fanRef, card: { task: text.value } })

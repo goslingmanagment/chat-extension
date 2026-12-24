@@ -1,19 +1,17 @@
 // Workboard's rows in the background (services/workboard-rows.ts), on a hub the test plays. What a mistake here costs:
-// a fan's or a person's rows shown to another one, a hub asked again and again by every browser at once, a frame that
-// stands on old rows. So: a background unloaded and started anew, the sleep of the machine, another person, another
-// chat, a hub that does not serve the rows, one that breaks, a gap.
+// a person's rows shown to another one, a hub asked again and again by every browser at once, a frame that stands on old
+// rows. So: a background unloaded and started anew, the sleep of the machine, another person, a hub that does not serve
+// the rows, one that breaks, a gap.
 
-import type { WorkboardRow, WorkboardRows, WorkboardRowsQuery, WorkboardRowsScope, WorkboardStreamQuery } from '@cg/contracts/hub';
+import type { WorkboardRow, WorkboardRows, WorkboardRowsQuery, WorkboardStreamQuery } from '@cg/contracts/hub';
 import type { WorkboardRowsMessage } from '@cg/contracts/report-board';
 import { describe, expect, it } from 'vitest';
 
-import { CHAT_STAYS_MS, OFF_MS, POLL_FOR_MS, SAVE_GAP_MS, SILENCE_MS, WorkboardRowsFeed, rowsScopeOf } from '../src/services/workboard-rows';
+import { OFF_MS, POLL_FOR_MS, SAVE_GAP_MS, SILENCE_MS, WorkboardRowsFeed } from '../src/services/workboard-rows';
 import { FakeClock, settle } from './support/clock';
 
 const NOW = Date.parse('2026-12-24T10:00:00.000Z');
 const KEY = 'workboard.rows';
-const FAN_A: WorkboardRowsScope = { page: 'model-one', fan: '101' };
-const FAN_B: WorkboardRowsScope = { page: 'model-one', fan: '202' };
 
 const row = (k: string, i: string, r = 1): WorkboardRow => ({ k, i, r, x: { words: `${k} ${i}` } });
 const refusal = (status: number, retryAfterMs: number | null = null): Error => Object.assign(new Error(String(status)), { name: 'HubCallError', failure: { kind: 'http', status, error: null, reason: null, retryAfterMs } });
@@ -35,9 +33,8 @@ function browserOf() {
     stored,
     owner: 'hub|1' as string | null,
     tabs: 1,
-    chat: null as WorkboardRowsScope | null,
-    /** The hub's rows for a scope, or why it refuses. */
-    answer: (query: WorkboardRowsQuery): WorkboardRows | Error => rowsOf([row('report', '7'), ...(query.fan === undefined ? [] : [row('fan', query.fan)])]),
+    /** The hub's rows, or why it refuses. */
+    answer: (_query: WorkboardRowsQuery): WorkboardRows | Error => rowsOf([row('report', '7')]),
     reads: [] as WorkboardRowsQuery[],
     streams: [] as Stream[],
     told: [] as { readonly tab: string; readonly message: WorkboardRowsMessage }[],
@@ -52,7 +49,6 @@ function browserOf() {
         random: () => 0,
         owner: () => world.owner,
         tabs: () => world.tabs,
-        chat: () => world.chat,
         hub: () => ({
           workboardRows: async (query) => {
             world.reads.push(query);
@@ -197,50 +193,6 @@ describe('Workboard’s rows in the background', () => {
     expect(world.snapshots().map(ids)).toEqual([['report:99']]);
   });
 
-  it('another chat: the fan before is dropped here and in storage, the one the person stays on is asked for once', async () => {
-    const world = browserOf();
-    world.chat = FAN_A;
-    const feed = world.start();
-    await feed.follow('tab-1', 'subscribe');
-    await world.clock.advance(SAVE_GAP_MS);
-    expect(world.reads).toEqual([{ scope: 'narrow', ...FAN_A }]);
-    expect(ids(world.snapshots()[0])).toContain('fan:101');
-    world.told.length = 0;
-    const before = world.stream;
-    // Clicked through three chats: the last one alone is asked for, and a beat that says it again changes nothing.
-    for (const fan of ['11', '12', '202']) {
-      world.chat = { ...FAN_B, fan };
-      feed.chatMoved();
-      await world.clock.advance(CHAT_STAYS_MS / 2);
-    }
-    feed.chatMoved();
-    expect(world.reads).toHaveLength(1);
-    world.answer = () => new Error('not yet');
-    await world.clock.advance(CHAT_STAYS_MS / 2);
-    expect(before.cut()).toBe(true);
-    expect(world.reads.at(-1)).toEqual({ scope: 'narrow', ...FAN_B });
-    // Until its rows come, nothing of the first fan is anywhere: a frame that asks gets none of them.
-    expect(world.stored.has(KEY)).toBe(false);
-    await feed.follow('tab-1', 'resync');
-    expect(world.snapshots()).toEqual([]);
-    world.answer = (query) => rowsOf([row('fan', query.fan ?? '')]);
-    await world.clock.advance(2_000);
-    expect(world.snapshots().map(ids)).toEqual([['fan:202']]);
-    expect(world.stream.query).toMatchObject(FAN_B);
-  });
-
-  it('kept rows of the chat before are not given out when another chat is open by now', async () => {
-    const world = browserOf();
-    world.chat = FAN_A;
-    await world.start().follow('tab-1', 'subscribe');
-    await world.clock.advance(SAVE_GAP_MS);
-    world.chat = FAN_B;
-    world.told.length = 0;
-    await world.start().follow('tab-1', 'subscribe');
-    await settle();
-    expect(world.snapshots().map(ids)).toEqual([['report:7', 'fan:202']]);
-  });
-
   it.each([404, 400, 403])('a hub that does not serve the rows (%i): one request, `rows:off`, and nothing for ten minutes whatever happens', async (status) => {
     const world = browserOf();
     world.answer = () => refusal(status);
@@ -250,8 +202,6 @@ describe('Workboard’s rows in the background', () => {
     expect(world.kinds()).toEqual(['rows:off']);
     await feed.follow('tab-2', 'subscribe');
     await feed.follow('tab-2', 'resync');
-    world.chat = FAN_A;
-    feed.chatMoved();
     await world.clock.advance(OFF_MS / 2);
     // The background was unloaded meanwhile: the next one remembers.
     feed = world.start();
@@ -410,16 +360,5 @@ describe('Workboard’s rows in the background', () => {
     await settle();
     expect(world.streams).toHaveLength(2);
     expect(world.reads).toHaveLength(1);
-  });
-});
-
-describe('whose chat the rows are asked for (rowsScopeOf)', () => {
-  const tab = (scope: WorkboardRowsScope | null, inFront: boolean, updatedAt: number) => ({ scope, inFront, updatedAt });
-
-  it('the chat in front; none in front — the one asked for stays; none asked for — the last one said', () => {
-    expect(rowsScopeOf([tab(FAN_A, false, 9), tab(FAN_B, true, 5)], FAN_A)).toEqual(FAN_B);
-    expect(rowsScopeOf([tab(FAN_B, false, 9), tab(null, true, 10)], FAN_A)).toEqual(FAN_A);
-    expect(rowsScopeOf([tab(FAN_A, false, 3), tab(FAN_B, false, 9)], null)).toEqual(FAN_B);
-    expect(rowsScopeOf([tab(null, true, 1)], null)).toBeNull();
   });
 });
