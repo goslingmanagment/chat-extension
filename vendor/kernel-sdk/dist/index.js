@@ -9,7 +9,9 @@ export {
 AI_STREAM_CAPABILITIES, fetchVoiceNoteAudio, 
 // Shared client-side predicate (coach-chat spec §8): apply to a terminal
 // stop reason before committing a coach answer / attaching a recap.
-isOutputExhausted, routeSchemas, streamAiFeature, streamAiGateway, } from "./contracts/index";
+isOutputExhausted, routeSchemas, streamAiFeature, streamAiGateway, 
+// Workboard's rows as they change (routes-workboard-rows.ts).
+streamWorkboard, } from "./contracts/index";
 export { kernelOperations } from "./operations";
 export { KERNEL_CONTRACT_HASH, KERNEL_SDK_VERSION } from "./meta";
 // The chat extension's known values (routes-client.ts). On the wire these
@@ -65,9 +67,6 @@ export { CLIENT_MESSAGE_AUTHORS_MAX, CLIENT_SEND_ATTRIBUTION_MAX_AGE_DAYS, CLIEN
 // note-attribution-v1): the vocabularies and the limits of a report, and
 // how many notes of a fan the read (clientFanNoteAttributions) answers.
 export { CLIENT_FAN_NOTE_ATTRIBUTIONS_MAX_NOTES, CLIENT_NOTE_ATTRIBUTION_ACTIONS, CLIENT_NOTE_ATTRIBUTION_FIELD_MAX_CHARS, CLIENT_NOTE_ATTRIBUTION_MAX_AGE_DAYS, CLIENT_NOTE_ATTRIBUTION_MAX_AHEAD_MS, CLIENT_NOTE_ATTRIBUTION_MAX_FACTS, CLIENT_NOTE_ATTRIBUTION_MAX_FIELDS, CLIENT_NOTE_ATTRIBUTION_NOTE_KINDS, CLIENT_NOTE_ATTRIBUTION_ORIGINS, CLIENT_NOTE_ATTRIBUTION_OUTCOMES, CLIENT_NOTE_ATTRIBUTION_SOURCES, } from "./contracts/index";
-// The narrow token's profiles (client-token-scopes.ts): which operations a
-// token issued with `client` reaches; the hub refuses the rest with 403.
-export { CLIENT_TOKEN_PROFILE_NAMES, CLIENT_TOKEN_PROFILES, } from "./contracts/index";
 export function createClient(options) {
     return createKernelClient(kernelOperations, options);
 }

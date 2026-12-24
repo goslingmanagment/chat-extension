@@ -11,7 +11,7 @@
  * the claim vocabulary).
  *
  * These declarations were MOVED here verbatim; the extraction commit asserts the
- * generated artifacts (`reference/`, `packages/sdk`) are byte-identical, so the
+ * generated artifacts (the contract hash, `packages/sdk`) are byte-identical, so the
  * move provably changed no contract.
  */
 import { z } from "zod";
@@ -19,6 +19,8 @@ export declare const intId: z.ZodNumber;
 /** Money on the wire is always an INTEGER count of mills (1 mill = $0.001). */
 export declare const mills: z.ZodNumber;
 export declare const isoTimestamp: z.ZodString;
+/** What a person signs, as packages/shared/src/wb/content-hash.ts makes it. Opaque to a client: taken from the read, sent back with the press. */
+export declare const contentHash: z.ZodString;
 /**
  * An ISO 8601 date-time ending in `Z` (with `offset`, also `±hh:mm`), seconds
  * optional: what every date-time field of this API has accepted. zod 4.5 made
@@ -61,9 +63,9 @@ export declare const sortDirEnum: z.ZodEnum<{
 }>;
 export declare const fanSearchMatchKindEnum: z.ZodEnum<{
     username: "username";
+    displayName: "displayName";
     platformUserId: "platformUserId";
     alias: "alias";
-    displayName: "displayName";
 }>;
 /**
  * A boolean that arrives as a query string. Fastify hands the raw `"true"` /

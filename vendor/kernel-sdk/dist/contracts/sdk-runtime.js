@@ -86,6 +86,7 @@ function buildQuery(query) {
 }
 export async function executeKernelRequest(input) {
     const { def, options } = input;
+    // eslint-disable-next-line no-restricted-globals -- the client SDK asks Hub from the client's side: its transport is the client's own
     const fetchImpl = options.fetch ?? fetch;
     const url = `${options.baseUrl}${buildPath(def.path, input.params)}${buildQuery(input.query)}`;
     const headers = { ...options.headers, ...input.headers };
@@ -276,6 +277,7 @@ function runSseStream(signal, run) {
 }
 async function openSseResponse(input) {
     const { options } = input;
+    // eslint-disable-next-line no-restricted-globals -- the client SDK asks Hub from the client's side: its transport is the client's own
     const fetchImpl = options.fetch ?? fetch;
     const headers = {
         accept: "text/event-stream",
@@ -426,6 +428,34 @@ export function streamAiGateway(options, input) {
                 throw new KernelApiError(`ai frame failed contract validation: ${parsed.error.message}`, "contract", 200, "frame_validation_failed", frame.data);
             }
             input.onFrame(parsed.data);
+        }
+    });
+}
+/**
+ * Workboard's stream (`workboardStream`, routes-workboard-rows.ts): each event in its order until Hub closes, or `close()`.
+ * `client.workboardStream` asks the same address for one JSON answer of the same events: for a network that keeps a stream
+ * to itself. Hub has no room for one more stream — it answers this one as JSON too, and the events say when to come again.
+ *
+ * Nothing here opens it again: the reader does, from the cursor it stands at. `close()` ends `done` without an error.
+ */
+export function streamWorkboard(options, input) {
+    const def = { method: "GET", path: "/api/v1/workboard/stream" };
+    return runSseStream(input.signal, async (signal) => {
+        const response = await openSseResponse({ options, method: def.method, path: `${def.path}${buildQuery(input.query)}`, signal });
+        if (!response.ok || !response.body)
+            await throwForErrorResponse(def, response, options, null);
+        if (response.headers.get("content-type")?.includes("application/json") === true) {
+            const { events } = await response.json();
+            for (const event of events)
+                if (!signal.aborted)
+                    input.onEvent(event);
+            return;
+        }
+        for await (const frame of parseSseStream(response.body, signal)) {
+            if (signal.aborted)
+                return;
+            if (frame.event !== null && frame.data !== "")
+                input.onEvent(JSON.parse(frame.data));
         }
     });
 }

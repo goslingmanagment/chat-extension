@@ -20,9 +20,9 @@ export declare const potParticipantPeriodSchema: z.ZodObject<{
 }, z.core.$strip>;
 export declare const potFormulaSchema: z.ZodObject<{
     kind: z.ZodEnum<{
-        manual: "manual";
         equal: "equal";
         weights: "weights";
+        manual: "manual";
     }>;
     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
 }, z.core.$strip>;
@@ -53,8 +53,8 @@ export declare const potSummarySchema: z.ZodObject<{
     opensOn: z.ZodString;
     closesOn: z.ZodNullable<z.ZodString>;
     participantsMode: z.ZodEnum<{
-        listed: "listed";
         page_workers: "page_workers";
+        listed: "listed";
     }>;
     participants: z.ZodArray<z.ZodObject<{
         personCode: z.ZodString;
@@ -63,9 +63,9 @@ export declare const potSummarySchema: z.ZodObject<{
     }, z.core.$strip>>;
     formula: z.ZodObject<{
         kind: z.ZodEnum<{
-            manual: "manual";
             equal: "equal";
             weights: "weights";
+            manual: "manual";
         }>;
         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>;
@@ -126,9 +126,9 @@ export declare const potDistributionItemSchema: z.ZodObject<{
     day: z.ZodString;
     formula: z.ZodObject<{
         kind: z.ZodEnum<{
-            manual: "manual";
             equal: "equal";
             weights: "weights";
+            manual: "manual";
         }>;
         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>;
@@ -200,8 +200,8 @@ export declare const potsListResponseSchema: z.ZodObject<{
         opensOn: z.ZodString;
         closesOn: z.ZodNullable<z.ZodString>;
         participantsMode: z.ZodEnum<{
-            listed: "listed";
             page_workers: "page_workers";
+            listed: "listed";
         }>;
         participants: z.ZodArray<z.ZodObject<{
             personCode: z.ZodString;
@@ -210,9 +210,9 @@ export declare const potsListResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         formula: z.ZodObject<{
             kind: z.ZodEnum<{
-                manual: "manual";
                 equal: "equal";
                 weights: "weights";
+                manual: "manual";
             }>;
             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         }, z.core.$strip>;
@@ -315,8 +315,8 @@ export declare const potDetailResponseSchema: z.ZodObject<{
         opensOn: z.ZodString;
         closesOn: z.ZodNullable<z.ZodString>;
         participantsMode: z.ZodEnum<{
-            listed: "listed";
             page_workers: "page_workers";
+            listed: "listed";
         }>;
         participants: z.ZodArray<z.ZodObject<{
             personCode: z.ZodString;
@@ -325,9 +325,9 @@ export declare const potDetailResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         formula: z.ZodObject<{
             kind: z.ZodEnum<{
-                manual: "manual";
                 equal: "equal";
                 weights: "weights";
+                manual: "manual";
             }>;
             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         }, z.core.$strip>;
@@ -369,9 +369,9 @@ export declare const potDetailResponseSchema: z.ZodObject<{
         day: z.ZodString;
         formula: z.ZodObject<{
             kind: z.ZodEnum<{
-                manual: "manual";
                 equal: "equal";
                 weights: "weights";
+                manual: "manual";
             }>;
             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         }, z.core.$strip>;
@@ -409,6 +409,7 @@ export declare const potDetailResponseSchema: z.ZodObject<{
         }>;
         decidedAt: z.ZodString;
     }, z.core.$strip>>>;
+    contentHash: z.ZodOptional<z.ZodString>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
 export declare const potCreateBodySchema: z.ZodObject<{
@@ -423,8 +424,8 @@ export declare const potCreateBodySchema: z.ZodObject<{
     opensOn: z.ZodString;
     closesOn: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     participantsMode: z.ZodEnum<{
-        listed: "listed";
         page_workers: "page_workers";
+        listed: "listed";
     }>;
     participants: z.ZodDefault<z.ZodArray<z.ZodObject<{
         personCode: z.ZodString;
@@ -433,9 +434,9 @@ export declare const potCreateBodySchema: z.ZodObject<{
     }, z.core.$strip>>>;
     formula: z.ZodObject<{
         kind: z.ZodEnum<{
-            manual: "manual";
             equal: "equal";
             weights: "weights";
+            manual: "manual";
         }>;
         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>;
@@ -451,8 +452,8 @@ export declare const potUpdateBodySchema: z.ZodObject<{
     opensOn: z.ZodOptional<z.ZodString>;
     closesOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     participantsMode: z.ZodOptional<z.ZodEnum<{
-        listed: "listed";
         page_workers: "page_workers";
+        listed: "listed";
     }>>;
     participants: z.ZodOptional<z.ZodArray<z.ZodObject<{
         personCode: z.ZodString;
@@ -461,9 +462,9 @@ export declare const potUpdateBodySchema: z.ZodObject<{
     }, z.core.$strip>>>;
     formula: z.ZodOptional<z.ZodObject<{
         kind: z.ZodEnum<{
-            manual: "manual";
             equal: "equal";
             weights: "weights";
+            manual: "manual";
         }>;
         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>>;
@@ -486,8 +487,8 @@ export declare const potMutateResponseSchema: z.ZodObject<{
         opensOn: z.ZodString;
         closesOn: z.ZodNullable<z.ZodString>;
         participantsMode: z.ZodEnum<{
-            listed: "listed";
             page_workers: "page_workers";
+            listed: "listed";
         }>;
         participants: z.ZodArray<z.ZodObject<{
             personCode: z.ZodString;
@@ -496,9 +497,9 @@ export declare const potMutateResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         formula: z.ZodObject<{
             kind: z.ZodEnum<{
-                manual: "manual";
                 equal: "equal";
                 weights: "weights";
+                manual: "manual";
             }>;
             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         }, z.core.$strip>;
@@ -539,8 +540,8 @@ export declare const potsCreatePagePotsResponseSchema: z.ZodObject<{
         opensOn: z.ZodString;
         closesOn: z.ZodNullable<z.ZodString>;
         participantsMode: z.ZodEnum<{
-            listed: "listed";
             page_workers: "page_workers";
+            listed: "listed";
         }>;
         participants: z.ZodArray<z.ZodObject<{
             personCode: z.ZodString;
@@ -549,9 +550,9 @@ export declare const potsCreatePagePotsResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         formula: z.ZodObject<{
             kind: z.ZodEnum<{
-                manual: "manual";
                 equal: "equal";
                 weights: "weights";
+                manual: "manual";
             }>;
             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         }, z.core.$strip>;
@@ -581,9 +582,9 @@ export declare const potDistributionRequestBodySchema: z.ZodObject<{
     day: z.ZodOptional<z.ZodString>;
     formula: z.ZodOptional<z.ZodObject<{
         kind: z.ZodEnum<{
-            manual: "manual";
             equal: "equal";
             weights: "weights";
+            manual: "manual";
         }>;
         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>>;
@@ -592,14 +593,30 @@ export declare const potDistributionRequestBodySchema: z.ZodObject<{
         baseMills: z.ZodNumber;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
+export declare const potDistributionPostBodySchema: z.ZodObject<{
+    day: z.ZodOptional<z.ZodString>;
+    formula: z.ZodOptional<z.ZodObject<{
+        kind: z.ZodEnum<{
+            equal: "equal";
+            weights: "weights";
+            manual: "manual";
+        }>;
+        params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
+    }, z.core.$strip>>;
+    parts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        transactionId: z.ZodNumber;
+        baseMills: z.ZodNumber;
+    }, z.core.$strip>>>;
+    expectedContentHash: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
 export declare const potDistributionPreviewResponseSchema: z.ZodObject<{
     potId: z.ZodNumber;
     day: z.ZodString;
     formula: z.ZodObject<{
         kind: z.ZodEnum<{
-            manual: "manual";
             equal: "equal";
             weights: "weights";
+            manual: "manual";
         }>;
         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strip>;
@@ -629,9 +646,9 @@ export declare const potDistributionPostResponseSchema: z.ZodObject<{
         day: z.ZodString;
         formula: z.ZodObject<{
             kind: z.ZodEnum<{
-                manual: "manual";
                 equal: "equal";
                 weights: "weights";
+                manual: "manual";
             }>;
             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         }, z.core.$strip>;
@@ -665,9 +682,9 @@ export declare const potDistributionReverseResponseSchema: z.ZodObject<{
         day: z.ZodString;
         formula: z.ZodObject<{
             kind: z.ZodEnum<{
-                manual: "manual";
                 equal: "equal";
                 weights: "weights";
+                manual: "manual";
             }>;
             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         }, z.core.$strip>;
@@ -712,9 +729,9 @@ export declare const agentPotDistributionFeedItemSchema: z.ZodObject<{
         day: z.ZodString;
         formula: z.ZodObject<{
             kind: z.ZodEnum<{
-                manual: "manual";
                 equal: "equal";
                 weights: "weights";
+                manual: "manual";
             }>;
             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         }, z.core.$strip>;
@@ -749,9 +766,9 @@ export declare const agentPotDistributionsFeedResponseSchema: z.ZodObject<{
             day: z.ZodString;
             formula: z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strip>;
@@ -798,9 +815,9 @@ export declare const accountPotSchema: z.ZodObject<{
     distributions: z.ZodNumber;
     lastSplit: z.ZodNullable<z.ZodNumber>;
     lastFormula: z.ZodNullable<z.ZodEnum<{
-        manual: "manual";
         equal: "equal";
         weights: "weights";
+        manual: "manual";
     }>>;
     pendingMills: z.ZodNumber;
     chargeOutstandingMills: z.ZodDefault<z.ZodNumber>;
@@ -824,9 +841,9 @@ export declare const accountPotsResponseSchema: z.ZodObject<{
         distributions: z.ZodNumber;
         lastSplit: z.ZodNullable<z.ZodNumber>;
         lastFormula: z.ZodNullable<z.ZodEnum<{
-            manual: "manual";
             equal: "equal";
             weights: "weights";
+            manual: "manual";
         }>>;
         pendingMills: z.ZodNumber;
         chargeOutstandingMills: z.ZodDefault<z.ZodNumber>;
@@ -914,8 +931,8 @@ export declare const potsRouteSchemas: {
                     opensOn: z.ZodString;
                     closesOn: z.ZodNullable<z.ZodString>;
                     participantsMode: z.ZodEnum<{
-                        listed: "listed";
                         page_workers: "page_workers";
+                        listed: "listed";
                     }>;
                     participants: z.ZodArray<z.ZodObject<{
                         personCode: z.ZodString;
@@ -924,9 +941,9 @@ export declare const potsRouteSchemas: {
                     }, z.core.$strip>>;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1073,8 +1090,8 @@ export declare const potsRouteSchemas: {
                     opensOn: z.ZodString;
                     closesOn: z.ZodNullable<z.ZodString>;
                     participantsMode: z.ZodEnum<{
-                        listed: "listed";
                         page_workers: "page_workers";
+                        listed: "listed";
                     }>;
                     participants: z.ZodArray<z.ZodObject<{
                         personCode: z.ZodString;
@@ -1083,9 +1100,9 @@ export declare const potsRouteSchemas: {
                     }, z.core.$strip>>;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1127,9 +1144,9 @@ export declare const potsRouteSchemas: {
                     day: z.ZodString;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1167,6 +1184,7 @@ export declare const potsRouteSchemas: {
                     }>;
                     decidedAt: z.ZodString;
                 }, z.core.$strip>>>;
+                contentHash: z.ZodOptional<z.ZodString>;
                 serverNow: z.ZodString;
             }, z.core.$strip>;
         };
@@ -1189,8 +1207,8 @@ export declare const potsRouteSchemas: {
             opensOn: z.ZodString;
             closesOn: z.ZodDefault<z.ZodNullable<z.ZodString>>;
             participantsMode: z.ZodEnum<{
-                listed: "listed";
                 page_workers: "page_workers";
+                listed: "listed";
             }>;
             participants: z.ZodDefault<z.ZodArray<z.ZodObject<{
                 personCode: z.ZodString;
@@ -1199,9 +1217,9 @@ export declare const potsRouteSchemas: {
             }, z.core.$strip>>>;
             formula: z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strip>;
@@ -1260,8 +1278,8 @@ export declare const potsRouteSchemas: {
                     opensOn: z.ZodString;
                     closesOn: z.ZodNullable<z.ZodString>;
                     participantsMode: z.ZodEnum<{
-                        listed: "listed";
                         page_workers: "page_workers";
+                        listed: "listed";
                     }>;
                     participants: z.ZodArray<z.ZodObject<{
                         personCode: z.ZodString;
@@ -1270,9 +1288,9 @@ export declare const potsRouteSchemas: {
                     }, z.core.$strip>>;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1314,8 +1332,8 @@ export declare const potsRouteSchemas: {
             opensOn: z.ZodOptional<z.ZodString>;
             closesOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             participantsMode: z.ZodOptional<z.ZodEnum<{
-                listed: "listed";
                 page_workers: "page_workers";
+                listed: "listed";
             }>>;
             participants: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 personCode: z.ZodString;
@@ -1324,9 +1342,9 @@ export declare const potsRouteSchemas: {
             }, z.core.$strip>>>;
             formula: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strip>>;
@@ -1385,8 +1403,8 @@ export declare const potsRouteSchemas: {
                     opensOn: z.ZodString;
                     closesOn: z.ZodNullable<z.ZodString>;
                     participantsMode: z.ZodEnum<{
-                        listed: "listed";
                         page_workers: "page_workers";
+                        listed: "listed";
                     }>;
                     participants: z.ZodArray<z.ZodObject<{
                         personCode: z.ZodString;
@@ -1395,9 +1413,9 @@ export declare const potsRouteSchemas: {
                     }, z.core.$strip>>;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1482,8 +1500,8 @@ export declare const potsRouteSchemas: {
                     opensOn: z.ZodString;
                     closesOn: z.ZodNullable<z.ZodString>;
                     participantsMode: z.ZodEnum<{
-                        listed: "listed";
                         page_workers: "page_workers";
+                        listed: "listed";
                     }>;
                     participants: z.ZodArray<z.ZodObject<{
                         personCode: z.ZodString;
@@ -1492,9 +1510,9 @@ export declare const potsRouteSchemas: {
                     }, z.core.$strip>>;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1579,8 +1597,8 @@ export declare const potsRouteSchemas: {
                     opensOn: z.ZodString;
                     closesOn: z.ZodNullable<z.ZodString>;
                     participantsMode: z.ZodEnum<{
-                        listed: "listed";
                         page_workers: "page_workers";
+                        listed: "listed";
                     }>;
                     participants: z.ZodArray<z.ZodObject<{
                         personCode: z.ZodString;
@@ -1589,9 +1607,9 @@ export declare const potsRouteSchemas: {
                     }, z.core.$strip>>;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1628,9 +1646,9 @@ export declare const potsRouteSchemas: {
             day: z.ZodOptional<z.ZodString>;
             formula: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strip>>;
@@ -1680,9 +1698,9 @@ export declare const potsRouteSchemas: {
                 day: z.ZodString;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -1720,9 +1738,9 @@ export declare const potsRouteSchemas: {
             day: z.ZodOptional<z.ZodString>;
             formula: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strip>>;
@@ -1730,6 +1748,7 @@ export declare const potsRouteSchemas: {
                 transactionId: z.ZodNumber;
                 baseMills: z.ZodNumber;
             }, z.core.$strip>>>;
+            expectedContentHash: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>;
         readonly response: {
             readonly 400: z.ZodObject<{
@@ -1774,9 +1793,9 @@ export declare const potsRouteSchemas: {
                     day: z.ZodString;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1857,9 +1876,9 @@ export declare const potsRouteSchemas: {
                     day: z.ZodString;
                     formula: z.ZodObject<{
                         kind: z.ZodEnum<{
-                            manual: "manual";
                             equal: "equal";
                             weights: "weights";
+                            manual: "manual";
                         }>;
                         params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                     }, z.core.$strip>;
@@ -1915,9 +1934,9 @@ export declare const potsRouteSchemas: {
                     distributions: z.ZodNumber;
                     lastSplit: z.ZodNullable<z.ZodNumber>;
                     lastFormula: z.ZodNullable<z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>>;
                     pendingMills: z.ZodNumber;
                     chargeOutstandingMills: z.ZodDefault<z.ZodNumber>;
@@ -1954,7 +1973,7 @@ export declare const potsRouteSchemas: {
         };
         readonly tags: readonly ["agent"];
         readonly summary: "Feed of posted and reversed Workboard pot distributions after a cursor (Contract K2, needs read:money)";
-        readonly description: "Database only. Every posted or reversed pot distribution is placed once committed under an advisory lock so late commits land after the cursor. Test-realm distributions are filtered before `held` and never enter a live key's feed, held list, or cursor. A distribution is held while any page of its pot or inflows is outside the key's granted pages.";
+        readonly description: "Database only. Every posted or reversed pot distribution is placed once committed under an advisory lock so late commits land after the cursor. A distribution is held while any page of its pot or inflows is outside the key's granted pages.";
         readonly querystring: z.ZodObject<{
             since: z.ZodOptional<z.ZodString>;
             limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -2013,9 +2032,9 @@ export declare const potsRouteSchemas: {
                         day: z.ZodString;
                         formula: z.ZodObject<{
                             kind: z.ZodEnum<{
-                                manual: "manual";
                                 equal: "equal";
                                 weights: "weights";
+                                manual: "manual";
                             }>;
                             params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                         }, z.core.$strip>;

@@ -159,8 +159,8 @@ export declare const systemStateRoutineSchema: z.ZodObject<{
     reportedBy: z.ZodNullable<z.ZodString>;
     state: z.ZodEnum<{
         pending: "pending";
-        skipped: "skipped";
         unchecked: "unchecked";
+        skipped: "skipped";
         silent: "silent";
         empty: "empty";
         ok: "ok";
@@ -171,8 +171,8 @@ export declare const systemStateRoutineSchema: z.ZodObject<{
     }>;
     level: z.ZodEnum<{
         healthy: "healthy";
-        attention: "attention";
         unchecked: "unchecked";
+        attention: "attention";
         problem: "problem";
     }>;
     silentAfter: z.ZodString;
@@ -190,14 +190,14 @@ export declare const systemStateCopySchema: z.ZodObject<{
     reportedAt: z.ZodString;
     reportedBy: z.ZodNullable<z.ZodString>;
     state: z.ZodEnum<{
-        stale: "stale";
         unchecked: "unchecked";
+        stale: "stale";
         fresh: "fresh";
     }>;
     level: z.ZodEnum<{
         healthy: "healthy";
-        attention: "attention";
         unchecked: "unchecked";
+        attention: "attention";
         problem: "problem";
     }>;
 }, z.core.$strip>;
@@ -302,8 +302,8 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         reportedBy: z.ZodNullable<z.ZodString>;
         state: z.ZodEnum<{
             pending: "pending";
-            skipped: "skipped";
             unchecked: "unchecked";
+            skipped: "skipped";
             silent: "silent";
             empty: "empty";
             ok: "ok";
@@ -314,8 +314,8 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         }>;
         level: z.ZodEnum<{
             healthy: "healthy";
-            attention: "attention";
             unchecked: "unchecked";
+            attention: "attention";
             problem: "problem";
         }>;
         silentAfter: z.ZodString;
@@ -333,20 +333,16 @@ export declare const systemStateResponseSchema: z.ZodObject<{
         reportedAt: z.ZodString;
         reportedBy: z.ZodNullable<z.ZodString>;
         state: z.ZodEnum<{
-            stale: "stale";
             unchecked: "unchecked";
+            stale: "stale";
             fresh: "fresh";
         }>;
         level: z.ZodEnum<{
             healthy: "healthy";
-            attention: "attention";
             unchecked: "unchecked";
+            attention: "attention";
             problem: "problem";
         }>;
-    }, z.core.$strip>>;
-    sandbox: z.ZodNullable<z.ZodObject<{
-        people: z.ZodNumber;
-        lastWorkedAt: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>;
     limits: z.ZodObject<{
         copyStaleHours: z.ZodNumber;

@@ -9,16 +9,24 @@
 // - every row of a list is an operation a screen calls (no row nobody uses);
 // - what the frame must never run from a screen stays refused.
 //
+// And what each version of Hub has for each version of this side: the frame of a screen (protocol 2) wherever Hub is, the
+// one frame of a tab (protocol 3) and its rows only where the bootstrap says so. What this side does with each of the
+// four pairs: apps/extension/src/composition/tab/frames.test.ts.
+//
 // The screens live in Hub (hub main cbe2fc0da): report/data.ts (`report`, the board), customs/index.tsx
 // RecordFromSaleModal with the page fixed (`custom`, «Записать кастом»), waiting/Questions.tsx AskModal with the fan given
 // (`ask`, «Спросить»), customs/data.ts (`customs`, «Кастомы»), shared/useMe.ts. Their operations are listed here by
 // hand; the SDK gives each one's method and path. An operation the vendored SDK does not have yet is written out in
 // LATER, as Hub's SDK has it, until a re-vendor brings it: then this fails and it moves over.
 
-import { ReportFetchRequestSchema, WORKBOARD_FRAME_SCREENS, type WorkboardFrameScreen } from '@cg/contracts/report-board';
+import { ReportFetchRequestSchema, WORKBOARD_FRAME_SCREENS, WORKBOARD_HOST_FRAME_CAPABILITY, WORKBOARD_HOST_FRAME_PATH, workboardFramePath, type WorkboardFrameScreen } from '@cg/contracts/report-board';
 import { FRAME_ALLOW_LISTS, frameRequestAllowed } from '@cg/core/domain/report-board';
 import { createKernelClient, kernelOperations, type KernelOperationDef, type KernelOperationKey } from '@kernel/sdk';
 import { describe, expect, it } from 'vitest';
+
+import { HOST_FRAME_HUB, PILOT_CAPABILITIES } from '../../fake-hub/config';
+import { createFakeHub } from '../../fake-hub/hub';
+import { hubCall } from '../../fake-hub/kit';
 
 /** The frame screens' operations Hub has and the vendored SDK does not yet (hub packages/sdk/src/operations.ts). */
 const LATER: Readonly<Record<string, KernelOperationDef>> = {};
@@ -87,7 +95,7 @@ const NEVER: Readonly<Record<WorkboardFrameScreen, readonly Call[]>> = {
   custom: [{ op: 'workboardLive' }, { op: 'pages' }, { op: 'customOrdersBoard' }, { op: 'customOrderAct', params: CODE }],
   ask: [{ op: 'pages' }, { op: 'teamQuestions' }],
   // A finding's resolution needs the password, a new order is the fan panel's, the page list stays off.
-  customs: [{ op: 'customFindingAct', params: { findingId: 6 } }, { op: 'customSaleDismiss', params: { transactionRef: '981337562090745305' } }, { op: 'customOrderCreate' }, { op: 'pages' }],
+  customs: [{ op: 'customFindingAct', params: { findingId: 6 } }, { op: 'customOrderCreate' }, { op: 'pages' }],
 };
 
 /** Hub's longest page label (120 characters), all Cyrillic: 720 characters once the SDK encodes it. */
@@ -173,5 +181,35 @@ describe('Workboard frame screens against the allow-lists', () => {
       ['GET', '/api/v1/shift-reports/live'],
     ] as const)
       expect(frameRequestAllowed('customs', method, path), `${method} ${path}`).toBe(false);
+  });
+});
+
+describe('the frames each version of Hub has', () => {
+  const NARROW = { scope: 'narrow' } as const;
+  const STREAM = { ...NARROW, cursor: 'c:0.w:0', epoch: 'stand-1', rights: 'narrow', schema: 1, build: 'stand' } as const;
+  const answersOf = async (config: typeof HOST_FRAME_HUB) => {
+    const hub = createFakeHub({ config });
+    const token = hub.issueToken();
+    const page = async (path: string): Promise<{ readonly status: number; readonly speaks: string | null }> => {
+      const response = await hub.fetch(`${hub.origin}${path}`, { method: 'GET' });
+      return { status: response.status, speaks: /t: 'ready', v: (\d)/.exec(await response.text())?.[1] ?? null };
+    };
+    return {
+      // A build of before the one frame knows these alone, whatever Hub it meets.
+      screens: await Promise.all(WORKBOARD_FRAME_SCREENS.map((screen) => page(workboardFramePath(screen)))),
+      host: await page(WORKBOARD_HOST_FRAME_PATH),
+      rows: [(await hubCall(hub.fetch, hub.origin, 'workboardRows', NARROW, { token })).status, (await hubCall(hub.fetch, hub.origin, 'workboardStream', STREAM, { token })).status],
+      offers: ((await (await hubCall(hub.fetch, hub.origin, 'clientBootstrap', undefined, { token })).json()) as { readonly capabilities: readonly string[] }).capabilities.includes(WORKBOARD_HOST_FRAME_CAPABILITY),
+    };
+  };
+
+  it('Hub of before: a frame per screen, no one frame and no rows; Hub of now: both, so a released build loses nothing', async () => {
+    const screens = WORKBOARD_FRAME_SCREENS.map(() => ({ status: 200, speaks: '2' }));
+    expect(await answersOf({ capabilities: PILOT_CAPABILITIES, workboardRows: false })).toEqual({ screens, host: { status: 404, speaks: null }, rows: [404, 404], offers: false });
+    const now = await answersOf(HOST_FRAME_HUB);
+    expect(now).toMatchObject({ screens, host: { status: 200, speaks: '3' }, offers: true });
+    expect(now.rows[0]).toBe(200);
+    // The one frame before the rows are switched on: 404, and it reads through the port.
+    expect(await answersOf({ ...HOST_FRAME_HUB, workboardRows: false })).toMatchObject({ host: { status: 200, speaks: '3' }, rows: [404, 404], offers: true });
   });
 });

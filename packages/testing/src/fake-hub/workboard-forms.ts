@@ -62,7 +62,8 @@ ${fields}
   const screen = ${JSON.stringify(screen)};
   let port = null, seq = 0;
   const waiting = new Map();
-  const log = (line) => { document.getElementById('log').textContent = line; };
+  // When, too: the see scenario one-frame measures an open by it.
+  const log = (line) => { document.getElementById('log').textContent = line; window.__stubAt = performance.timeOrigin + performance.now(); };
   const send = (message) => port && port.postMessage(message);
   const api = (method, path, body) => new Promise((resolve) => { const id = 'q' + (++seq); waiting.set(id, resolve); send({ t: 'fetch', id, method, path, body: body === undefined ? null : JSON.stringify(body) }); });
   const search = new URLSearchParams(location.search);

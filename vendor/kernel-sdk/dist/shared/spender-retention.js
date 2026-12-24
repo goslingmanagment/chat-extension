@@ -1,3 +1,30 @@
+/** Spender conversations, shared by the API, client SDK and Workboard's first read.
+ * The reader's two local marks live in the browser alone. */
+export const FAN_PULSE_QUEUES = [
+    "shift", "reconnect", "risk", "answer", "return", "personal", "check", "all", "soon", "whales", "whaleRisk", "afterGoal", "cohort", "reviewed",
+    "important", "written", "planned", "upcoming", "returns", "guard", "sent", "tips", "tasks", "mine", "pause", "other", "archive", "access", "channel",
+];
+/** A subset of the missing profiles. Online presence alone cannot overturn a known result. */
+export function pulseAccessPending(row) {
+    if (row.account === "unknown" || row.account === "unchecked")
+        return true;
+    return (row.account === "blocked" || row.account === "deleted")
+        && (row.access?.signal === "message" || row.access?.signal === "payment" || row.access?.signal === "permission");
+}
+/** A pending task can be unavailable even while its campaign is listed as active. This does not release it. */
+export function pulseTaskState(timing, now) {
+    if (!timing)
+        return "ready";
+    const end = timing.endsAt ? Date.parse(timing.endsAt) : Infinity;
+    const start = timing.notBefore ? Date.parse(timing.notBefore) : -Infinity;
+    if (end <= now)
+        return "ended";
+    if (start >= end)
+        return "conflict";
+    if (timing.paused)
+        return "paused";
+    return start > now ? "deferred" : "ready";
+}
 export const SPENDER_RETENTION_STATUSES = [
     "all",
     "active",

@@ -11,6 +11,7 @@
 import * as z from 'zod/mini';
 
 import { CountSchema, HubIntIdSchema, NativeIdSchema, boundedText, displayText } from './primitives';
+import type { HostKind } from './hosts';
 import { PageLabelSchema } from './hub/wire';
 
 /**
@@ -22,6 +23,25 @@ import { PageLabelSchema } from './hub/wire';
  * sends nothing to its parent; a window message that claims to be a frame's hello is ignored.
  */
 export const REPORT_BOARD_PROTOCOL = 2;
+/**
+ * The one frame of a tab (2026-12-24, protocol 3): where Hub's bootstrap says `workboard-host-frame-v1`, the tab holds one
+ * iframe of `/workboard/frame/host` instead of one per screen; the handshake is version 2's, the frame answers `ready` with
+ * `v: 3`. The frame loads the code of the four screens and asks nothing until a screen opens.
+ * - `ctx` `{ openId, screen, fan? }` opens a screen, `hide` `{ openId }` closes it: no new document. `report` and `customs`
+ *   keep one `openId` for the frame's life and stay alive when hidden; a form gets a new one each time, and the frame
+ *   makes it anew (what was typed for the same page and fan and never sent comes back; another fan's never).
+ * - Every message of version 2 but `ready` carries the `openId` of its screen, both ways; `fetch:result` goes by `id`. The
+ *   allow-list of a `fetch` is the one of the screen THIS side gave the `openId` to: an unknown one is `refused`.
+ * - `shown` `{ openId, ms }` — the frame drew the screen, `ms` after `ctx`.
+ * - Workboard's rows (`rows:*`, WorkboardRowsMessageSchema): the background holds them and their stream; the frame asks
+ *   for no stream itself.
+ * A hub without the capability, or a frame that does not answer `ready` with `v: 3`: version 2, a frame per screen.
+ */
+export const HOST_FRAME_PROTOCOL = 3;
+/** The sites Hub lets frame Workboard's screens: on Telegram no frame is made ahead and no chat moves the rows. */
+export const WORKBOARD_FRAME_HOSTS: readonly HostKind[] = ['chatspace', 'fansly-web'];
+/** Read as an open token of the bootstrap, as CUSTOMS_FRAME_CAPABILITY is. */
+export const WORKBOARD_HOST_FRAME_CAPABILITY = 'workboard-host-frame-v1';
 /** The extension's port, transferred with the key, to the frame's origin only. */
 export const REPORT_FRAME_PORT = 'report-board/port';
 
@@ -65,6 +85,8 @@ export const TEST_FRAME_ORIGIN_KEY = 'see.frameOrigin';
 /** Where Workboard draws a screen for the frame (on `frameOriginOf`): `/workboard/frame/<screen>`. */
 export const WORKBOARD_FRAME_PREFIX = '/workboard/frame/';
 export const workboardFramePath = (screen: WorkboardFrameScreen): string => `${WORKBOARD_FRAME_PREFIX}${screen}`;
+/** The one frame of a tab (protocol 3). */
+export const WORKBOARD_HOST_FRAME_PATH = `${WORKBOARD_FRAME_PREFIX}host`;
 /** The fan panel's windows of Workboard (package R5): opened for one fan, closed when done; no bar, never kept. */
 export const WORKBOARD_FORM_SCREENS = ['custom', 'ask'] as const satisfies readonly WorkboardFrameScreen[];
 export type WorkboardFormScreen = (typeof WORKBOARD_FORM_SCREENS)[number];
@@ -94,6 +116,10 @@ export interface WorkboardFormFor {
   readonly fanRef: string;
   /** The fan's name as the panel shows it; null — none known. */
   readonly fanName: string | null;
+  /** The page's platform, as Hub names it. */
+  readonly platform: string;
+  /** The chat's own id where it is not the fan's (Fansly: the group); null — not known. */
+  readonly conversationRef: string | null;
 }
 /** A form's address with its fan: `/workboard/frame/custom?page=…&fan=…&name=…`. */
 export const workboardFormPath = (screen: WorkboardFormScreen, form: WorkboardFormFor): string => {
@@ -162,8 +188,15 @@ export const ReportFetchRequestSchema = z.strictObject({
   path: boundedText(512 + 1 + REPORT_FETCH_QUERY_MAX),
   body: z.nullable(z.string().check(z.maxLength(REPORT_FETCH_BODY_MAX))),
 });
+const ReportFetchRowsSchema = z.strictObject({ cursor: z.string().check(z.maxLength(64)), pending: z.boolean() });
+export type ReportFetchRows = z.infer<typeof ReportFetchRowsSchema>;
 export const ReportFetchAnswerSchema = z.union([
-  z.strictObject({ status: z.int().check(z.gte(100), z.lte(599)), body: z.string().check(z.maxLength(REPORT_FETCH_ANSWER_MAX)) }),
+  z.strictObject({
+    status: z.int().check(z.gte(100), z.lte(599)),
+    body: z.string().check(z.maxLength(REPORT_FETCH_ANSWER_MAX)),
+    /** The place in Workboard's rows the write reached (`x-wb-cursor`), and whether they are still being made of it. */
+    rows: z.optional(ReportFetchRowsSchema),
+  }),
   z.strictObject({ error: z.enum(['refused', 'network', 'signed_out']) }),
 ]);
 export type ReportFetchAnswer = z.infer<typeof ReportFetchAnswerSchema>;
@@ -209,3 +242,19 @@ export const ReportStateSchema = z.object({
   needsMe: z.boolean(),
 });
 export type ReportState = z.infer<typeof ReportStateSchema>;
+
+/**
+ * What the background tells a tab's frame of Workboard's rows, handed to the frame as it is:
+ * - `rows:snapshot` — the hub's whole narrow answer (`more: null`), first and after every gap;
+ * - `rows:event` — a frame of the hub's stream as it came;
+ * - `rows:off` — no rows here (the hub does not serve this person from them, or nobody is signed in): the frame reads
+ *   through `fetch` as in version 2;
+ * - `rows:link` — how the background's connection stands and when the hub was last heard.
+ */
+export const WorkboardRowsMessageSchema = z.discriminatedUnion('t', [
+  z.strictObject({ t: z.literal('rows:snapshot'), state: z.looseObject({ epoch: z.string(), cursor: z.string() }) }),
+  z.strictObject({ t: z.literal('rows:event'), event: z.looseObject({ t: z.string() }) }),
+  z.strictObject({ t: z.literal('rows:off') }),
+  z.strictObject({ t: z.literal('rows:link'), state: z.enum(['up', 'catching', 'down']), heardAt: z.number() }),
+]);
+export type WorkboardRowsMessage = z.infer<typeof WorkboardRowsMessageSchema>;

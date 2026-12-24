@@ -9,10 +9,9 @@ export * from "./agent-read-datasets";
 export * from "./agent-read-registry";
 export * from "./agent-reports";
 export * from "./agent-team";
-export * from "./authorization-policy";
 export * from "./chat-team";
 export * from "./chatter-stats";
-// Narrow device-token profiles (the chat extension's route allowlist, H-3).
+// Narrow device-token profiles (the chat extension's, H-3).
 export * from "./client-token-scopes";
 export * from "./contract-hash";
 export * from "./custom-order-rules";
@@ -79,7 +78,7 @@ export * from "./routes-connectivity";
 export * from "./routes-custom-candidates";
 // Заказ кастома (package I), spread by routes.ts.
 export * from "./routes-custom-orders";
-// Стирание фана: the ledger's feed of the erasures Hub completed.
+// Стирание фана: the ledger's feed, always empty.
 export * from "./routes-erasures";
 export * from "./routes-fan-queues";
 export * from "./routes-fans";
@@ -144,6 +143,7 @@ export * from "./routes-team-ledger";
 export * from "./routes-team-questions";
 export * from "./routes-teams";
 export * from "./routes-workboard-live";
+export * from "./routes-workboard-rows";
 export * from "./routes-workboard-today";
 export * from "./routes";
 export * from "./sale-claims";
@@ -159,7 +159,7 @@ export * from "./shift-review-parts";
 export * from "./shift-review-rules";
 export * from "./system-state";
 export * from "./waiting-groups";
-// The narrow web session's route allowlist.
+// What a session opened without a password leaves to one opened with it.
 export * from "./web-session-scopes";
 // Client-side stop-reason predicate (coach-chat spec §8): surfaced through the
 // contracts barrel — the same path that carries shared TYPES to the SDK — so

@@ -436,8 +436,8 @@ export declare const ofapiActionRouteSchemas: {
                 pageId: z.ZodNumber;
                 frequency: z.ZodEnum<{
                     manual: "manual";
-                    monthly: "monthly";
                     weekly: "weekly";
+                    monthly: "monthly";
                 }>;
             }, z.core.$strict>, z.ZodObject<{
                 action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -549,11 +549,11 @@ export declare const ofapiActionRouteSchemas: {
                 label: z.ZodString;
                 type: z.ZodEnum<{
                     x: "x";
-                    snapchat: "snapchat";
-                    tiktok: "tiktok";
                     instagram: "instagram";
                     facebook: "facebook";
                     youtube: "youtube";
+                    tiktok: "tiktok";
+                    snapchat: "snapchat";
                     amazon: "amazon";
                     twitch: "twitch";
                     discord: "discord";
@@ -1060,8 +1060,8 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     frequency: z.ZodEnum<{
                         manual: "manual";
-                        monthly: "monthly";
                         weekly: "weekly";
+                        monthly: "monthly";
                     }>;
                 }, z.core.$strict>, z.ZodObject<{
                     action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -1173,11 +1173,11 @@ export declare const ofapiActionRouteSchemas: {
                     label: z.ZodString;
                     type: z.ZodEnum<{
                         x: "x";
-                        snapchat: "snapchat";
-                        tiktok: "tiktok";
                         instagram: "instagram";
                         facebook: "facebook";
                         youtube: "youtube";
+                        tiktok: "tiktok";
+                        snapchat: "snapchat";
                         amazon: "amazon";
                         twitch: "twitch";
                         discord: "discord";
@@ -1209,8 +1209,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    partial: "partial";
                     confirmed: "confirmed";
+                    partial: "partial";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";
@@ -1717,8 +1717,8 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     frequency: z.ZodEnum<{
                         manual: "manual";
-                        monthly: "monthly";
                         weekly: "weekly";
+                        monthly: "monthly";
                     }>;
                 }, z.core.$strict>, z.ZodObject<{
                     action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -1830,11 +1830,11 @@ export declare const ofapiActionRouteSchemas: {
                     label: z.ZodString;
                     type: z.ZodEnum<{
                         x: "x";
-                        snapchat: "snapchat";
-                        tiktok: "tiktok";
                         instagram: "instagram";
                         facebook: "facebook";
                         youtube: "youtube";
+                        tiktok: "tiktok";
+                        snapchat: "snapchat";
                         amazon: "amazon";
                         twitch: "twitch";
                         discord: "discord";
@@ -1866,8 +1866,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    partial: "partial";
                     confirmed: "confirmed";
+                    partial: "partial";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";
@@ -2374,8 +2374,8 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     frequency: z.ZodEnum<{
                         manual: "manual";
-                        monthly: "monthly";
                         weekly: "weekly";
+                        monthly: "monthly";
                     }>;
                 }, z.core.$strict>, z.ZodObject<{
                     action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -2487,11 +2487,11 @@ export declare const ofapiActionRouteSchemas: {
                     label: z.ZodString;
                     type: z.ZodEnum<{
                         x: "x";
-                        snapchat: "snapchat";
-                        tiktok: "tiktok";
                         instagram: "instagram";
                         facebook: "facebook";
                         youtube: "youtube";
+                        tiktok: "tiktok";
+                        snapchat: "snapchat";
                         amazon: "amazon";
                         twitch: "twitch";
                         discord: "discord";
@@ -2523,8 +2523,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    partial: "partial";
                     confirmed: "confirmed";
+                    partial: "partial";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";
@@ -3030,8 +3030,8 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     frequency: z.ZodEnum<{
                         manual: "manual";
-                        monthly: "monthly";
                         weekly: "weekly";
+                        monthly: "monthly";
                     }>;
                 }, z.core.$strict>, z.ZodObject<{
                     action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -3143,11 +3143,11 @@ export declare const ofapiActionRouteSchemas: {
                     label: z.ZodString;
                     type: z.ZodEnum<{
                         x: "x";
-                        snapchat: "snapchat";
-                        tiktok: "tiktok";
                         instagram: "instagram";
                         facebook: "facebook";
                         youtube: "youtube";
+                        tiktok: "tiktok";
+                        snapchat: "snapchat";
                         amazon: "amazon";
                         twitch: "twitch";
                         discord: "discord";
@@ -3179,8 +3179,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    partial: "partial";
                     confirmed: "confirmed";
+                    partial: "partial";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";
@@ -3687,8 +3687,8 @@ export declare const ofapiActionRouteSchemas: {
                         pageId: z.ZodNumber;
                         frequency: z.ZodEnum<{
                             manual: "manual";
-                            monthly: "monthly";
                             weekly: "weekly";
+                            monthly: "monthly";
                         }>;
                     }, z.core.$strict>, z.ZodObject<{
                         action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -3800,11 +3800,11 @@ export declare const ofapiActionRouteSchemas: {
                         label: z.ZodString;
                         type: z.ZodEnum<{
                             x: "x";
-                            snapchat: "snapchat";
-                            tiktok: "tiktok";
                             instagram: "instagram";
                             facebook: "facebook";
                             youtube: "youtube";
+                            tiktok: "tiktok";
+                            snapchat: "snapchat";
                             amazon: "amazon";
                             twitch: "twitch";
                             discord: "discord";
@@ -3836,8 +3836,8 @@ export declare const ofapiActionRouteSchemas: {
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         rejected: "rejected";
-                        partial: "partial";
                         confirmed: "confirmed";
+                        partial: "partial";
                         dispatching: "dispatching";
                         prepared: "prepared";
                         indeterminate: "indeterminate";
@@ -4345,8 +4345,8 @@ export declare const ofapiActionRouteSchemas: {
                     pageId: z.ZodNumber;
                     frequency: z.ZodEnum<{
                         manual: "manual";
-                        monthly: "monthly";
                         weekly: "weekly";
+                        monthly: "monthly";
                     }>;
                 }, z.core.$strict>, z.ZodObject<{
                     action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -4458,11 +4458,11 @@ export declare const ofapiActionRouteSchemas: {
                     label: z.ZodString;
                     type: z.ZodEnum<{
                         x: "x";
-                        snapchat: "snapchat";
-                        tiktok: "tiktok";
                         instagram: "instagram";
                         facebook: "facebook";
                         youtube: "youtube";
+                        tiktok: "tiktok";
+                        snapchat: "snapchat";
                         amazon: "amazon";
                         twitch: "twitch";
                         discord: "discord";
@@ -4494,8 +4494,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    partial: "partial";
                     confirmed: "confirmed";
+                    partial: "partial";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";

@@ -212,10 +212,10 @@ export declare const teamLedgerPayoutPrepareQuerySchema: z.ZodObject<{
 export declare const teamLedgerPayoutSaleBlockerSchema: z.ZodObject<{
     id: z.ZodNumber;
     kind: z.ZodEnum<{
-        claim: "claim";
-        imported: "imported";
-        double: "double";
         question: "question";
+        claim: "claim";
+        double: "double";
+        imported: "imported";
     }>;
     transactionId: z.ZodNullable<z.ZodNumber>;
     pageLabel: z.ZodNullable<z.ZodString>;
@@ -278,10 +278,10 @@ export declare const teamLedgerPayoutPrepareResponseSchema: z.ZodObject<{
     saleQuestions: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodNumber;
         kind: z.ZodEnum<{
-            claim: "claim";
-            imported: "imported";
-            double: "double";
             question: "question";
+            claim: "claim";
+            double: "double";
+            imported: "imported";
         }>;
         transactionId: z.ZodNullable<z.ZodNumber>;
         pageLabel: z.ZodNullable<z.ZodString>;
@@ -345,14 +345,14 @@ export declare const teamLedgerPayoutPrepareResponseSchema: z.ZodObject<{
         pending: z.ZodBoolean;
         mode: z.ZodEnum<{
             pending: "pending";
-            agency: "agency";
             deduct: "deduct";
+            agency: "agency";
         }>;
         decidedAt: z.ZodNullable<z.ZodString>;
         targets: z.ZodArray<z.ZodObject<{
             target: z.ZodEnum<{
-                person: "person";
                 pot: "pot";
+                person: "person";
             }>;
             personId: z.ZodNullable<z.ZodNumber>;
             personCode: z.ZodNullable<z.ZodString>;
@@ -387,6 +387,7 @@ export declare const teamLedgerPayoutPrepareResponseSchema: z.ZodObject<{
                 capMills: z.ZodNullable<z.ZodNumber>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
+        contentHash: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>>;
     chargebacks: z.ZodDefault<z.ZodObject<{
         ledgerRev: z.ZodNumber;
@@ -987,10 +988,10 @@ export declare const teamLedgerRouteSchemas: {
                 saleQuestions: z.ZodDefault<z.ZodArray<z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>;
                     transactionId: z.ZodNullable<z.ZodNumber>;
                     pageLabel: z.ZodNullable<z.ZodString>;
@@ -1054,14 +1055,14 @@ export declare const teamLedgerRouteSchemas: {
                     pending: z.ZodBoolean;
                     mode: z.ZodEnum<{
                         pending: "pending";
-                        agency: "agency";
                         deduct: "deduct";
+                        agency: "agency";
                     }>;
                     decidedAt: z.ZodNullable<z.ZodString>;
                     targets: z.ZodArray<z.ZodObject<{
                         target: z.ZodEnum<{
-                            person: "person";
                             pot: "pot";
+                            person: "person";
                         }>;
                         personId: z.ZodNullable<z.ZodNumber>;
                         personCode: z.ZodNullable<z.ZodString>;
@@ -1096,6 +1097,7 @@ export declare const teamLedgerRouteSchemas: {
                             capMills: z.ZodNullable<z.ZodNumber>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
+                    contentHash: z.ZodOptional<z.ZodString>;
                 }, z.core.$strip>>>;
                 chargebacks: z.ZodDefault<z.ZodObject<{
                     ledgerRev: z.ZodNumber;

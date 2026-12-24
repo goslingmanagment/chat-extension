@@ -22,6 +22,12 @@ export declare function millsFromInteger(value: MillsLike): Mills;
  * parsing semantics byte-for-byte (fixed 3-place truncation of the fraction).
  */
 export declare function millsFromDollars(value: number | string): Mills;
+/**
+ * Dollars as a float → mills, rounded to the nearest mill (a half goes up).
+ * For values that arrive as JS numbers and may carry a rest below the mill,
+ * which `millsFromDollars` cuts by the binary value (0.0045 → 4, here 5).
+ */
+export declare function millsFromDollarsRounded(value: number): Mills;
 /** Whole cents → mills (the `total_tip_amount_cents` bridge: ×10 exactly). */
 export declare function millsFromCents(value: number | bigint): Mills;
 /**
@@ -52,6 +58,12 @@ export declare function microUsdFromDbInt(value: number): MicroUsd;
 export declare function millsToMicroUsd(value: Mills): MicroUsd;
 /** Micro-USD → mills. LOSSY (truncates toward zero below the mill). */
 export declare function microUsdToMills(value: MicroUsd): Mills;
+/**
+ * The ledger's micro-dollars of PAY as mills of the ledger's own whole cents (its money.RoundCents: half to even):
+ * a debt, an accrual or a payout reads on the screen exactly as `ledger payables` and `ledger payout prepare` print
+ * it, never a cent off by Hub's truncation of the thousandths. Pay only: the reports' drafts keep their thousandths.
+ */
+export declare function payMillsOf(value: number): number;
 /**
  * Micro-USD → a display string for the AI plane (the chatter's
  * own spend in `/account`). The AI ledger's unit is micro-USD, so the cabinet

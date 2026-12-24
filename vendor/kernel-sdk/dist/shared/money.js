@@ -40,6 +40,14 @@ export function millsFromDollars(value) {
     const fraction = (match[3] ?? "").padEnd(3, "0").slice(0, 3);
     return sign * ((whole * 1000n) + BigInt(fraction));
 }
+/**
+ * Dollars as a float → mills, rounded to the nearest mill (a half goes up).
+ * For values that arrive as JS numbers and may carry a rest below the mill,
+ * which `millsFromDollars` cuts by the binary value (0.0045 → 4, here 5).
+ */
+export function millsFromDollarsRounded(value) {
+    return BigInt(Math.round(value * 1000));
+}
 /** Whole cents → mills (the `total_tip_amount_cents` bridge: ×10 exactly). */
 export function millsFromCents(value) {
     const cents = typeof value === "bigint" ? value : BigInt(Math.trunc(value));
@@ -128,6 +136,22 @@ export function millsToMicroUsd(value) {
 /** Micro-USD → mills. LOSSY (truncates toward zero below the mill). */
 export function microUsdToMills(value) {
     return BigInt(Math.trunc(value / 1000));
+}
+/**
+ * The ledger's micro-dollars of PAY as mills of the ledger's own whole cents (its money.RoundCents: half to even):
+ * a debt, an accrual or a payout reads on the screen exactly as `ledger payables` and `ledger payout prepare` print
+ * it, never a cent off by Hub's truncation of the thousandths. Pay only: the reports' drafts keep their thousandths.
+ */
+export function payMillsOf(value) {
+    let cents = Math.trunc(value / 10_000);
+    let rest = value % 10_000;
+    if (rest < 0) {
+        cents -= 1;
+        rest += 10_000;
+    }
+    if (rest > 5_000 || (rest === 5_000 && cents % 2 !== 0))
+        cents += 1;
+    return cents * 10;
 }
 // One formatter for both USD displays below: building it costs ~14 µs, using it ~0.3 µs.
 const USD_CENTS = new Intl.NumberFormat("en-US", {

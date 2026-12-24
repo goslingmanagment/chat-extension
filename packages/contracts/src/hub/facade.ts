@@ -54,6 +54,7 @@ import { type Handoff, type HandoffQuery } from './queue';
 import { type OnlineAttemptRequest, type OnlineAttemptResult, type OnlineList, type OnlinePresenceRequest, type OnlinePresenceResult, type OnlineProbeRequest, type OnlineProbeResult, type OnlineQuery } from './online';
 import { type OnlyfansFeedRequest, type OnlyfansFeedResult, type OnlyfansPollRequest, type OnlyfansPollResult } from './onlyfans-feed';
 import { type ServerTabStateRequest, type ServerTabStateResult } from './server-tab';
+import { type WorkboardRows, type WorkboardRowsQuery, type WorkboardStreamQuery } from './workboard-rows';
 import { type FanQueueItemDone, type FanQueueItemDoneRequest, type FanQueueRelease, type FanQueueReleaseRequest, type FanQueues, type FanQueuesQuery, type FanQueueTake, type FanQueueTakeRequest } from './fan-queues';
 import { type OutreachStoreGetQuery, type OutreachStoreList, type OutreachStoreListQuery, type OutreachStoreOutreach, type OutreachStoreSaved, type OutreachStoreSaveRequest, type OutreachStoreSendAnswer, type OutreachStoreSendRequest, type OutreachStoreTouches } from './outreach-store';
 import { type CustomOrderGiveRequest, type FanCard, type FanCardQuery, type FanFactChangeRequest, type FanFactChangeResult, type FanLinkDecideRequest, type FanLinkDecideResult } from './fan-card';
@@ -159,6 +160,17 @@ export interface HubFacade {
   frameRelay(request: { readonly method: string; readonly path: string; readonly body: string | null }): Promise<ReportFetchAnswer>;
   /** 2026-11-15: rows of Fansly's wallet the site itself loaded (`POST /api/v1/client/sale-sightings`); never repeated. */
   saleSightings(request: { readonly pageLabel: string; readonly rows: readonly SaleSightingRow[] }): Promise<boolean>;
+  /**
+   * 2026-12-24: one portion of Workboard's rows (`scope=narrow`). Refused here without `workboard-host-frame-v1`. Whatever
+   * the hub says of them is the caller's to read (services/workboard-rows.ts), no call of the person: neither a refusal
+   * nor a break is a line of the log or counts for the connection; a 401 alone is the sign-in's matter as anywhere.
+   */
+  workboardRows(query: WorkboardRowsQuery, signal: AbortSignalLike): Promise<WorkboardRows>;
+  /**
+   * The stream of their changes: resolves when the hub ended it or `signal` cut it, rejects when it did not open or broke.
+   * With `wait` — the same events as one JSON answer, for a network that keeps a stream to itself. Never repeated here.
+   */
+  workboardStream(query: WorkboardStreamQuery, onEvent: (event: unknown) => void, signal: AbortSignalLike): Promise<void>;
   session(): SessionIdentity | null;
   /** `contractHash`, `compatibleClientSdks` (H-1). */
   health(): Promise<HubHealth>;

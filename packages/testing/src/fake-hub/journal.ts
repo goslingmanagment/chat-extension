@@ -43,6 +43,8 @@ export const JOURNAL_KEPT_STRING_KEYS: ReadonlySet<string> = new Set([
   'lastSeenAt', 'act', 'templateId',
   // Telegram's chat in `clientContext` (its transcript stays a length): how much of the chat it covers, a word of a closed list
   'transcriptCoverage',
+  // Workboard's narrow rows: the page and the fan whose chat is open, and the count they go on from
+  'page', 'fan', 'epoch',
 ]);
 const KEPT_MAX_CHARS = 200;
 const KEPT_VALUE = new RegExp(`^\\S{0,${KEPT_MAX_CHARS}}$`, 'u');

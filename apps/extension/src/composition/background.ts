@@ -96,6 +96,7 @@ import {
   noteWriteOrigin,
   ActivityBeat,
   WaitingBadge,
+  WorkboardRowsFeed,
   waitingLineOf,
   ServerTabReport,
   type ServerTabSeen,
@@ -494,6 +495,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     onTabGone(info) {
       // BG-006: a closed tab only detaches its surfaces; its generations go on.
       presence.tabGone(info.tabSessionId);
+      workboardRows.tabGone(info.tabSessionId);
       tabAccounts.gone(info.tabSessionId);
       tokens.dropTab(info.tabSessionId);
       scheduler.detachTab(info.tabSessionId);
@@ -904,6 +906,18 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     emit: (type, payload, tabSessionId) => (rpc.emit as (type: string, payload: unknown, target?: { readonly tabSessionId: string }) => number)(type, payload, tabSessionId === undefined ? undefined : { tabSessionId }),
     now: () => Date.now(),
     log: (message, fields) => logger.info('bg.report', message, { fields }),
+  });
+  // Workboard's rows for the frame over the site (core/services/workboard-rows.ts): one stream for the browser while a
+  // tab of a site is registered.
+  const workboardRows = new WorkboardRowsFeed({
+    clock: CLOCK,
+    random: Math.random,
+    hub: () => (hubInstance?.session() ? hubInstance : null),
+    owner: () => ownerOf(hubInstance?.session() ?? null),
+    tabs: () => presence.listeningTabs(),
+    session,
+    tell: (message, tabSessionId) => void rpc.emit('rows.told', { message }, { tabSessionId }),
+    log: coreLog,
   });
   const activity = new ActivityBeat({
     clock: CLOCK,
@@ -1630,6 +1644,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       beatLastPage.clear();
       waitingBadge.clear();
       reportBoard.sessionChanged();
+      workboardRows.sessionChanged();
       rpc.emit('session.changed', { session: change.session, reason: change.reason });
       // Another person, or nobody: no mark of the old sign-in stays; the next tab report asks again.
       talking.stop();
@@ -1821,6 +1836,11 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     return ok({ recorded: true });
   });
   rpc.handle('frame.fetch', async (request) => ok(await reportBoard.fetch(request)));
+  rpc.handle('rows.follow', async ({ what }, sender) => {
+    if (sender.kind !== 'tab') return fail('CG-UNKNOWN', 'tab only');
+    await workboardRows.follow(sender.tabSessionId, what);
+    return ok({ recorded: true });
+  });
   rpc.handle('report.warm', () => ok({ recorded: reportBoard.warm() }));
   rpc.handle('report.find', async ({ sale }, sender) => (sender.kind === 'tab' ? ok(await reportBoard.find(sale, sender.tabSessionId)) : fail('CG-UNKNOWN', 'tab only')));
   rpc.handle('report.statement', ({ pages }) => {

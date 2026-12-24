@@ -17,6 +17,7 @@ export {
   DEFAULT_PRESET,
   FAKE_PAGES,
   FANSLY_PAGE_FLAGS,
+  HOST_FRAME_HUB,
   PILOT_CAPABILITIES,
   bootstrapOf,
   fanslyPageFlags,

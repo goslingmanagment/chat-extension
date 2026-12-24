@@ -26,16 +26,16 @@ export declare const PERSON_START_STUCK_HOURS = 48;
 export declare const PAYOUT_DETAILS_MAX_LENGTH = 500;
 export declare const personStartStepEnum: z.ZodEnum<{
     extension: "extension";
-    pages: "pages";
     install: "install";
+    pages: "pages";
     activity: "activity";
     payout: "payout";
 }>;
 export declare const personStartStepSchema: z.ZodObject<{
     step: z.ZodEnum<{
         extension: "extension";
-        pages: "pages";
         install: "install";
+        pages: "pages";
         activity: "activity";
         payout: "payout";
     }>;
@@ -48,8 +48,8 @@ export declare const personStartSchema: z.ZodObject<{
     steps: z.ZodArray<z.ZodObject<{
         step: z.ZodEnum<{
             extension: "extension";
-            pages: "pages";
             install: "install";
+            pages: "pages";
             activity: "activity";
             payout: "payout";
         }>;
@@ -60,8 +60,8 @@ export declare const personStartSchema: z.ZodObject<{
     total: z.ZodNumber;
     current: z.ZodNullable<z.ZodEnum<{
         extension: "extension";
-        pages: "pages";
         install: "install";
+        pages: "pages";
         activity: "activity";
         payout: "payout";
     }>>;
@@ -112,8 +112,8 @@ export declare const accountStartResponseSchema: z.ZodObject<{
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
                 extension: "extension";
-                pages: "pages";
                 install: "install";
+                pages: "pages";
                 activity: "activity";
                 payout: "payout";
             }>;
@@ -124,8 +124,8 @@ export declare const accountStartResponseSchema: z.ZodObject<{
         total: z.ZodNumber;
         current: z.ZodNullable<z.ZodEnum<{
             extension: "extension";
-            pages: "pages";
             install: "install";
+            pages: "pages";
             activity: "activity";
             payout: "payout";
         }>>;

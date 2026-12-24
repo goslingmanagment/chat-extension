@@ -562,6 +562,7 @@ export class FakePageBackground implements PageRpc {
       case 'report.find':
       case 'report.statement':
       case 'report.sightings':
+      case 'rows.follow':
       case 'workboard.open':
         return refuse('CG-UNKNOWN', `${type} is not scripted`);
     }

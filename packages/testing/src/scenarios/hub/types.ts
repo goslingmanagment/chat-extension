@@ -91,6 +91,9 @@ export const HUB_ROUTE_PATHS = {
   voiceNoteAudio: '/api/v1/pages/:pageLabel/voice-notes/:id/audio',
   // 1.49.0: the page's day allowance — a literal segment where the status route has `:id` (the router takes the literal).
   voiceNoteAllowance: '/api/v1/pages/:pageLabel/voice-notes/allowance',
+  // Workboard's rows for the one frame of a tab (`workboard-host-frame-v1`), and their stream.
+  workboardRows: '/api/v1/workboard/rows',
+  workboardStream: '/api/v1/workboard/stream',
 } as const satisfies Record<HubRouteKey, string>;
 
 /** What the client must make of an error answer (HubErrorResolution without the clock-dependent parts). */

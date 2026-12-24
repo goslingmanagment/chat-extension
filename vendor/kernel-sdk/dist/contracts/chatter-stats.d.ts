@@ -176,9 +176,9 @@ export declare const chatterStatsSchema: z.ZodObject<{
                 post: "post";
                 ppv: "ppv";
             }>;
+            netMills: z.ZodNumber;
             pageLabel: z.ZodString;
             fanName: z.ZodNullable<z.ZodString>;
-            netMills: z.ZodNumber;
         }, z.core.$strip>>;
         streakDays: z.ZodNumber;
         longestStreakDays: z.ZodNumber;
@@ -192,9 +192,9 @@ export declare const chatterStatsSchema: z.ZodObject<{
             post: "post";
             ppv: "ppv";
         }>;
+        netMills: z.ZodNumber;
         pageLabel: z.ZodString;
         fanName: z.ZodNullable<z.ZodString>;
-        netMills: z.ZodNumber;
         date: z.ZodString;
     }, z.core.$strip>>>;
     serverNow: z.ZodString;
@@ -364,9 +364,9 @@ export declare const teamChatterStatsResponseSchema: z.ZodObject<{
                     post: "post";
                     ppv: "ppv";
                 }>;
+                netMills: z.ZodNumber;
                 pageLabel: z.ZodString;
                 fanName: z.ZodNullable<z.ZodString>;
-                netMills: z.ZodNumber;
             }, z.core.$strip>>;
             streakDays: z.ZodNumber;
             longestStreakDays: z.ZodNumber;
@@ -380,9 +380,9 @@ export declare const teamChatterStatsResponseSchema: z.ZodObject<{
                 post: "post";
                 ppv: "ppv";
             }>;
+            netMills: z.ZodNumber;
             pageLabel: z.ZodString;
             fanName: z.ZodNullable<z.ZodString>;
-            netMills: z.ZodNumber;
             date: z.ZodString;
         }, z.core.$strip>>>;
         serverNow: z.ZodString;
@@ -428,10 +428,10 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
             neededMills: z.ZodNullable<z.ZodNumber>;
             state: z.ZodEnum<{
                 pending: "pending";
+                upcoming: "upcoming";
                 missed: "missed";
                 behind: "behind";
                 on_pace: "on_pace";
-                upcoming: "upcoming";
                 starting: "starting";
                 reached: "reached";
                 stretch: "stretch";
@@ -513,8 +513,8 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
         quality: z.ZodOptional<z.ZodObject<{
             status: z.ZodEnum<{
                 pending: "pending";
-                stored: "stored";
                 live: "live";
+                stored: "stored";
             }>;
             value: z.ZodNullable<z.ZodObject<{
                 replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -559,11 +559,11 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
             visitBy: z.ZodNullable<z.ZodString>;
             home: z.ZodOptional<z.ZodEnum<{
                 waiting: "waiting";
-                person: "person";
-                pot: "pot";
                 nobody: "nobody";
-                decide: "decide";
+                pot: "pot";
+                person: "person";
                 visit: "visit";
+                decide: "decide";
             }>>;
         }, z.core.$strip>>;
         personNetMills: z.ZodOptional<z.ZodNumber>;
@@ -610,8 +610,8 @@ export declare const teamPersonShiftsResponseSchema: z.ZodObject<{
         role: z.ZodString;
         state: z.ZodEnum<{
             active: "active";
-            disabled: "disabled";
             invited: "invited";
+            disabled: "disabled";
         }>;
         disabledAt: z.ZodNullable<z.ZodString>;
         pages: z.ZodArray<z.ZodString>;
@@ -640,8 +640,8 @@ export declare const teamPersonShiftsResponseSchema: z.ZodObject<{
     quality: z.ZodObject<{
         status: z.ZodEnum<{
             pending: "pending";
-            stored: "stored";
             live: "live";
+            stored: "stored";
         }>;
         value: z.ZodNullable<z.ZodObject<{
             shifts: z.ZodNumber;
@@ -671,8 +671,8 @@ export declare const teamPersonShiftsResponseSchema: z.ZodObject<{
         quality: z.ZodObject<{
             status: z.ZodEnum<{
                 pending: "pending";
-                stored: "stored";
                 live: "live";
+                stored: "stored";
             }>;
             value: z.ZodNullable<z.ZodObject<{
                 replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -714,9 +714,9 @@ export declare const teamPersonShiftsResponseSchema: z.ZodObject<{
             post: "post";
             ppv: "ppv";
         }>;
+        netMills: z.ZodNumber;
         pageLabel: z.ZodString;
         fanName: z.ZodNullable<z.ZodString>;
-        netMills: z.ZodNumber;
         date: z.ZodString;
     }, z.core.$strip>>;
     ai: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
@@ -774,8 +774,8 @@ export declare const teamPeopleSummaryResponseSchema: z.ZodObject<{
         quality: z.ZodObject<{
             status: z.ZodEnum<{
                 pending: "pending";
-                stored: "stored";
                 live: "live";
+                stored: "stored";
             }>;
             value: z.ZodNullable<z.ZodObject<{
                 shifts: z.ZodNumber;

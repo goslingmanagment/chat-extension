@@ -29,9 +29,9 @@ export declare const saleChainLinkSchema: z.ZodObject<{
     state: z.ZodEnum<{
         unknown: "unknown";
         none: "none";
+        wait: "wait";
         open: "open";
         done: "done";
-        wait: "wait";
     }>;
     words: z.ZodString;
     link: z.ZodNullable<z.ZodString>;
@@ -69,9 +69,9 @@ export declare const saleChainResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             unknown: "unknown";
             none: "none";
+            wait: "wait";
             open: "open";
             done: "done";
-            wait: "wait";
         }>;
         words: z.ZodString;
         link: z.ZodNullable<z.ZodString>;
@@ -90,9 +90,9 @@ export declare const saleChainResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 unknown: "unknown";
                 none: "none";
+                wait: "wait";
                 open: "open";
                 done: "done";
-                wait: "wait";
             }>;
             words: z.ZodString;
             link: z.ZodNullable<z.ZodString>;
@@ -102,9 +102,9 @@ export declare const saleChainResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 unknown: "unknown";
                 none: "none";
+                wait: "wait";
                 open: "open";
                 done: "done";
-                wait: "wait";
             }>;
             words: z.ZodString;
             link: z.ZodNullable<z.ZodString>;
@@ -114,9 +114,9 @@ export declare const saleChainResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 unknown: "unknown";
                 none: "none";
+                wait: "wait";
                 open: "open";
                 done: "done";
-                wait: "wait";
             }>;
             words: z.ZodString;
             link: z.ZodNullable<z.ZodString>;
@@ -126,9 +126,9 @@ export declare const saleChainResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 unknown: "unknown";
                 none: "none";
+                wait: "wait";
                 open: "open";
                 done: "done";
-                wait: "wait";
             }>;
             words: z.ZodString;
             link: z.ZodNullable<z.ZodString>;
@@ -159,12 +159,12 @@ export declare const teamSalesListQuerySchema: z.ZodObject<{
     home: z.ZodDefault<z.ZodEnum<{
         owner: "owner";
         all: "all";
+        mine: "mine";
         none: "none";
         waiting: "waiting";
-        pot: "pot";
-        mine: "mine";
-        nobody: "nobody";
         people: "people";
+        nobody: "nobody";
+        pot: "pot";
     }>>;
     offset: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
 }, z.core.$strip>;
@@ -187,9 +187,9 @@ export declare const teamSalesListResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 unknown: "unknown";
                 none: "none";
+                wait: "wait";
                 open: "open";
                 done: "done";
-                wait: "wait";
             }>;
             words: z.ZodString;
             kind: z.ZodNullable<z.ZodString>;
@@ -206,9 +206,9 @@ export declare const teamSalesListResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 unknown: "unknown";
                 none: "none";
+                wait: "wait";
                 open: "open";
                 done: "done";
-                wait: "wait";
             }>;
             words: z.ZodString;
             link: z.ZodNullable<z.ZodString>;
@@ -219,12 +219,12 @@ export declare const teamSalesListResponseSchema: z.ZodObject<{
     counts: z.ZodObject<{
         owner: z.ZodNumber;
         all: z.ZodNumber;
+        mine: z.ZodNumber;
         none: z.ZodNumber;
         waiting: z.ZodNumber;
-        pot: z.ZodNumber;
-        mine: z.ZodNumber;
-        nobody: z.ZodNumber;
         people: z.ZodNumber;
+        nobody: z.ZodNumber;
+        pot: z.ZodNumber;
     }, z.core.$strip>;
     nextOffset: z.ZodNullable<z.ZodNumber>;
     serverNow: z.ZodString;
@@ -309,9 +309,9 @@ export declare const saleChainRouteSchemas: {
                     state: z.ZodEnum<{
                         unknown: "unknown";
                         none: "none";
+                        wait: "wait";
                         open: "open";
                         done: "done";
-                        wait: "wait";
                     }>;
                     words: z.ZodString;
                     link: z.ZodNullable<z.ZodString>;
@@ -330,9 +330,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;
@@ -342,9 +342,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;
@@ -354,9 +354,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;
@@ -366,9 +366,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;
@@ -394,12 +394,12 @@ export declare const saleChainRouteSchemas: {
             home: z.ZodDefault<z.ZodEnum<{
                 owner: "owner";
                 all: "all";
+                mine: "mine";
                 none: "none";
                 waiting: "waiting";
-                pot: "pot";
-                mine: "mine";
-                nobody: "nobody";
                 people: "people";
+                nobody: "nobody";
+                pot: "pot";
             }>>;
             offset: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
         }, z.core.$strip>;
@@ -451,9 +451,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         kind: z.ZodNullable<z.ZodString>;
@@ -470,9 +470,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;
@@ -483,12 +483,12 @@ export declare const saleChainRouteSchemas: {
                 counts: z.ZodObject<{
                     owner: z.ZodNumber;
                     all: z.ZodNumber;
+                    mine: z.ZodNumber;
                     none: z.ZodNumber;
                     waiting: z.ZodNumber;
-                    pot: z.ZodNumber;
-                    mine: z.ZodNumber;
-                    nobody: z.ZodNumber;
                     people: z.ZodNumber;
+                    nobody: z.ZodNumber;
+                    pot: z.ZodNumber;
                 }, z.core.$strip>;
                 nextOffset: z.ZodNullable<z.ZodNumber>;
                 serverNow: z.ZodString;
@@ -575,9 +575,9 @@ export declare const saleChainRouteSchemas: {
                     state: z.ZodEnum<{
                         unknown: "unknown";
                         none: "none";
+                        wait: "wait";
                         open: "open";
                         done: "done";
-                        wait: "wait";
                     }>;
                     words: z.ZodString;
                     link: z.ZodNullable<z.ZodString>;
@@ -596,9 +596,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;
@@ -608,9 +608,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;
@@ -620,9 +620,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;
@@ -632,9 +632,9 @@ export declare const saleChainRouteSchemas: {
                         state: z.ZodEnum<{
                             unknown: "unknown";
                             none: "none";
+                            wait: "wait";
                             open: "open";
                             done: "done";
-                            wait: "wait";
                         }>;
                         words: z.ZodString;
                         link: z.ZodNullable<z.ZodString>;

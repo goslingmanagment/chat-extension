@@ -11,7 +11,7 @@
  * the claim vocabulary).
  *
  * These declarations were MOVED here verbatim; the extraction commit asserts the
- * generated artifacts (`reference/`, `packages/sdk`) are byte-identical, so the
+ * generated artifacts (the contract hash, `packages/sdk`) are byte-identical, so the
  * move provably changed no contract.
  */
 import { isValidBusinessDateString, platforms, transactionStates, transactionTypes, } from "../shared/index";
@@ -20,6 +20,8 @@ export const intId = z.number().int().positive();
 /** Money on the wire is always an INTEGER count of mills (1 mill = $0.001). */
 export const mills = z.number().int();
 export const isoTimestamp = z.string();
+/** What a person signs, as packages/shared/src/wb/content-hash.ts makes it. Opaque to a client: taken from the read, sent back with the press. */
+export const contentHash = z.string().regex(/^[0-9a-f]{64}$/);
 // zod 4.3's own ISO date-time pattern parts (core/regexes.ts): a leap-year-aware
 // date, then hh:mm with the seconds optional.
 const ISO_DATE_SOURCE = "(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29"

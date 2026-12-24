@@ -20,7 +20,7 @@
  */
 import { z } from "zod";
 import { CHATTER_SALE_KINDS, CHATTER_STATS_MAX_DAYS } from "./chatter-stats";
-import { businessDate, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
+import { businessDate, contentHash, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
 import { shiftReportClaimSchema } from "./sale-claims";
 import { shiftThresholdLeftSchema } from "./shift-live-rules";
 import { shiftReportBoardSchema, shiftReportPhaseEnum, shiftReportWordEnum } from "./shift-report-board";
@@ -240,10 +240,17 @@ export const shiftReportResponseSchema = z.object({
      * смену» is not held by it, only told. Null or absent — nothing lacks, or the shift is over.
      */
     provisional: shiftThresholdLeftSchema.nullable().optional(),
+    /**
+     * Own: what «Сдать смену» or «Подтверждаю» signs now, whole (`expectedContentHash`) and by the sale (`expectedLineHash`
+     * of a move, by transaction). Absent — the report was not read of Workboard's rows: the press sends none.
+     */
+    contentHash: contentHash.optional(),
+    lineHashes: z.record(z.string(), contentHash).optional(),
     serverNow: isoTimestamp,
 });
 /**
  * A change the phase does not take now (ticks and «чья» in «Проверка», «Подтвердите», «Учтён»): 409 with the fresh board.
+ * So does a press whose report (`report_changed`) or line (`line_changed`) is not what the person saw: nothing is written.
  * «Найти продажу» of a sale already the person's (`already_in_report`: its report's shift and day; `arriving`: a share
  * that waits for their next shift) says where it is instead.
  */
@@ -283,7 +290,7 @@ export const shiftReportCommentBodySchema = z.object({
      */
     modelSlug: z.string().trim().min(1).max(100).optional(),
 });
-/** «Добавить продажу» (H8): exact match by transactionRef OR (fan + amountMills), within caller's granted pages and realm. */
+/** «Добавить продажу» (H8): exact match by transactionRef OR (fan + amountMills), within caller's granted pages. */
 const shiftReportReportSaleFields = {
     /** The platform's transaction reference (Hub's own id of the sale is never matched). */
     transactionRef: z.string().trim().min(1).max(120).optional(),
@@ -366,8 +373,8 @@ export const shiftReportsListResponseSchema = z.object({
 // ── The team's reports (teamShiftReports) ───────────────────────────────────
 //
 // Workboard «Смены → Отчёты» (owner, 2026-11-19): every shift's report of the people the reader sees, in one read for
-// the window. The cut is `teamShiftSales`' (the pages of the reader's teams and their own, services/teams.ts; the
-// reader's realm); each report is as Hub counts it FOR THIS READER, cut to their pages as `shiftReportsList` cuts it (the
+// the window. The cut is `teamShiftSales`' (the pages of the reader's teams and their own, services/teams.ts);
+// each report is as Hub counts it FOR THIS READER, cut to their pages as `shiftReportsList` cuts it (the
 // owner and the person see it whole). Nobody's draft is computed here (a draft is its person's): a shift with nothing
 // handed in carries its sales by the rule, the very count of `teamShiftSales`. Sales only: no rate, accrual or payout.
 const teamCount = z.number().int().nonnegative();
@@ -548,6 +555,8 @@ export const shiftReportSubmitBodySchema = z.object({
     seenTotalMills: mills.optional(),
     /** The count the bar showed. */
     seenCount: z.number().int().nonnegative().optional(),
+    /** The draft the person saw (`contentHash` of its read): another one now — 409 `report_changed`, nothing is handed in. */
+    expectedContentHash: contentHash.optional(),
 }).strict();
 /** «Подтверждаю»: signs one exact candidate — and what the board showed of it. */
 export const shiftReportConfirmBodySchema = z.object({
@@ -556,6 +565,8 @@ export const shiftReportConfirmBodySchema = z.object({
     seenTotalMills: mills.optional(),
     /** The count the board showed. */
     seenCount: z.number().int().nonnegative().optional(),
+    /** The report the person saw (`contentHash` of its read): another one now — 409 `report_changed`, nothing is counted. */
+    expectedContentHash: contentHash.optional(),
 });
 export const shiftReportConfirmResponseSchema = z.object({
     /** A version was made from the candidate. */
@@ -584,6 +595,8 @@ export const shiftReportGoneDecideBodySchema = z.object({
 export const shiftReportMoveBodySchema = z.object({
     transactionId: intId,
     expectedDecisionId: intId.nullable(),
+    /** The line the person saw (`lineHashes` of the report's read): another one now — 409 `line_changed`, nothing moves. */
+    expectedLineHash: contentHash.optional(),
     shares: z.array(z.object({ userId: intId, percent: z.number().int().min(1).max(100) }).strict()).min(1).max(10).optional(),
     word: z.enum(["not_mine", "pot"]).optional(),
 }).strict().refine((body) => (body.shares === undefined) !== (body.word === undefined), "name the shares or the word");
@@ -699,7 +712,7 @@ export const agentShiftReportChecksResponseSchema = z.object({
     /** Candidates waiting for the check on the key's pages (every page of the shift in the grant), oldest first. */
     checks: z.array(agentShiftReportCheckSchema),
     /**
-     * The reports standing in «Подтвердите» on the key's pages and of its realm (every page of the shift in the grant;
+     * The reports standing in «Подтвердите» on the key's pages (every page of the shift in the grant;
      * a report with a page outside is left out whole), oldest first: what the reminder «Отчёт не подтверждён сутки» reads.
      * `confirmSince` — when the report entered «Подтвердите» for its current candidate (the check finished, or the 10
      * minutes ran out; a candidate re-made since counts from its own hand-in).
@@ -941,7 +954,7 @@ export const shiftHandinRouteSchemas = {
     shiftReportReportSale: {
         auth: { kind: "any" }, tags: ["client"],
         summary: "«Добавить продажу»: add an exact nobody's sale by transactionRef or fan + amount without revealing hidden sales",
-        description: `${ANY} Own shift, switched on, its report taking lines (else 409 \`phase\` before anything is looked for). Matches strictly 1 nobody's sale of the last 7 days within caller's granted pages and realm, by the platform's transaction reference or fan + amount; 0 or >1 matches return the identical 404 refusal with no candidate list. On exact match, writes the person's «моё» on it: the line counts the whole net like any other (another person's report holding it makes the hand-in's claim one with that colleague). No owner claim. A sale already the person's own says where it is instead, whatever else the words name: 409 \`already_in_report\` (a counted line of theirs, its shift and day) or \`arriving\` (a share that waits for their next shift). At most 30 a minute per person (429).`,
+        description: `${ANY} Own shift, switched on, its report taking lines (else 409 \`phase\` before anything is looked for). Matches strictly 1 nobody's sale of the last 7 days within caller's granted pages, by the platform's transaction reference or fan + amount; 0 or >1 matches return the identical 404 refusal with no candidate list. On exact match, writes the person's «моё» on it: the line counts the whole net like any other (another person's report holding it makes the hand-in's claim one with that colleague). No owner claim. A sale already the person's own says where it is instead, whatever else the words name: 409 \`already_in_report\` (a counted line of theirs, its shift and day) or \`arriving\` (a share that waits for their next shift). At most 30 a minute per person (429).`,
         params: shiftReportParamsSchema,
         body: shiftReportReportSaleBodySchema,
         response: { 200: shiftReportReportSaleResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
@@ -975,11 +988,12 @@ export const shiftHandinRouteSchemas = {
         description: `${ANY} Own shift, switched on; a shift still going may be handed in. Hub and Gengar check the candidate; `
             + "with `seenTotalMills` and `seenCount` equal to the candidate's it is signed, and a check that changes nothing makes "
             + "the version by that signature (no «Подтверждаю»). Unsigned, or changed by the check — the person confirms. A version "
-            + "made after the ledger paid the day is kept and raises a matter for the owner.",
+            + "made after the ledger paid the day is kept and raises a matter for the owner. A draft that is not the one the person "
+            + "saw (`expectedContentHash`) is not handed in: 409 `report_changed` with the fresh board.",
         params: shiftReportParamsSchema,
         // No body at all (an older client, a test, `inject` without payload) reaches the route as null: the same as none.
         body: shiftReportSubmitBodySchema.nullish(),
-        response: { 200: shiftReportResponseSchema, ...personErrors },
+        response: { 200: shiftReportResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
     },
     agentShiftReport: {
         auth: { kind: "agentKey" }, tags: ["agent"],
@@ -1006,7 +1020,7 @@ export const shiftHandinRouteSchemas = {
     agentShiftReportReportSale: {
         auth: { kind: "agentKey" }, tags: ["agent"],
         summary: "Add an exact nobody's sale to the person's report «со слов» (needs write:shift_reports)",
-        description: "Exact match of a nobody's sale of the last 7 days by the platform's transactionRef or fan + amount within the person's pages, key's grant, and realm, the report taking lines (else 409 `phase`); 0 or >1 matches return the identical 404 refusal. Writes the person's «моё» on it: the line counts the whole net like any other (another person's report holding it makes the hand-in's claim one with that colleague). No owner claim. At most 30 a minute per key and person (429).",
+        description: "Exact match of a nobody's sale of the last 7 days by the platform's transactionRef or fan + amount within the person's pages and the key's grant, the report taking lines (else 409 `phase`); 0 or >1 matches return the identical 404 refusal. Writes the person's «моё» on it: the line counts the whole net like any other (another person's report holding it makes the hand-in's claim one with that colleague). No owner claim. At most 30 a minute per key and person (429).",
         body: agentShiftReportReportSaleBodySchema,
         response: { 200: shiftReportReportSaleResponseSchema, ...agentErrors },
     },
@@ -1038,11 +1052,11 @@ export const shiftHandinRouteSchemas = {
     shiftReportConfirm: {
         auth: { kind: "any" }, tags: ["client"],
         summary: "«Подтверждаю»: the named candidate, with Gengar's proposals not declined, becomes the report's next version",
-        description: `${ANY} Own shift, switched on, phase «Подтвердите». A superseded candidate is refused with the fresh board; `
-            + "no agent door confirms.",
+        description: `${ANY} Own shift, switched on, phase «Подтвердите». A superseded candidate is refused with the fresh board, `
+            + "and a report that is not the one the person saw (`expectedContentHash`) with 409 `report_changed`; no agent door confirms.",
         params: shiftReportParamsSchema,
         body: shiftReportConfirmBodySchema,
-        response: { 200: shiftReportConfirmResponseSchema, ...personErrors },
+        response: { 200: shiftReportConfirmResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },
     },
     shiftReportPostCopied: {
         auth: { kind: "any" }, tags: ["client"],
@@ -1095,7 +1109,8 @@ export const shiftHandinRouteSchemas = {
         description: `${ANY} Own report, a draft or counted. A move takes effect at once (a decision of line 1): the person's `
             + "counted report gets a quiet version, the colleague's share lands in their current or next shift. Only the person's "
             + "own share falls (else 409); never over the owner's or the lead's decision (409 `owner_decision`), never on a paid "
-            + "day (409 `day_paid`), bound to the decision the board showed (409 `stale`).",
+            + "day (409 `day_paid`), bound to the decision the board showed (409 `stale`) and to its line (`expectedLineHash`: 409 "
+            + "`line_changed`).",
         params: shiftReportParamsSchema,
         body: shiftReportMoveBodySchema,
         response: { 200: shiftReportResponseSchema, ...personErrors, 409: shiftReportPhaseConflictSchema },

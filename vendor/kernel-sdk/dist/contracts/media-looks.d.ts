@@ -88,8 +88,8 @@ export declare const mediaLookSchema: z.ZodObject<{
     requestsSent: z.ZodNumber;
     media: z.ZodObject<{
         type: z.ZodNullable<z.ZodEnum<{
-            image: "image";
             video: "video";
+            image: "image";
         }>>;
         durationMs: z.ZodNullable<z.ZodNumber>;
     }, z.core.$strip>;

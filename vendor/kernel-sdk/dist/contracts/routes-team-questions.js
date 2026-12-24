@@ -9,15 +9,12 @@
  *   narrow session the extension opens; the answer reaches the extension's icon number as the asker's matter
  *   (`question.answered`, `clientMatters`).
  *
- * Answering is a decision: a full session only (never the extension's narrow one). Database only; no money of anyone.
+ * Answering is a decision: a session only, never the extension's device token. Database only; no money of anyone.
  */
+import { TEAM_QUESTION_KINDS } from "../shared/index";
 import { z } from "zod";
 import { errorResponseSchema, intId, isoTimestamp } from "./primitives";
-/**
- * The kinds, in the form's order: скидка больше 50 %, бесплатно платное, цена кастома, условия киту, подмена, опоздание;
- * and «График» (products package W): a lead's proposal of the standing schedule, always the owner's to answer.
- */
-export const TEAM_QUESTION_KINDS = ["discount_over_50", "free_paid", "custom_price", "whale_terms", "swap", "late", "schedule"];
+export { TEAM_QUESTION_KINDS };
 /** The kinds' words, the same in every door. */
 export const TEAM_QUESTION_KIND_WORDS = {
     discount_over_50: "Скидка больше 50 %",
@@ -152,7 +149,7 @@ export const teamQuestionRouteSchemas = {
     teamQuestionAnswer: {
         auth: { kind: "any-session" }, tags: ["client"],
         summary: "Answer a question «Можно» or «Нельзя», with a line",
-        description: "Its decider or the owner, a full session (a decision: never the extension's). Closes the decider's "
+        description: "Its decider or the owner. Closes the decider's "
             + "matter and opens the asker's.",
         params: teamQuestionParamsSchema,
         body: teamQuestionAnswerBodySchema,
@@ -176,7 +173,7 @@ export const teamQuestionRouteSchemas = {
     teamSwapRevoke: {
         auth: { kind: "any-session" }, tags: ["client"],
         summary: "Take an approved swap back before its day: its one-day lines are marked taken back, nothing is deleted",
-        description: "The swap's decider or the owner, a full session. The asker's answer matter says it.",
+        description: "The swap's decider or the owner. The asker's answer matter says it.",
         params: teamQuestionParamsSchema,
         response: { 200: teamQuestionWriteResponseSchema, ...errors },
     },

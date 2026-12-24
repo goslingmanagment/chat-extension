@@ -5,7 +5,7 @@
  * (`GET /api/v1/account/pots`, any session: their own lines and expected share, never a colleague's, never pay).
  */
 import { z } from "zod";
-import { businessDate, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
+import { businessDate, contentHash, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
 // ── Matter kinds owned by the pots service ───────────────────────────────────
 export const POT_MATTER_KINDS = ["pot.unrouted", "pot.no_participants", "pot.sale_left", "pot.excess_base"];
 const POT_MATTER_KIND_SET = new Set(POT_MATTER_KINDS);
@@ -175,6 +175,8 @@ export const potDetailResponseSchema = z.object({
     sales: z.array(potEligibleSaleSchema),
     distributions: z.array(potDistributionItemSchema),
     charges: z.array(potChargeItemSchema).default([]),
+    /** What the pot has to give on the day asked, and between whom: a post's `expectedContentHash`. Absent — not read of Workboard's rows. */
+    contentHash: contentHash.optional(),
     serverNow: isoTimestamp,
 });
 export const potCreateBodySchema = z.object({
@@ -221,6 +223,10 @@ export const potDistributionRequestBodySchema = z.object({
     day: businessDate.optional(),
     formula: potFormulaSchema.optional(),
     parts: z.array(potDistributionPartInputSchema).min(1, "empty_parts").max(1000).optional(),
+});
+export const potDistributionPostBodySchema = potDistributionRequestBodySchema.extend({
+    /** The pot the owner saw on that day (`contentHash` of its read): another one now — 409 `report_changed`, nothing is posted. */
+    expectedContentHash: contentHash.optional(),
 });
 export const potDistributionPreviewResponseSchema = z.object({
     potId: intId,
@@ -405,7 +411,7 @@ export const potsRouteSchemas = {
         tags: ["pots"],
         summary: "Post an immutable pot distribution under the global pot lock",
         params: potIdParamsSchema,
-        body: potDistributionRequestBodySchema,
+        body: potDistributionPostBodySchema,
         response: { 200: potDistributionPostResponseSchema, ...ownerErrors },
     },
     potDistributionReverse: {
@@ -436,7 +442,7 @@ export const potsRouteSchemas = {
         auth: { kind: "agentKey" },
         tags: ["agent"],
         summary: "Feed of posted and reversed Workboard pot distributions after a cursor (Contract K2, needs read:money)",
-        description: "Database only. Every posted or reversed pot distribution is placed once committed under an advisory lock so late commits land after the cursor. Test-realm distributions are filtered before `held` and never enter a live key's feed, held list, or cursor. A distribution is held while any page of its pot or inflows is outside the key's granted pages.",
+        description: "Database only. Every posted or reversed pot distribution is placed once committed under an advisory lock so late commits land after the cursor. A distribution is held while any page of its pot or inflows is outside the key's granted pages.",
         querystring: agentPotDistributionsFeedQuerySchema,
         response: { 200: agentPotDistributionsFeedResponseSchema, ...agentErrors },
     },

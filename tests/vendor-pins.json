@@ -1,8 +1,8 @@
 {
   "kernelSdk": {
-    "contractHash": "50a7b9277661c8d1fde1a1c32717ed1744fb8a726730b413acd22125e805c134",
-    "sourceCommit": "5e5eed1d021c92791724a668939876bcbd83d302",
-    "note": "Vendored from hub 5e5eed1d021c with the hub's scripts/vendor-sdk.mjs; written by pnpm vendor:pin. A release is vendored only from a hub commit on main that production runs."
+    "contractHash": "8cf7d09fad4c03125944545a6200e93fbb6b3979443a9f6d82f5a258fba86867",
+    "sourceCommit": "921d2e055c51c5914e24cff170b43049d7514f96",
+    "note": "Vendored from hub 921d2e055c51 with the hub's scripts/vendor-sdk.mjs; written by pnpm vendor:pin. A release is vendored only from a hub commit on main that production runs."
   },
   "chatgooseHotkeys": {
     "sha256": "3f2c27f5e5ea9be3719265ff978103f1edbba7e4ed5160b5b2c146e663a5542e",

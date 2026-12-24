@@ -24,6 +24,11 @@ export const SESSION_KEYS = {
   settingsExtRevision: 'settings.ext.revision',
   /** E2: the open outage and the last minutes of the previews' counts (services/diagnostics/outage-tracker.ts); no address, no text. */
   connectivityWatch: 'connectivity.watch',
+  /**
+   * 2026-12-24: Workboard's narrow rows of the person signed in and where their stream goes on from
+   * (services/workboard-rows.ts): the hub's data, so the browser's memory alone, never the disk.
+   */
+  workboardRows: 'workboard.rows',
 } as const;
 
 /** storage.local keys of the background that are not part of the frozen `STORAGE_KEYS`. */
@@ -103,6 +108,8 @@ export const STORAGE_KEY_BUDGETS: Readonly<Record<string, number>> = {
   /** Twenty answers of a hundred-odd bytes. */
   [LOCAL_KEYS.connectivityConsent]: 8 * KiB,
   [SESSION_KEYS.connectivityWatch]: 64 * KiB,
+  /** Larger than this they are not kept: a background that starts anew reads them again. */
+  [SESSION_KEYS.workboardRows]: 1 * MiB,
   [SESSION_KEYS.resultsIndex]: 1 * MiB,
   [SESSION_KEYS.settingsRevision]: 64,
   [SESSION_KEYS.settingsExtRevision]: 64,

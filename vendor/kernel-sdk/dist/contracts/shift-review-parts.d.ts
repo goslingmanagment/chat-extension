@@ -11,7 +11,7 @@ export declare function shiftReviewTotals(review: TeamShiftReviewResponse): Shif
 export declare function shiftReviewSummary(review: TeamShiftReviewResponse): TeamShiftReviewSummaryResponse;
 export type ShiftReviewChatRun = Omit<TeamShiftReviewChatResponse, "serverNow">;
 /**
- * A run of a chat's messages within `bytes`, at least one of them: from the first on, after or before a message, or
+ * A run of a chat's messages within `bytes`, at least one of them: the latest ones, those after or before a message, or
  * around it, half of the room on each side at first. Null — the chat has no such message.
  */
 export declare function shiftReviewChatRun(chat: ShiftReviewChat, ask: ShiftReviewChatAsk, bytes?: number): ShiftReviewChatRun | null;

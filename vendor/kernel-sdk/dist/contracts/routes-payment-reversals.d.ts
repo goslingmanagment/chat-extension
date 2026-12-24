@@ -50,10 +50,10 @@ export declare const paymentReversalRouteSchemas: {
                     id: import("zod").ZodNumber;
                     state: import("zod").ZodEnum<{
                         linked: "linked";
-                        sale_not_counted: "sale_not_counted";
                         unresolved: "unresolved";
-                        unlinked: "unlinked";
                         merged: "merged";
+                        sale_not_counted: "sale_not_counted";
+                        unlinked: "unlinked";
                         voided: "voided";
                     }>;
                     acknowledgedAt: import("zod").ZodString;

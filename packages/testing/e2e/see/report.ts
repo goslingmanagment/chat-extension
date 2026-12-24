@@ -46,7 +46,8 @@ export async function reportRow(host: string): Promise<{ readonly shown: boolean
 export async function layerShown(): Promise<boolean> {
   return browser.execute((selector: string) => {
     const host = document.querySelector<HTMLElement>(selector);
-    return host !== null && host.style.display !== 'none' && host.getBoundingClientRect().height > 0;
+    // The one frame of a tab stays laid out while hidden (`visibility`), a screen's own is not displayed.
+    return host !== null && host.style.display !== 'none' && host.style.visibility !== 'hidden' && host.getBoundingClientRect().height > 0;
   }, FRAME_LAYER);
 }
 

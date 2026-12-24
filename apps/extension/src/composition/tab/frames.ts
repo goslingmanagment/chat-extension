@@ -8,6 +8,9 @@
 // - `customs`, the launcher's «Кастомы»: Workboard's customs facts screen, made once and hidden when folded, as the
 //   board; no bar (its row is the way back). It says only its requests, `copy` and `collapse`, and hears `show` on
 //   each open (it reads itself again).
+// Where Hub has the one frame of a tab (`oneFrame`, 2026-12-24) all four are screens of one iframe made ahead of any click
+// (tab/host-frame.ts): a screen is a view of it, used here as a frame of its own, and nothing below differs. Without it,
+// or where that frame did not come, each screen is a frame of its own, made on its first open.
 // Another sign-in, or none (`reset`): every screen made for the old one goes, and the origin is asked again.
 // The person's click on «Отчёт» that makes its frame says so to the background at once (`report.warm`), before anything
 // else: while Hub's switch is on, the board's first read starts there and the frame's own request joins it. A board
@@ -36,7 +39,9 @@ import {
   REPORT_FETCH_BODY_MAX,
   ReportSaleSchema,
   ReportStateSchema,
+  HOST_FRAME_PROTOCOL,
   WORKBOARD_FORM_SCREENS,
+  WORKBOARD_HOST_FRAME_PATH,
   workboardFormPath,
   workboardFramePath,
   type ReportSale,
@@ -45,18 +50,23 @@ import {
   type WorkboardFormScreen,
   type WorkboardFrameScreen,
   type WorkboardLauncherScreen,
+  type WorkboardRowsMessage,
 } from '@cg/contracts/report-board';
 import type { ColorScheme, ValueSignal } from '@cg/contracts/vm';
 import { NOT_FOUND_WORDS, compareWords, notFoundWords, openTabWords, salesWords, type SaleLook } from '@cg/core/domain/report-board';
-import { createFrameHost, createRowHighlight, type FrameBarView, type FrameHost } from '@cg/host-kit/isolated/frame-host';
+import { createFrameHost, createRowHighlight, type FrameBarView, type FrameHost, type FrameHostEnv } from '@cg/host-kit/isolated/frame-host';
 import type { ShadowRootRegistry } from '@cg/host-kit/isolated/shadow-registry';
 import type { TabRpcClient } from '@cg/platform';
+
+import { createHostFrame, type HostFrame } from './host-frame';
 
 /** The board's title on the bar. */
 const TITLE: Readonly<Record<WorkboardFrameScreen, string>> = { report: 'Отчёт смены', custom: 'Записать кастом', ask: 'Спросить', customs: 'Кастомы' };
 const isForm = (screen: WorkboardFrameScreen): screen is WorkboardFormScreen => (WORKBOARD_FORM_SCREENS as readonly string[]).includes(screen);
 /** How often the screen under the bar is looked at while a board or a compare exists. */
 const SCREEN_WATCH_MS = 600;
+/** The one frame is made this long after the tab is up: the site's own start goes first. */
+export const WARM_MS = 2_000;
 
 export interface WorkboardFramesEnv {
   readonly win: Window;
@@ -84,6 +94,8 @@ export interface WorkboardFramesEnv {
    * null — not known yet: the background is asked (`report.state`), as when this is absent.
    */
   readonly frameOrigin?: () => string | null;
+  /** Whether Hub has the one frame of a tab, for the person signed in now. */
+  readonly oneFrame: () => boolean;
   readonly log: (message: string, fields: Readonly<Record<string, unknown>>) => void;
 }
 
@@ -95,6 +107,12 @@ export interface WorkboardFrames {
    * site; resolves when it closes — `done`: it recorded or asked. Another form open is closed first.
    */
   form(screen: WorkboardFormScreen, form: WorkboardFormFor): Promise<{ readonly done: boolean }>;
+  /** Somebody is signed in and Hub said what it has: the one frame, where it has it, is made ahead of any click. */
+  ready(): void;
+  /** What the background says of Workboard's rows, for the one frame. */
+  rows(message: WorkboardRowsMessage): void;
+  /** The background started anew and has this tab again. */
+  again(): void;
   /** A find the background handed to this tab (another tab's «show on the site»). */
   find(sale: ReportSale): void;
   /**
@@ -129,6 +147,11 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
    */
   let generation = 0;
   let origin: string | null = null;
+  /** The one frame of the tab; null — not made (yet), or not here. */
+  let one: HostFrame | null = null;
+  /** It did not come: a frame per screen until the tab is loaded again. */
+  let lost = false;
+  let warming: ReturnType<typeof setTimeout> | undefined;
   let state: ReportState | null = null;
   /** The compare line: a sale framed (or looked for) on the site, or a plain line; null — none. */
   let compare: FrameBarView['compare'] = null;
@@ -366,6 +389,60 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
     }
   };
 
+  const frameOf = (frameOrigin: string, path: string, on: Pick<FrameHostEnv, 'protocol' | 'onMessage' | 'onConnected' | 'onEscape' | 'onNoPort' | 'onBarButton'>): FrameHost =>
+    createFrameHost({
+      doc,
+      ...(env.registry === undefined ? {} : { registry: env.registry }),
+      ...(env.pageLayer === undefined ? {} : { pageLayer: env.pageLayer }),
+      origin: frameOrigin,
+      url: `${frameOrigin}${path}`,
+      tokens: env.tokens,
+      scheme: () => env.scheme.value,
+      ...on,
+    });
+
+  /** The one frame of the tab, made if it is to be; null — each screen is a frame of its own. */
+  const oneOf = (frameOrigin: string): HostFrame | null => {
+    // A screen that has a frame of its own already keeps it: never both ways in one tab.
+    if (one !== null || lost || hosts.size > 0 || !env.oneFrame()) return one;
+    const follow = (what: 'subscribe' | 'resync' | 'leave'): void => void request('rows.follow', { what }).catch(() => undefined);
+    one = createHostFrame({
+      win,
+      make: (on) => {
+        const made = frameOf(frameOrigin, WORKBOARD_HOST_FRAME_PATH, {
+          protocol: HOST_FRAME_PROTOCOL,
+          ...on,
+          onConnected: () => {
+            env.log('frame port', { screen: 'host' });
+            on.onConnected();
+          },
+          onBarButton: () => clicked('report'),
+        });
+        made.inset(barLeft);
+        return made;
+      },
+      onMessage,
+      onEscape: (screen) => (isForm(screen) ? endForm(false) : collapse(screen)),
+      onBack: () => drawBar(),
+      onLost,
+      follow,
+      log: env.log,
+    });
+    return one;
+  };
+  /** The one frame did not come: what was open in it opens in a frame of its own. */
+  const onLost = (screen: WorkboardFrameScreen | null): void => {
+    env.log('frame no port', { screen: 'host' });
+    lost = true;
+    one = null;
+    hosts.clear();
+    if (formNow !== null && origin !== null) {
+      formNow = { ...formNow, frame: formFrame(origin, formNow.screen, formNow.who) };
+      showForm();
+    } else if (screen !== null && !isForm(screen)) open(screen);
+    drawBar();
+  };
+
   const host = async (screen: WorkboardLauncherScreen): Promise<FrameHost | null> => {
     const made = hosts.get(screen);
     if (made !== undefined) return made;
@@ -375,30 +452,41 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
     if (frameOrigin === null || asked !== generation) return null;
     const again = hosts.get(screen);
     if (again !== undefined) return again;
-    const frame = createFrameHost({
-      doc,
-      ...(env.registry === undefined ? {} : { registry: env.registry }),
-      ...(env.pageLayer === undefined ? {} : { pageLayer: env.pageLayer }),
-      origin: frameOrigin,
-      url: `${frameOrigin}${workboardFramePath(screen)}`,
-      tokens: env.tokens,
-      scheme: () => env.scheme.value,
-      onMessage: (message) => onMessage(screen, message),
-      onConnected: () => env.log('frame port', { screen }),
-      onEscape: () => collapse(screen),
-      onNoPort: () => {
-        env.log('frame no port', { screen });
-        collapse(screen);
-      },
-      onBarButton: () => clicked(screen),
-    });
+    const frame =
+      oneOf(frameOrigin)?.view(screen) ??
+      frameOf(frameOrigin, workboardFramePath(screen), {
+        onMessage: (message) => onMessage(screen, message),
+        onConnected: () => env.log('frame port', { screen }),
+        onEscape: () => collapse(screen),
+        onNoPort: () => {
+          env.log('frame no port', { screen });
+          collapse(screen);
+        },
+        onBarButton: () => clicked(screen),
+      });
     frame.inset(barLeft);
     hosts.set(screen, frame);
     return frame;
   };
 
   /** The form over the site now, and how its open ends; null — none. */
-  let formNow: { readonly screen: WorkboardFormScreen; readonly frame: FrameHost; readonly end: (done: boolean) => void } | null = null;
+  let formNow: { readonly screen: WorkboardFormScreen; readonly who: WorkboardFormFor; readonly frame: FrameHost; readonly end: (done: boolean) => void } | null = null;
+  const formFrame = (frameOrigin: string, screen: WorkboardFormScreen, who: WorkboardFormFor): FrameHost =>
+    oneOf(frameOrigin)?.view(screen, who) ??
+    frameOf(frameOrigin, workboardFormPath(screen, who), {
+      onMessage: (message) => onMessage(screen, message),
+      onConnected: () => env.log('frame port', { screen }),
+      onEscape: () => endForm(false),
+      onNoPort: () => {
+        env.log('frame no port', { screen });
+        endForm(false);
+      },
+      onBarButton: () => undefined,
+    });
+  const showForm = (): void => {
+    formNow?.frame.show();
+    formNow?.frame.post({ t: 'show' });
+  };
   const endForm = (done: boolean): void => {
     const now = formNow;
     if (now === null) return;
@@ -427,25 +515,8 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
     // The launcher's screens step aside while a form is up (they stay loaded; the launcher brings them back).
     for (const kept of hosts.values()) kept.hide();
     return new Promise((resolve) => {
-      const frame = createFrameHost({
-        doc,
-        ...(env.registry === undefined ? {} : { registry: env.registry }),
-        origin: frameOrigin,
-        url: `${frameOrigin}${workboardFormPath(screen, who)}`,
-        tokens: env.tokens,
-        scheme: () => env.scheme.value,
-        onMessage: (message) => onMessage(screen, message),
-        onConnected: () => env.log('frame port', { screen }),
-        onEscape: () => endForm(false),
-        onNoPort: () => {
-          env.log('frame no port', { screen });
-          endForm(false);
-        },
-        onBarButton: () => undefined,
-      });
-      formNow = { screen, frame, end: (done) => resolve({ done }) };
-      frame.show();
-      frame.post({ t: 'show' });
+      formNow = { screen, who, frame: formFrame(frameOrigin, screen, who), end: (done) => resolve({ done }) };
+      showForm();
     });
   };
 
@@ -489,9 +560,35 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
     formNow?.frame.scheme();
   });
 
+  /** Every frame made for the sign-in, and the one on its way. */
+  const gone = (): void => {
+    clearTimeout(warming);
+    warming = undefined;
+    for (const frame of hosts.values()) frame.dispose();
+    hosts.clear();
+    one?.dispose();
+    one = null;
+  };
+
   return {
     open: clicked,
     form,
+    ready() {
+      if (warming !== undefined || one !== null || lost || !env.oneFrame()) return;
+      const asked = generation;
+      warming = setTimeout(() => {
+        warming = undefined;
+        void originOf().then((frameOrigin) => {
+          if (frameOrigin !== null && asked === generation) oneOf(frameOrigin);
+        });
+      }, WARM_MS);
+    },
+    rows(message) {
+      one?.rows(message);
+    },
+    again() {
+      one?.again();
+    },
     find(sale) {
       void findHere(sale);
     },
@@ -500,8 +597,7 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
       openAsked += 1;
       formAsked += 1;
       endForm(false);
-      for (const frame of hosts.values()) frame.dispose();
-      hosts.clear();
+      gone();
       origin = null;
       state = null;
       compare = null;
@@ -525,8 +621,7 @@ export function createWorkboardFrames(env: WorkboardFramesEnv): WorkboardFrames 
       offScheme();
       highlight.clear();
       endForm(false);
-      for (const frame of hosts.values()) frame.dispose();
-      hosts.clear();
+      gone();
     },
   };
 }

@@ -32,6 +32,12 @@ export declare const fanRouteSchemas: {
         };
         readonly tags: readonly ["fans"];
         readonly summary: "Active pages the reader can review directly";
+        readonly querystring: z.ZodObject<{
+            counts: z.ZodOptional<z.ZodEnum<{
+                0: "0";
+                1: "1";
+            }>>;
+        }, z.core.$strip>;
         readonly response: {
             readonly 400: z.ZodObject<{
                 error: z.ZodString;
@@ -73,29 +79,33 @@ export declare const fanRouteSchemas: {
                     counts: z.ZodOptional<z.ZodRecord<z.ZodEnum<{
                         other: "other";
                         all: "all";
-                        pause: "pause";
                         shift: "shift";
-                        check: "check";
-                        mine: "mine";
-                        answer: "answer";
-                        archive: "archive";
-                        sent: "sent";
-                        tips: "tips";
-                        personal: "personal";
-                        upcoming: "upcoming";
-                        cohort: "cohort";
-                        reviewed: "reviewed";
-                        return: "return";
-                        written: "written";
+                        reconnect: "reconnect";
                         risk: "risk";
+                        answer: "answer";
+                        return: "return";
+                        personal: "personal";
+                        check: "check";
                         soon: "soon";
                         whales: "whales";
                         whaleRisk: "whaleRisk";
                         afterGoal: "afterGoal";
+                        cohort: "cohort";
+                        reviewed: "reviewed";
                         important: "important";
+                        written: "written";
+                        planned: "planned";
+                        upcoming: "upcoming";
                         returns: "returns";
                         guard: "guard";
+                        sent: "sent";
+                        tips: "tips";
                         tasks: "tasks";
+                        mine: "mine";
+                        pause: "pause";
+                        archive: "archive";
+                        access: "access";
+                        channel: "channel";
                     }> & z.core.$partial, z.ZodNumber>>;
                     standing: z.ZodOptional<z.ZodObject<{
                         fans: z.ZodNumber;
@@ -132,29 +142,33 @@ export declare const fanRouteSchemas: {
             queue: z.ZodOptional<z.ZodEnum<{
                 other: "other";
                 all: "all";
-                pause: "pause";
                 shift: "shift";
-                check: "check";
-                mine: "mine";
-                answer: "answer";
-                archive: "archive";
-                sent: "sent";
-                tips: "tips";
-                personal: "personal";
-                upcoming: "upcoming";
-                cohort: "cohort";
-                reviewed: "reviewed";
-                return: "return";
-                written: "written";
+                reconnect: "reconnect";
                 risk: "risk";
+                answer: "answer";
+                return: "return";
+                personal: "personal";
+                check: "check";
                 soon: "soon";
                 whales: "whales";
                 whaleRisk: "whaleRisk";
                 afterGoal: "afterGoal";
+                cohort: "cohort";
+                reviewed: "reviewed";
                 important: "important";
+                written: "written";
+                planned: "planned";
+                upcoming: "upcoming";
                 returns: "returns";
                 guard: "guard";
+                sent: "sent";
+                tips: "tips";
                 tasks: "tasks";
+                mine: "mine";
+                pause: "pause";
+                archive: "archive";
+                access: "access";
+                channel: "channel";
             }>>;
             limit: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
             cursor: z.ZodOptional<z.ZodString>;
@@ -216,21 +230,79 @@ export declare const fanRouteSchemas: {
                         unknown: "unknown";
                         blocked: "blocked";
                         unchecked: "unchecked";
-                        seen: "seen";
                         deleted: "deleted";
+                        seen: "seen";
                         legacy: "legacy";
                     }>;
                     checkedAt: z.ZodNullable<z.ZodString>;
+                    historyPaused: z.ZodOptional<z.ZodBoolean>;
+                    stopAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    access: z.ZodOptional<z.ZodObject<{
+                        issue: z.ZodEnum<{
+                            blocked: "blocked";
+                            deleted: "deleted";
+                            permission: "permission";
+                            restricted: "restricted";
+                            closed: "closed";
+                            never: "never";
+                            omitted: "omitted";
+                            missing: "missing";
+                            publicOnly: "publicOnly";
+                            notFound: "notFound";
+                            noChat: "noChat";
+                            hidden: "hidden";
+                            unavailable: "unavailable";
+                        }>;
+                        attemptedAt: z.ZodNullable<z.ZodString>;
+                        missingSince: z.ZodNullable<z.ZodString>;
+                        publicCheckedAt: z.ZodNullable<z.ZodString>;
+                        signal: z.ZodNullable<z.ZodEnum<{
+                            message: "message";
+                            payment: "payment";
+                            permission: "permission";
+                            online: "online";
+                        }>>;
+                        signalAt: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strip>>;
                     queue: z.ZodNullable<z.ZodObject<{
                         name: z.ZodString;
                         mine: z.ZodBoolean;
                         by: z.ZodNullable<z.ZodString>;
                         leased: z.ZodBoolean;
+                        timing: z.ZodOptional<z.ZodObject<{
+                            addedAt: z.ZodString;
+                            notBefore: z.ZodNullable<z.ZodString>;
+                            endsAt: z.ZodNullable<z.ZodString>;
+                            paused: z.ZodBoolean;
+                        }, z.core.$strip>>;
                     }, z.core.$strip>>;
                     lastIn: z.ZodNullable<z.ZodString>;
                     lastOut: z.ZodNullable<z.ZodString>;
                     author: z.ZodNullable<z.ZodString>;
                     lastPaid: z.ZodNullable<z.ZodString>;
+                    contact: z.ZodOptional<z.ZodObject<{
+                        since: z.ZodString;
+                        group: z.ZodEnum<{
+                            active: "active";
+                            new: "new";
+                            rare: "rare";
+                        }>;
+                        days: z.ZodNumber;
+                        attempts: z.ZodNumber;
+                        interval: z.ZodNumber;
+                        stage: z.ZodEnum<{
+                            waiting: "waiting";
+                            watch: "watch";
+                            priority: "priority";
+                            due: "due";
+                            backlog: "backlog";
+                        }>;
+                    }, z.core.$strip>>;
+                    otherContact: z.ZodOptional<z.ZodObject<{
+                        at: z.ZodString;
+                        author: z.ZodNullable<z.ZodString>;
+                        pageLabel: z.ZodString;
+                    }, z.core.$strip>>;
                     lastTip: z.ZodNullable<z.ZodString>;
                     lastTaskAt: z.ZodNullable<z.ZodString>;
                     lastQuestion: z.ZodNullable<z.ZodString>;
@@ -245,28 +317,28 @@ export declare const fanRouteSchemas: {
                     personalMessages: z.ZodNumber;
                     personalQuestions: z.ZodNumber;
                     signal: z.ZodEnum<{
-                        start: "start";
-                        never: "never";
-                        archive: "archive";
-                        missing: "missing";
-                        quiet: "quiet";
-                        pay: "pay";
                         soon: "soon";
+                        archive: "archive";
+                        start: "start";
+                        quiet: "quiet";
+                        never: "never";
+                        missing: "missing";
                         fade: "fade";
                         lost: "lost";
+                        pay: "pay";
                         stable: "stable";
                         few: "few";
                     }>;
                     important: z.ZodBoolean;
                     reviewAt: z.ZodNullable<z.ZodString>;
                     lane: z.ZodEnum<{
-                        check: "check";
                         answer: "answer";
-                        archive: "archive";
+                        return: "return";
                         personal: "personal";
+                        check: "check";
+                        archive: "archive";
                         hold: "hold";
                         wait: "wait";
-                        return: "return";
                     }>;
                     metrics: z.ZodObject<{
                         active28: z.ZodNumber;
@@ -297,23 +369,23 @@ export declare const fanRouteSchemas: {
                     }, z.core.$strip>;
                     review: z.ZodNullable<z.ZodObject<{
                         disposition: z.ZodEnum<{
-                            check: "check";
                             answer: "answer";
-                            team: "team";
-                            live: "live";
-                            done: "done";
+                            check: "check";
                             hold: "hold";
+                            team: "team";
+                            done: "done";
+                            live: "live";
                             back: "back";
                         }>;
                         guarded: z.ZodBoolean;
                         caution: z.ZodNullable<z.ZodEnum<{
-                            promise: "promise";
                             budget: "budget";
-                            attachment: "attachment";
                             space: "space";
                             consent: "consent";
                             approval: "approval";
                             complaint: "complaint";
+                            promise: "promise";
+                            attachment: "attachment";
                             occasion: "occasion";
                             thanks: "thanks";
                         }>>;
@@ -321,32 +393,32 @@ export declare const fanRouteSchemas: {
                         changed: z.ZodBoolean;
                         expired: z.ZodBoolean;
                         scope: z.ZodEnum<{
-                            money: "money";
                             space: "space";
                             occasion: "occasion";
                             normal: "normal";
+                            money: "money";
                         }>;
                         checkpoint: z.ZodNullable<z.ZodObject<{
                             at: z.ZodString;
                             prior: z.ZodEnum<{
-                                check: "check";
                                 answer: "answer";
+                                check: "check";
                                 team: "team";
                                 now: "now";
                                 skip: "skip";
                             }>;
                             outcome: z.ZodNullable<z.ZodEnum<{
-                                pause: "pause";
-                                check: "check";
                                 answer: "answer";
-                                later: "later";
+                                check: "check";
+                                pause: "pause";
                                 care: "care";
+                                later: "later";
                                 reader: "reader";
                             }>>;
                             first: z.ZodEnum<{
                                 fan: "fan";
-                                quiet: "quiet";
                                 team: "team";
+                                quiet: "quiet";
                                 ambiguous: "ambiguous";
                             }>;
                             fan: z.ZodNullable<z.ZodString>;
@@ -360,12 +432,33 @@ export declare const fanRouteSchemas: {
                     priority: z.ZodNumber;
                     shift: z.ZodBoolean;
                     needsAttention: z.ZodBoolean;
+                    reconnect: z.ZodBoolean;
+                    reminder: z.ZodNullable<z.ZodObject<{
+                        kind: z.ZodEnum<{
+                            request: "request";
+                            payday: "payday";
+                            weekend: "weekend";
+                        }>;
+                        at: z.ZodString;
+                        due: z.ZodString;
+                    }, z.core.$strip>>;
+                    teamDate: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                        revision: z.ZodNumber;
+                        schedule: z.ZodNullable<z.ZodObject<{
+                            day: z.ZodISODate;
+                            purpose: z.ZodEnum<{
+                                promise: "promise";
+                                request: "request";
+                                topic: "topic";
+                            }>;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>>;
                     dispatch: z.ZodEnum<{
                         pending: "pending";
+                        sent: "sent";
                         none: "none";
                         post: "post";
                         record: "record";
-                        sent: "sent";
                     }>;
                     dispatchedAt: z.ZodNullable<z.ZodString>;
                     dispatchedBy: z.ZodNullable<z.ZodString>;
@@ -381,22 +474,22 @@ export declare const fanRouteSchemas: {
                     tipReplyAt: z.ZodNullable<z.ZodString>;
                     verifiedTopic: z.ZodBoolean;
                     window: z.ZodNullable<z.ZodEnum<{
-                        promise: "promise";
-                        closing: "closing";
                         question: "question";
-                        sparse: "sparse";
+                        promise: "promise";
                         rhythm: "rhythm";
+                        sparse: "sparse";
                         renewal: "renewal";
+                        closing: "closing";
                         comeback: "comeback";
                     }>>;
                     caution: z.ZodNullable<z.ZodEnum<{
-                        promise: "promise";
                         budget: "budget";
-                        attachment: "attachment";
                         space: "space";
                         consent: "consent";
                         approval: "approval";
                         complaint: "complaint";
+                        promise: "promise";
+                        attachment: "attachment";
                         occasion: "occasion";
                         thanks: "thanks";
                     }>>;
@@ -421,80 +514,129 @@ export declare const fanRouteSchemas: {
                         exam: "exam";
                         concert: "concert";
                         newHome: "newHome";
+                        game: "game";
+                        holidayPlans: "holidayPlans";
+                        language: "language";
+                        holidayMeal: "holidayMeal";
                     }>>;
                     reason: z.ZodEnum<{
                         tip: "tip";
                         chargeback: "chargeback";
                         unknown: "unknown";
                         complete: "complete";
+                        access: "access";
+                        paused: "paused";
                         inactive: "inactive";
                         queued: "queued";
-                        paused: "paused";
                         order: "order";
                         post: "post";
                         withdrawn: "withdrawn";
                         paid: "paid";
                         stale: "stale";
                         waiting: "waiting";
-                        promise: "promise";
                         closed: "closed";
-                        review: "review";
-                        dispatch: "dispatch";
-                        confirmed: "confirmed";
-                        returning: "returning";
-                        history: "history";
-                        repeat: "repeat";
-                        recent: "recent";
-                        later: "later";
-                        budget: "budget";
-                        boundary: "boundary";
                         hold: "hold";
-                        access: "access";
-                        attachment: "attachment";
                         question: "question";
-                        low: "low";
+                        budget: "budget";
                         space: "space";
                         consent: "consent";
                         approval: "approval";
                         complaint: "complaint";
-                        fundraiser: "fundraiser";
+                        promise: "promise";
+                        attachment: "attachment";
+                        later: "later";
                         reader: "reader";
-                        early: "early";
-                        sparse: "sparse";
-                        rhythm: "rhythm";
-                        renewal: "renewal";
                         topic: "topic";
+                        rhythm: "rhythm";
+                        sparse: "sparse";
+                        renewal: "renewal";
+                        history: "history";
+                        boundary: "boundary";
+                        dispatch: "dispatch";
                         elsewhere: "elsewhere";
+                        repeat: "repeat";
+                        recent: "recent";
+                        low: "low";
+                        review: "review";
+                        early: "early";
                         reaction: "reaction";
                         confirmedTip: "confirmedTip";
                         oldTurn: "oldTurn";
                         noTopic: "noTopic";
                         ourOffer: "ourOffer";
                         support: "support";
+                        confirmed: "confirmed";
+                        returning: "returning";
                         contribution: "contribution";
                         social: "social";
                         newTurn: "newTurn";
+                        fundraiser: "fundraiser";
                         budgetTopic: "budgetTopic";
                         followUp: "followUp";
                         checkIn: "checkIn";
                         fanPromise: "fanPromise";
+                        reminder: "reminder";
+                        afterSupport: "afterSupport";
+                        missedReply: "missedReply";
+                        revisit: "revisit";
+                        teamDate: "teamDate";
                     }>;
                 }, z.core.$strip>>;
                 calibration: z.ZodNullable<z.ZodObject<{
+                    reach: z.ZodOptional<z.ZodObject<{
+                        from: z.ZodString;
+                        eligible: z.ZodNumber;
+                        waiting: z.ZodNumber;
+                        backlog: z.ZodNumber;
+                        priority: z.ZodNumber;
+                        archiveChecks: z.ZodNumber;
+                        total: z.ZodObject<{
+                            attempts: z.ZodNumber;
+                            fans: z.ZodNumber;
+                            replies: z.ZodNumber;
+                            returned: z.ZodNumber;
+                            pending: z.ZodNumber;
+                        }, z.core.$strip>;
+                        team: z.ZodArray<z.ZodObject<{
+                            attempts: z.ZodNumber;
+                            fans: z.ZodNumber;
+                            replies: z.ZodNumber;
+                            returned: z.ZodNumber;
+                            pending: z.ZodNumber;
+                            name: z.ZodNullable<z.ZodString>;
+                        }, z.core.$strip>>;
+                    }, z.core.$strip>>;
                     from: z.ZodString;
                     cut: z.ZodString;
                     until: z.ZodString;
                     excluded: z.ZodNumber;
+                    restarts: z.ZodOptional<z.ZodObject<{
+                        sparse: z.ZodObject<{
+                            attempts: z.ZodNumber;
+                            replies: z.ZodNumber;
+                            members: z.ZodNumber;
+                        }, z.core.$strip>;
+                        occasional: z.ZodObject<{
+                            attempts: z.ZodNumber;
+                            replies: z.ZodNumber;
+                            members: z.ZodNumber;
+                        }, z.core.$strip>;
+                        frequent: z.ZodObject<{
+                            attempts: z.ZodNumber;
+                            replies: z.ZodNumber;
+                            members: z.ZodNumber;
+                        }, z.core.$strip>;
+                    }, z.core.$strip>>;
                     windows: z.ZodArray<z.ZodObject<{
                         group: z.ZodEnum<{
                             tip: "tip";
                             all: "all";
                             active: "active";
                             paid: "paid";
-                            late: "late";
-                            early: "early";
-                            unpaid: "unpaid";
                             sparse: "sparse";
+                            early: "early";
+                            late: "late";
+                            unpaid: "unpaid";
                         }>;
                         total: z.ZodObject<{
                             attempts: z.ZodNumber;
@@ -543,56 +685,64 @@ export declare const fanRouteSchemas: {
                 counts: z.ZodOptional<z.ZodRecord<z.ZodEnum<{
                     other: "other";
                     all: "all";
-                    pause: "pause";
                     shift: "shift";
-                    check: "check";
-                    mine: "mine";
-                    answer: "answer";
-                    archive: "archive";
-                    sent: "sent";
-                    tips: "tips";
-                    personal: "personal";
-                    upcoming: "upcoming";
-                    cohort: "cohort";
-                    reviewed: "reviewed";
-                    return: "return";
-                    written: "written";
+                    reconnect: "reconnect";
                     risk: "risk";
+                    answer: "answer";
+                    return: "return";
+                    personal: "personal";
+                    check: "check";
                     soon: "soon";
                     whales: "whales";
                     whaleRisk: "whaleRisk";
                     afterGoal: "afterGoal";
+                    cohort: "cohort";
+                    reviewed: "reviewed";
                     important: "important";
+                    written: "written";
+                    planned: "planned";
+                    upcoming: "upcoming";
                     returns: "returns";
                     guard: "guard";
+                    sent: "sent";
+                    tips: "tips";
                     tasks: "tasks";
+                    mine: "mine";
+                    pause: "pause";
+                    archive: "archive";
+                    access: "access";
+                    channel: "channel";
                 }> & z.core.$partial, z.ZodNumber>>;
                 queue: z.ZodOptional<z.ZodEnum<{
                     other: "other";
                     all: "all";
-                    pause: "pause";
                     shift: "shift";
-                    check: "check";
-                    mine: "mine";
-                    answer: "answer";
-                    archive: "archive";
-                    sent: "sent";
-                    tips: "tips";
-                    personal: "personal";
-                    upcoming: "upcoming";
-                    cohort: "cohort";
-                    reviewed: "reviewed";
-                    return: "return";
-                    written: "written";
+                    reconnect: "reconnect";
                     risk: "risk";
+                    answer: "answer";
+                    return: "return";
+                    personal: "personal";
+                    check: "check";
                     soon: "soon";
                     whales: "whales";
                     whaleRisk: "whaleRisk";
                     afterGoal: "afterGoal";
+                    cohort: "cohort";
+                    reviewed: "reviewed";
                     important: "important";
+                    written: "written";
+                    planned: "planned";
+                    upcoming: "upcoming";
                     returns: "returns";
                     guard: "guard";
+                    sent: "sent";
+                    tips: "tips";
                     tasks: "tasks";
+                    mine: "mine";
+                    pause: "pause";
+                    archive: "archive";
+                    access: "access";
+                    channel: "channel";
                 }>>;
                 matched: z.ZodOptional<z.ZodNumber>;
                 next: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -617,6 +767,76 @@ export declare const fanRouteSchemas: {
                         onlyfans: "onlyfans";
                     }>;
                 }, z.core.$strip>;
+            }, z.core.$strip>;
+        };
+    };
+    readonly fanPulsePreviews: {
+        readonly auth: {
+            readonly kind: "any-session";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["fans"];
+        readonly summary: "Latest archived message excerpts for selected spenders on one working page";
+        readonly params: z.ZodObject<{
+            pageLabel: z.ZodString;
+        }, z.core.$strip>;
+        readonly querystring: z.ZodObject<{
+            members: z.ZodString;
+        }, z.core.$strip>;
+        readonly response: {
+            readonly 503: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 404: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 200: z.ZodObject<{
+                messages: z.ZodArray<z.ZodObject<{
+                    media: z.ZodNumber;
+                    text: z.ZodString;
+                    at: z.ZodString;
+                    kind: z.ZodEnum<{
+                        tip: "tip";
+                        pending: "pending";
+                        deleted: "deleted";
+                        mass: "mass";
+                        fan: "fan";
+                        fundraiser: "fundraiser";
+                        us: "us";
+                    }>;
+                    sender: z.ZodNullable<z.ZodString>;
+                    member: z.ZodNumber;
+                    conversation: z.ZodString;
+                }, z.core.$strip>>;
             }, z.core.$strip>;
         };
     };
@@ -680,9 +900,9 @@ export declare const fanRouteSchemas: {
                     kind: z.ZodEnum<{
                         tip: "tip";
                         pending: "pending";
+                        deleted: "deleted";
                         mass: "mass";
                         fan: "fan";
-                        deleted: "deleted";
                         fundraiser: "fundraiser";
                         us: "us";
                     }>;
@@ -691,6 +911,70 @@ export declare const fanRouteSchemas: {
                     media: z.ZodNumber;
                     priceMills: z.ZodNullable<z.ZodNumber>;
                 }, z.core.$strip>>;
+            }, z.core.$strip>;
+        };
+    };
+    readonly fanPulseDate: {
+        readonly auth: {
+            readonly kind: "any-session";
+            readonly scope: "page";
+        };
+        readonly tags: readonly ["fans"];
+        readonly summary: "Schedule or close a shared review of a spender chat. Never sends a message.";
+        readonly params: z.ZodObject<{
+            pageLabel: z.ZodString;
+            member: z.ZodString;
+        }, z.core.$strip>;
+        readonly body: z.ZodObject<{
+            revision: z.ZodNumber;
+            schedule: z.ZodNullable<z.ZodObject<{
+                day: z.ZodISODate;
+                purpose: z.ZodEnum<{
+                    promise: "promise";
+                    request: "request";
+                    topic: "topic";
+                }>;
+            }, z.core.$strict>>;
+            conversation: z.ZodString;
+        }, z.core.$strict>;
+        readonly response: {
+            readonly 409: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 404: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 200: z.ZodObject<{
+                revision: z.ZodNumber;
             }, z.core.$strip>;
         };
     };
@@ -817,9 +1101,9 @@ export declare const fanRouteSchemas: {
                     closed: z.ZodNullable<z.ZodString>;
                     basis: z.ZodEnum<{
                         unknown: "unknown";
-                        prior: "prior";
                         single: "single";
                         multi: "multi";
+                        prior: "prior";
                     }>;
                     online: z.ZodNullable<z.ZodString>;
                     status: z.ZodNullable<z.ZodString>;
@@ -830,8 +1114,8 @@ export declare const fanRouteSchemas: {
                     last: z.ZodNullable<z.ZodString>;
                     side: z.ZodNullable<z.ZodEnum<{
                         fan: "fan";
-                        hi: "hi";
                         us: "us";
+                        hi: "hi";
                     }>>;
                     sender: z.ZodNullable<z.ZodString>;
                     lastIn: z.ZodNullable<z.ZodString>;
@@ -847,27 +1131,27 @@ export declare const fanRouteSchemas: {
                         kind: z.ZodEnum<{
                             check: "check";
                             closed: "closed";
+                            wait: "wait";
                             reply: "reply";
+                            first: "first";
                             follow: "follow";
                             stop: "stop";
-                            wait: "wait";
-                            first: "first";
                         }>;
                         reason: z.ZodEnum<{
                             unknown: "unknown";
-                            restricted: "restricted";
-                            incoming: "incoming";
-                            review: "review";
-                            recent: "recent";
-                            quiet: "quiet";
-                            dismissed: "dismissed";
-                            attempt: "attempt";
-                            busy: "busy";
                             ended: "ended";
+                            restricted: "restricted";
+                            dismissed: "dismissed";
+                            quiet: "quiet";
+                            recent: "recent";
+                            review: "review";
+                            incoming: "incoming";
                             no_contact: "no_contact";
                             after_hi: "after_hi";
                             opt_out: "opt_out";
                             catching_up: "catching_up";
+                            busy: "busy";
+                            attempt: "attempt";
                             handoff: "handoff";
                             no_request: "no_request";
                         }>;
@@ -895,12 +1179,12 @@ export declare const fanRouteSchemas: {
                     analysis: z.ZodNullable<z.ZodObject<{
                         group: z.ZodEnum<{
                             unknown: "unknown";
+                            check: "check";
                             end: "end";
                             rest: "rest";
-                            check: "check";
+                            lead: "lead";
                             reply: "reply";
                             quiet: "quiet";
-                            lead: "lead";
                             first: "first";
                             tech: "tech";
                         }>;
@@ -981,11 +1265,11 @@ export declare const fanRouteSchemas: {
                     ref: z.ZodString;
                     at: z.ZodString;
                     kind: z.ZodEnum<{
-                        fan: "fan";
                         deleted: "deleted";
-                        hi: "hi";
+                        fan: "fan";
                         service: "service";
                         us: "us";
+                        hi: "hi";
                         bulk: "bulk";
                     }>;
                     sender: z.ZodNullable<z.ZodString>;
@@ -1023,8 +1307,8 @@ export declare const fanRouteSchemas: {
             revision: z.ZodNumber;
             action: z.ZodEnum<{
                 open: "open";
-                release: "release";
                 later: "later";
+                release: "release";
             }>;
         }, z.core.$strict>;
         readonly response: {

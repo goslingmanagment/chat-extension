@@ -32,7 +32,7 @@ export const PERSON_ROLES = ["owner", "team_lead", "chatter", "content_manager",
 export const PERSON_STATES = ["invited", "set_up", "working", "left"];
 /**
  * Narrow rights beside the role. customs_lead — «ведёт кастомы»; records_customs — «записывает кастомы в
- * системе»: the person gets the custom checks' matters (an unrecorded custom, «отдайте фану»), off by default;
+ * системе»: decides nothing, a value the stored rights and their history may name;
  * submits_shift — «сдаёт смену в системе»: the person's switch of the shift report in Hub (ecosystem package F;
  * off — «Мои смены» as before); sees_own_pay — «видит свои деньги»: the person's switch of «Мои деньги» on «Мои
  * смены» (ecosystem package H1; off — the screen as before); reviews_shift_reports — «проверяет отчёты смен»
@@ -272,7 +272,7 @@ export const adminPersonCreateBodySchema = z.object({
     /**
      * «Ведёт команды» (products package W): a team lead invited as the lead of these models' teams — the `lead` records
      * written in the same transaction, so the lead's first «Сегодня» names their teams. A team lead only; the owner's
-     * word, never in a proposal. Models of the person's realm only.
+     * word, never in a proposal.
      */
     leadModelSlugs: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
 });

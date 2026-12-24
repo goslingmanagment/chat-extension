@@ -81,8 +81,8 @@ declare const agentTeamSaleSchema: z.ZodObject<{
         userId: z.ZodNumber;
         mark: z.ZodEnum<{
             mine: "mine";
-            not_mine: "not_mine";
             share: "share";
+            not_mine: "not_mine";
         }>;
         shareWithUserId: z.ZodNullable<z.ZodNumber>;
         amountMills: z.ZodNullable<z.ZodNumber>;
@@ -94,9 +94,9 @@ declare const agentTeamSaleSchema: z.ZodObject<{
     }, z.core.$strip>>>;
     decision: z.ZodDefault<z.ZodNullable<z.ZodObject<{
         kind: z.ZodEnum<{
-            pot: "pot";
             nobody: "nobody";
             split: "split";
+            pot: "pot";
         }>;
         pot: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>>;
@@ -169,8 +169,8 @@ export declare const agentTeamSalesResponseSchema: z.ZodObject<{
             userId: z.ZodNumber;
             mark: z.ZodEnum<{
                 mine: "mine";
-                not_mine: "not_mine";
                 share: "share";
+                not_mine: "not_mine";
             }>;
             shareWithUserId: z.ZodNullable<z.ZodNumber>;
             amountMills: z.ZodNullable<z.ZodNumber>;
@@ -182,9 +182,9 @@ export declare const agentTeamSalesResponseSchema: z.ZodObject<{
         }, z.core.$strip>>>;
         decision: z.ZodDefault<z.ZodNullable<z.ZodObject<{
             kind: z.ZodEnum<{
-                pot: "pot";
                 nobody: "nobody";
                 split: "split";
+                pot: "pot";
             }>;
             pot: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>>;
@@ -370,8 +370,8 @@ export declare const agentTeamRouteSchemas: {
                         userId: z.ZodNumber;
                         mark: z.ZodEnum<{
                             mine: "mine";
-                            not_mine: "not_mine";
                             share: "share";
+                            not_mine: "not_mine";
                         }>;
                         shareWithUserId: z.ZodNullable<z.ZodNumber>;
                         amountMills: z.ZodNullable<z.ZodNumber>;
@@ -383,9 +383,9 @@ export declare const agentTeamRouteSchemas: {
                     }, z.core.$strip>>>;
                     decision: z.ZodDefault<z.ZodNullable<z.ZodObject<{
                         kind: z.ZodEnum<{
-                            pot: "pot";
                             nobody: "nobody";
                             split: "split";
+                            pot: "pot";
                         }>;
                         pot: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>>>;

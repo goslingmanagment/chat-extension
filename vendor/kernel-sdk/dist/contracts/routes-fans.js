@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fanPulsePagesSchema, fanPulseListQuerySchema, fanPulseListSchema, fanPulseHistorySchema } from "./fan-pulse";
+import { fanPulsePagesSchema, fanPulseListQuerySchema, fanPulseListSchema, fanPulseHistorySchema, fanPulsePreviewsQuerySchema, fanPulsePreviewsSchema, fanPulseDateBodySchema, fanPulseDateResultSchema, } from "./fan-pulse";
 import { fanSourceBoardSchema, fanSourceHoldBodySchema, fanSourceHoldResultSchema, fanSourceHistorySchema, fanSourceSchema, fanSourceViewSchema } from "./fan-sources";
 import { errorResponseSchema, intId, isoTimestamp, pageParamsSchema } from "./primitives";
 /**
@@ -49,17 +49,28 @@ const readErrors = { 400: errorResponseSchema, 401: errorResponseSchema, 403: er
 export const fanRouteSchemas = {
     fanPulsePages: {
         auth: { kind: "any-session" }, tags: ["fans"], summary: "Active pages the reader can review directly",
+        // `0` — the pages alone, nothing counted for them; `1` or absent — with the figures Hub has ready (the rest are being counted).
+        querystring: z.object({ counts: z.enum(["0", "1"]).optional() }),
         response: { 200: fanPulsePagesSchema, ...readErrors },
     },
     fanPulseList: {
         auth: { kind: "any-session", scope: "page" }, tags: ["fans"], summary: "One page’s lifetime spenders and conversation signals, without message text",
         params: pageParamsSchema, querystring: fanPulseListQuerySchema, response: { 200: fanPulseListSchema, ...readErrors, 503: errorResponseSchema },
     },
+    fanPulsePreviews: {
+        auth: { kind: "any-session", scope: "page" }, tags: ["fans"], summary: "Latest archived message excerpts for selected spenders on one working page",
+        params: pageParamsSchema, querystring: fanPulsePreviewsQuerySchema, response: { 200: fanPulsePreviewsSchema, ...readErrors, 503: errorResponseSchema },
+    },
     fanPulseHistory: {
         auth: { kind: "any-session", scope: "page" }, tags: ["fans"], summary: "One authorized spender’s archived conversation, newest slice first",
         params: pageParamsSchema.extend({ member: z.string().regex(/^[1-9]\d{0,14}$/) }),
         querystring: z.object({ before: z.string().regex(/^[1-9]\d{0,17}$/).optional() }),
         response: { 200: fanPulseHistorySchema, ...readErrors, 503: errorResponseSchema },
+    },
+    fanPulseDate: {
+        auth: { kind: "any-session", scope: "page" }, tags: ["fans"], summary: "Schedule or close a shared review of a spender chat. Never sends a message.",
+        params: pageParamsSchema.extend({ member: z.string().regex(/^[1-9]\d{0,14}$/) }),
+        body: fanPulseDateBodySchema, response: { 200: fanPulseDateResultSchema, ...readErrors, 409: errorResponseSchema },
     },
     fanSources: {
         auth: { kind: "any-session" }, tags: ["fans"], summary: "Reviewed traffic links on pages the reader leads or works with an explicit grant",

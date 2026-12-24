@@ -1686,7 +1686,8 @@ export const CLIENT_SEND_ATTRIBUTION_SOURCES = ["chatspace-extension", "fansly-e
 export const CLIENT_SEND_ATTRIBUTION_COMPOSED_WITH = ["hand", "reply", "fix", "hi", "ping", "coach", "unknown"];
 /**
  * What the hub did with one fact; every one is final, nothing is retried:
- * - `recorded`: the first report of this message; it is stored.
+ * - `recorded`: the first report of this message; it is stored. Also (with `enriched`) the same person's later fact that
+ *   says how the text was written, when the first one could not.
  * - `duplicate`: the message was already reported by the same person for the same fan: a repeat.
  * - `conflict`: the message was already reported by another person, or for another fan. The first
  *   report stands.
@@ -1735,6 +1736,8 @@ export const clientSendAttributionsResponseSchema = z.object({
         platformMessageId: z.string(),
         /** Open token; known values: CLIENT_SEND_ATTRIBUTION_OUTCOMES. */
         outcome: clientOpenToken,
+        /** The message was reported before without how its text was written; this fact said it. Absent otherwise. */
+        enriched: z.boolean().optional(),
     })),
     serverNow: isoTimestamp,
 });
@@ -2317,12 +2320,7 @@ export const CLIENT_ACTIVITY_MAX_PAGES = 20;
 export const CLIENT_ACTIVITY_MAX_IDLE_MS = 24 * 60 * 60_000;
 /** An install silent this long is gone: the person is not there now, though the shift may go on when they are back. */
 export const CLIENT_ACTIVITY_LOST_MINUTES = 3;
-/** Idle minutes that still count as work; from this one on it is a pause. */
-export const CHATTER_SHIFT_IDLE_PAUSE_MINUTES = 10;
-/** The extension silent this long after an action was closed (or the computer asleep): the idle after its last beat is no work. */
-export const CHATTER_SHIFT_CLOSED_SILENT_MINUTES = 10;
-/** The work before such a silence ends this long after the extension's last open minute (a beat comes once a minute). */
-export const CHATTER_SHIFT_CLOSED_GRACE_MINUTES = 2;
+export { CHATTER_SHIFT_CLOSED_GRACE_MINUTES, CHATTER_SHIFT_CLOSED_SILENT_MINUTES, CHATTER_SHIFT_IDLE_PAUSE_MINUTES, CHATTER_SHIFT_MIN_MESSAGES, CHATTER_SHIFT_MIN_WORKED_MINUTES, } from "../shared/index";
 /** Minutes without activity that end a stretch of work, the extension open or not. */
 export const CHATTER_SHIFT_END_IDLE_MINUTES = 60;
 /**
@@ -2336,10 +2334,6 @@ export const CHATTER_SHIFT_SLOT_PAUSE_SINCE = "2026-11-19T00:00:00+03:00";
  * (fixes return-minute / missed-beat false pauses without retroactively moving historical shifts).
  */
 export const CHATTER_SHIFT_SEND_ACTIVE_SINCE = "2026-11-26T00:00:00+03:00";
-/** Minutes required for automatic recognition without a hand-in. */
-export const CHATTER_SHIFT_MIN_WORKED_MINUTES = 120;
-/** Messages required for automatic recognition without a hand-in. */
-export const CHATTER_SHIFT_MIN_MESSAGES = 50;
 /** A piece of work (between two pauses) with fewer messages is a look-in: at a shift's start or end it is not the shift. */
 export const CHATTER_SHIFT_PIECE_MIN_MESSAGES = 5;
 /** The piece of work next to a shift's start or end, closer than this to it, is the shift with one of the person's messages at least. */
@@ -2908,9 +2902,8 @@ export const clientFanMarksResponseSchema = z.object({
      *  is not linked to it. Absent from a hub before it. */
     accountState: clientFanAccountStateSchema.nullable().optional(),
     /**
-     * The person took money back before (0454), on OnlyFans and Fansly alike: across every live page of the agency, no
-     * other page named and no sum (the chat's warning). Null — nothing to warn of, or a test login; absent from an older
-     * hub.
+     * The person took money back before (0454), on OnlyFans and Fansly alike: across every page of the agency, no other
+     * page named and no sum (the chat's warning). Null — nothing to warn of; absent from an older hub.
      */
     chargebackRisk: chargebackRiskSummarySchema.nullable().optional(),
 });
@@ -3790,7 +3783,10 @@ export const clientRouteSchemas = {
             + "Fansly: `fansly-extension`, whose every fact names its chat in `conversationRef`, else 400), else 409 "
             + "`client_feature_disabled` with the reason `platform_unsupported`. `composedWith` and `edited` say how "
             + "the text was written; an unknown `composedWith` is stored as `unknown`. "
-            + "One row per message of a page, the first report wins: each fact is answered "
+            + "One row per message of a page, the first report wins. A send reported with `composedWith` `unknown` (or none) "
+            + "may be reported once more by the same person for the same fan and chat with a known one: the row takes "
+            + "`composedWith` and `edited` from it once, nothing else, and the fact is answered `recorded` with `enriched`. "
+            + "Each fact is answered "
             + "`recorded`, `duplicate` (the same person already reported it for the same fan and chat), `conflict` "
             + "(another person, or another fan or chat, reported it first; nothing changes) or `out_of_range` (`observedAt` more than "
             + "5 minutes ahead of the hub's clock or more than 30 days old; nothing is stored). Every answer is final: "
@@ -4537,7 +4533,7 @@ export const clientRouteSchemas = {
         tags: ["client"],
         summary: "Resolve a held chat-extension send by hand: sent or not sent, with a note",
         description: "A cabinet route for the owner and team leads (cookie session, a page they reach); no device "
-            + "token reaches it and it is on no narrow-token list. Ends the custody of one attempt that is still "
+            + "token reaches it. Ends the custody of one attempt that is still "
             + "`dispatching` or `uncertain-held` (a send set aside as unconfirmed included), after the resolver "
             + "looked at the chat: `sent` (optionally with the "
             + "OnlyFans message id; the first part of a greeting then confirms the greeting) or `not_sent` (the part "
@@ -4563,8 +4559,8 @@ export const clientRouteSchemas = {
         auth: { kind: "session" },
         tags: ["client"],
         summary: "Held chat-extension sends of the pages the viewer reaches, and the ones resolved by hand",
-        description: "A cabinet route for the owner and team leads (cookie session); no device token reaches it and it "
-            + "is on no narrow-token list. Read-only and database-only: it asks OnlyFans nothing and queues nothing. "
+        description: "A cabinet route for the owner and team leads (cookie session); no device token reaches it. "
+            + "Read-only and database-only: it asks OnlyFans nothing and queues nothing. "
             + "`state=held` (the default) lists the sends past their ticket that nobody ended (`uncertain-held`), the "
             + "longest held first; a send still inside its ticket is in flight and is not listed. `state=resolved` lists "
             + "the sends ended by hand, the last resolved first, each with its resolver, time, outcome and note. The "

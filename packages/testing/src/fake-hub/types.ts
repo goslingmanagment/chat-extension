@@ -113,6 +113,11 @@ export interface FakeHubConfigPatch {
    */
   readonly onlineStand?: boolean;
   /**
+   * Workboard's rows and their stream for the one frame of a tab (workboard-rows.ts). Default off: 404, as Hub answers
+   * whoever it does not serve from the rows; the frame itself is the capability `workboard-host-frame-v1` (`capabilities`).
+   */
+  readonly workboardRows?: boolean;
+  /**
    * What the model answers for a hub feature (`fast-reply`, `hi-greeting`, `fan-summary`, `chat-review`,
    * `coach-chat`…), as it is — `[NEXT]`, `[VARIANT]`, the Review frame and Coach's draft fences included.
    * Features not named keep their synthetic answer; `{}` restores them all.

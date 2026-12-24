@@ -1,5 +1,3 @@
-/** What a message's stored text becomes when the fan it names is erased (the row, its kind, time and state stay). */
-export declare const PEOPLE_MESSAGE_ERASED_TEXT = "\u0442\u0435\u043A\u0441\u0442 \u0441\u0442\u0451\u0440\u0442 \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 \u0444\u0430\u043D\u043E\u043C";
 /** Every kind, in the owner's list order (stop-list М1–М3). */
 export declare const PEOPLE_MESSAGE_KINDS: readonly ["shift.report.copy", "custom.card.to_model", "shift.report.missing", "custom.shot.give", "claim.confirm", "payout.text", "newcomer.invite"];
 export type PeopleMessageKind = (typeof PEOPLE_MESSAGE_KINDS)[number];

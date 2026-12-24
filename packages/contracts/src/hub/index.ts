@@ -27,6 +27,7 @@ export * from './queue';
 export * from './online';
 export * from './onlyfans-feed';
 export * from './server-tab';
+export * from './workboard-rows';
 export * from './fan-queues';
 export * from './outreach-store';
 export * from './routes';

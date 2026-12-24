@@ -93,8 +93,8 @@ export type OfLinkHubMoney = z.infer<typeof ofLinkHubMoneySchema>;
  * when some links of the group have it and some do not. */
 export declare const ofLinkHubMoneyTotalSchema: z.ZodObject<{
     state: z.ZodEnum<{
-        available: "available";
         partial: "partial";
+        available: "available";
         no_data: "no_data";
     }>;
     reason: z.ZodNullable<z.ZodEnum<{
@@ -747,8 +747,8 @@ export declare const ofLinkTotalsSchema: z.ZodObject<{
     vendorNetMills: z.ZodNumber;
     hubMoney: z.ZodObject<{
         state: z.ZodEnum<{
-            available: "available";
             partial: "partial";
+            available: "available";
             no_data: "no_data";
         }>;
         reason: z.ZodNullable<z.ZodEnum<{
@@ -885,8 +885,8 @@ export declare const ofLinkChannelContractorSchema: z.ZodObject<{
         vendorNetMills: z.ZodNumber;
         hubMoney: z.ZodObject<{
             state: z.ZodEnum<{
-                available: "available";
                 partial: "partial";
+                available: "available";
                 no_data: "no_data";
             }>;
             reason: z.ZodNullable<z.ZodEnum<{
@@ -978,8 +978,8 @@ export declare const ofLinkChannelSchema: z.ZodObject<{
             vendorNetMills: z.ZodNumber;
             hubMoney: z.ZodObject<{
                 state: z.ZodEnum<{
-                    available: "available";
                     partial: "partial";
+                    available: "available";
                     no_data: "no_data";
                 }>;
                 reason: z.ZodNullable<z.ZodEnum<{
@@ -1026,8 +1026,8 @@ export declare const ofLinkChannelSchema: z.ZodObject<{
         vendorNetMills: z.ZodNumber;
         hubMoney: z.ZodObject<{
             state: z.ZodEnum<{
-                available: "available";
                 partial: "partial";
+                available: "available";
                 no_data: "no_data";
             }>;
             reason: z.ZodNullable<z.ZodEnum<{
@@ -1135,8 +1135,8 @@ export declare const ofLinkContractorSchema: z.ZodObject<{
         vendorNetMills: z.ZodNumber;
         hubMoney: z.ZodObject<{
             state: z.ZodEnum<{
-                available: "available";
                 partial: "partial";
+                available: "available";
                 no_data: "no_data";
             }>;
             reason: z.ZodNullable<z.ZodEnum<{
@@ -1234,8 +1234,8 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
                 vendorNetMills: z.ZodNumber;
                 hubMoney: z.ZodObject<{
                     state: z.ZodEnum<{
-                        available: "available";
                         partial: "partial";
+                        available: "available";
                         no_data: "no_data";
                     }>;
                     reason: z.ZodNullable<z.ZodEnum<{
@@ -1282,8 +1282,8 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
             vendorNetMills: z.ZodNumber;
             hubMoney: z.ZodObject<{
                 state: z.ZodEnum<{
-                    available: "available";
                     partial: "partial";
+                    available: "available";
                     no_data: "no_data";
                 }>;
                 reason: z.ZodNullable<z.ZodEnum<{
@@ -1391,8 +1391,8 @@ export declare const ofLinkChannelsResponseSchema: z.ZodObject<{
             vendorNetMills: z.ZodNumber;
             hubMoney: z.ZodObject<{
                 state: z.ZodEnum<{
-                    available: "available";
                     partial: "partial";
+                    available: "available";
                     no_data: "no_data";
                 }>;
                 reason: z.ZodNullable<z.ZodEnum<{

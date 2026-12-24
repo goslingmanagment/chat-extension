@@ -122,9 +122,9 @@ export declare const ownShiftRowSchema: z.ZodObject<{
         posted: "posted";
         unknown: "unknown";
         draft: "draft";
-        ongoing: "ongoing";
-        missing: "missing";
         due: "due";
+        missing: "missing";
+        ongoing: "ongoing";
         handed: "handed";
     }>;
     hub: z.ZodNullable<z.ZodObject<{
@@ -319,9 +319,9 @@ export declare const accountShiftsResponseSchema: z.ZodObject<{
                     post: "post";
                     ppv: "ppv";
                 }>;
+                netMills: z.ZodNumber;
                 pageLabel: z.ZodString;
                 fanName: z.ZodNullable<z.ZodString>;
-                netMills: z.ZodNumber;
             }, z.core.$strip>>;
             streakDays: z.ZodNumber;
             longestStreakDays: z.ZodNumber;
@@ -335,9 +335,9 @@ export declare const accountShiftsResponseSchema: z.ZodObject<{
                 post: "post";
                 ppv: "ppv";
             }>;
+            netMills: z.ZodNumber;
             pageLabel: z.ZodString;
             fanName: z.ZodNullable<z.ZodString>;
-            netMills: z.ZodNumber;
             date: z.ZodString;
         }, z.core.$strip>>>;
         serverNow: z.ZodString;
@@ -444,9 +444,9 @@ export declare const accountShiftsResponseSchema: z.ZodObject<{
             posted: "posted";
             unknown: "unknown";
             draft: "draft";
-            ongoing: "ongoing";
-            missing: "missing";
             due: "due";
+            missing: "missing";
+            ongoing: "ongoing";
             handed: "handed";
         }>;
         hub: z.ZodNullable<z.ZodObject<{
@@ -492,7 +492,6 @@ export declare const accountShiftsResponseSchema: z.ZodObject<{
 export declare const journalStatsSchema: z.ZodObject<{
     from: z.ZodString;
     to: z.ZodString;
-    serverNow: z.ZodString;
     user: z.ZodObject<{
         userId: z.ZodNumber;
         username: z.ZodString;
@@ -504,13 +503,9 @@ export declare const journalStatsSchema: z.ZodObject<{
         sales: z.ZodNumber;
         activeMinutes: z.ZodNumber;
     }, z.core.$strip>>;
-    totals: z.ZodObject<{
-        shifts: z.ZodNumber;
-        workedMinutes: z.ZodNumber;
+    daily: z.ZodArray<z.ZodObject<{
+        date: z.ZodString;
         salesNetMills: z.ZodNumber;
-        sales: z.ZodNumber;
-        perHourMills: z.ZodNullable<z.ZodNumber>;
-        overlapNetMills: z.ZodNumber;
         withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
         byKind: z.ZodObject<{
             ppv: z.ZodNumber;
@@ -518,44 +513,10 @@ export declare const journalStatsSchema: z.ZodObject<{
             subscription: z.ZodNumber;
             post: z.ZodNumber;
         }, z.core.$strip>;
-        confirmedNetMills: z.ZodNumber;
-        unconfirmedShifts: z.ZodNumber;
-        messages: z.ZodNumber;
-        fansWritten: z.ZodNumber;
-        fansPaid: z.ZodNumber;
-    }, z.core.$strip>;
-    previous: z.ZodNullable<z.ZodObject<{
         shifts: z.ZodNumber;
         workedMinutes: z.ZodNumber;
-        salesNetMills: z.ZodNumber;
-        sales: z.ZodNumber;
-        perHourMills: z.ZodNullable<z.ZodNumber>;
     }, z.core.$strip>>;
     days: z.ZodNumber;
-    records: z.ZodObject<{
-        bestShift: z.ZodNullable<z.ZodObject<{
-            startedAt: z.ZodString;
-            salesNetMills: z.ZodNumber;
-        }, z.core.$strip>>;
-        bestDay: z.ZodNullable<z.ZodObject<{
-            date: z.ZodString;
-            salesNetMills: z.ZodNumber;
-        }, z.core.$strip>>;
-        biggestSale: z.ZodNullable<z.ZodObject<{
-            at: z.ZodString;
-            kind: z.ZodEnum<{
-                subscription: "subscription";
-                tip: "tip";
-                post: "post";
-                ppv: "ppv";
-            }>;
-            pageLabel: z.ZodString;
-            fanName: z.ZodNullable<z.ZodString>;
-            netMills: z.ZodNumber;
-        }, z.core.$strip>>;
-        streakDays: z.ZodNumber;
-        longestStreakDays: z.ZodNumber;
-    }, z.core.$strip>;
     shifts: z.ZodArray<z.ZodObject<{
         userId: z.ZodOptional<z.ZodNumber>;
         date: z.ZodString;
@@ -596,6 +557,14 @@ export declare const journalStatsSchema: z.ZodObject<{
             overlap: z.ZodBoolean;
         }, z.core.$strip>>;
     }, z.core.$strip>>;
+    topFans: z.ZodArray<z.ZodObject<{
+        fanName: z.ZodNullable<z.ZodString>;
+        pageLabel: z.ZodString;
+        netMills: z.ZodNumber;
+        sales: z.ZodNumber;
+    }, z.core.$strip>>;
+    activitySince: z.ZodNullable<z.ZodString>;
+    ruleFrom: z.ZodOptional<z.ZodString>;
     composed: z.ZodObject<{
         hand: z.ZodNumber;
         reply: z.ZodNumber;
@@ -603,9 +572,14 @@ export declare const journalStatsSchema: z.ZodObject<{
         greet: z.ZodNumber;
         other: z.ZodNumber;
     }, z.core.$strip>;
-    daily: z.ZodArray<z.ZodObject<{
-        date: z.ZodString;
+    serverNow: z.ZodString;
+    totals: z.ZodObject<{
+        shifts: z.ZodNumber;
+        workedMinutes: z.ZodNumber;
         salesNetMills: z.ZodNumber;
+        sales: z.ZodNumber;
+        perHourMills: z.ZodNullable<z.ZodNumber>;
+        overlapNetMills: z.ZodNumber;
         withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
         byKind: z.ZodObject<{
             ppv: z.ZodNumber;
@@ -613,10 +587,43 @@ export declare const journalStatsSchema: z.ZodObject<{
             subscription: z.ZodNumber;
             post: z.ZodNumber;
         }, z.core.$strip>;
+        confirmedNetMills: z.ZodNumber;
+        unconfirmedShifts: z.ZodNumber;
+        messages: z.ZodNumber;
+        fansWritten: z.ZodNumber;
+        fansPaid: z.ZodNumber;
+    }, z.core.$strip>;
+    previous: z.ZodNullable<z.ZodObject<{
         shifts: z.ZodNumber;
         workedMinutes: z.ZodNumber;
+        salesNetMills: z.ZodNumber;
+        sales: z.ZodNumber;
+        perHourMills: z.ZodNullable<z.ZodNumber>;
     }, z.core.$strip>>;
-    activitySince: z.ZodNullable<z.ZodString>;
+    records: z.ZodObject<{
+        bestShift: z.ZodNullable<z.ZodObject<{
+            startedAt: z.ZodString;
+            salesNetMills: z.ZodNumber;
+        }, z.core.$strip>>;
+        bestDay: z.ZodNullable<z.ZodObject<{
+            date: z.ZodString;
+            salesNetMills: z.ZodNumber;
+        }, z.core.$strip>>;
+        biggestSale: z.ZodNullable<z.ZodObject<{
+            at: z.ZodString;
+            kind: z.ZodEnum<{
+                subscription: "subscription";
+                tip: "tip";
+                post: "post";
+                ppv: "ppv";
+            }>;
+            netMills: z.ZodNumber;
+            pageLabel: z.ZodString;
+            fanName: z.ZodNullable<z.ZodString>;
+        }, z.core.$strip>>;
+        streakDays: z.ZodNumber;
+        longestStreakDays: z.ZodNumber;
+    }, z.core.$strip>;
     visits: z.ZodArray<z.ZodObject<{
         date: z.ZodString;
         startedAt: z.ZodString;
@@ -626,13 +633,6 @@ export declare const journalStatsSchema: z.ZodObject<{
         salesNetMills: z.ZodNumber;
         sales: z.ZodNumber;
     }, z.core.$strip>>;
-    topFans: z.ZodArray<z.ZodObject<{
-        fanName: z.ZodNullable<z.ZodString>;
-        pageLabel: z.ZodString;
-        netMills: z.ZodNumber;
-        sales: z.ZodNumber;
-    }, z.core.$strip>>;
-    ruleFrom: z.ZodOptional<z.ZodString>;
     withoutShift: z.ZodOptional<z.ZodArray<z.ZodObject<{
         at: z.ZodString;
         kind: z.ZodEnum<{
@@ -641,9 +641,9 @@ export declare const journalStatsSchema: z.ZodObject<{
             post: "post";
             ppv: "ppv";
         }>;
+        netMills: z.ZodNumber;
         pageLabel: z.ZodString;
         fanName: z.ZodNullable<z.ZodString>;
-        netMills: z.ZodNumber;
         date: z.ZodString;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
@@ -837,9 +837,9 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
             posted: "posted";
             unknown: "unknown";
             draft: "draft";
-            ongoing: "ongoing";
-            missing: "missing";
             due: "due";
+            missing: "missing";
+            ongoing: "ongoing";
             handed: "handed";
         }>;
         hub: z.ZodNullable<z.ZodObject<{
@@ -883,7 +883,6 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
     stats: z.ZodObject<{
         from: z.ZodString;
         to: z.ZodString;
-        serverNow: z.ZodString;
         user: z.ZodObject<{
             userId: z.ZodNumber;
             username: z.ZodString;
@@ -895,13 +894,9 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
             sales: z.ZodNumber;
             activeMinutes: z.ZodNumber;
         }, z.core.$strip>>;
-        totals: z.ZodObject<{
-            shifts: z.ZodNumber;
-            workedMinutes: z.ZodNumber;
+        daily: z.ZodArray<z.ZodObject<{
+            date: z.ZodString;
             salesNetMills: z.ZodNumber;
-            sales: z.ZodNumber;
-            perHourMills: z.ZodNullable<z.ZodNumber>;
-            overlapNetMills: z.ZodNumber;
             withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
             byKind: z.ZodObject<{
                 ppv: z.ZodNumber;
@@ -909,44 +904,10 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
                 subscription: z.ZodNumber;
                 post: z.ZodNumber;
             }, z.core.$strip>;
-            confirmedNetMills: z.ZodNumber;
-            unconfirmedShifts: z.ZodNumber;
-            messages: z.ZodNumber;
-            fansWritten: z.ZodNumber;
-            fansPaid: z.ZodNumber;
-        }, z.core.$strip>;
-        previous: z.ZodNullable<z.ZodObject<{
             shifts: z.ZodNumber;
             workedMinutes: z.ZodNumber;
-            salesNetMills: z.ZodNumber;
-            sales: z.ZodNumber;
-            perHourMills: z.ZodNullable<z.ZodNumber>;
         }, z.core.$strip>>;
         days: z.ZodNumber;
-        records: z.ZodObject<{
-            bestShift: z.ZodNullable<z.ZodObject<{
-                startedAt: z.ZodString;
-                salesNetMills: z.ZodNumber;
-            }, z.core.$strip>>;
-            bestDay: z.ZodNullable<z.ZodObject<{
-                date: z.ZodString;
-                salesNetMills: z.ZodNumber;
-            }, z.core.$strip>>;
-            biggestSale: z.ZodNullable<z.ZodObject<{
-                at: z.ZodString;
-                kind: z.ZodEnum<{
-                    subscription: "subscription";
-                    tip: "tip";
-                    post: "post";
-                    ppv: "ppv";
-                }>;
-                pageLabel: z.ZodString;
-                fanName: z.ZodNullable<z.ZodString>;
-                netMills: z.ZodNumber;
-            }, z.core.$strip>>;
-            streakDays: z.ZodNumber;
-            longestStreakDays: z.ZodNumber;
-        }, z.core.$strip>;
         shifts: z.ZodArray<z.ZodObject<{
             userId: z.ZodOptional<z.ZodNumber>;
             date: z.ZodString;
@@ -987,6 +948,14 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
                 overlap: z.ZodBoolean;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
+        topFans: z.ZodArray<z.ZodObject<{
+            fanName: z.ZodNullable<z.ZodString>;
+            pageLabel: z.ZodString;
+            netMills: z.ZodNumber;
+            sales: z.ZodNumber;
+        }, z.core.$strip>>;
+        activitySince: z.ZodNullable<z.ZodString>;
+        ruleFrom: z.ZodOptional<z.ZodString>;
         composed: z.ZodObject<{
             hand: z.ZodNumber;
             reply: z.ZodNumber;
@@ -994,9 +963,14 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
             greet: z.ZodNumber;
             other: z.ZodNumber;
         }, z.core.$strip>;
-        daily: z.ZodArray<z.ZodObject<{
-            date: z.ZodString;
+        serverNow: z.ZodString;
+        totals: z.ZodObject<{
+            shifts: z.ZodNumber;
+            workedMinutes: z.ZodNumber;
             salesNetMills: z.ZodNumber;
+            sales: z.ZodNumber;
+            perHourMills: z.ZodNullable<z.ZodNumber>;
+            overlapNetMills: z.ZodNumber;
             withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
             byKind: z.ZodObject<{
                 ppv: z.ZodNumber;
@@ -1004,10 +978,43 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
                 subscription: z.ZodNumber;
                 post: z.ZodNumber;
             }, z.core.$strip>;
+            confirmedNetMills: z.ZodNumber;
+            unconfirmedShifts: z.ZodNumber;
+            messages: z.ZodNumber;
+            fansWritten: z.ZodNumber;
+            fansPaid: z.ZodNumber;
+        }, z.core.$strip>;
+        previous: z.ZodNullable<z.ZodObject<{
             shifts: z.ZodNumber;
             workedMinutes: z.ZodNumber;
+            salesNetMills: z.ZodNumber;
+            sales: z.ZodNumber;
+            perHourMills: z.ZodNullable<z.ZodNumber>;
         }, z.core.$strip>>;
-        activitySince: z.ZodNullable<z.ZodString>;
+        records: z.ZodObject<{
+            bestShift: z.ZodNullable<z.ZodObject<{
+                startedAt: z.ZodString;
+                salesNetMills: z.ZodNumber;
+            }, z.core.$strip>>;
+            bestDay: z.ZodNullable<z.ZodObject<{
+                date: z.ZodString;
+                salesNetMills: z.ZodNumber;
+            }, z.core.$strip>>;
+            biggestSale: z.ZodNullable<z.ZodObject<{
+                at: z.ZodString;
+                kind: z.ZodEnum<{
+                    subscription: "subscription";
+                    tip: "tip";
+                    post: "post";
+                    ppv: "ppv";
+                }>;
+                netMills: z.ZodNumber;
+                pageLabel: z.ZodString;
+                fanName: z.ZodNullable<z.ZodString>;
+            }, z.core.$strip>>;
+            streakDays: z.ZodNumber;
+            longestStreakDays: z.ZodNumber;
+        }, z.core.$strip>;
         visits: z.ZodArray<z.ZodObject<{
             date: z.ZodString;
             startedAt: z.ZodString;
@@ -1017,13 +1024,6 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
             salesNetMills: z.ZodNumber;
             sales: z.ZodNumber;
         }, z.core.$strip>>;
-        topFans: z.ZodArray<z.ZodObject<{
-            fanName: z.ZodNullable<z.ZodString>;
-            pageLabel: z.ZodString;
-            netMills: z.ZodNumber;
-            sales: z.ZodNumber;
-        }, z.core.$strip>>;
-        ruleFrom: z.ZodOptional<z.ZodString>;
         withoutShift: z.ZodOptional<z.ZodArray<z.ZodObject<{
             at: z.ZodString;
             kind: z.ZodEnum<{
@@ -1032,9 +1032,9 @@ export declare const accountShiftJournalResponseSchema: z.ZodObject<{
                 post: "post";
                 ppv: "ppv";
             }>;
+            netMills: z.ZodNumber;
             pageLabel: z.ZodString;
             fanName: z.ZodNullable<z.ZodString>;
-            netMills: z.ZodNumber;
             date: z.ZodString;
         }, z.core.$strip>>>;
     }, z.core.$strip>;
@@ -1249,8 +1249,8 @@ export declare const teamNewcomersResponseSchema: z.ZodObject<{
             steps: z.ZodArray<z.ZodObject<{
                 step: z.ZodEnum<{
                     extension: "extension";
-                    pages: "pages";
                     install: "install";
+                    pages: "pages";
                     activity: "activity";
                     payout: "payout";
                 }>;
@@ -1261,8 +1261,8 @@ export declare const teamNewcomersResponseSchema: z.ZodObject<{
             total: z.ZodNumber;
             current: z.ZodNullable<z.ZodEnum<{
                 extension: "extension";
-                pages: "pages";
                 install: "install";
+                pages: "pages";
                 activity: "activity";
                 payout: "payout";
             }>>;
@@ -1327,14 +1327,14 @@ export declare const workboardHomePreferencesSchema: z.ZodObject<{
     selected: z.ZodArray<z.ZodEnum<{
         hour: "hour";
         waiting: "waiting";
-        ppv: "ppv";
         reply: "reply";
         messages: "messages";
+        ppv: "ppv";
         sales: "sales";
         ai: "ai";
         chats: "chats";
-        paying: "paying";
         orders: "orders";
+        paying: "paying";
         pace: "pace";
         avg: "avg";
         fanRate: "fanRate";
@@ -1364,14 +1364,14 @@ export declare const workboardHomeViewSchema: z.ZodObject<{
         selected: z.ZodArray<z.ZodEnum<{
             hour: "hour";
             waiting: "waiting";
-            ppv: "ppv";
             reply: "reply";
             messages: "messages";
+            ppv: "ppv";
             sales: "sales";
             ai: "ai";
             chats: "chats";
-            paying: "paying";
             orders: "orders";
+            paying: "paying";
             pace: "pace";
             avg: "avg";
             fanRate: "fanRate";
@@ -1408,14 +1408,14 @@ export declare const workboardTodayRouteSchemas: {
                     selected: z.ZodArray<z.ZodEnum<{
                         hour: "hour";
                         waiting: "waiting";
-                        ppv: "ppv";
                         reply: "reply";
                         messages: "messages";
+                        ppv: "ppv";
                         sales: "sales";
                         ai: "ai";
                         chats: "chats";
-                        paying: "paying";
                         orders: "orders";
+                        paying: "paying";
                         pace: "pace";
                         avg: "avg";
                         fanRate: "fanRate";
@@ -1466,14 +1466,14 @@ export declare const workboardTodayRouteSchemas: {
                 selected: z.ZodArray<z.ZodEnum<{
                     hour: "hour";
                     waiting: "waiting";
-                    ppv: "ppv";
                     reply: "reply";
                     messages: "messages";
+                    ppv: "ppv";
                     sales: "sales";
                     ai: "ai";
                     chats: "chats";
-                    paying: "paying";
                     orders: "orders";
+                    paying: "paying";
                     pace: "pace";
                     avg: "avg";
                     fanRate: "fanRate";
@@ -1502,14 +1502,14 @@ export declare const workboardTodayRouteSchemas: {
                     selected: z.ZodArray<z.ZodEnum<{
                         hour: "hour";
                         waiting: "waiting";
-                        ppv: "ppv";
                         reply: "reply";
                         messages: "messages";
+                        ppv: "ppv";
                         sales: "sales";
                         ai: "ai";
                         chats: "chats";
-                        paying: "paying";
                         orders: "orders";
+                        paying: "paying";
                         pace: "pace";
                         avg: "avg";
                         fanRate: "fanRate";
@@ -1733,9 +1733,9 @@ export declare const workboardTodayRouteSchemas: {
                                 post: "post";
                                 ppv: "ppv";
                             }>;
+                            netMills: z.ZodNumber;
                             pageLabel: z.ZodString;
                             fanName: z.ZodNullable<z.ZodString>;
-                            netMills: z.ZodNumber;
                         }, z.core.$strip>>;
                         streakDays: z.ZodNumber;
                         longestStreakDays: z.ZodNumber;
@@ -1749,9 +1749,9 @@ export declare const workboardTodayRouteSchemas: {
                             post: "post";
                             ppv: "ppv";
                         }>;
+                        netMills: z.ZodNumber;
                         pageLabel: z.ZodString;
                         fanName: z.ZodNullable<z.ZodString>;
-                        netMills: z.ZodNumber;
                         date: z.ZodString;
                     }, z.core.$strip>>>;
                     serverNow: z.ZodString;
@@ -1858,9 +1858,9 @@ export declare const workboardTodayRouteSchemas: {
                         posted: "posted";
                         unknown: "unknown";
                         draft: "draft";
-                        ongoing: "ongoing";
-                        missing: "missing";
                         due: "due";
+                        missing: "missing";
+                        ongoing: "ongoing";
                         handed: "handed";
                     }>;
                     hub: z.ZodNullable<z.ZodObject<{
@@ -2040,9 +2040,9 @@ export declare const workboardTodayRouteSchemas: {
                         posted: "posted";
                         unknown: "unknown";
                         draft: "draft";
-                        ongoing: "ongoing";
-                        missing: "missing";
                         due: "due";
+                        missing: "missing";
+                        ongoing: "ongoing";
                         handed: "handed";
                     }>;
                     hub: z.ZodNullable<z.ZodObject<{
@@ -2086,7 +2086,6 @@ export declare const workboardTodayRouteSchemas: {
                 stats: z.ZodObject<{
                     from: z.ZodString;
                     to: z.ZodString;
-                    serverNow: z.ZodString;
                     user: z.ZodObject<{
                         userId: z.ZodNumber;
                         username: z.ZodString;
@@ -2098,13 +2097,9 @@ export declare const workboardTodayRouteSchemas: {
                         sales: z.ZodNumber;
                         activeMinutes: z.ZodNumber;
                     }, z.core.$strip>>;
-                    totals: z.ZodObject<{
-                        shifts: z.ZodNumber;
-                        workedMinutes: z.ZodNumber;
+                    daily: z.ZodArray<z.ZodObject<{
+                        date: z.ZodString;
                         salesNetMills: z.ZodNumber;
-                        sales: z.ZodNumber;
-                        perHourMills: z.ZodNullable<z.ZodNumber>;
-                        overlapNetMills: z.ZodNumber;
                         withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
                         byKind: z.ZodObject<{
                             ppv: z.ZodNumber;
@@ -2112,44 +2107,10 @@ export declare const workboardTodayRouteSchemas: {
                             subscription: z.ZodNumber;
                             post: z.ZodNumber;
                         }, z.core.$strip>;
-                        confirmedNetMills: z.ZodNumber;
-                        unconfirmedShifts: z.ZodNumber;
-                        messages: z.ZodNumber;
-                        fansWritten: z.ZodNumber;
-                        fansPaid: z.ZodNumber;
-                    }, z.core.$strip>;
-                    previous: z.ZodNullable<z.ZodObject<{
                         shifts: z.ZodNumber;
                         workedMinutes: z.ZodNumber;
-                        salesNetMills: z.ZodNumber;
-                        sales: z.ZodNumber;
-                        perHourMills: z.ZodNullable<z.ZodNumber>;
                     }, z.core.$strip>>;
                     days: z.ZodNumber;
-                    records: z.ZodObject<{
-                        bestShift: z.ZodNullable<z.ZodObject<{
-                            startedAt: z.ZodString;
-                            salesNetMills: z.ZodNumber;
-                        }, z.core.$strip>>;
-                        bestDay: z.ZodNullable<z.ZodObject<{
-                            date: z.ZodString;
-                            salesNetMills: z.ZodNumber;
-                        }, z.core.$strip>>;
-                        biggestSale: z.ZodNullable<z.ZodObject<{
-                            at: z.ZodString;
-                            kind: z.ZodEnum<{
-                                subscription: "subscription";
-                                tip: "tip";
-                                post: "post";
-                                ppv: "ppv";
-                            }>;
-                            pageLabel: z.ZodString;
-                            fanName: z.ZodNullable<z.ZodString>;
-                            netMills: z.ZodNumber;
-                        }, z.core.$strip>>;
-                        streakDays: z.ZodNumber;
-                        longestStreakDays: z.ZodNumber;
-                    }, z.core.$strip>;
                     shifts: z.ZodArray<z.ZodObject<{
                         userId: z.ZodOptional<z.ZodNumber>;
                         date: z.ZodString;
@@ -2190,6 +2151,14 @@ export declare const workboardTodayRouteSchemas: {
                             overlap: z.ZodBoolean;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
+                    topFans: z.ZodArray<z.ZodObject<{
+                        fanName: z.ZodNullable<z.ZodString>;
+                        pageLabel: z.ZodString;
+                        netMills: z.ZodNumber;
+                        sales: z.ZodNumber;
+                    }, z.core.$strip>>;
+                    activitySince: z.ZodNullable<z.ZodString>;
+                    ruleFrom: z.ZodOptional<z.ZodString>;
                     composed: z.ZodObject<{
                         hand: z.ZodNumber;
                         reply: z.ZodNumber;
@@ -2197,9 +2166,14 @@ export declare const workboardTodayRouteSchemas: {
                         greet: z.ZodNumber;
                         other: z.ZodNumber;
                     }, z.core.$strip>;
-                    daily: z.ZodArray<z.ZodObject<{
-                        date: z.ZodString;
+                    serverNow: z.ZodString;
+                    totals: z.ZodObject<{
+                        shifts: z.ZodNumber;
+                        workedMinutes: z.ZodNumber;
                         salesNetMills: z.ZodNumber;
+                        sales: z.ZodNumber;
+                        perHourMills: z.ZodNullable<z.ZodNumber>;
+                        overlapNetMills: z.ZodNumber;
                         withoutShiftNetMills: z.ZodOptional<z.ZodNumber>;
                         byKind: z.ZodObject<{
                             ppv: z.ZodNumber;
@@ -2207,10 +2181,43 @@ export declare const workboardTodayRouteSchemas: {
                             subscription: z.ZodNumber;
                             post: z.ZodNumber;
                         }, z.core.$strip>;
+                        confirmedNetMills: z.ZodNumber;
+                        unconfirmedShifts: z.ZodNumber;
+                        messages: z.ZodNumber;
+                        fansWritten: z.ZodNumber;
+                        fansPaid: z.ZodNumber;
+                    }, z.core.$strip>;
+                    previous: z.ZodNullable<z.ZodObject<{
                         shifts: z.ZodNumber;
                         workedMinutes: z.ZodNumber;
+                        salesNetMills: z.ZodNumber;
+                        sales: z.ZodNumber;
+                        perHourMills: z.ZodNullable<z.ZodNumber>;
                     }, z.core.$strip>>;
-                    activitySince: z.ZodNullable<z.ZodString>;
+                    records: z.ZodObject<{
+                        bestShift: z.ZodNullable<z.ZodObject<{
+                            startedAt: z.ZodString;
+                            salesNetMills: z.ZodNumber;
+                        }, z.core.$strip>>;
+                        bestDay: z.ZodNullable<z.ZodObject<{
+                            date: z.ZodString;
+                            salesNetMills: z.ZodNumber;
+                        }, z.core.$strip>>;
+                        biggestSale: z.ZodNullable<z.ZodObject<{
+                            at: z.ZodString;
+                            kind: z.ZodEnum<{
+                                subscription: "subscription";
+                                tip: "tip";
+                                post: "post";
+                                ppv: "ppv";
+                            }>;
+                            netMills: z.ZodNumber;
+                            pageLabel: z.ZodString;
+                            fanName: z.ZodNullable<z.ZodString>;
+                        }, z.core.$strip>>;
+                        streakDays: z.ZodNumber;
+                        longestStreakDays: z.ZodNumber;
+                    }, z.core.$strip>;
                     visits: z.ZodArray<z.ZodObject<{
                         date: z.ZodString;
                         startedAt: z.ZodString;
@@ -2220,13 +2227,6 @@ export declare const workboardTodayRouteSchemas: {
                         salesNetMills: z.ZodNumber;
                         sales: z.ZodNumber;
                     }, z.core.$strip>>;
-                    topFans: z.ZodArray<z.ZodObject<{
-                        fanName: z.ZodNullable<z.ZodString>;
-                        pageLabel: z.ZodString;
-                        netMills: z.ZodNumber;
-                        sales: z.ZodNumber;
-                    }, z.core.$strip>>;
-                    ruleFrom: z.ZodOptional<z.ZodString>;
                     withoutShift: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         at: z.ZodString;
                         kind: z.ZodEnum<{
@@ -2235,9 +2235,9 @@ export declare const workboardTodayRouteSchemas: {
                             post: "post";
                             ppv: "ppv";
                         }>;
+                        netMills: z.ZodNumber;
                         pageLabel: z.ZodString;
                         fanName: z.ZodNullable<z.ZodString>;
-                        netMills: z.ZodNumber;
                         date: z.ZodString;
                     }, z.core.$strip>>>;
                 }, z.core.$strip>;
@@ -2562,8 +2562,8 @@ export declare const workboardTodayRouteSchemas: {
                         steps: z.ZodArray<z.ZodObject<{
                             step: z.ZodEnum<{
                                 extension: "extension";
-                                pages: "pages";
                                 install: "install";
+                                pages: "pages";
                                 activity: "activity";
                                 payout: "payout";
                             }>;
@@ -2574,8 +2574,8 @@ export declare const workboardTodayRouteSchemas: {
                         total: z.ZodNumber;
                         current: z.ZodNullable<z.ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>>;

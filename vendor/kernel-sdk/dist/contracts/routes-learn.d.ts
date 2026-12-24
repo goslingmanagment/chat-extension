@@ -10,9 +10,9 @@ export declare const learnPageMetaSchema: z.ZodObject<{
     title: z.ZodString;
     section: z.ZodEnum<{
         system: "system";
-        team: "team";
         content: "content";
         traffic: "traffic";
+        team: "team";
         learn: "learn";
     }>;
     teamLeads: z.ZodBoolean;
@@ -35,9 +35,9 @@ export declare const learnPagesResponseSchema: z.ZodObject<{
         title: z.ZodString;
         section: z.ZodEnum<{
             system: "system";
-            team: "team";
             content: "content";
             traffic: "traffic";
+            team: "team";
             learn: "learn";
         }>;
         teamLeads: z.ZodBoolean;
@@ -66,9 +66,9 @@ export declare const learnPageResponseSchema: z.ZodObject<{
         title: z.ZodString;
         section: z.ZodEnum<{
             system: "system";
-            team: "team";
             content: "content";
             traffic: "traffic";
+            team: "team";
             learn: "learn";
         }>;
         teamLeads: z.ZodBoolean;
@@ -98,9 +98,9 @@ export declare const learnPageApproveResponseSchema: z.ZodObject<{
         title: z.ZodString;
         section: z.ZodEnum<{
             system: "system";
-            team: "team";
             content: "content";
             traffic: "traffic";
+            team: "team";
             learn: "learn";
         }>;
         teamLeads: z.ZodBoolean;
@@ -161,9 +161,9 @@ export declare const learnRouteSchemas: {
                     title: z.ZodString;
                     section: z.ZodEnum<{
                         system: "system";
-                        team: "team";
                         content: "content";
                         traffic: "traffic";
+                        team: "team";
                         learn: "learn";
                     }>;
                     teamLeads: z.ZodBoolean;
@@ -229,9 +229,9 @@ export declare const learnRouteSchemas: {
                     title: z.ZodString;
                     section: z.ZodEnum<{
                         system: "system";
-                        team: "team";
                         content: "content";
                         traffic: "traffic";
+                        team: "team";
                         learn: "learn";
                     }>;
                     teamLeads: z.ZodBoolean;
@@ -301,9 +301,9 @@ export declare const learnRouteSchemas: {
                     title: z.ZodString;
                     section: z.ZodEnum<{
                         system: "system";
-                        team: "team";
                         content: "content";
                         traffic: "traffic";
+                        team: "team";
                         learn: "learn";
                     }>;
                     teamLeads: z.ZodBoolean;

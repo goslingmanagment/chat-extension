@@ -104,10 +104,10 @@ export declare const signinPersonSchema: z.ZodNullable<z.ZodObject<{
     models: z.ZodArray<z.ZodString>;
     customsModels: z.ZodArray<z.ZodString>;
     products: z.ZodArray<z.ZodEnum<{
+        tasks: "tasks";
         hub: "hub";
         workboard: "workboard";
         contentops: "contentops";
-        tasks: "tasks";
         monitor: "monitor";
     }>>;
 }, z.core.$strip>>;
@@ -133,10 +133,10 @@ export declare const authSsoRedeemResponseSchema: z.ZodObject<{
         models: z.ZodArray<z.ZodString>;
         customsModels: z.ZodArray<z.ZodString>;
         products: z.ZodArray<z.ZodEnum<{
+            tasks: "tasks";
             hub: "hub";
             workboard: "workboard";
             contentops: "contentops";
-            tasks: "tasks";
             monitor: "monitor";
         }>>;
     }, z.core.$strip>>>;
@@ -171,10 +171,10 @@ export declare const authSsoCheckResponseSchema: z.ZodDiscriminatedUnion<[z.ZodO
         models: z.ZodArray<z.ZodString>;
         customsModels: z.ZodArray<z.ZodString>;
         products: z.ZodArray<z.ZodEnum<{
+            tasks: "tasks";
             hub: "hub";
             workboard: "workboard";
             contentops: "contentops";
-            tasks: "tasks";
             monitor: "monitor";
         }>>;
     }, z.core.$strip>>>;
@@ -263,10 +263,10 @@ export declare const authSsoSignedInResponseSchema: z.ZodDiscriminatedUnion<[z.Z
         models: z.ZodArray<z.ZodString>;
         customsModels: z.ZodArray<z.ZodString>;
         products: z.ZodArray<z.ZodEnum<{
+            tasks: "tasks";
             hub: "hub";
             workboard: "workboard";
             contentops: "contentops";
-            tasks: "tasks";
             monitor: "monitor";
         }>>;
     }, z.core.$strip>>>;
@@ -458,18 +458,11 @@ export declare const signinRouteSchemas: {
             readonly kind: "public";
         };
         readonly tags: readonly ["auth"];
-        readonly summary: "For nginx's guard of the static reports on chatgoose. (`/customs/`, `/fyp/`): 204 for a signed-in live person";
+        readonly summary: "For nginx's guard of the static reports on chatgoose. (`/customs/`, `/fyp/`): 204 for a signed-in person";
         readonly description: string;
         readonly response: {
             readonly 204: z.ZodNull;
             readonly 401: z.ZodObject<{
-                error: z.ZodString;
-                message: z.ZodString;
-                statusCode: z.ZodNumber;
-                reason: z.ZodOptional<z.ZodString>;
-                statusUrl: z.ZodOptional<z.ZodString>;
-            }, z.core.$strip>;
-            readonly 403: z.ZodObject<{
                 error: z.ZodString;
                 message: z.ZodString;
                 statusCode: z.ZodNumber;
@@ -516,10 +509,10 @@ export declare const signinRouteSchemas: {
                     models: z.ZodArray<z.ZodString>;
                     customsModels: z.ZodArray<z.ZodString>;
                     products: z.ZodArray<z.ZodEnum<{
+                        tasks: "tasks";
                         hub: "hub";
                         workboard: "workboard";
                         contentops: "contentops";
-                        tasks: "tasks";
                         monitor: "monitor";
                     }>>;
                 }, z.core.$strip>>>;
@@ -599,10 +592,10 @@ export declare const signinRouteSchemas: {
                     models: z.ZodArray<z.ZodString>;
                     customsModels: z.ZodArray<z.ZodString>;
                     products: z.ZodArray<z.ZodEnum<{
+                        tasks: "tasks";
                         hub: "hub";
                         workboard: "workboard";
                         contentops: "contentops";
-                        tasks: "tasks";
                         monitor: "monitor";
                     }>>;
                 }, z.core.$strip>>>;
@@ -745,10 +738,10 @@ export declare const signinRouteSchemas: {
                     models: z.ZodArray<z.ZodString>;
                     customsModels: z.ZodArray<z.ZodString>;
                     products: z.ZodArray<z.ZodEnum<{
+                        tasks: "tasks";
                         hub: "hub";
                         workboard: "workboard";
                         contentops: "contentops";
-                        tasks: "tasks";
                         monitor: "monitor";
                     }>>;
                 }, z.core.$strip>>>;
@@ -840,10 +833,10 @@ export declare const signinRouteSchemas: {
                     models: z.ZodArray<z.ZodString>;
                     customsModels: z.ZodArray<z.ZodString>;
                     products: z.ZodArray<z.ZodEnum<{
+                        tasks: "tasks";
                         hub: "hub";
                         workboard: "workboard";
                         contentops: "contentops";
-                        tasks: "tasks";
                         monitor: "monitor";
                     }>>;
                 }, z.core.$strip>>>;
@@ -936,10 +929,10 @@ export declare const signinRouteSchemas: {
                     models: z.ZodArray<z.ZodString>;
                     customsModels: z.ZodArray<z.ZodString>;
                     products: z.ZodArray<z.ZodEnum<{
+                        tasks: "tasks";
                         hub: "hub";
                         workboard: "workboard";
                         contentops: "contentops";
-                        tasks: "tasks";
                         monitor: "monitor";
                     }>>;
                 }, z.core.$strip>>>;

@@ -130,7 +130,8 @@ button:hover { border-color: var(--clay); color: var(--clay); }
 (() => {
   let port = null, board = null, seq = 0, hl = null;
   const waiting = new Map();
-  const log = (line) => { document.getElementById('log').textContent = line; };
+  // When, too: the see scenario one-frame measures an open by it.
+  const log = (line) => { document.getElementById('log').textContent = line; window.__stubAt = performance.timeOrigin + performance.now(); };
   const usd = (m) => '$' + (m / 1000).toFixed(2);
   const time = (iso) => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const send = (message) => port && port.postMessage(message);
@@ -218,26 +219,28 @@ export function reportBoardAnswer(method: string, path: string, body: string): {
 }
 
 /**
- * The board's own routes (R-protocol's allow-list of `report`) and the reads of the launcher's «Кастомы» (the board of
- * orders, its blocks, one order), as the stand forwards them to Hub's demo.
+ * The board's own routes (R-protocol's allow-list of `report`), the reads of the launcher's «Кастомы» (the board of
+ * orders, its blocks, one order) and Workboard's rows, as the stand forwards them to Hub's demo.
  */
-const BOARD_ROUTES = /^\/api\/v1\/(shift-reports(\/|\?|$)|sale-claims\/\d+\/answer$|auth\/me$|custom-orders(\/(done|findings|changes|K-[1-9][0-9]{0,17}))?(\?|$))/;
+const BOARD_ROUTES = /^\/api\/v1\/(shift-reports(\/|\?|$)|sale-claims\/\d+\/answer$|auth\/me$|workboard\/(rows|stream)\?|custom-orders(\/(done|findings|changes|takers|K-[1-9][0-9]{0,17}))?(\?|$))/;
 
 /**
  * Hub's demo Workboard as the board's API (`CG_SEE_BOARD_API=http://127.0.0.1:5391`, stand only): the request goes
- * there as the demo's chatter (`hub-demo-role=chatter`) and its answer comes back as it is. null — not forwarded (no
- * demo named, or not a board route).
+ * there as the demo's chatter (`hub-demo-role=chatter`), one who has the rows, and its answer comes back as it is, a
+ * stream as it goes, until `signal`. null — not forwarded (no demo named, or not a board route).
  */
-export async function forwardBoard(method: string, target: string, body: string): Promise<Response | null> {
+export async function forwardBoard(method: string, target: string, body: string, signal: AbortSignal, accept = 'application/json'): Promise<Response | null> {
   const api = process.env['CG_SEE_BOARD_API'] ?? '';
   if (api === '' || !BOARD_ROUTES.test(target)) return null;
   try {
     const answer = await fetch(`${api}${target}`, {
       method,
-      headers: { cookie: 'hub-demo-role=chatter', accept: 'application/json', ...(body === '' ? {} : { 'content-type': 'application/json' }) },
+      signal,
+      headers: { cookie: 'hub-demo-role=chatter; hub-demo-rows=1', accept, ...(body === '' ? {} : { 'content-type': 'application/json' }) },
       ...(body === '' ? {} : { body }),
     });
-    return new Response(await answer.text(), { status: answer.status, headers: { 'content-type': answer.headers.get('content-type') ?? 'application/json' } });
+    const cursor = answer.headers.get('x-wb-cursor');
+    return new Response(answer.body, { status: answer.status, headers: { 'content-type': answer.headers.get('content-type') ?? 'application/json', ...(cursor === null ? {} : { 'x-wb-cursor': cursor }) } });
   } catch {
     return new Response(JSON.stringify({ error: 'bad_gateway' }), { status: 502, headers: { 'content-type': 'application/json' } });
   }

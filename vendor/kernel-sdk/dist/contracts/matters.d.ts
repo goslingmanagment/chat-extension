@@ -68,6 +68,13 @@ export declare function isReversalMatterKind(kind: string): kind is ReversalMatt
 export declare const ONLYFANS_REGISTRATION_MATTER_KINDS: readonly ["registration.of_order", "registration.of_stale"];
 export type OnlyfansRegistrationMatterKind = (typeof ONLYFANS_REGISTRATION_MATTER_KINDS)[number];
 export declare function isOnlyfansRegistrationMatterKind(kind: string): kind is OnlyfansRegistrationMatterKind;
+/**
+ * Workboard's rows (`wb_rows`) are not what the data gives, or cannot be computed: one matter for each kind of row, the
+ * owner's, the auditor its one writer (services/workboard-matters.ts). It closes when a whole pass finds nothing.
+ */
+export declare const WORKBOARD_MATTER_KINDS: readonly ["workboard.mismatch"];
+export type WorkboardMatterKind = (typeof WORKBOARD_MATTER_KINDS)[number];
+export declare function isWorkboardMatterKind(kind: string): kind is WorkboardMatterKind;
 export declare const MATTER_STATES: readonly ["open", "closed"];
 export declare const MATTER_CLOSED_HOWS: readonly ["resolved", "withdrawn", "cause_gone"];
 export declare const MATTER_SOURCE_NAMES: readonly ["server", "agent", "ledger", "contentops", "person"];
@@ -91,9 +98,9 @@ export declare const matterSchema: z.ZodObject<{
     kind: z.ZodString;
     source: z.ZodEnum<{
         agent: "agent";
-        person: "person";
-        ledger: "ledger";
         contentops: "contentops";
+        ledger: "ledger";
+        person: "person";
         server: "server";
     }>;
     state: z.ZodEnum<{
@@ -161,9 +168,9 @@ export declare const mattersListResponseSchema: z.ZodObject<{
         kind: z.ZodString;
         source: z.ZodEnum<{
             agent: "agent";
-            person: "person";
-            ledger: "ledger";
             contentops: "contentops";
+            ledger: "ledger";
+            person: "person";
             server: "server";
         }>;
         state: z.ZodEnum<{
@@ -224,17 +231,17 @@ export declare const mattersWaitingResponseSchema: z.ZodObject<{
             reports: "reports";
             customs: "customs";
             held: "held";
-            asks: "asks";
-            people: "people";
-            newcomers: "newcomers";
             system: "system";
-            ledger: "ledger";
-            chargebacks: "chargebacks";
-            content: "content";
-            traffic: "traffic";
-            publications: "publications";
             questions: "questions";
+            asks: "asks";
+            chargebacks: "chargebacks";
+            newcomers: "newcomers";
+            publications: "publications";
+            content: "content";
+            people: "people";
+            traffic: "traffic";
             page_changes: "page_changes";
+            ledger: "ledger";
         }>;
         title: z.ZodString;
         count: z.ZodNumber;
@@ -276,17 +283,17 @@ export declare const mattersWaitingResponseSchema: z.ZodObject<{
         reports: "reports";
         customs: "customs";
         held: "held";
-        asks: "asks";
-        people: "people";
-        newcomers: "newcomers";
         system: "system";
-        ledger: "ledger";
-        chargebacks: "chargebacks";
-        content: "content";
-        traffic: "traffic";
-        publications: "publications";
         questions: "questions";
+        asks: "asks";
+        chargebacks: "chargebacks";
+        newcomers: "newcomers";
+        publications: "publications";
+        content: "content";
+        people: "people";
+        traffic: "traffic";
         page_changes: "page_changes";
+        ledger: "ledger";
     }>>;
     customOrders: z.ZodNumber;
     serverNow: z.ZodString;

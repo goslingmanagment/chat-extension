@@ -1,3 +1,4 @@
+export { averagePriceMills, averageShiftQuality, shiftPaceBuckets, shiftPulseMinutes, shiftQualityOf, shiftReviewMedian, type ChatterNumbersLike, type PeriodQuality, type ShiftQuality, } from "../shared/index";
 import { type ShiftReviewMessage, type ShiftReviewMine, type TeamShiftReviewResponse } from "./routes-shift-review";
 /**
  * The one definition of a shift's quality numbers: «Разбор смены» counts them
@@ -85,14 +86,8 @@ export declare function shiftReviewPpv(message: Pick<ShiftReviewRuleMessage, "si
  * chat's «Платные»), the shift audit.
  */
 export declare function shiftReviewMinePpv(message: Pick<ShiftReviewRuleMessage, "at" | "deletedAt" | "mine" | "mass" | "side" | "priceMills" | "pricedHint">): boolean;
-/**
- * The average of prices, mills, rounded down to a whole mill in integers (never a float: money); null — none. The one
- * average of PPV prices, the server's and a screen's alike.
- */
-export declare function averagePriceMills(prices: readonly number[]): number | null;
 /** A fan's message the chatter could see. */
 export declare function shiftReviewFansMessage(message: Pick<ShiftReviewRuleMessage, "at" | "side" | "deletedAt">): boolean;
-export declare function shiftReviewMedian(values: readonly number[]): number | null;
 export interface ShiftReviewWait {
     chat: string;
     /** When the fan began waiting, ms; `from` — the same, cut to the shift's start. */
@@ -162,47 +157,5 @@ export interface ShiftReviewCounts {
         seconds: number;
     }>;
 }
-/** Number of buckets on the review timeline, including breaks and both partial minutes. */
-export declare function shiftPulseMinutes(start: number, end: number): number;
-/** Journal sparkline: the review's ten-minute bins from its first wall-clock
- * minute. Store raw counts, including zeros and the last partial bucket. */
-export declare function shiftPaceBuckets(start: number, end: number, messageTimes: readonly number[]): number[];
 /** The shift's numbers, as «Разбор смены» shows them and «Смены» counts them. */
 export declare function shiftReviewCounts(data: Pick<ShiftReviewRuleData, "chats">, waits: readonly ShiftReviewWait[]): ShiftReviewCounts;
-/**
- * A shift's quality as every screen shows it: the journal, the person's card
- * and the review itself, so one shift never shows two sets of numbers. The
- * words are Workboard's (apps/workboard/src/shared/metrics.ts).
- */
-export interface ShiftQuality {
-    /** «Ответ, медиана»: the median of the chatter's replies in the shift, whole seconds; null — no reply. */
-    replyMedianSeconds: number | null;
-    /** «Без ответа к концу»: the chatter's fans who wrote in the shift (or began waiting in it) and got no answer before its end — now, for a shift going on. */
-    unansweredAtEnd: number;
-    /** «ИИ без правки»: the share (0…1) of the chatter's texts that are the AI's sent as it was; null — no texts. */
-    aiUneditedShare: number | null;
-}
-/** The fields of a shift's numbers in `teamChatterNumbers` its quality reads. */
-export interface ChatterNumbersLike {
-    replies: number;
-    replyMedianSeconds: number | null;
-    waitingAtEnd: number;
-    textMessages: number;
-    aiUnedited: number;
-}
-/**
- * A shift's quality from `teamChatterNumbers`. Hub counts all three by the
- * review's rules (this file): the reply median, «без ответа к
- * концу» and «ИИ без правки» agree with the shift's «Разбор смены» to the one.
- */
-export declare function shiftQualityOf(numbers: ChatterNumbersLike): ShiftQuality;
-/** A period's quality: each number the plain average over its shifts that have one («…, в среднем за смену»). */
-export interface PeriodQuality {
-    /** The shifts averaged. */
-    shifts: number;
-    replyMedianSeconds: number | null;
-    /** Not rounded: «1,4 в среднем за смену». */
-    unansweredAtEnd: number | null;
-    aiUneditedShare: number | null;
-}
-export declare function averageShiftQuality(shifts: readonly ShiftQuality[]): PeriodQuality;

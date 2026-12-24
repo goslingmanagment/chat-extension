@@ -44,12 +44,6 @@ export declare const MATTER_CHECK_KIND_PERIODS: {
 export type MatterCheckKind = keyof typeof MATTER_CHECK_KIND_PERIODS;
 export declare const MATTER_CHECK_KINDS: MatterCheckKind[];
 export declare function isMatterCheckKind(kind: string): kind is MatterCheckKind;
-/**
- * Kinds that only inform: they wait for nobody, are not counted in «Ждут вас»
- * or on the extension's icon, and the list shows them apart («Для сведения»).
- */
-export declare const MATTER_INFO_KINDS: readonly string[];
-export declare function isMatterInfoKind(kind: string): boolean;
 /** How long a ledger check stays red (its `failingSince`) before it becomes a matter: an urgent one two of its hourly runs, any other a day. */
 export declare const LEDGER_CHECK_RED_HOURS: {
     readonly urgent: 2;

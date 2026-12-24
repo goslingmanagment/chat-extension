@@ -137,6 +137,13 @@ export const HUB_ROUTES = {
    */
   customOrderAct: { method: 'POST', routeClass: 'page', since: 'sdk', flag: null, capabilities: ['fan-customs-v1'], narrowToken: true },
   /**
+   * 2026-12-24: Workboard's rows for the frame over the site and the stream of their changes, `scope=narrow` alone. Read
+   * only where the bootstrap says `workboard-host-frame-v1` (report-board.ts, an open token no vendored SDK lists yet: the
+   * facade checks it); 404 — this person is not served from the rows. The stream is never repeated by the facade.
+   */
+  workboardRows: { method: 'GET', routeClass: 'account', since: 'sdk', flag: null, capabilities: [], narrowToken: true },
+  workboardStream: { method: 'GET', routeClass: 'account', since: 'sdk', flag: null, capabilities: [], narrowToken: true },
+  /**
    * 1.47.0: the voice notes (the hub's voice-notes lane, HF-4б), on both sites: the paid create (idempotent per
    * `clientRequestId`, never repeated by itself), its status, its MP3 (`fetchVoiceNoteAudio` of the SDK, raw bytes).
    */

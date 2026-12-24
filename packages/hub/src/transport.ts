@@ -10,13 +10,14 @@
 // Nothing here retries, wipes a sign-in or shows anything: the facade reads
 // the facts (errors, dispositions, the 401 rule).
 
-import { VOICE_LIMITS, type AbortSignalLike, type FailureStage, type HubFailure, type HubRequestCheck, type HubRouteKey } from '@cg/contracts';
-import { fetchVoiceNoteAudio } from '@kernel/sdk';
+import { VOICE_LIMITS, type AbortSignalLike, type FailureStage, type HubFailure, type HubRequestCheck, type HubRouteKey, type WorkboardStreamQuery } from '@cg/contracts';
+import { type ReportFetchRows } from '@cg/contracts/report-board';
+import { KernelApiError, fetchVoiceNoteAudio, streamWorkboard } from '@kernel/sdk';
 
 import { transportFailure } from './errors';
 import { type FetchLike, type HubClock } from './ports';
 import { checkSdkAnswer, isSdkRoute, sdkInputOf, sdkOptions, sendSdkOperation, type SdkOperation, type SdkRawInput } from './sdk-transport';
-import { brokenAt, callScope, httpFailureOf, newTrace, readJson, thrownFailure, tracedFetch } from './wire';
+import { brokenAt, callScope, errorFacts, httpFailureOf, newTrace, readJson, retryAfterMs, thrownFailure, tracedFetch } from './wire';
 
 export interface WireCall {
   readonly hubOrigin: string;
@@ -38,7 +39,7 @@ export interface WireFailure {
   readonly stage: FailureStage | null;
 }
 export type WireResult = { readonly ok: true; readonly value: unknown; readonly status: number } | WireFailure;
-export type RelayResult = { readonly ok: true; readonly status: number; readonly text: string } | { readonly ok: false; readonly failure: HubFailure; readonly stage: FailureStage | null };
+export type RelayResult = { readonly ok: true; readonly status: number; readonly text: string; /** Where in Workboard's rows the write landed, when the hub says so. */ readonly rows: ReportFetchRows | null } | { readonly ok: false; readonly failure: HubFailure; readonly stage: FailureStage | null };
 
 export interface WireDeps {
   readonly fetch: FetchLike;
@@ -124,9 +125,39 @@ export class HubWire {
         redirect: 'error',
         credentials: 'omit',
       });
-      return { ok: true, status: response.status, text: await response.text() };
+      const cursor = response.headers.get('x-wb-cursor');
+      const rows = cursor === null ? null : { cursor, pending: response.headers.get('x-wb-pending') === '1' };
+      return { ok: true, status: response.status, text: await response.text(), rows };
     } catch (error) {
       return { ok: false, failure: thrownFailure(error, scope), stage: brokenAt(trace) };
+    } finally {
+      scope.dispose();
+    }
+  }
+
+  /**
+   * 2026-12-24: the stream of Workboard's rows — the SDK's own `streamWorkboard`, every event as it came. Ends well when
+   * the hub closed it or the caller cut it; a refusal is its status, anything else a break of the network.
+   */
+  async workboardStream(call: WireCall & { readonly token: string }, query: WorkboardStreamQuery, onEvent: (event: unknown) => void): Promise<WireResult> {
+    const scope = callScope(this.deps.clock, call.signals, call.timeoutMs);
+    const trace = newTrace();
+    let retryAfter: number | null = null;
+    try {
+      const fetch = tracedFetch(async (input, init) => {
+        const response = await this.deps.fetch(input, init);
+        // The SDK's error does not carry it.
+        retryAfter = retryAfterMs(response.headers.get('retry-after'), this.deps.clock.now());
+        return response;
+      }, trace);
+      const options = sdkOptions({ hubOrigin: call.hubOrigin, token: call.token, headers: this.deps.headers(), fetch, signal: scope.signal });
+      await streamWorkboard(options, { query, onEvent, signal: scope.signal }).done;
+      return { ok: true, value: null, status: 200 };
+    } catch (error) {
+      if (error instanceof KernelApiError && error.status !== null && error.status >= 400) {
+        return { ok: false, failure: { kind: 'http', status: error.status, ...errorFacts(error.body), retryAfterMs: retryAfter }, body: error.body, stage: 'after_headers' };
+      }
+      return { ok: false, failure: thrownFailure(error, scope), body: null, stage: brokenAt(trace) };
     } finally {
       scope.dispose();
     }

@@ -58,7 +58,8 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
 (() => {
   let port = null, seq = 0;
   const waiting = new Map();
-  const log = (line) => { document.getElementById('log').textContent = line; };
+  // When, too: the see scenario one-frame measures an open by it.
+  const log = (line) => { document.getElementById('log').textContent = line; window.__stubAt = performance.timeOrigin + performance.now(); };
   const usd = (m) => m === null ? '' : '$' + (m / 1000).toFixed(2);
   const send = (message) => port && port.postMessage(message);
   const api = (method, path, body) => new Promise((resolve) => { const id = 'q' + (++seq); waiting.set(id, resolve); send({ t: 'fetch', id, method, path, body: body === undefined ? null : JSON.stringify(body) }); });
