@@ -2061,7 +2061,7 @@ describe('Chat Memory week 2: «Память» of the fan panel', () => {
 
     // «Спросить»: Workboard's window for this page and fan; nothing is read again.
     await h.dispatch(customs.record!.ask);
-    expect(forms.at(-1)).toEqual({ screen: 'ask', pageLabel: page.pageLabel, fanRef: '5000', fanName: 'Kai' });
+    expect(forms.at(-1)).toEqual({ screen: 'ask', pageLabel: page.pageLabel, fanRef: '5000', fanName: 'Kai', platform: 'onlyfans', conversationRef: null });
 
     // «Записать кастом»: Workboard's form; what it records shows at once (the card read again).
     recordOnOpen = () =>

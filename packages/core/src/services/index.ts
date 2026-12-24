@@ -110,6 +110,7 @@ export { ActivityBeat, beatPagesOf, beatTabsOf, type ActivityBeatDeps, type Beat
 export { WaitingBadge, waitingBadgeText, waitingLineOf, WAITING_BADGE_MAX, type WaitingBadgeDeps, type WaitingLine } from './waiting';
 export { ServerTabReport, serverTabReportOf, type ServerTabReportDeps, type ServerTabSeen } from './server-tab';
 export { createAiLimitAlerts, type AiLimitAlertDeps, type AiLimitAlerts } from './ai-limit-alerts';
+export { WorkboardRowsFeed, rowsScopeOf, type WorkboardRowsDeps } from './workboard-rows';
 export { TalkingMarksService, talkingMarksOf, type TalkingDeps, type TalkingPage } from './talking';
 
 // R10 (./ports also holds R18's `Scheduler` and `KeyValuePort`, served by `@cg/core/services/logs`)

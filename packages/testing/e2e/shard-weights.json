@@ -8,6 +8,7 @@
   "suite-fansly-send.e2e.ts": 20,
   "suite-human-send.e2e.ts": 24,
   "suite-live-ppv.e2e.ts": 9,
+  "suite-one-frame.e2e.ts": 25,
   "suite-shift.e2e.ts": 17,
   "suite-switches.e2e.ts": 34,
   "suite-x8.e2e.ts": 23,

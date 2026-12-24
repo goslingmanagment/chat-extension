@@ -87,7 +87,10 @@ import {
   type StatsQuery,
   type VoiceNoteCreateRequest,
   type VoiceNoteRef,
+  type WorkboardRowsQuery,
+  type WorkboardStreamQuery,
 } from '@cg/contracts';
+import { WORKBOARD_HOST_FRAME_CAPABILITY, WORKBOARD_HOST_FRAME_PATH } from '@cg/contracts/report-board';
 
 import { HTTP_SCENARIOS, NOW_MS, SCENARIO_DATA, SSE_SCENARIOS, WORLD, type HttpExchange } from '../scenarios/hub';
 import { DEFAULT_CATALOG, modelStream, type Generation, type ModelStreamFacts } from './ai';
@@ -100,9 +103,11 @@ import { bootstrapOf, chatIsFan, DEFAULT_PRESET, FAKE_PAGES, featureNeedsOn, fea
 import { fakeFanMarks } from './fan-marks';
 import { CursorSigner, DataModel, type FakeActivityBeat, type FakeNoteAttribution, type FakeSendAttribution, type Read, type Refusal } from './data';
 import { FakeHubJournal, journalViolations, type JournalRecord } from './journal';
-import { REPORT_FRAME_PATH, forwardBoard, reportBoardAnswer, reportFrameHtml } from './report-board';
-import { CUSTOMS_FRAME_PATH, customsBoardAnswer, customsFrameHtml } from './workboard-customs';
+import { REPORT_FRAME_PATH, forwardBoard, reportBoardAnswer, reportFrameHtml, stubBoard } from './report-board';
+import { CUSTOMS_FRAME_PATH, customsBoardAnswer, customsFrameHtml, type StubCustomRow } from './workboard-customs';
 import { formFrameHtml, formScreenOf, stubPriceMills } from './workboard-forms';
+import { hostFrameHtml } from './workboard-host';
+import { StandRows } from './workboard-rows';
 import { type OnlineSeed } from './online';
 import { AI_CAPABILITIES_HEADER, facadeRequestOf, hubSchemaRefusal, matchRoute, validateRequest, type HubRouteTableLike } from './routing';
 import { Gates, sseBody } from './sse';
@@ -177,7 +182,7 @@ export class FakeHubConnectionDrop extends TypeError {
 }
 
 /** The routes the hub's own schemas are checked on (`FakeHubOptions.routeSchemas`): the client family. */
-const isClientRoute = (route: HubRouteKey): boolean => route.startsWith('client');
+const isClientRoute = (route: HubRouteKey): boolean => route.startsWith('client') || route.startsWith('workboard');
 
 interface Principal {
   readonly token: TokenRecord;
@@ -216,6 +221,7 @@ interface State {
   readonly data: DataModel;
   readonly generations: Map<string, Generation>;
   readonly voice: VoiceLane;
+  readonly rows: StandRows;
   /** Pages granted per user id (FakeUser.pages, changed by `grantPages`). */
   readonly grants: Map<number, readonly string[]>;
   /** Platform accounts the owner linked to pages after the fact (`pageAccount`), by page label. */
@@ -262,6 +268,19 @@ function errorFields(status: number, body: unknown): { error: string | null; rea
   const { error, reason } = body as { error?: unknown; reason?: unknown };
   return { error: typeof error === 'string' ? error : null, reason: typeof reason === 'string' ? reason : null };
 }
+
+/** The orders of the stand's fan cards, as the stub screens list them. */
+const stubOrders = (data: DataModel): StubCustomRow[] =>
+  data.customOrders().map(({ custom, fanRef, fanName }) => ({
+    code: custom.code ?? `K-${String(custom.id)}`,
+    pageLabel: custom.pageLabel,
+    fan: fanName ?? fanRef,
+    task: custom.description,
+    step: custom.stepLabel ?? '',
+    priceMills: custom.priceMills,
+    deadlineOn: custom.deadlineOn ?? null,
+    overdueDays: custom.overdueDays ?? null,
+  }));
 
 /** Deep equality of two facade requests (undefined keys dropped, key order ignored). */
 const sameRequest = (a: unknown, b: unknown): boolean => stableJson(JSON.parse(JSON.stringify(a ?? null))) === stableJson(JSON.parse(JSON.stringify(b ?? null)));
@@ -336,11 +355,16 @@ export class FakeHub {
   private freshState(): State {
     const preset = presetConfig(this.options.preset ?? DEFAULT_PRESET);
     const now = this.clock.now();
+    const data = new DataModel(new CursorSigner(crypto.randomUUID()), now);
     return {
       config: this.options.config === undefined ? preset : patchConfig(preset, this.options.config),
       auth: new AuthModel(),
       claims: new ClaimsModel(),
-      data: new DataModel(new CursorSigner(crypto.randomUUID()), now),
+      data,
+      rows: new StandRows(() => [
+        ...stubBoard().sales.map((sale) => ({ k: 'sale', i: String(sale.transactionId), x: sale })),
+        ...stubOrders(data).map((order) => ({ k: 'custom', i: order.code, x: order })),
+      ]),
       generations: new Map(),
       voice: new VoiceLane(),
       grants: new Map(FAKE_USERS.map((user) => [user.userId, user.pages])),
@@ -763,7 +787,11 @@ export class FakeHub {
       if (fan === '' || task.trim() === '') return refuse({ kind: 'legacy', operation, servedBy: 'check' }, 'bad_request');
       const code = s.data.recordOrder(page, fan, task, stubPriceMills(card['price']), s.auth.userById(verdict.user.userId)?.username ?? 'chatter', now);
       this.journal.record({ ...base, kind: 'legacy', operation, status: 201, servedBy: 'model', token, request: { pageLabel: page.pageLabel, fan, code } });
-      return json(201, { order: { code } });
+      const answer = json(201, { order: { code } });
+      if (s.config.workboardRows) {
+        answer.headers.set('x-wb-cursor', s.rows.change({ k: 'custom', i: code, x: stubOrders(s.data).find((order) => order.code === code) }));
+      }
+      return answer;
     }
     // `CG_SEE_BOARD_API` (the stand with Hub's demo Workboard): the board's own routes go to the demo's API as its
     // chatter, so Hub's real board reads Hub's own demo shift; the sightings stay the stub's.
@@ -773,22 +801,18 @@ export class FakeHub {
       this.journal.record({ ...base, kind: 'legacy', operation: 'report-board:demo', status: upstream.status, servedBy: 'model', token: tokenOf({ token: verdict.token, user: verdict.user }) });
       return upstream;
     }
+    // The one frame of a tab (workboard-host.ts): a hub without it has no such page.
+    if (method === 'GET' && url.pathname === WORKBOARD_HOST_FRAME_PATH && s.config.capabilities.includes(WORKBOARD_HOST_FRAME_CAPABILITY)) {
+      this.journal.record({ ...base, kind: 'legacy', operation: 'workboard-host:frame', status: 200, servedBy: 'model' });
+      return new Response(hostFrameHtml(), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    }
     // The launcher's «Кастомы» (workboard-customs.ts): its stub screen and the board's reads it asks through the port.
     if (method === 'GET' && url.pathname === CUSTOMS_FRAME_PATH) {
       this.journal.record({ ...base, kind: 'legacy', operation: 'workboard-customs:frame', status: 200, servedBy: 'model' });
       return new Response(customsFrameHtml(), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     }
     const customs = match.kind === 'route' ? null : customsBoardAnswer(method, url.pathname, {
-      rows: () => s.data.customOrders().map(({ custom, fanRef, fanName }) => ({
-        code: custom.code ?? `K-${String(custom.id)}`,
-        pageLabel: custom.pageLabel,
-        fan: fanName ?? fanRef,
-        task: custom.description,
-        step: custom.stepLabel ?? '',
-        priceMills: custom.priceMills,
-        deadlineOn: custom.deadlineOn ?? null,
-        overdueDays: custom.overdueDays ?? null,
-      })),
+      rows: () => stubOrders(s.data),
       order: (code) => {
         const found = s.data.customOrder(code, now);
         return found.ok ? { status: 200, body: found.body } : { status: 404, body: hubErrorBody('not_found', 404, found.refusal.reason) };
@@ -962,6 +986,11 @@ export class FakeHub {
     // The claim status has no flag of its own, but the hub's master switch refuses it (hub `requireClientPage`).
     if (route === 'clientFanClaimStatus' && !s.config.master) return refuse({ ...record, servedBy: 'check' }, 'client_feature_disabled', 'disabled');
     if (route === 'clientFanClaimStatus' && page !== null && !custodyExistsOn(page.platform)) return refuse({ ...record, servedBy: 'check' }, 'client_feature_disabled', 'platform_unsupported');
+
+    if (route === 'workboardStream' && s.config.workboardRows && request.headers.get('accept')?.includes('text/event-stream') === true) {
+      this.journal.record({ ...base, kind: 'route', ...record, status: 200, servedBy: 'model' });
+      return s.rows.stream(valid.request as WorkboardStreamQuery, () => this.clock.now(), [signal, s.streams.signal]);
+    }
 
     let outcome: Outcome;
     try {
@@ -1255,6 +1284,11 @@ export class FakeHub {
       return value;
     };
     switch (route) {
+      case 'workboardRows':
+        return s.config.workboardRows ? { kind: 'json', status: 200, body: s.rows.answer(request as WorkboardRowsQuery, now) } : { kind: 'refuse', refusal: { error: 'not_found' } };
+      // Its JSON form is for a network that keeps a stream to itself: the stand has none.
+      case 'workboardStream':
+        return { kind: 'refuse', refusal: { error: 'not_found' } };
       case 'authIssueDeviceTokenWithPassword': {
         const result = s.auth.signIn(request as DeviceTokenIssueRequest, now, s.config.narrowTokens);
         if (!result.ok) return { kind: 'refuse', refusal: result.retryAfterSec === undefined ? { error: result.error } : { error: result.error, retryAfterSec: result.retryAfterSec } };

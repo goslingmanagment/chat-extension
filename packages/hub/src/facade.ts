@@ -164,9 +164,12 @@ import {
   type VoiceNoteCreateRequest,
   type VoiceNoteRef,
   type VoiceNoteView,
+  type WorkboardRows,
+  type WorkboardRowsQuery,
+  type WorkboardStreamQuery,
 } from '@cg/contracts';
 import { hubErrorWire } from '@cg/core/domain';
-import { REPORT_FETCH_ANSWER_MAX, type ReportFetchAnswer, type SaleSightingRow } from '@cg/contracts/report-board';
+import { REPORT_FETCH_ANSWER_MAX, WORKBOARD_HOST_FRAME_CAPABILITY, type ReportFetchAnswer, type SaleSightingRow } from '@cg/contracts/report-board';
 import { KERNEL_CONTRACT_HASH } from '@kernel/sdk';
 
 import { sdkStreamTransport, type AiStreamTransport } from './ai-stream-transport';
@@ -182,7 +185,7 @@ import { AiLimitTracker } from './ai-limit';
 import { QuotaTracker } from './quota';
 import { SpendersBoardService, type BoardOptions, type BoardRequest } from './spenders-board';
 import { StreamService, type StreamNotice } from './stream';
-import { HubWire, type ClientFamilyKey } from './transport';
+import { HubWire, type ClientFamilyKey, type WireResult } from './transport';
 import { REQUEST_TIMEOUT_MS, callScope, clientVersionHeaders } from './wire';
 
 export interface HubFacadeOptions {
@@ -602,12 +605,47 @@ export class ChatExtensionHub implements HubFacade {
     // An answer too long to hand on is no answer: the frame reads it as Hub not reached, never as an empty one. The limit
     // is in bytes; each UTF-16 unit is a byte or more, so a text already longer in units is over it without encoding.
     if (result.text.length > REPORT_FETCH_ANSWER_MAX || new TextEncoder().encode(result.text).byteLength > REPORT_FETCH_ANSWER_MAX) return { error: 'network' };
-    return { status: result.status, body: result.text };
+    return { status: result.status, body: result.text, ...(result.rows === null ? {} : { rows: result.rows }) };
   }
 
   async saleSightings(request: { readonly pageLabel: string; readonly rows: readonly SaleSightingRow[] }): Promise<boolean> {
     const answer = await this.frameRelay({ method: 'POST', path: '/api/v1/client/sale-sightings', body: JSON.stringify(request) });
     return 'status' in answer && answer.status >= 200 && answer.status < 300;
+  }
+
+  async workboardRows(query: WorkboardRowsQuery, signal: AbortSignalLike): Promise<WorkboardRows> {
+    const connection = await this.servesRows('workboardRows');
+    return this.rowsAnswer('workboardRows', await this.wire.sdk('workboardRows', this.ctx.wireCall(connection, { signal }), { query }), connection) as WorkboardRows;
+  }
+
+  async workboardStream(query: WorkboardStreamQuery, onEvent: (event: unknown) => void, signal: AbortSignalLike): Promise<void> {
+    const connection = await this.servesRows('workboardStream');
+    const { wait } = query;
+    if (wait === undefined) {
+      this.rowsAnswer('workboardStream', await this.wire.workboardStream(this.ctx.wireCall(connection, { signal, timeoutMs: null }), query, onEvent), connection);
+      return;
+    }
+    const answer = this.rowsAnswer('workboardStream', await this.wire.sdk('workboardStream', this.ctx.wireCall(connection, { signal }), { query }), connection);
+    for (const event of (answer as { readonly events: readonly unknown[] }).events) if (!signal.aborted) onEvent(event);
+  }
+
+  /** Signed in to a hub that serves the one frame and its rows (an open token of the bootstrap, contracts report-board.ts). */
+  private async servesRows(route: 'workboardRows' | 'workboardStream'): Promise<Connection> {
+    await this.ready;
+    const connection = this.ctx.connection(route);
+    const entry = this.bootstrapService.cached() ?? (await this.bootstrapService.fresh());
+    if (!(entry.bootstrap.capabilities as readonly string[]).includes(WORKBOARD_HOST_FRAME_CAPABILITY)) throw new FacadeCheckError('capabilityMissing', route, connection.epoch, WORKBOARD_HOST_FRAME_CAPABILITY);
+    return connection;
+  }
+
+  /**
+   * The background's own stream is no call of the person: «not served» is an ordinary answer and a break its own to wait
+   * out, so neither is written to the log or counted for the connection. A 401 is the sign-in's matter, as anywhere.
+   */
+  private rowsAnswer(route: 'workboardRows' | 'workboardStream', result: WireResult, connection: Connection): unknown {
+    if (result.ok) return result.value;
+    if (result.failure.kind === 'http' && result.failure.status === 401) throw this.ctx.failure(route, result.failure, connection);
+    throw new FacadeCallError(route, result.failure, connection.epoch);
   }
 
   /** true: revoked (or already revoked); false: the hub refused; null: no answer in 5 s. */

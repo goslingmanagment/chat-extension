@@ -44,6 +44,7 @@ import { HandoffQuerySchema, HandoffSchema } from './queue';
 import { OnlineAttemptRequestSchema, OnlineAttemptResultSchema, OnlineListSchema, OnlinePresenceRequestSchema, OnlinePresenceResultSchema, OnlineProbeRequestSchema, OnlineProbeResultSchema, OnlineQuerySchema } from './online';
 import { OnlyfansFeedRequestSchema, OnlyfansFeedResultSchema, OnlyfansPollRequestSchema, OnlyfansPollResultSchema } from './onlyfans-feed';
 import { ServerTabStateRequestSchema, ServerTabStateResultSchema } from './server-tab';
+import { WorkboardEventsSchema, WorkboardRowsQuerySchema, WorkboardRowsSchema, WorkboardStreamQuerySchema } from './workboard-rows';
 import { CustomOrderActedSchema, CustomOrderGiveRequestSchema, FanCardQuerySchema, FanCardSchema, FanFactChangeRequestSchema, FanFactChangeResultSchema, FanLinkDecideRequestSchema, FanLinkDecideResultSchema } from './fan-card';
 import { FanMarksQuerySchema, FanMarksSchema, OtherPagesAnswerSchema, OtherPagesRequestSchema } from './fan-marks';
 import { FanBadgesReportResultSchema, FanBadgesReportSchema } from './fan-badges';
@@ -123,6 +124,9 @@ export const HUB_ROUTE_SCHEMAS = {
   clientOutreachSend: { request: OutreachStoreSendRequestSchema, response: OutreachStoreSendAnswerSchema },
   clientOutreachTouches: { request: OutreachStoreListQuerySchema, response: OutreachStoreTouchesSchema },
   customOrderAct: { request: CustomOrderGiveRequestSchema, response: CustomOrderActedSchema },
+  workboardRows: { request: WorkboardRowsQuerySchema, response: WorkboardRowsSchema },
+  /** Its JSON form; the stream itself is frames of the same events. */
+  workboardStream: { request: WorkboardStreamQuerySchema, response: WorkboardEventsSchema },
   voiceNoteCreate: { request: VoiceNoteCreateRequestSchema, response: VoiceNoteViewSchema },
   voiceNoteStatus: { request: VoiceNoteRefSchema, response: VoiceNoteViewSchema },
   voiceNoteAudio: { request: VoiceNoteRefSchema, response: VoiceNoteAudioBytesSchema },

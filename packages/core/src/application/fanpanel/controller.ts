@@ -304,7 +304,7 @@ export function createFanPanelController(deps: FanPanelControllerDeps): FanPanel
     formOpen = true;
     let outcome: { readonly done: boolean };
     try {
-      outcome = await deps.workboard.open(type === 'RecordFanCustom' ? 'custom' : 'ask', { pageLabel: card.pageLabel, fanRef, fanName });
+      outcome = await deps.workboard.open(type === 'RecordFanCustom' ? 'custom' : 'ask', { pageLabel: card.pageLabel, fanRef, fanName, platform: HOST_PLATFORM[chat.host], conversationRef: conversationOf(chat)?.conversationRef ?? null });
     } finally {
       formOpen = false;
     }

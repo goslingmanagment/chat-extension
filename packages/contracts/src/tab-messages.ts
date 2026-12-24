@@ -58,7 +58,7 @@ import { SETTINGS_OPTIONS_ONLY_SECTIONS, SettingsPatchSchema, SettingsStateSchem
 import { FANSLY_NOTES_VIEWS } from './settings-ext';
 import { NotesFillOpViewSchema, NotesFillStartSchema } from './notes-fill';
 import { NOTE_ATTRIBUTION_ACTIONS } from './hub/note-attribution';
-import { CUSTOM_ORDER_CODE, ReportFetchAnswerSchema, ReportFetchRequestSchema, ReportFindRouteSchema, ReportPulseSchema, ReportSaleSchema, ReportStatementRequestSchema, SaleSightingsRequestSchema } from './report-board';
+import { CUSTOM_ORDER_CODE, ReportFetchAnswerSchema, ReportFetchRequestSchema, ReportFindRouteSchema, ReportPulseSchema, ReportSaleSchema, ReportStatementRequestSchema, SaleSightingsRequestSchema, WorkboardRowsMessageSchema } from './report-board';
 import { TabRegisterRequestSchema, TabRegisterResponseSchema, senderAllowed, type ExtensionPage, type TabEventSpec, type TabRequestSpec, type TabSender } from './tab-protocol';
 import { VOICE_LIMITS, VoiceAllowanceSchema, VoiceAudioSchema, VoiceScriptStartSchema, VoiceSessionSchema, VoiceWriteResultSchema } from './voice';
 import { JOURNAL_KINDS } from './vm/selectors';
@@ -581,6 +581,11 @@ export const TAB_REQUESTS = {
   'report.statement': { req: ReportStatementRequestSchema, res: Ack, from: TAB },
   /** Rows of Fansly's wallet list the site itself loaded: sightings for Hub, only for a person with the board. */
   'report.sightings': { req: SaleSightingsRequestSchema, res: Ack, from: TAB },
+  /**
+   * Workboard's rows for the tab's one frame (services/workboard-rows.ts): the frame is here and wants them (again after
+   * the background started anew), asks for them whole once more (a gap), or is gone. They come as `rows.told`.
+   */
+  'rows.follow': { req: z.strictObject({ what: z.enum(['subscribe', 'resync', 'leave']) }), res: Ack, from: TAB },
   'bootstrap.get': { req: z.strictObject({ force: z.optional(z.boolean()) }), res: BootstrapSchema, from: ANY },
   /** Binds a host account to exactly one page by platformAccountId; CG-BINDING-* on failure. */
   'binding.resolve': { req: z.strictObject({ account: HostAccountSchema }), res: z.strictObject({ binding: HubBindingSchema }), from: ANY },
@@ -1403,6 +1408,8 @@ export const TAB_EVENTS = {
   'report.find': { payload: z.strictObject({ sale: ReportSaleSchema }), to: TAB },
   /** The board asks these pages' OnlyFans statements to be read again now: a ChatSpace tab of them does it. */
   'report.statement': { payload: ReportStatementRequestSchema, to: TAB },
+  /** Workboard's rows, for the tab's frame as they are. */
+  'rows.told': { payload: z.strictObject({ message: WorkboardRowsMessageSchema }), to: TAB },
   'tab.command': { payload: z.strictObject({ command: PageCommandSchema }), to: TAB },
   /** «Проверить превью» handed to one ChatSpace tab: it reads the previews it shows and answers with `previews.checked`. */
   'previews.check': { payload: z.strictObject({ checkId: UuidSchema }), to: TAB },

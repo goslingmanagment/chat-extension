@@ -194,6 +194,8 @@ export const WIRE_SPECS: Readonly<Record<Exclude<HubRouteKey, 'aiFeatureStream'>
   voiceNoteStatus: { params: VOICE_NOTE, integers: ['voiceNoteId'] },
   voiceNoteAudio: { params: VOICE_NOTE, integers: ['voiceNoteId'] },
   voiceNoteAllowance: { params: PAGE },
+  workboardRows: { query: true },
+  workboardStream: { query: true, integers: ['schema', 'wait'] },
 };
 
 /** What arrived on the wire, already split (the hub's own request parsing). */

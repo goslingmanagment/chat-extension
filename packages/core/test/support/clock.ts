@@ -42,7 +42,8 @@ export class FakeClock implements Clock {
       const due = this.timers.filter((timer) => timer.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0];
       if (due === undefined) break;
       this.timers = this.timers.filter((timer) => timer.id !== due.id);
-      this.t = due.at;
+      // A test that moved `t` itself (a machine that slept) fires them late, not in the past.
+      this.t = Math.max(this.t, due.at);
       due.fn();
       await settle();
     }

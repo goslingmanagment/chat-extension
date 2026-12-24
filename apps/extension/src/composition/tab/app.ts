@@ -54,7 +54,7 @@ import type * as HealthChunk from '../../../lazy/entries/tab-health';
 import { createActionTokens, createGestureGate, onScreen, type TabActionTokens } from './action-gate';
 import type { HostAppAdapter, HostDiagnostic, HostMounts, HostThemeSource, SiteAppEnv, TokenRedeemer } from './adapter';
 import { createWorkboardFrames } from './frames';
-import { frameOriginOf, type ReportSale } from '@cg/contracts/report-board';
+import { WORKBOARD_FRAME_HOSTS, WORKBOARD_HOST_FRAME_CAPABILITY, frameOriginOf, type ReportSale } from '@cg/contracts/report-board';
 import { THEME_CSS } from '@cg/ui/kit/tokens';
 import { adopt, boardReceiptToast, chatOnScreen, closesPalette, controllerRpc, createTabClient, handoverToast, heldSilently, paletteReceiptToast } from './client';
 import { dockChatBridge, startAi, startAnalysis, startBoards, startNavigation, type DraftStore, type OutreachSavedStore, type TabBoards, type TabClock, type TabWorld } from './controllers';
@@ -793,9 +793,17 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
             return session ? frameOriginOf(session.hubOrigin) : null;
           },
         }),
+    oneFrame: () => WORKBOARD_FRAME_HOSTS.includes(host.kind) && (knownBootstrap(ai.workspace.env.session, ai.workspace.env.bootstrap)?.capabilities.includes(WORKBOARD_HOST_FRAME_CAPABILITY) ?? false),
     log: (message, fields) => logger.info('tab.frames', message, { fields }),
   });
-  offs.push(() => frames.dispose());
+  offs.push(
+    () => frames.dispose(),
+    rpc.onEvent('rows.told', ({ message }) => frames.rows(message)),
+    // A background that started anew has no memory of who follows the rows.
+    rpc.onState((state) => {
+      if (state === 'ready') frames.again();
+    }),
+  );
   if (site.start !== undefined) {
     const siteJournal = journal;
     offs.push(
@@ -877,6 +885,7 @@ export async function startTabApp<P extends HostPort, C>(env: TabAppEnv<P>, site
       frames.reset();
     }
     signedIn = epoch;
+    frames.ready();
   };
   offs.push(ai.workspace.env.subscribe(onEnvironment));
   onEnvironment();

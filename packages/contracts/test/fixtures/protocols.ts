@@ -285,7 +285,10 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
       // A screen of another build, a method of none, no body field.
       invalid: [{ screen: 'money', method: 'GET', path: '/api/v1/x', body: null }, { screen: 'report', method: 'PATCH', path: '/api/v1/x', body: null }, { screen: 'report', method: 'GET', path: '/api/v1/x' }],
     },
-    res: { valid: [{ status: 200, body: '{}' }, { error: 'refused' }, { error: 'signed_out' }], invalid: [{ status: 200 }, { error: 'other' }] },
+    res: {
+      valid: [{ status: 200, body: '{}' }, { status: 200, body: '{}', rows: { cursor: 'c:12.w:7', pending: true } }, { error: 'refused' }, { error: 'signed_out' }],
+      invalid: [{ status: 200 }, { status: 200, body: '{}', rows: { cursor: 'c:12.w:7' } }, { error: 'other' }],
+    },
   },
   'report.warm': {
     req: { valid: [{}], invalid: [{ path: '/api/v1/shift-reports/41' }] },
@@ -301,6 +304,10 @@ export const TAB_REQUEST_FIXTURES: { readonly [T in TabRequestType]: RequestFixt
   },
   'report.statement': {
     req: { valid: [{ pages: ['model-one'] }, { pages: [] }], invalid: [{ pages: [''] }, {}] },
+    res: { valid: [{ recorded: true }], invalid: [{}] },
+  },
+  'rows.follow': {
+    req: { valid: [{ what: 'subscribe' }, { what: 'resync' }, { what: 'leave' }], invalid: [{}, { what: 'read' }] },
     res: { valid: [{ recorded: true }], invalid: [{}] },
   },
   'report.sightings': {
@@ -1175,6 +1182,13 @@ export const TAB_EVENT_FIXTURES: { readonly [T in TabEventType]: Verdicts } = {
   'report.changed': { valid: [{ report: null }, { report: { shiftId: 41, phase: 'draft', needsMe: false } }], invalid: [{}, { report: { needsMe: 'yes' } }] },
   'report.find': { valid: [{ sale: SALE }, { sale: { ...SALE, transactionId: null } }, { sale: SALE_OF }], invalid: [{ sale: null }] },
   'report.statement': { valid: [{ pages: ['model-one'] }], invalid: [{ pages: 'model-one' }] },
+  'rows.told': {
+    valid: [
+      { message: { t: 'rows:off' } }, { message: { t: 'rows:link', state: 'up', heardAt: 1 } }, { message: { t: 'rows:event', event: { t: 'beat', now: 'x' } } },
+      { message: { t: 'rows:snapshot', state: { epoch: 'e', cursor: 'c:1.w:1', rows: [] } } },
+    ],
+    invalid: [{}, { message: { t: 'rows:snapshot' } }, { message: { t: 'rows:link', state: 'gone', heardAt: 1 } }],
+  },
   'greet.start': { valid: [{ pageId: 11, fanRef: IDS.fan }], invalid: [{ pageId: 11 }, { pageId: 11, fanRef: IDS.fan, actionToken: 'x'.repeat(32) }] },
   'greet.withdraw': { valid: [{ pageId: 11, fanRef: IDS.fan }], invalid: [{ pageId: 11 }, { pageId: 11, fanRef: IDS.fan, reason: 'hi' }] },
 };

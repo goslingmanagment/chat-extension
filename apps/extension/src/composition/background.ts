@@ -96,6 +96,8 @@ import {
   noteWriteOrigin,
   ActivityBeat,
   WaitingBadge,
+  WorkboardRowsFeed,
+  rowsScopeOf,
   waitingLineOf,
   ServerTabReport,
   type ServerTabSeen,
@@ -184,7 +186,7 @@ import { createBackgroundNotes } from './background/notes';
 import { readNotesFillOpView } from '@cg/core/services/notes';
 import { createBackgroundVoice } from './background/voice';
 import { createReportBoardBackground } from './background/report-board';
-import { CUSTOMS_FRAME_CAPABILITY, TEST_FRAME_ORIGIN_KEY, WARM_REPORT_FLAG, frameOriginOf, teamOriginOf } from '@cg/contracts/report-board';
+import { CUSTOMS_FRAME_CAPABILITY, TEST_FRAME_ORIGIN_KEY, WARM_REPORT_FLAG, WORKBOARD_FRAME_HOSTS, frameOriginOf, teamOriginOf } from '@cg/contracts/report-board';
 import { EGRESS_PROBE_KEY, fireEgressProbe } from './egress-probe';
 import { featuresOf as coreFeaturesOf } from './features';
 import { fanslyAddress, proxyPermissionSet, RETIRED_PROXY_ORIGINS, OPTIONAL_HOST, SESSION_KEY, RELOAD_KEY, SITE_TYPE_PREFIX, FANSLY_RELAY_PAGE, siteMatches, permissionSet, apiMatches, scriptSet, pageAddress, apiAddress, routeFamily, TELEGRAM_HOST, TELEGRAM_RELOAD_KEY, telegramMatches, telegramPermissionSet, telegramScriptSet } from './site-access';
@@ -494,6 +496,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     onTabGone(info) {
       // BG-006: a closed tab only detaches its surfaces; its generations go on.
       presence.tabGone(info.tabSessionId);
+      workboardRows.tabGone(info.tabSessionId);
       tabAccounts.gone(info.tabSessionId);
       tokens.dropTab(info.tabSessionId);
       scheduler.detachTab(info.tabSessionId);
@@ -904,6 +907,26 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     emit: (type, payload, tabSessionId) => (rpc.emit as (type: string, payload: unknown, target?: { readonly tabSessionId: string }) => number)(type, payload, tabSessionId === undefined ? undefined : { tabSessionId }),
     now: () => Date.now(),
     log: (message, fields) => logger.info('bg.report', message, { fields }),
+  });
+  // Workboard's rows for the frame over the site (core/services/workboard-rows.ts): one stream for the browser while a
+  // tab of a site is registered, for the chat the person is in.
+  const workboardRows = new WorkboardRowsFeed({
+    clock: CLOCK,
+    random: Math.random,
+    hub: () => (hubInstance?.session() ? hubInstance : null),
+    owner: () => ownerOf(hubInstance?.session() ?? null),
+    tabs: () => presence.listeningTabs(),
+    chat: (now) =>
+      rowsScopeOf(
+        presence.tabs().map((tab) => {
+          const page = tab.chat === null || !WORKBOARD_FRAME_HOSTS.includes(tab.chat.host) ? null : pageLabelOfAccount(hostAccountKeyOf(tab.chat.host, tab.chat.hostAccountId));
+          return { scope: tab.chat === null || page === null ? null : { page, fan: tab.chat.platformFanId }, inFront: tab.visible && tab.focused, updatedAt: tab.updatedAt };
+        }),
+        now,
+      ),
+    session,
+    tell: (message, tabSessionId) => void rpc.emit('rows.told', { message }, { tabSessionId }),
+    log: coreLog,
   });
   const activity = new ActivityBeat({
     clock: CLOCK,
@@ -1630,6 +1653,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
       beatLastPage.clear();
       waitingBadge.clear();
       reportBoard.sessionChanged();
+      workboardRows.sessionChanged();
       rpc.emit('session.changed', { session: change.session, reason: change.reason });
       // Another person, or nobody: no mark of the old sign-in stays; the next tab report asks again.
       talking.stop();
@@ -1778,6 +1802,7 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     if (recorded.recorded && (report.accounts !== undefined || before?.routeAccount !== presence.tabs().find((tab) => tab.tabSessionId === sender.tabSessionId)?.routeAccount)) void sound.arbiter.rememberAccounts();
     // A «show on the site» that waited for a tab of this page goes to it now (hub package R).
     reportBoard.presence(sender.tabSessionId);
+    workboardRows.chatMoved();
     // 2026-12-06: the person's input may start a shift (the greeting backlog's summary); a tab's accounts, the pages counted.
     if (recorded.recorded) {
       if (report.accounts !== undefined) sound.backlog.sync();
@@ -1821,6 +1846,11 @@ export function composeBackground(deps: BackgroundDeps = {}): void {
     return ok({ recorded: true });
   });
   rpc.handle('frame.fetch', async (request) => ok(await reportBoard.fetch(request)));
+  rpc.handle('rows.follow', async ({ what }, sender) => {
+    if (sender.kind !== 'tab') return fail('CG-UNKNOWN', 'tab only');
+    await workboardRows.follow(sender.tabSessionId, what);
+    return ok({ recorded: true });
+  });
   rpc.handle('report.warm', () => ok({ recorded: reportBoard.warm() }));
   rpc.handle('report.find', async ({ sale }, sender) => (sender.kind === 'tab' ? ok(await reportBoard.find(sale, sender.tabSessionId)) : fail('CG-UNKNOWN', 'tab only')));
   rpc.handle('report.statement', ({ pages }) => {

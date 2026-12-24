@@ -28,7 +28,7 @@
 // `telegramWorld()` is the owner's change that switches it on for a run.
 
 import { CHAT_IS_FAN, CLIENT_FEATURE_FLAG_NAMES, CLIENT_HUB_CAPABILITY_NAMES, type Bootstrap, type BootstrapLimits, type ClientFeatureFlag, type FeatureAvailability, type HubPageRef } from '@cg/contracts';
-import { CUSTOMS_FRAME_CAPABILITY } from '@cg/contracts/report-board';
+import { CUSTOMS_FRAME_CAPABILITY, WORKBOARD_HOST_FRAME_CAPABILITY } from '@cg/contracts/report-board';
 
 import {
   BINDING_KEY_ONE,
@@ -157,6 +157,8 @@ export interface FakeHubConfig {
   readonly coachDepth: CoachDepthKnob | null;
   /** «Онлайн»: the stand's own presence of a page (types.ts `onlineStand`); off — only what the tabs reported. */
   readonly onlineStand: boolean;
+  /** Whether Workboard's rows are served (types.ts `workboardRows`). */
+  readonly workboardRows: boolean;
 }
 
 /** The owner's `"*"` row over every switch in the contracts (the hub's own top-level names). */
@@ -169,6 +171,8 @@ const allFlags = (on: (flag: ClientFeatureFlag) => boolean): Record<string, bool
  * that count the stand's history loads of the page are written without them, and the ones that prove the PPV state
  * switch it on (`suite-live-ppv`, `see fansly-ppv`). And `customs-frame-v1`: the stand serves «Кастомы» in the frame (its
  * stub, fake-hub/workboard-customs.ts), an open token the vendored SDK does not list yet (contracts report-board.ts).
+ * Not `workboard-host-frame-v1`: production has no one frame of a tab yet; what proves it switches it on
+ * (`HOST_FRAME_HUB`, `suite-one-frame`, `see one-frame`).
  */
 export const PILOT_CAPABILITIES: readonly string[] = [
   ...CLIENT_HUB_CAPABILITY_NAMES.filter(
@@ -176,6 +180,9 @@ export const PILOT_CAPABILITIES: readonly string[] = [
   ),
   CUSTOMS_FRAME_CAPABILITY,
 ];
+
+/** A hub with the one frame of a tab, which serves Workboard's rows too. */
+export const HOST_FRAME_HUB: Pick<FakeHubConfigPatch, 'capabilities' | 'workboardRows'> = { capabilities: [...PILOT_CAPABILITIES, WORKBOARD_HOST_FRAME_CAPABILITY], workboardRows: true };
 
 const BASE = {
   pageFlags: {},
@@ -197,6 +204,7 @@ const BASE = {
   voiceDay: DEFAULT_VOICE_DAY,
   coachDepth: null,
   onlineStand: true,
+  workboardRows: false,
 } as const;
 
 export function presetConfig(name: BootstrapPresetName): FakeHubConfig {
@@ -316,6 +324,7 @@ export function patchConfig(config: FakeHubConfig, patch: FakeHubConfigPatch): F
     ...(patch.voiceDay === undefined ? {} : { voiceDay: { ...config.voiceDay, ...patch.voiceDay, spentToday: { ...config.voiceDay.spentToday, ...patch.voiceDay.spentToday } } }),
     ...(patch.coachDepth === undefined ? {} : { coachDepth: patch.coachDepth === null ? null : { ...patch.coachDepth } }),
     ...(patch.onlineStand === undefined ? {} : { onlineStand: patch.onlineStand }),
+    ...(patch.workboardRows === undefined ? {} : { workboardRows: patch.workboardRows }),
   };
   const owner = ['master', 'flags', 'pageFlags', 'capabilities', 'minVersion', 'bindingsByHost', 'limits'].some((key) => key in patch);
   return owner ? { ...next, configRevision: config.configRevision + 1 } : next;

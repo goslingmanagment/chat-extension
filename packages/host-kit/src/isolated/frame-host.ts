@@ -5,7 +5,9 @@
 // - The layer: a full-window host in <html>, above the site's own modals (FRAME_Z), holding the iframe of
 //   `<frame origin>/workboard/frame/<screen>`: `allow="clipboard-write"`, no `sandbox`, `referrerpolicy="no-referrer"`.
 //   The board is created once per tab, hidden (never unloaded) when collapsed, so opening again is instant; a form of
-//   the fan panel is made for its fan and disposed when it closes (tab/frames.ts).
+//   the fan panel is made for its fan and disposed when it closes (tab/frames.ts). Where Hub has the one frame of a tab
+//   (`protocol: 3`, 2026-12-24, tab/host-frame.ts), it is made ahead of any click and stays laid out while out of sight
+//   (`visibility: hidden`, `inert`): a screen is drawn at its size before it shows.
 // - The handshake (version 2): a random key in the frame's address fragment, with what this build can do beyond the
 //   protocol (`caps`, FRAME_CAPS); on the frame's `load` the port is posted with the key to the frame origin, again
 //   with a fresh channel after 25, 50, 100, 200 and then every 500 ms until the frame says `ready` on it. Nothing secret
@@ -47,7 +49,7 @@ export const FRAME_PORT_SPAN_MS = 10_000;
 export const FRAME_NO_PORT_MS = FRAME_PORT_SPAN_MS + 2_000;
 
 /** A random 128-bit key, hex. */
-function randomKey(win: Window): string {
+export function randomKey(win: Window): string {
   const bytes = new Uint8Array(16);
   win.crypto.getRandomValues(bytes);
   return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -76,6 +78,8 @@ export interface FrameHostEnv {
   readonly origin: string;
   /** The screen's address on that origin. */
   readonly url: string;
+  /** The protocol this frame is to answer with; a frame that answers with a lower one has no port here. Absent — 2. */
+  readonly protocol?: number;
   /** The kit's token sheet (`THEME_CSS`). */
   readonly tokens: string;
   /** The scheme our surfaces wear now. */
@@ -101,6 +105,8 @@ export interface FrameHostEnv {
 }
 
 export interface FrameHost {
+  /** The frame is made and loads, out of sight. */
+  warm(): void;
   /** The layer shows (the frame created the first time). */
   show(): void;
   /** The layer hides; the frame stays loaded. */
@@ -108,6 +114,8 @@ export interface FrameHost {
   shown(): boolean;
   /** Whether a frame exists in this tab. */
   exists(): boolean;
+  /** Whether the frame has its port: what is posted now arrives now. */
+  connected(): boolean;
   /** A message to the frame over its port; kept until the port is there. */
   post(message: object): void;
   bar(view: FrameBarView | null): void;
@@ -229,7 +237,7 @@ function placeOf(doc: Document, pageLayer: number | undefined, z: number, below 
 const KEY_EVENTS = ['keydown', 'keypress', 'keyup'] as const;
 
 export function createFrameHost(env: FrameHostEnv): FrameHost {
-  const { doc } = env;
+  const { doc, protocol = FRAME_PROTOCOL } = env;
   const win = doc.defaultView as Window;
   let layer: ReturnType<typeof hostOf> | null = null;
   let iframe: HTMLIFrameElement | null = null;
@@ -277,7 +285,12 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
     mine.onmessage = (message: MessageEvent) => {
       const data = message.data as { t?: unknown; v?: unknown } | null;
       if (port === null) {
-        if (typeof data !== 'object' || data === null || data.t !== 'ready' || data.v !== FRAME_PROTOCOL) return;
+        if (typeof data !== 'object' || data === null || data.t !== 'ready') return;
+        if (data.v !== protocol) {
+          // A frame of another version will not speak this one, however long it is waited for.
+          if (protocol !== FRAME_PROTOCOL) fail();
+          return;
+        }
         port = mine;
         clearTimeout(deadline);
         stopOffers(mine);
@@ -288,7 +301,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       if (port === mine) env.onMessage(data);
     };
     mine.start();
-    iframe.contentWindow?.postMessage({ cg: FRAME_PORT, v: FRAME_PROTOCOL, key }, env.origin, [channel.port2]);
+    iframe.contentWindow?.postMessage({ cg: FRAME_PORT, v: protocol, key }, env.origin, [channel.port2]);
     const step = FRAME_PORT_BACKOFF_MS[Math.min(tries, FRAME_PORT_BACKOFF_MS.length - 1)] as number;
     const wait = Math.min(step, FRAME_PORT_SPAN_MS - waited);
     offerTimer = setTimeout(() => offer(tries + 1, waited + wait), wait);
@@ -322,6 +335,17 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
     box.className = 'layer';
     box.append(frameOf());
     layer.root.append(box);
+    cover(false);
+  };
+  /** The layer in or out of sight. The one frame of a tab stays laid out: its next screen is drawn at its size, unseen. */
+  const cover = (shown: boolean): void => {
+    if (layer === null) return;
+    if (protocol === FRAME_PROTOCOL) {
+      layer.host.style.setProperty('display', shown ? 'block' : 'none');
+      return;
+    }
+    layer.host.style.setProperty('visibility', shown ? 'visible' : 'hidden');
+    layer.host.toggleAttribute('inert', !shown);
   };
   let box: HTMLElement | null = null;
   const frameOf = (): HTMLIFrameElement => {
@@ -330,7 +354,7 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
     made.setAttribute('referrerpolicy', 'no-referrer');
     made.setAttribute('title', 'Workboard');
     made.addEventListener('load', onLoad);
-    made.src = `${env.url}#k=${key}&v=${String(FRAME_PROTOCOL)}&caps=${FRAME_CAPS.join(',')}`;
+    made.src = `${env.url}#k=${key}&v=${String(protocol)}&caps=${FRAME_CAPS.join(',')}`;
     iframe = made;
     // A frame that never loads (no answer, a refused address) says no `load` at all: the same end, by the clock.
     clearTimeout(deadline);
@@ -421,6 +445,9 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
   };
 
   return {
+    warm() {
+      if (!disposed) create();
+    },
     show() {
       if (disposed) return;
       // A frame that never answered is made again: the next press is a fresh try.
@@ -432,18 +459,19 @@ export function createFrameHost(env: FrameHostEnv): FrameHost {
       }
       create();
       visible = true;
-      layer?.host.style.setProperty('display', 'block');
+      cover(true);
       if (barHost !== null) barHost.host.style.setProperty('display', 'none');
       // The board takes the keys: typing there never reaches the site.
       iframe?.focus();
     },
     hide() {
       visible = false;
-      layer?.host.style.setProperty('display', 'none');
+      cover(false);
       if (doc.activeElement === layer?.host) (doc.activeElement as HTMLElement).blur();
     },
     shown: () => visible,
     exists: () => layer !== null,
+    connected: () => port !== null,
     post(message) {
       if (port !== null) port.postMessage(message);
       else queue.push(message);

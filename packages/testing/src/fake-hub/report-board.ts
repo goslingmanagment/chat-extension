@@ -130,7 +130,8 @@ button:hover { border-color: var(--clay); color: var(--clay); }
 (() => {
   let port = null, board = null, seq = 0, hl = null;
   const waiting = new Map();
-  const log = (line) => { document.getElementById('log').textContent = line; };
+  // When, too: the see scenario one-frame measures an open by it.
+  const log = (line) => { document.getElementById('log').textContent = line; window.__stubAt = performance.timeOrigin + performance.now(); };
   const usd = (m) => '$' + (m / 1000).toFixed(2);
   const time = (iso) => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const send = (message) => port && port.postMessage(message);
