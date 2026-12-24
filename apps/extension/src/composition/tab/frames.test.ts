@@ -449,7 +449,7 @@ describe('the one frame of a tab', () => {
     expect(layers()).toEqual([]);
   });
 
-  it('ten minutes out of sight: the frame is given up and made again when the person is back; not while a form’s text may be in it', async () => {
+  it('ten minutes out of sight: the frame is given up and made again when the person is back; not while something typed is in it', async () => {
     const { tab, frame } = await warm();
     const sight = async (now: boolean): Promise<void> => {
       hidden = !now;
@@ -475,9 +475,14 @@ describe('the one frame of a tab', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await arrive();
     expect(next.last('hide')).toEqual({ t: 'hide', openId: next.last('ctx')?.['openId'] });
+    await next.say({ t: 'typed', typed: true });
     await sight(false);
     await pass(REST_MS * 2);
     expect(layers()).toHaveLength(1);
+    // Sent, or erased, by the next time a screen is closed.
+    await next.say({ t: 'typed', typed: false });
+    await pass(REST_MS);
+    expect(layers()).toEqual([]);
   });
 
   it('a tab the person has not come to yet makes none until they do', async () => {

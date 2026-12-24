@@ -5,12 +5,12 @@
 // - `openId` is this side's: the board and «Кастомы» have one for the tab, a form a new one each time. What a screen may
 //   ask for is decided by the screen its `openId` was given to, never by what the frame says; a closed form's is `refused`.
 // - The tab out of sight for REST_MS gives the frame up and makes it again when the person is back — unless something may
-//   be lost with it: a screen open, the bar, a request on its way, a form that was closed with nothing recorded (its
-//   draft lives in the frame, and the frame does not say whether there is one).
+//   be lost with it: a screen open, the bar, a request on its way, something typed (it lives in the frame, which says
+//   whether there is any each time a screen of it is closed).
 // - A frame that never answers, or answers with version 2, goes for good (`onLost`): the tab works with a frame per screen.
 // - Workboard's rows only pass through here: the background holds them and their stream (core services/workboard-rows.ts).
 
-import { WORKBOARD_FORM_SCREENS, type WorkboardFormFor, type WorkboardFrameScreen, type WorkboardRowsMessage } from '@cg/contracts/report-board';
+import type { WorkboardFormFor, WorkboardFrameScreen, WorkboardRowsMessage } from '@cg/contracts/report-board';
 import { randomKey, type FrameHost } from '@cg/host-kit/isolated/frame-host';
 
 /** Out of sight this long, the tab gives its frame up. */
@@ -44,8 +44,6 @@ interface View {
   readonly screen: WorkboardFrameScreen;
   readonly openId: string;
   readonly ctx: object;
-  /** A form that recorded or asked: it left no draft. */
-  done: boolean;
 }
 
 export function createHostFrame(env: HostFrameEnv): HostFrame {
@@ -60,7 +58,8 @@ export function createHostFrame(env: HostFrameEnv): HostFrame {
   const asked = new Map<string, string | number>();
   let serial = 0;
   let follows = false;
-  let drafts = false;
+  /** Something typed and not sent is in the frame. */
+  let typed = false;
   let resting: ReturnType<typeof setTimeout> | undefined;
 
   const post = (message: object): void => {
@@ -75,6 +74,10 @@ export function createHostFrame(env: HostFrameEnv): HostFrame {
       env.follow(message['t'] === 'rows:subscribe' ? 'subscribe' : 'resync');
       return;
     }
+    if (message['t'] === 'typed') {
+      typed = message['typed'] === true;
+      return;
+    }
     const { id, openId } = message;
     const view = typeof openId === 'string' ? views.get(openId) : undefined;
     if (view === undefined) {
@@ -85,7 +88,6 @@ export function createHostFrame(env: HostFrameEnv): HostFrame {
       env.log('frame shown', { screen: view.screen, ms: typeof message['ms'] === 'number' ? Math.round(message['ms']) : null });
       return;
     }
-    if (message['t'] === 'done') view.done = true;
     if (message['t'] === 'fetch' && (typeof id === 'string' || typeof id === 'number')) {
       const ours = String((serial += 1));
       asked.set(ours, id);
@@ -109,6 +111,7 @@ export function createHostFrame(env: HostFrameEnv): HostFrame {
       onConnected() {
         // A document that begins anew: what was asked by the one before is not its to hear.
         asked.clear();
+        typed = false;
         if (top !== null) post(top.ctx);
         for (const message of waiting.splice(0)) post(message);
       },
@@ -127,7 +130,7 @@ export function createHostFrame(env: HostFrameEnv): HostFrame {
 
   const rest = (): void => {
     resting = undefined;
-    if (top !== null || frame?.barShown() === true || asked.size > 0 || drafts) resting = setTimeout(rest, REST_MS);
+    if (top !== null || frame?.barShown() === true || asked.size > 0 || typed) resting = setTimeout(rest, REST_MS);
     else drop();
   };
   const onSight = (): void => {
@@ -154,7 +157,7 @@ export function createHostFrame(env: HostFrameEnv): HostFrame {
     view(screen, who) {
       const openId = randomKey(win);
       const fan = who === undefined ? {} : { fan: { pageLabel: who.pageLabel, platform: who.platform, fanRef: who.fanRef, conversationRef: who.conversationRef, name: who.fanName } };
-      const view: View = { screen, openId, ctx: { t: 'ctx', openId, screen, ...fan }, done: false };
+      const view: View = { screen, openId, ctx: { t: 'ctx', openId, screen, ...fan } };
       views.set(openId, view);
       const hide = (): void => {
         if (top !== view) return;
@@ -191,7 +194,6 @@ export function createHostFrame(env: HostFrameEnv): HostFrame {
         inset: (left) => frame?.inset(left),
         scheme: () => frame?.scheme(),
         dispose() {
-          if ((WORKBOARD_FORM_SCREENS as readonly string[]).includes(screen) && !view.done) drafts = true;
           hide();
           views.delete(openId);
         },

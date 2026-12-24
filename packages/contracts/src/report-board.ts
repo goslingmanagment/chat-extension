@@ -33,6 +33,8 @@ export const REPORT_BOARD_PROTOCOL = 2;
  * - Every message of version 2 but `ready` carries the `openId` of its screen, both ways; `fetch:result` goes by `id`. The
  *   allow-list of a `fetch` is the one of the screen THIS side gave the `openId` to: an unknown one is `refused`.
  * - `shown` `{ openId, ms }` — the frame drew the screen, `ms` after `ctx`.
+ * - `typed` `{ typed }`, after a screen is closed — whether something typed and not sent is left in the frame, on any screen
+ *   of it: a tab out of sight does not give such a frame up.
  * - Workboard's rows (`rows:*`, WorkboardRowsMessageSchema): the background holds them and their stream; the frame asks
  *   for no stream itself.
  * A hub without the capability, or a frame that does not answer `ready` with `v: 3`: version 2, a frame per screen.

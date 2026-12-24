@@ -1,6 +1,6 @@
 // The one frame of a tab on the stand (contracts report-board.ts protocol 3): the fake hub serves a small stub at
 // `/workboard/frame/host` that plays the frame's side of the contract — the port with the key, `ready` with version 3,
-// `rows:subscribe`, a screen per `ctx` and `hide`, every message with its `openId`, `shown` — over the same data as the
+// `rows:subscribe`, a screen per `ctx` and `hide`, every message with its `openId`, `shown`, `typed` — over the same data as the
 // stubs of version 2 (report-board.ts, workboard-customs.ts, workboard-forms.ts). It is NOT Workboard: Hub draws that.
 //
 // - The board and «Кастомы» live as long as the frame; a form is made for its `openId`, and one closed without a send
@@ -100,7 +100,7 @@ textarea, input { font: inherit; color: var(--ink); background: var(--bg); borde
     const drawn = () => requestAnimationFrame(() => say(view, { t: 'shown', openId: view.openId, ms: performance.now() - from }));
     if (view.form !== null) { log(''); drawn(); } else void load(view).then(drawn);
   };
-  const hide = (openId) => { const view = views.get(openId); if (view && view.form !== null) views.delete(openId); if (top === view) top = null; };
+  const hide = (openId) => { const view = views.get(openId); if (view && view.form !== null) views.delete(openId); if (top === view) top = null; send({ t: 'typed', typed: [...drafts.values()].some((text) => text.trim() !== '') }); };
   const apply = (changes) => { for (const row of changes) { const key = row.k + ':' + row.i; if ('del' in row) rows.delete(key); else rows.set(key, row); } };
   const again = () => { if (top !== null && top.form === null) void load(top); };
   const take = (m) => {
