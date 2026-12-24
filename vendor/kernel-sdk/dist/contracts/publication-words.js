@@ -248,7 +248,7 @@ export function withdrawResultWords(result) {
         return "Не убран: расписание не прочиталось";
     if (reason.startsWith("status_"))
         return `Не убран: статус «${statusOf(reason) ?? "другой"}»`;
-    // A test page's refusal and any other sentence Hub wrote in words: as written.
+    // A sentence Hub wrote in words: as written.
     if (/[а-яё]/i.test(reason))
         return `Не убран: ${reason}`;
     return `Не убран: ${known ?? "другая причина"}`;

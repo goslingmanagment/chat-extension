@@ -12,8 +12,7 @@
  *
  * The rules are shift-live-rules.ts and the review's (shift-review-rules.ts): the same chats, waits and replies as
  * «Разбор смены» and «Смены», live. No amount of money and no colleague's name anywhere. `items` — which fans, at most
- * SHIFT_LIVE_ITEMS_MAX each, the most urgent first, after the full counts — only for a full session: a narrow one (the
- * extension's, no password) gets the counts alone, and Hub reads no fan's name, presence or chat for it.
+ * SHIFT_LIVE_ITEMS_MAX each, the most urgent first, after the full counts.
  */
 import { z } from "zod";
 export declare const shiftLivePpvItemSchema: z.ZodObject<{

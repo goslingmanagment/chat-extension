@@ -29,7 +29,7 @@ export declare const PERSON_ROLES: readonly ["owner", "team_lead", "chatter", "c
 export declare const PERSON_STATES: readonly ["invited", "set_up", "working", "left"];
 /**
  * Narrow rights beside the role. customs_lead — «ведёт кастомы»; records_customs — «записывает кастомы в
- * системе»: the person gets the custom checks' matters (an unrecorded custom, «отдайте фану»), off by default;
+ * системе»: decides nothing, a value the stored rights and their history may name;
  * submits_shift — «сдаёт смену в системе»: the person's switch of the shift report in Hub (ecosystem package F;
  * off — «Мои смены» as before); sees_own_pay — «видит свои деньги»: the person's switch of «Мои деньги» on «Мои
  * смены» (ecosystem package H1; off — the screen as before); reviews_shift_reports — «проверяет отчёты смен»
@@ -63,10 +63,10 @@ export declare const personRoleEnum: z.ZodEnum<{
     contractor: "contractor";
 }>;
 export declare const personStateEnum: z.ZodEnum<{
-    left: "left";
     invited: "invited";
     set_up: "set_up";
     working: "working";
+    left: "left";
 }>;
 export declare const personRightEnum: z.ZodEnum<{
     customs_lead: "customs_lead";
@@ -86,8 +86,8 @@ export declare const personWeekdayEnum: z.ZodEnum<{
 }>;
 export declare const personOriginEnum: z.ZodEnum<{
     owner: "owner";
-    proposal: "proposal";
     import: "import";
+    proposal: "proposal";
 }>;
 export declare const personProposalStateEnum: z.ZodEnum<{
     rejected: "rejected";
@@ -135,10 +135,10 @@ export declare const personLoginSchema: z.ZodObject<{
         content_manager: "content_manager";
     }>;
     state: z.ZodEnum<{
-        active: "active";
-        disabled: "disabled";
         deleted: "deleted";
+        active: "active";
         invited: "invited";
+        disabled: "disabled";
     }>;
     lastSeenAt: z.ZodNullable<z.ZodString>;
 }, z.core.$strip>;
@@ -206,10 +206,10 @@ export declare const personSchema: z.ZodObject<{
         contractor: "contractor";
     }>;
     state: z.ZodEnum<{
-        left: "left";
         invited: "invited";
         set_up: "set_up";
         working: "working";
+        left: "left";
     }>;
     leftOn: z.ZodNullable<z.ZodString>;
     telegram: z.ZodObject<{
@@ -227,10 +227,10 @@ export declare const personSchema: z.ZodObject<{
             content_manager: "content_manager";
         }>;
         state: z.ZodEnum<{
-            active: "active";
-            disabled: "disabled";
             deleted: "deleted";
+            active: "active";
             invited: "invited";
+            disabled: "disabled";
         }>;
         lastSeenAt: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>;
@@ -318,8 +318,8 @@ export declare const personSchema: z.ZodObject<{
     }, z.core.$strip>>;
     origin: z.ZodEnum<{
         owner: "owner";
-        proposal: "proposal";
         import: "import";
+        proposal: "proposal";
     }>;
     openProposals: z.ZodNumber;
     createdAt: z.ZodString;
@@ -390,10 +390,10 @@ export declare const adminPersonPayTermBodySchema: z.ZodObject<{
 }, z.core.$strip>;
 export declare const adminPersonCreateBodySchema: z.ZodObject<{
     state: z.ZodOptional<z.ZodEnum<{
-        left: "left";
         invited: "invited";
         set_up: "set_up";
         working: "working";
+        left: "left";
     }>>;
     leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     telegram: z.ZodOptional<z.ZodObject<{
@@ -487,10 +487,10 @@ export declare const adminPersonUpdateBodySchema: z.ZodObject<{
         contractor: "contractor";
     }>>;
     state: z.ZodOptional<z.ZodEnum<{
-        left: "left";
         invited: "invited";
         set_up: "set_up";
         working: "working";
+        left: "left";
     }>>;
     leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     telegram: z.ZodOptional<z.ZodObject<{
@@ -572,10 +572,10 @@ export declare const personProposalChangeSchema: z.ZodDiscriminatedUnion<[z.ZodO
             contractor: "contractor";
         }>>;
         state: z.ZodOptional<z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>>;
         leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         telegram: z.ZodOptional<z.ZodObject<{
@@ -637,14 +637,12 @@ export declare const personProposalChangeSchema: z.ZodDiscriminatedUnion<[z.ZodO
             agent: "agent";
             service: "service";
         }>>;
-        displayName: z.ZodString;
         state: z.ZodOptional<z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>>;
-        note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         role: z.ZodEnum<{
             owner: "owner";
             team_lead: "team_lead";
@@ -654,16 +652,7 @@ export declare const personProposalChangeSchema: z.ZodDiscriminatedUnion<[z.ZodO
             service: "service";
             contractor: "contractor";
         }>;
-        code: z.ZodString;
-        leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-        logins: z.ZodOptional<z.ZodObject<{
-            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-        }, z.core.$strip>>;
-        agentKeys: z.ZodOptional<z.ZodObject<{
-            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-        }, z.core.$strip>>;
+        note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         schedule: z.ZodOptional<z.ZodObject<{
             pageLabel: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             from: z.ZodNullable<z.ZodString>;
@@ -681,6 +670,11 @@ export declare const personProposalChangeSchema: z.ZodDiscriminatedUnion<[z.ZodO
                 }>>>>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
+        displayName: z.ZodString;
+        logins: z.ZodOptional<z.ZodObject<{
+            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+        }, z.core.$strip>>;
         rights: z.ZodOptional<z.ZodArray<z.ZodEnum<{
             customs_lead: "customs_lead";
             records_customs: "records_customs";
@@ -688,6 +682,12 @@ export declare const personProposalChangeSchema: z.ZodDiscriminatedUnion<[z.ZodO
             sees_own_pay: "sees_own_pay";
             reviews_shift_reports: "reviews_shift_reports";
         }>>>;
+        code: z.ZodString;
+        leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        agentKeys: z.ZodOptional<z.ZodObject<{
+            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+        }, z.core.$strip>>;
         onboarding: z.ZodOptional<z.ZodArray<z.ZodObject<{
             step: z.ZodString;
             doneAt: z.ZodOptional<z.ZodNullable<z.ZodISODateTime>>;
@@ -711,10 +711,10 @@ export declare const agentPersonProposalBodySchema: z.ZodDiscriminatedUnion<[z.Z
             contractor: "contractor";
         }>>;
         state: z.ZodOptional<z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>>;
         leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         telegram: z.ZodOptional<z.ZodObject<{
@@ -779,14 +779,12 @@ export declare const agentPersonProposalBodySchema: z.ZodDiscriminatedUnion<[z.Z
             agent: "agent";
             service: "service";
         }>>;
-        displayName: z.ZodString;
         state: z.ZodOptional<z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>>;
-        note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         role: z.ZodEnum<{
             owner: "owner";
             team_lead: "team_lead";
@@ -796,16 +794,7 @@ export declare const agentPersonProposalBodySchema: z.ZodDiscriminatedUnion<[z.Z
             service: "service";
             contractor: "contractor";
         }>;
-        code: z.ZodString;
-        leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-        logins: z.ZodOptional<z.ZodObject<{
-            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-        }, z.core.$strip>>;
-        agentKeys: z.ZodOptional<z.ZodObject<{
-            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-        }, z.core.$strip>>;
+        note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         schedule: z.ZodOptional<z.ZodObject<{
             pageLabel: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             from: z.ZodNullable<z.ZodString>;
@@ -823,6 +812,11 @@ export declare const agentPersonProposalBodySchema: z.ZodDiscriminatedUnion<[z.Z
                 }>>>>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
+        displayName: z.ZodString;
+        logins: z.ZodOptional<z.ZodObject<{
+            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+        }, z.core.$strip>>;
         rights: z.ZodOptional<z.ZodArray<z.ZodEnum<{
             customs_lead: "customs_lead";
             records_customs: "records_customs";
@@ -830,6 +824,12 @@ export declare const agentPersonProposalBodySchema: z.ZodDiscriminatedUnion<[z.Z
             sees_own_pay: "sees_own_pay";
             reviews_shift_reports: "reviews_shift_reports";
         }>>>;
+        code: z.ZodString;
+        leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        agentKeys: z.ZodOptional<z.ZodObject<{
+            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+        }, z.core.$strip>>;
         onboarding: z.ZodOptional<z.ZodArray<z.ZodObject<{
             step: z.ZodString;
             doneAt: z.ZodOptional<z.ZodNullable<z.ZodISODateTime>>;
@@ -901,10 +901,10 @@ export declare const teamPeopleResponseSchema: z.ZodObject<{
             contractor: "contractor";
         }>;
         state: z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>;
         leftOn: z.ZodNullable<z.ZodString>;
         telegram: z.ZodObject<{
@@ -922,10 +922,10 @@ export declare const teamPeopleResponseSchema: z.ZodObject<{
                 content_manager: "content_manager";
             }>;
             state: z.ZodEnum<{
-                active: "active";
-                disabled: "disabled";
                 deleted: "deleted";
+                active: "active";
                 invited: "invited";
+                disabled: "disabled";
             }>;
             lastSeenAt: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
@@ -1013,8 +1013,8 @@ export declare const teamPeopleResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         origin: z.ZodEnum<{
             owner: "owner";
-            proposal: "proposal";
             import: "import";
+            proposal: "proposal";
         }>;
         openProposals: z.ZodNumber;
         createdAt: z.ZodString;
@@ -1030,10 +1030,10 @@ export declare const teamPeopleResponseSchema: z.ZodObject<{
             content_manager: "content_manager";
         }>;
         state: z.ZodEnum<{
-            active: "active";
-            disabled: "disabled";
             deleted: "deleted";
+            active: "active";
             invited: "invited";
+            disabled: "disabled";
         }>;
         lastSeenAt: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>;
@@ -1059,10 +1059,10 @@ export declare const adminPersonResponseSchema: z.ZodObject<{
             contractor: "contractor";
         }>;
         state: z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>;
         leftOn: z.ZodNullable<z.ZodString>;
         telegram: z.ZodObject<{
@@ -1080,10 +1080,10 @@ export declare const adminPersonResponseSchema: z.ZodObject<{
                 content_manager: "content_manager";
             }>;
             state: z.ZodEnum<{
-                active: "active";
-                disabled: "disabled";
                 deleted: "deleted";
+                active: "active";
                 invited: "invited";
+                disabled: "disabled";
             }>;
             lastSeenAt: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
@@ -1171,8 +1171,8 @@ export declare const adminPersonResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         origin: z.ZodEnum<{
             owner: "owner";
-            proposal: "proposal";
             import: "import";
+            proposal: "proposal";
         }>;
         openProposals: z.ZodNumber;
         createdAt: z.ZodString;
@@ -1244,8 +1244,8 @@ export declare const adminPersonResponseSchema: z.ZodObject<{
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
                 extension: "extension";
-                pages: "pages";
                 install: "install";
+                pages: "pages";
                 activity: "activity";
                 payout: "payout";
             }>;
@@ -1256,8 +1256,8 @@ export declare const adminPersonResponseSchema: z.ZodObject<{
         total: z.ZodNumber;
         current: z.ZodNullable<z.ZodEnum<{
             extension: "extension";
-            pages: "pages";
             install: "install";
+            pages: "pages";
             activity: "activity";
             payout: "payout";
         }>>;
@@ -1308,10 +1308,10 @@ export declare const adminPersonCreateResponseSchema: z.ZodObject<{
             contractor: "contractor";
         }>;
         state: z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>;
         leftOn: z.ZodNullable<z.ZodString>;
         telegram: z.ZodObject<{
@@ -1329,10 +1329,10 @@ export declare const adminPersonCreateResponseSchema: z.ZodObject<{
                 content_manager: "content_manager";
             }>;
             state: z.ZodEnum<{
-                active: "active";
-                disabled: "disabled";
                 deleted: "deleted";
+                active: "active";
                 invited: "invited";
+                disabled: "disabled";
             }>;
             lastSeenAt: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
@@ -1420,8 +1420,8 @@ export declare const adminPersonCreateResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         origin: z.ZodEnum<{
             owner: "owner";
-            proposal: "proposal";
             import: "import";
+            proposal: "proposal";
         }>;
         openProposals: z.ZodNumber;
         createdAt: z.ZodString;
@@ -1493,8 +1493,8 @@ export declare const adminPersonCreateResponseSchema: z.ZodObject<{
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
                 extension: "extension";
-                pages: "pages";
                 install: "install";
+                pages: "pages";
                 activity: "activity";
                 payout: "payout";
             }>;
@@ -1505,8 +1505,8 @@ export declare const adminPersonCreateResponseSchema: z.ZodObject<{
         total: z.ZodNumber;
         current: z.ZodNullable<z.ZodEnum<{
             extension: "extension";
-            pages: "pages";
             install: "install";
+            pages: "pages";
             activity: "activity";
             payout: "payout";
         }>>;
@@ -1613,10 +1613,10 @@ export declare const adminPersonProposalDecideResponseSchema: z.ZodObject<{
             contractor: "contractor";
         }>;
         state: z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>;
         leftOn: z.ZodNullable<z.ZodString>;
         telegram: z.ZodObject<{
@@ -1634,10 +1634,10 @@ export declare const adminPersonProposalDecideResponseSchema: z.ZodObject<{
                 content_manager: "content_manager";
             }>;
             state: z.ZodEnum<{
-                active: "active";
-                disabled: "disabled";
                 deleted: "deleted";
+                active: "active";
                 invited: "invited";
+                disabled: "disabled";
             }>;
             lastSeenAt: z.ZodNullable<z.ZodString>;
         }, z.core.$strip>>;
@@ -1725,8 +1725,8 @@ export declare const adminPersonProposalDecideResponseSchema: z.ZodObject<{
         }, z.core.$strip>>;
         origin: z.ZodEnum<{
             owner: "owner";
-            proposal: "proposal";
             import: "import";
+            proposal: "proposal";
         }>;
         openProposals: z.ZodNumber;
         createdAt: z.ZodString;
@@ -1755,10 +1755,10 @@ export declare const agentPersonSchema: z.ZodObject<{
         contractor: "contractor";
     }>;
     state: z.ZodEnum<{
-        left: "left";
         invited: "invited";
         set_up: "set_up";
         working: "working";
+        left: "left";
     }>;
     leftOn: z.ZodNullable<z.ZodString>;
     telegram: z.ZodObject<{
@@ -1871,10 +1871,10 @@ export declare const agentPeopleResponseSchema: z.ZodObject<{
             contractor: "contractor";
         }>;
         state: z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>;
         leftOn: z.ZodNullable<z.ZodString>;
         telegram: z.ZodObject<{
@@ -1977,16 +1977,16 @@ export declare const agentPersonProposalSchema: z.ZodObject<{
         update: "update";
         create: "create";
     }>;
-    reason: z.ZodString;
     state: z.ZodEnum<{
         rejected: "rejected";
         withdrawn: "withdrawn";
         open: "open";
         accepted: "accepted";
     }>;
+    createdAt: z.ZodString;
+    reason: z.ZodString;
     personCode: z.ZodString;
     decidedAt: z.ZodNullable<z.ZodString>;
-    createdAt: z.ZodString;
     change: z.ZodRecord<z.ZodString, z.ZodUnknown>;
     requestedBy: z.ZodNullable<z.ZodString>;
     sourceRef: z.ZodNullable<z.ZodString>;
@@ -1999,16 +1999,16 @@ export declare const agentPersonProposalResponseSchema: z.ZodObject<{
             update: "update";
             create: "create";
         }>;
-        reason: z.ZodString;
         state: z.ZodEnum<{
             rejected: "rejected";
             withdrawn: "withdrawn";
             open: "open";
             accepted: "accepted";
         }>;
+        createdAt: z.ZodString;
+        reason: z.ZodString;
         personCode: z.ZodString;
         decidedAt: z.ZodNullable<z.ZodString>;
-        createdAt: z.ZodString;
         change: z.ZodRecord<z.ZodString, z.ZodUnknown>;
         requestedBy: z.ZodNullable<z.ZodString>;
         sourceRef: z.ZodNullable<z.ZodString>;
@@ -2025,16 +2025,16 @@ export declare const agentPersonProposalsResponseSchema: z.ZodObject<{
             update: "update";
             create: "create";
         }>;
-        reason: z.ZodString;
         state: z.ZodEnum<{
             rejected: "rejected";
             withdrawn: "withdrawn";
             open: "open";
             accepted: "accepted";
         }>;
+        createdAt: z.ZodString;
+        reason: z.ZodString;
         personCode: z.ZodString;
         decidedAt: z.ZodNullable<z.ZodString>;
-        createdAt: z.ZodString;
         change: z.ZodRecord<z.ZodString, z.ZodUnknown>;
         requestedBy: z.ZodNullable<z.ZodString>;
         sourceRef: z.ZodNullable<z.ZodString>;

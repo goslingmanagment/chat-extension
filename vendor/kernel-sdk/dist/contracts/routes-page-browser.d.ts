@@ -38,10 +38,10 @@ export declare const pageBrowserScreenSchema: z.ZodObject<{
  *  or any more), the screen is another one now, a step is under way, the
  *  browser refused Hub's token. */
 export declare const pageBrowserLoginRefusalSchema: z.ZodEnum<{
+    busy: "busy";
     token: "token";
     not_manual_login: "not_manual_login";
     screen_changed: "screen_changed";
-    busy: "busy";
 }>;
 /** The login of the page's browser: closed, open, closing (the engine
  *  brings the automation back). */
@@ -88,10 +88,10 @@ export declare const pageBrowserLoginResponseSchema: z.ZodObject<{
         codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
     }, z.core.$strict>>;
     refused: z.ZodNullable<z.ZodEnum<{
+        busy: "busy";
         token: "token";
         not_manual_login: "not_manual_login";
         screen_changed: "screen_changed";
-        busy: "busy";
     }>>;
     confirmed: z.ZodBoolean;
     publishing: z.ZodObject<{
@@ -122,10 +122,10 @@ export declare const pageBrowserLoginStepResponseSchema: z.ZodObject<{
         codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
     }, z.core.$strict>>;
     refused: z.ZodNullable<z.ZodEnum<{
+        busy: "busy";
         token: "token";
         not_manual_login: "not_manual_login";
         screen_changed: "screen_changed";
-        busy: "busy";
     }>>;
     unreachable: z.ZodBoolean;
 }, z.core.$strict>;
@@ -153,8 +153,8 @@ export type PageBrowserLoginCodeBody = z.infer<typeof pageBrowserLoginCodeBodySc
 export declare const pageBrowserOnboardingStateSchema: z.ZodEnum<{
     off: "off";
     open: "open";
-    login: "login";
     closing: "closing";
+    login: "login";
 }>;
 export type PageBrowserOnboardingState = z.infer<typeof pageBrowserOnboardingStateSchema>;
 /** What the profile's operator last said of itself, as Hub recorded it. */
@@ -196,8 +196,8 @@ export declare const pageBrowserProfileSummarySchema: z.ZodObject<{
     onboarding: z.ZodEnum<{
         off: "off";
         open: "open";
-        login: "login";
         closing: "closing";
+        login: "login";
     }>;
     createdAt: z.ZodISODateTime;
     proxySet: z.ZodBoolean;
@@ -232,8 +232,8 @@ export declare const pageBrowserProfilesResponseSchema: z.ZodObject<{
         onboarding: z.ZodEnum<{
             off: "off";
             open: "open";
-            login: "login";
             closing: "closing";
+            login: "login";
         }>;
         createdAt: z.ZodISODateTime;
         proxySet: z.ZodBoolean;
@@ -309,8 +309,8 @@ export declare const pageBrowserProfileResponseSchema: z.ZodObject<{
         onboarding: z.ZodEnum<{
             off: "off";
             open: "open";
-            login: "login";
             closing: "closing";
+            login: "login";
         }>;
         createdAt: z.ZodISODateTime;
         proxySet: z.ZodBoolean;
@@ -366,8 +366,8 @@ export declare const pageBrowserProfileResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             off: "off";
             open: "open";
-            login: "login";
             closing: "closing";
+            login: "login";
         }>;
         changedAt: z.ZodNullable<z.ZodISODateTime>;
     }, z.core.$strict>;
@@ -395,10 +395,10 @@ export declare const pageBrowserProfileResponseSchema: z.ZodObject<{
         codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
     }, z.core.$strict>>;
     refused: z.ZodNullable<z.ZodEnum<{
+        busy: "busy";
         token: "token";
         not_manual_login: "not_manual_login";
         screen_changed: "screen_changed";
-        busy: "busy";
     }>>;
     screenUrl: z.ZodString;
     identity: z.ZodObject<{
@@ -685,8 +685,8 @@ export declare const pageBrowserProfileChangeResponseSchema: z.ZodObject<{
     state: z.ZodEnum<{
         off: "off";
         open: "open";
-        login: "login";
         closing: "closing";
+        login: "login";
     }>;
     changed: z.ZodBoolean;
 }, z.core.$strict>;
@@ -775,10 +775,10 @@ export declare const pageBrowserRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 confirmed: z.ZodBoolean;
                 publishing: z.ZodObject<{
@@ -964,10 +964,10 @@ export declare const pageBrowserRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -1042,10 +1042,10 @@ export declare const pageBrowserRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -1119,10 +1119,10 @@ export declare const pageBrowserRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -1226,8 +1226,8 @@ export declare const pageBrowserRouteSchemas: {
                     onboarding: z.ZodEnum<{
                         off: "off";
                         open: "open";
-                        login: "login";
                         closing: "closing";
+                        login: "login";
                     }>;
                     createdAt: z.ZodISODateTime;
                     proxySet: z.ZodBoolean;
@@ -1309,8 +1309,8 @@ export declare const pageBrowserRouteSchemas: {
                     onboarding: z.ZodEnum<{
                         off: "off";
                         open: "open";
-                        login: "login";
                         closing: "closing";
+                        login: "login";
                     }>;
                     createdAt: z.ZodISODateTime;
                     proxySet: z.ZodBoolean;
@@ -1366,8 +1366,8 @@ export declare const pageBrowserRouteSchemas: {
                     state: z.ZodEnum<{
                         off: "off";
                         open: "open";
-                        login: "login";
                         closing: "closing";
+                        login: "login";
                     }>;
                     changedAt: z.ZodNullable<z.ZodISODateTime>;
                 }, z.core.$strict>;
@@ -1395,10 +1395,10 @@ export declare const pageBrowserRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 screenUrl: z.ZodString;
                 identity: z.ZodObject<{
@@ -1966,8 +1966,8 @@ export declare const pageBrowserRouteSchemas: {
                 state: z.ZodEnum<{
                     off: "off";
                     open: "open";
-                    login: "login";
                     closing: "closing";
+                    login: "login";
                 }>;
                 changed: z.ZodBoolean;
             }, z.core.$strict>;
@@ -2022,8 +2022,8 @@ export declare const pageBrowserRouteSchemas: {
                 state: z.ZodEnum<{
                     off: "off";
                     open: "open";
-                    login: "login";
                     closing: "closing";
+                    login: "login";
                 }>;
                 changed: z.ZodBoolean;
             }, z.core.$strict>;
@@ -2094,10 +2094,10 @@ export declare const pageBrowserRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -2172,10 +2172,10 @@ export declare const pageBrowserRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -2249,10 +2249,10 @@ export declare const pageBrowserRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -2355,8 +2355,8 @@ export declare const pageBrowserRouteSchemas: {
                 state: z.ZodEnum<{
                     off: "off";
                     open: "open";
-                    login: "login";
                     closing: "closing";
+                    login: "login";
                 }>;
                 changed: z.ZodBoolean;
             }, z.core.$strict>;

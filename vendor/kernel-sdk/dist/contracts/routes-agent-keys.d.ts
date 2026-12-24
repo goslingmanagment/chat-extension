@@ -79,10 +79,10 @@ export declare const agentKeyAgentSchema: z.ZodObject<{
     code: z.ZodString;
     displayName: z.ZodString;
     state: z.ZodEnum<{
-        left: "left";
         invited: "invited";
         set_up: "set_up";
         working: "working";
+        left: "left";
     }>;
 }, z.core.$strict>;
 /** The key's newest call, as the plane's audit recorded it. */
@@ -142,10 +142,10 @@ export declare const agentKeyItemSchema: z.ZodObject<{
         code: z.ZodString;
         displayName: z.ZodString;
         state: z.ZodEnum<{
-            left: "left";
             invited: "invited";
             set_up: "set_up";
             working: "working";
+            left: "left";
         }>;
     }, z.core.$strict>>;
     lastCall: z.ZodNullable<z.ZodObject<{
@@ -240,10 +240,10 @@ export declare const agentKeyCreateResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -316,10 +316,10 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -374,10 +374,10 @@ export declare const agentKeyReplaceResponseSchema: z.ZodObject<{
             code: z.ZodString;
             displayName: z.ZodString;
             state: z.ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>;
         }, z.core.$strict>>;
         lastCall: z.ZodNullable<z.ZodObject<{
@@ -619,10 +619,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
-                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
+                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{
@@ -722,10 +722,10 @@ export declare const agentKeyAdminRouteSchemas: {
                     code: z.ZodString;
                     displayName: z.ZodString;
                     state: z.ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                 }, z.core.$strict>>;
                 lastCall: z.ZodNullable<z.ZodObject<{
@@ -840,10 +840,10 @@ export declare const agentKeyAdminRouteSchemas: {
                     code: z.ZodString;
                     displayName: z.ZodString;
                     state: z.ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                 }, z.core.$strict>>;
                 lastCall: z.ZodNullable<z.ZodObject<{
@@ -952,10 +952,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
-                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
+                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{
@@ -1010,10 +1010,10 @@ export declare const agentKeyAdminRouteSchemas: {
                         code: z.ZodString;
                         displayName: z.ZodString;
                         state: z.ZodEnum<{
-                            left: "left";
                             invited: "invited";
                             set_up: "set_up";
                             working: "working";
+                            left: "left";
                         }>;
                     }, z.core.$strict>>;
                     lastCall: z.ZodNullable<z.ZodObject<{

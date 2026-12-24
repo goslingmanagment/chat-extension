@@ -8,7 +8,7 @@
  * Hub keeps only base in integer mills; rates and pay are computed exclusively by Ledger.
  */
 import { z } from "zod";
-import { businessDate, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
+import { businessDate, contentHash, errorResponseSchema, intId, isoTimestamp, mills } from "./primitives";
 export const REVERSAL_DEDUCTION_TARGETS = ["person", "pot", "agency"];
 export const REVERSAL_DEDUCTION_STATES = ["active", "cancelled"];
 export const REVERSAL_DEDUCTION_MODES = ["deduct", "agency"];
@@ -87,6 +87,8 @@ export const reversalDeductionEventSchema = z.object({
     mode: z.enum(["pending", "deduct", "agency"]),
     decidedAt: isoTimestamp.nullable(),
     targets: z.array(reversalDeductionTargetItemSchema),
+    /** What the decision stands on, for its `expectedContentHash`. Absent — not read of Workboard's rows. */
+    contentHash: contentHash.optional(),
 });
 export const reversalDeductionsQueueResponseSchema = z.object({
     rev: z.number().int().nonnegative(),
@@ -129,6 +131,8 @@ export const reversalDeductionDecisionItemSchema = z.object({
     reversalId: intId.max(Number.MAX_SAFE_INTEGER),
     mode: z.enum(REVERSAL_DEDUCTION_MODES),
     targets: z.array(reversalDeductionTargetWriteSchema).max(20).optional(),
+    /** The event the owner saw (`contentHash` of its read): another one now — 409 `report_changed`, and none of the batch is written. */
+    expectedContentHash: contentHash.optional(),
 }).strict()
     .refine((item) => item.mode === "deduct" || item.targets === undefined || item.targets.length === 0, { message: "agency decision must not include targets", path: ["targets"] });
 export const reversalDeductionsDecideBodySchema = z.object({
@@ -232,8 +236,8 @@ export const reversalDeductionRouteSchemas = {
         auth: { kind: "agentKey" },
         tags: ["agent"],
         summary: "Full snapshot of live person/agency chargeback deduction decisions and pending targets for Ledger (needs read:money)",
-        description: "Database only. Returns live-realm person/agency reversal deductions and unresolved person targets (without fanName) "
-            + "with deterministic ETag support (304 Not Modified on matching If-None-Match). Test-realm rows are excluded.",
+        description: "Database only. Returns person/agency reversal deductions and unresolved person targets (without fanName) "
+            + "with deterministic ETag support (304 Not Modified on matching If-None-Match).",
         response: {
             200: agentReversalDeductionsResponseSchema,
             304: z.null(),

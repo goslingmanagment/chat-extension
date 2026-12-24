@@ -1,3 +1,4 @@
+export { averagePriceMills, averageShiftQuality, shiftPaceBuckets, shiftPulseMinutes, shiftQualityOf, shiftReviewMedian, } from "../shared/index";
 import { SHIFT_REVIEW_DELETED_UNSEEN_SECONDS } from "./routes-shift-review";
 /**
  * The one definition of a shift's quality numbers: «Разбор смены» counts them
@@ -91,26 +92,9 @@ export function shiftReviewPpv(message) {
 export function shiftReviewMinePpv(message) {
     return shiftReviewMine(message) && !message.mass && shiftReviewPpv(message);
 }
-/**
- * The average of prices, mills, rounded down to a whole mill in integers (never a float: money); null — none. The one
- * average of PPV prices, the server's and a screen's alike.
- */
-export function averagePriceMills(prices) {
-    if (prices.length === 0)
-        return null;
-    const total = prices.reduce((sum, price) => sum + BigInt(price), 0n);
-    return Number(total / BigInt(prices.length));
-}
 /** A fan's message the chatter could see. */
 export function shiftReviewFansMessage(message) {
     return message.side === "fan" && shiftReviewSeen(message);
-}
-export function shiftReviewMedian(values) {
-    if (values.length === 0)
-        return null;
-    const sorted = [...values].sort((a, b) => a - b);
-    const middle = Math.floor(sorted.length / 2);
-    return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 /** The shift's waits, each with whose it is (see the file's head). */
 export function shiftReviewWaits(data) {
@@ -226,21 +210,6 @@ export function shiftReviewReplyTail(message, chatKey, silentTailAnswers) {
         return message.mine.replyTail;
     return silentTailAnswers.has(`${chatKey}|${Date.parse(message.at)}`);
 }
-/** Number of buckets on the review timeline, including breaks and both partial minutes. */
-export function shiftPulseMinutes(start, end) {
-    return Math.max(1, Math.ceil(end / 60_000) - Math.floor(start / 60_000));
-}
-/** Journal sparkline: the review's ten-minute bins from its first wall-clock
- * minute. Store raw counts, including zeros and the last partial bucket. */
-export function shiftPaceBuckets(start, end, messageTimes) {
-    const values = new Array(Math.ceil(shiftPulseMinutes(start, end) / 10)).fill(0);
-    const first = Math.floor(start / 60_000);
-    for (const at of messageTimes) {
-        const index = Math.floor((Math.floor(at / 60_000) - first) / 10);
-        values[Math.min(values.length - 1, Math.max(0, index))] += 1;
-    }
-    return values;
-}
 /** The shift's numbers, as «Разбор смены» shows them and «Смены» counts them. */
 export function shiftReviewCounts(data, waits) {
     const silentTailAnswers = silentTailAnswerKeys(waits);
@@ -295,27 +264,5 @@ export function shiftReviewCounts(data, waits) {
         sentPrices,
         boughtPrices,
         replies,
-    };
-}
-/**
- * A shift's quality from `teamChatterNumbers`. Hub counts all three by the
- * review's rules (this file): the reply median, «без ответа к
- * концу» and «ИИ без правки» agree with the shift's «Разбор смены» to the one.
- */
-export function shiftQualityOf(numbers) {
-    return {
-        replyMedianSeconds: numbers.replies === 0 ? null : numbers.replyMedianSeconds,
-        unansweredAtEnd: numbers.waitingAtEnd,
-        aiUneditedShare: numbers.textMessages === 0 ? null : numbers.aiUnedited / numbers.textMessages,
-    };
-}
-export function averageShiftQuality(shifts) {
-    const mean = (values) => (values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length);
-    const replies = mean(shifts.flatMap((shift) => (shift.replyMedianSeconds === null ? [] : [shift.replyMedianSeconds])));
-    return {
-        shifts: shifts.length,
-        replyMedianSeconds: replies === null ? null : Math.round(replies),
-        unansweredAtEnd: mean(shifts.map((shift) => shift.unansweredAtEnd)),
-        aiUneditedShare: mean(shifts.flatMap((shift) => (shift.aiUneditedShare === null ? [] : [shift.aiUneditedShare]))),
     };
 }

@@ -1,3 +1,4 @@
+import type { WbEvent } from "../shared/index";
 import type { z } from "zod";
 import { routeSchemas } from "./routes";
 export interface KernelOperationDef {
@@ -138,6 +139,18 @@ export declare function streamAiFeature(options: KernelClientOptions, input: {
 export declare function streamAiGateway(options: KernelClientOptions, input: {
     body: zod.input<(typeof routeSchemas)["aiGatewayStream"]["body"]>;
     onFrame: (frame: AiGatewayStreamFrame) => void;
+    signal?: AbortSignal;
+}): KernelStreamHandle;
+/**
+ * Workboard's stream (`workboardStream`, routes-workboard-rows.ts): each event in its order until Hub closes, or `close()`.
+ * `client.workboardStream` asks the same address for one JSON answer of the same events: for a network that keeps a stream
+ * to itself. Hub has no room for one more stream — it answers this one as JSON too, and the events say when to come again.
+ *
+ * Nothing here opens it again: the reader does, from the cursor it stands at. `close()` ends `done` without an error.
+ */
+export declare function streamWorkboard(options: KernelClientOptions, input: {
+    query: Omit<zod.input<(typeof routeSchemas)["workboardStream"]["querystring"]>, "wait">;
+    onEvent: (event: WbEvent) => void;
     signal?: AbortSignal;
 }): KernelStreamHandle;
 /**

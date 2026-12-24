@@ -71,8 +71,8 @@ export declare const systemStateRouteSchemas: {
                     reportedBy: import("zod").ZodNullable<import("zod").ZodString>;
                     state: import("zod").ZodEnum<{
                         pending: "pending";
-                        skipped: "skipped";
                         unchecked: "unchecked";
+                        skipped: "skipped";
                         silent: "silent";
                         empty: "empty";
                         ok: "ok";
@@ -83,8 +83,8 @@ export declare const systemStateRouteSchemas: {
                     }>;
                     level: import("zod").ZodEnum<{
                         healthy: "healthy";
-                        attention: "attention";
                         unchecked: "unchecked";
+                        attention: "attention";
                         problem: "problem";
                     }>;
                     silentAfter: import("zod").ZodString;
@@ -102,20 +102,16 @@ export declare const systemStateRouteSchemas: {
                     reportedAt: import("zod").ZodString;
                     reportedBy: import("zod").ZodNullable<import("zod").ZodString>;
                     state: import("zod").ZodEnum<{
-                        stale: "stale";
                         unchecked: "unchecked";
+                        stale: "stale";
                         fresh: "fresh";
                     }>;
                     level: import("zod").ZodEnum<{
                         healthy: "healthy";
-                        attention: "attention";
                         unchecked: "unchecked";
+                        attention: "attention";
                         problem: "problem";
                     }>;
-                }, import("zod/v4/core").$strip>>;
-                sandbox: import("zod").ZodNullable<import("zod").ZodObject<{
-                    people: import("zod").ZodNumber;
-                    lastWorkedAt: import("zod").ZodNullable<import("zod").ZodString>;
                 }, import("zod/v4/core").$strip>>;
                 limits: import("zod").ZodObject<{
                     copyStaleHours: import("zod").ZodNumber;

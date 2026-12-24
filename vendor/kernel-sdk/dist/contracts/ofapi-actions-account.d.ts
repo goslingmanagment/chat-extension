@@ -30,8 +30,8 @@ export declare const ofapiAccountActionOptions: readonly [z.ZodObject<{
     pageId: z.ZodNumber;
     frequency: z.ZodEnum<{
         manual: "manual";
-        monthly: "monthly";
         weekly: "weekly";
+        monthly: "monthly";
     }>;
 }, z.core.$strict>, z.ZodObject<{
     action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -143,11 +143,11 @@ export declare const ofapiAccountActionOptions: readonly [z.ZodObject<{
     label: z.ZodString;
     type: z.ZodEnum<{
         x: "x";
-        snapchat: "snapchat";
-        tiktok: "tiktok";
         instagram: "instagram";
         facebook: "facebook";
         youtube: "youtube";
+        tiktok: "tiktok";
+        snapchat: "snapchat";
         amazon: "amazon";
         twitch: "twitch";
         discord: "discord";
@@ -205,8 +205,8 @@ export declare const ofapiAccountActionSchema: z.ZodUnion<readonly [z.ZodObject<
     pageId: z.ZodNumber;
     frequency: z.ZodEnum<{
         manual: "manual";
-        monthly: "monthly";
         weekly: "weekly";
+        monthly: "monthly";
     }>;
 }, z.core.$strict>, z.ZodObject<{
     action: z.ZodLiteral<"payout_withdrawal_request">;
@@ -318,11 +318,11 @@ export declare const ofapiAccountActionSchema: z.ZodUnion<readonly [z.ZodObject<
     label: z.ZodString;
     type: z.ZodEnum<{
         x: "x";
-        snapchat: "snapchat";
-        tiktok: "tiktok";
         instagram: "instagram";
         facebook: "facebook";
         youtube: "youtube";
+        tiktok: "tiktok";
+        snapchat: "snapchat";
         amazon: "amazon";
         twitch: "twitch";
         discord: "discord";

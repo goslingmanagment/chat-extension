@@ -29,9 +29,9 @@ export declare const connectivityCheckSchema: z.ZodObject<{
         unknown: "unknown";
         info: "info";
         warn: "warn";
+        skip: "skip";
         ok: "ok";
         fail: "fail";
-        skip: "skip";
     }>;
     summary: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     startedAt: z.ZodOptional<z.ZodNullable<z.ZodISODateTime>>;
@@ -140,9 +140,9 @@ export declare const connectivityReportV1Schema: z.ZodObject<{
             unknown: "unknown";
             info: "info";
             warn: "warn";
+            skip: "skip";
             ok: "ok";
             fail: "fail";
-            skip: "skip";
         }>;
         summary: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         startedAt: z.ZodOptional<z.ZodNullable<z.ZodISODateTime>>;
@@ -634,8 +634,8 @@ export declare const adminDiagTicketIssueBodySchema: z.ZodObject<{
     guest: z.ZodOptional<z.ZodString>;
     preset: z.ZodEnum<{
         chatter: "chatter";
-        onboarding: "onboarding";
         contentops: "contentops";
+        onboarding: "onboarding";
         outage: "outage";
         vpn: "vpn";
     }>;
@@ -810,9 +810,9 @@ export declare const connectivityRouteSchemas: {
                     unknown: "unknown";
                     info: "info";
                     warn: "warn";
+                    skip: "skip";
                     ok: "ok";
                     fail: "fail";
-                    skip: "skip";
                 }>;
                 summary: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                 startedAt: z.ZodOptional<z.ZodNullable<z.ZodISODateTime>>;
@@ -1112,9 +1112,9 @@ export declare const connectivityRouteSchemas: {
                     unknown: "unknown";
                     info: "info";
                     warn: "warn";
+                    skip: "skip";
                     ok: "ok";
                     fail: "fail";
-                    skip: "skip";
                 }>;
                 summary: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                 startedAt: z.ZodOptional<z.ZodNullable<z.ZodISODateTime>>;
@@ -1472,7 +1472,7 @@ export declare const connectivityRouteSchemas: {
         };
         readonly tags: readonly ["admin"];
         readonly summary: "One connection report whole, by its receipt";
-        readonly description: "The live owner's own console session. Test logins are never in it. `Cache-Control: no-store`. 404 once it is past its 30 days.";
+        readonly description: "The owner's own console session. `Cache-Control: no-store`. 404 once it is past its 30 days.";
         readonly params: z.ZodObject<{
             receiptId: z.ZodUUID;
         }, z.core.$strip>;
@@ -1607,7 +1607,7 @@ export declare const connectivityRouteSchemas: {
         };
         readonly tags: readonly ["admin"];
         readonly summary: "ChatGoose Doctor tickets, newest first";
-        readonly description: "The live owner's own console session. Test logins are never in it. `Cache-Control: no-store`. Never a ticket's code: it is not kept.";
+        readonly description: "The owner's own console session. `Cache-Control: no-store`. Never a ticket's code: it is not kept.";
         readonly querystring: z.ZodObject<{
             all: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
         }, z.core.$strip>;
@@ -1683,8 +1683,8 @@ export declare const connectivityRouteSchemas: {
             guest: z.ZodOptional<z.ZodString>;
             preset: z.ZodEnum<{
                 chatter: "chatter";
-                onboarding: "onboarding";
                 contentops: "contentops";
+                onboarding: "onboarding";
                 outage: "outage";
                 vpn: "vpn";
             }>;
@@ -1742,7 +1742,7 @@ export declare const connectivityRouteSchemas: {
         };
         readonly tags: readonly ["admin"];
         readonly summary: "End a ChatGoose Doctor ticket at once; its reports stay";
-        readonly description: "The live owner's own console session. Test logins are never in it. `Cache-Control: no-store`. 404 when there is none or it was already revoked.";
+        readonly description: "The owner's own console session. `Cache-Control: no-store`. 404 when there is none or it was already revoked.";
         readonly params: z.ZodObject<{
             id: z.ZodCoercedNumber<unknown>;
         }, z.core.$strip>;

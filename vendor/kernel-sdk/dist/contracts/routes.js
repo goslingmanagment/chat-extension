@@ -37,6 +37,7 @@ import { accountReportsRouteSchemas } from "./routes-account-reports";
 import { peopleRouteSchemas } from "./routes-people";
 import { teamRouteSchemas } from "./routes-teams";
 import { workboardLiveRouteSchemas } from "./routes-workboard-live";
+import { workboardRowRouteSchemas } from "./routes-workboard-rows";
 import { workboardTodayRouteSchemas } from "./routes-workboard-today";
 import { teamQuestionRouteSchemas } from "./routes-team-questions";
 import { forbiddenWordRouteSchemas } from "./routes-forbidden-words";
@@ -247,7 +248,7 @@ export const authIssueDeviceTokenWithPasswordBodySchema = z.object({
     label: z.string().min(1).max(120),
     // active → a live device token (the only mode left; the field stays required).
     mode: deviceTokenIssueModeEnum,
-    // chat-extension H-3: a narrow token bound to this client's route allowlist
+    // chat-extension H-3: a narrow token bound to this client's profile
     // (client-token-scopes.ts), stored immutably on the token. A hub
     // without H-3 drops the key and issues a full token, so the client requires
     // the echo below (and the bootstrap's identity.tokenClient) before using it.
@@ -280,8 +281,8 @@ export const adminTerminateAllAccessResponseSchema = z.object({
 export const authStateSchema = z.object({
     authMethod: z.enum(["session", "device_token"]),
     user: authUserSchema,
-    /** Present only on a NARROW web session (opened from the extension, web-session-scopes.ts):
-     *  it opens the team's place alone, whatever `user.role` says. */
+    /** Present only on a NARROW web session (opened from the extension, no password): it opens the team's place, an
+     *  owner's as a chatter (`user.role` says so), and leaves PASSWORD_ONLY_OPERATIONS to a session with the password. */
     narrow: z.literal(true).optional(),
     /** The products this person crosses between with the frame's switcher (products.ts `productsOf`), in its order.
      *  Optional: the sign-in's answer and older servers leave it out. */
@@ -289,9 +290,6 @@ export const authStateSchema = z.object({
     /** The person's teams (products package T, services/teams.ts), model ids: in by working pages, given «видит
      *  команду», leading. The owner reads every team whatever these say. Optional: the sign-in's answer leaves it out. */
     teams: z.object({ mine: z.array(intId), view: z.array(intId), lead: z.array(intId) }).optional(),
-    /** Present only for a test person's login (the test team, sandbox/realm.ts): what the agency's owner alone reads
-     *  (accounts, AI spend, agents' proposals) is not its to read, and the screens leave those blocks out. */
-    test: z.literal(true).optional(),
     /** Whether the person sees their own money (the person right «Видит свои деньги»; the same rule as `accountPay`'s
      *  `enabled`). Optional: the sign-in's answer and older servers leave it out; a client then shows no «Мои деньги». */
     ownMoney: z.boolean().optional(),
@@ -5400,10 +5398,10 @@ export const personDoorRouteSchemas = {
         response: { 200: contentCommentsResponseSchema, ...personDoorErrors },
     },
     // «Съёмка» (package C3): the shooting side of custom orders as the person — the agent read's list cut by the person's
-    // scope and realm (services/custom-orders/person.ts), and a step by the step's leader (leaders.ts).
+    // scope (services/custom-orders/person.ts), and a step by the step's leader (leaders.ts).
     personCustomOrderList: {
         auth: personDoor, tags: ["person-door"],
-        summary: "As the signed-in person: the open custom orders of their shooting (all of the owner's realm, a content manager's models, the models whose customs they lead)",
+        summary: "As the signed-in person: the open custom orders of their shooting (all of them for the owner, a content manager's models, the models whose customs they lead)",
         body: personDoorBodySchema.extend({ modelSlug: z.string().trim().min(1).max(80).optional() }),
         response: { 200: agentCustomOrdersResponseSchema, ...personDoorErrors },
     },
@@ -5969,8 +5967,7 @@ const baseRouteSchemas = {
             + "the group `conversationRef` names as another fan's chat); 429 "
             + "voice_quota_denied; 503 voice_provider_unavailable (live flag on but "
             + "ELEVENLABS_API_KEY or the complete SERVICE_EGRESS_PROXY_* tuple is "
-            + "unconfigured, or an active erasure temporarily owns the page writer "
-            + "fence). Quota refusal writes no render "
+            + "unconfigured). Quota refusal writes no render "
             + "row and consumes no character budget. The same clientRequestId remains "
             + "a 429 while the budget is exhausted, but may be admitted after capacity "
             + "is restored; a concurrent already-admitted winner is replayed. "
@@ -7446,8 +7443,7 @@ const baseRouteSchemas = {
     // gates the money routes — `owner-session` IS the money scope on the REST
     // surface (there is no separate money capability for cookie sessions; the
     // `read:money` capability exists on the AGENT plane, whose datasets carry the
-    // same data behind it). `tests/contracts-auth-declarations.test.ts` pins both
-    // halves so a later widening cannot happen quietly.
+    // same data behind it).
     statsTags: {
         auth: { kind: "owner-session", scope: "page" },
         tags: ["insights"],
@@ -7653,6 +7649,7 @@ export const routeSchemas = {
     ...saleHomesRouteSchemas,
     ...potsRouteSchemas,
     ...workboardLiveRouteSchemas,
+    ...workboardRowRouteSchemas,
     ...workboardTodayRouteSchemas,
     ...shiftLiveRouteSchemas,
     ...personDoorRouteSchemas,

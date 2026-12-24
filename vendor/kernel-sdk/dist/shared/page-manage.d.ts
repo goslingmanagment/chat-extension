@@ -7,8 +7,6 @@ export declare const PAGE_CHANGE_STATUSES: readonly ["draft", "approved", "pre_r
 export type PageChangeStatus = (typeof PAGE_CHANGE_STATUSES)[number];
 /** A change still holds its entity (one open change per page and entity). */
 export declare const PAGE_CHANGE_OPEN_STATUSES: readonly PageChangeStatus[];
-/** A change that is over: nothing of it will be written. */
-export declare const PAGE_CHANGE_FINISHED_STATUSES: readonly PageChangeStatus[];
 export declare const PAGE_CHANGE_STEP_STATES: readonly ["pending", "pre_reading", "waiting", "sending", "verifying", "applied", "already_matched", "stale", "rejected", "unknown", "refused", "held", "skipped"];
 export type PageChangeStepState = (typeof PAGE_CHANGE_STEP_STATES)[number];
 export declare const PAGE_CHANGE_STEP_DONE: readonly PageChangeStepState[];
@@ -50,8 +48,6 @@ export declare const PAGE_MANAGE_LIMITS: {
 };
 /** The pause after the page's last write before a step's own (20–60 s, the same for one step on every look). */
 export declare function pageManageGapMs(stepId: number): number;
-/** The routes a step of each kind may send. */
-export declare const PAGE_CHANGE_STEP_ROUTES: Readonly<Record<PageChangeKind, readonly string[]>>;
 /** A write of text a fan reads (a name, a bio, a message): the longer think time. */
 export declare function pageChangeIsText(route: string): boolean;
 /** A think time inside the route's band, from a 0..1 draw (the caller's randomness). */

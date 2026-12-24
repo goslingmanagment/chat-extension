@@ -126,11 +126,11 @@ export declare const ofapiMarketingRouteSchemas: {
                     rows: z.ZodArray<z.ZodObject<{
                         nativeId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         period: z.ZodOptional<z.ZodEnum<{
-                            summary: "summary";
+                            cohort: "cohort";
                             daily: "daily";
+                            summary: "summary";
                             monthly: "monthly";
                             row: "row";
-                            cohort: "cohort";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -186,8 +186,8 @@ export declare const ofapiMarketingRouteSchemas: {
                             field: z.ZodEnum<{
                                 name: "name";
                                 tags: "tags";
-                                platform: "platform";
                                 label: "label";
+                                platform: "platform";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";
@@ -352,11 +352,11 @@ export declare const ofapiMarketingRouteSchemas: {
                     rows: z.ZodArray<z.ZodObject<{
                         nativeId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         period: z.ZodOptional<z.ZodEnum<{
-                            summary: "summary";
+                            cohort: "cohort";
                             daily: "daily";
+                            summary: "summary";
                             monthly: "monthly";
                             row: "row";
-                            cohort: "cohort";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -412,8 +412,8 @@ export declare const ofapiMarketingRouteSchemas: {
                             field: z.ZodEnum<{
                                 name: "name";
                                 tags: "tags";
-                                platform: "platform";
                                 label: "label";
+                                platform: "platform";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";
@@ -501,8 +501,8 @@ export declare const ofapiMarketingRouteSchemas: {
                 linkId: z.ZodString;
                 platform: z.ZodEnum<{
                     meta: "meta";
-                    snapchat: "snapchat";
                     tiktok: "tiktok";
+                    snapchat: "snapchat";
                     creatortraffic: "creatortraffic";
                 }>;
             }, z.core.$strict>, z.ZodObject<{
@@ -663,8 +663,8 @@ export declare const ofapiMarketingRouteSchemas: {
                         field: z.ZodEnum<{
                             name: "name";
                             tags: "tags";
-                            platform: "platform";
                             label: "label";
+                            platform: "platform";
                             link_type: "link_type";
                             free_trial_days: "free_trial_days";
                             pixel_id: "pixel_id";
@@ -781,8 +781,8 @@ export declare const ofapiMarketingRouteSchemas: {
                         field: z.ZodEnum<{
                             name: "name";
                             tags: "tags";
-                            platform: "platform";
                             label: "label";
+                            platform: "platform";
                             link_type: "link_type";
                             free_trial_days: "free_trial_days";
                             pixel_id: "pixel_id";
@@ -947,11 +947,11 @@ export declare const ofapiMarketingRouteSchemas: {
                     rows: z.ZodArray<z.ZodObject<{
                         nativeId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         period: z.ZodOptional<z.ZodEnum<{
-                            summary: "summary";
+                            cohort: "cohort";
                             daily: "daily";
+                            summary: "summary";
                             monthly: "monthly";
                             row: "row";
-                            cohort: "cohort";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -1007,8 +1007,8 @@ export declare const ofapiMarketingRouteSchemas: {
                             field: z.ZodEnum<{
                                 name: "name";
                                 tags: "tags";
-                                platform: "platform";
                                 label: "label";
+                                platform: "platform";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";

@@ -187,8 +187,8 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                     edited: z.ZodNullable<z.ZodBoolean>;
                     origin: z.ZodNullable<z.ZodEnum<{
                         fix: "fix";
-                        ai: "ai";
                         own: "own";
+                        ai: "ai";
                     }>>;
                     aiShare: z.ZodNullable<z.ZodNumber>;
                     aiFeature: z.ZodNullable<z.ZodString>;
@@ -225,8 +225,8 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
             netMills: z.ZodNumber;
             shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             verdict: z.ZodEnum<{
-                none: "none";
                 mine: "mine";
+                none: "none";
                 both: "both";
                 theirs: "theirs";
             }>;
@@ -239,23 +239,23 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
             }, z.core.$strip>>;
             origin: z.ZodEnum<{
+                post_tip: "post_tip";
+                campaign: "campaign";
                 own: "own";
                 colleague_ppv: "colleague_ppv";
                 no_author_ppv: "no_author_ppv";
                 other_wrote: "other_wrote";
                 nobody_wrote_48h: "nobody_wrote_48h";
-                post_tip: "post_tip";
-                campaign: "campaign";
             }>;
             home: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
                     unknown: "unknown";
                     shift: "shift";
                     waiting: "waiting";
-                    pot: "pot";
                     nobody: "nobody";
-                    decide: "decide";
+                    pot: "pot";
                     visit: "visit";
+                    decide: "decide";
                     before_rule: "before_rule";
                 }>;
                 text: z.ZodString;
@@ -277,8 +277,8 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
             netMills: z.ZodNumber;
             shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             verdict: z.ZodEnum<{
-                none: "none";
                 mine: "mine";
+                none: "none";
                 both: "both";
                 theirs: "theirs";
             }>;
@@ -291,23 +291,23 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
             }, z.core.$strip>>;
             origin: z.ZodEnum<{
+                post_tip: "post_tip";
+                campaign: "campaign";
                 own: "own";
                 colleague_ppv: "colleague_ppv";
                 no_author_ppv: "no_author_ppv";
                 other_wrote: "other_wrote";
                 nobody_wrote_48h: "nobody_wrote_48h";
-                post_tip: "post_tip";
-                campaign: "campaign";
             }>;
             home: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
                     unknown: "unknown";
                     shift: "shift";
                     waiting: "waiting";
-                    pot: "pot";
                     nobody: "nobody";
-                    decide: "decide";
+                    pot: "pot";
                     visit: "visit";
+                    decide: "decide";
                     before_rule: "before_rule";
                 }>;
                 text: z.ZodString;
@@ -329,8 +329,8 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
             netMills: z.ZodNumber;
             shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             verdict: z.ZodEnum<{
-                none: "none";
                 mine: "mine";
+                none: "none";
                 both: "both";
                 theirs: "theirs";
             }>;
@@ -343,23 +343,23 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
             }, z.core.$strip>>;
             origin: z.ZodEnum<{
+                post_tip: "post_tip";
+                campaign: "campaign";
                 own: "own";
                 colleague_ppv: "colleague_ppv";
                 no_author_ppv: "no_author_ppv";
                 other_wrote: "other_wrote";
                 nobody_wrote_48h: "nobody_wrote_48h";
-                post_tip: "post_tip";
-                campaign: "campaign";
             }>;
             home: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
                     unknown: "unknown";
                     shift: "shift";
                     waiting: "waiting";
-                    pot: "pot";
                     nobody: "nobody";
-                    decide: "decide";
+                    pot: "pot";
                     visit: "visit";
+                    decide: "decide";
                     before_rule: "before_rule";
                 }>;
                 text: z.ZodString;
@@ -381,8 +381,8 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
             netMills: z.ZodNumber;
             shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             verdict: z.ZodEnum<{
-                none: "none";
                 mine: "mine";
+                none: "none";
                 both: "both";
                 theirs: "theirs";
             }>;
@@ -395,23 +395,23 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
             }, z.core.$strip>>;
             origin: z.ZodEnum<{
+                post_tip: "post_tip";
+                campaign: "campaign";
                 own: "own";
                 colleague_ppv: "colleague_ppv";
                 no_author_ppv: "no_author_ppv";
                 other_wrote: "other_wrote";
                 nobody_wrote_48h: "nobody_wrote_48h";
-                post_tip: "post_tip";
-                campaign: "campaign";
             }>;
             home: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
                     unknown: "unknown";
                     shift: "shift";
                     waiting: "waiting";
-                    pot: "pot";
                     nobody: "nobody";
-                    decide: "decide";
+                    pot: "pot";
                     visit: "visit";
+                    decide: "decide";
                     before_rule: "before_rule";
                 }>;
                 text: z.ZodString;
@@ -867,8 +867,8 @@ export declare const agentDoorRouteSchemas: {
                                 edited: z.ZodNullable<z.ZodBoolean>;
                                 origin: z.ZodNullable<z.ZodEnum<{
                                     fix: "fix";
-                                    ai: "ai";
                                     own: "own";
+                                    ai: "ai";
                                 }>>;
                                 aiShare: z.ZodNullable<z.ZodNumber>;
                                 aiFeature: z.ZodNullable<z.ZodString>;
@@ -905,8 +905,8 @@ export declare const agentDoorRouteSchemas: {
                         netMills: z.ZodNumber;
                         shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                         verdict: z.ZodEnum<{
-                            none: "none";
                             mine: "mine";
+                            none: "none";
                             both: "both";
                             theirs: "theirs";
                         }>;
@@ -919,23 +919,23 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                         }, z.core.$strip>>;
                         origin: z.ZodEnum<{
+                            post_tip: "post_tip";
+                            campaign: "campaign";
                             own: "own";
                             colleague_ppv: "colleague_ppv";
                             no_author_ppv: "no_author_ppv";
                             other_wrote: "other_wrote";
                             nobody_wrote_48h: "nobody_wrote_48h";
-                            post_tip: "post_tip";
-                            campaign: "campaign";
                         }>;
                         home: z.ZodOptional<z.ZodObject<{
                             kind: z.ZodEnum<{
                                 unknown: "unknown";
                                 shift: "shift";
                                 waiting: "waiting";
-                                pot: "pot";
                                 nobody: "nobody";
-                                decide: "decide";
+                                pot: "pot";
                                 visit: "visit";
+                                decide: "decide";
                                 before_rule: "before_rule";
                             }>;
                             text: z.ZodString;
@@ -957,8 +957,8 @@ export declare const agentDoorRouteSchemas: {
                         netMills: z.ZodNumber;
                         shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                         verdict: z.ZodEnum<{
-                            none: "none";
                             mine: "mine";
+                            none: "none";
                             both: "both";
                             theirs: "theirs";
                         }>;
@@ -971,23 +971,23 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                         }, z.core.$strip>>;
                         origin: z.ZodEnum<{
+                            post_tip: "post_tip";
+                            campaign: "campaign";
                             own: "own";
                             colleague_ppv: "colleague_ppv";
                             no_author_ppv: "no_author_ppv";
                             other_wrote: "other_wrote";
                             nobody_wrote_48h: "nobody_wrote_48h";
-                            post_tip: "post_tip";
-                            campaign: "campaign";
                         }>;
                         home: z.ZodOptional<z.ZodObject<{
                             kind: z.ZodEnum<{
                                 unknown: "unknown";
                                 shift: "shift";
                                 waiting: "waiting";
-                                pot: "pot";
                                 nobody: "nobody";
-                                decide: "decide";
+                                pot: "pot";
                                 visit: "visit";
+                                decide: "decide";
                                 before_rule: "before_rule";
                             }>;
                             text: z.ZodString;
@@ -1009,8 +1009,8 @@ export declare const agentDoorRouteSchemas: {
                         netMills: z.ZodNumber;
                         shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                         verdict: z.ZodEnum<{
-                            none: "none";
                             mine: "mine";
+                            none: "none";
                             both: "both";
                             theirs: "theirs";
                         }>;
@@ -1023,23 +1023,23 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                         }, z.core.$strip>>;
                         origin: z.ZodEnum<{
+                            post_tip: "post_tip";
+                            campaign: "campaign";
                             own: "own";
                             colleague_ppv: "colleague_ppv";
                             no_author_ppv: "no_author_ppv";
                             other_wrote: "other_wrote";
                             nobody_wrote_48h: "nobody_wrote_48h";
-                            post_tip: "post_tip";
-                            campaign: "campaign";
                         }>;
                         home: z.ZodOptional<z.ZodObject<{
                             kind: z.ZodEnum<{
                                 unknown: "unknown";
                                 shift: "shift";
                                 waiting: "waiting";
-                                pot: "pot";
                                 nobody: "nobody";
-                                decide: "decide";
+                                pot: "pot";
                                 visit: "visit";
+                                decide: "decide";
                                 before_rule: "before_rule";
                             }>;
                             text: z.ZodString;
@@ -1061,8 +1061,8 @@ export declare const agentDoorRouteSchemas: {
                         netMills: z.ZodNumber;
                         shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                         verdict: z.ZodEnum<{
-                            none: "none";
                             mine: "mine";
+                            none: "none";
                             both: "both";
                             theirs: "theirs";
                         }>;
@@ -1075,23 +1075,23 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                         }, z.core.$strip>>;
                         origin: z.ZodEnum<{
+                            post_tip: "post_tip";
+                            campaign: "campaign";
                             own: "own";
                             colleague_ppv: "colleague_ppv";
                             no_author_ppv: "no_author_ppv";
                             other_wrote: "other_wrote";
                             nobody_wrote_48h: "nobody_wrote_48h";
-                            post_tip: "post_tip";
-                            campaign: "campaign";
                         }>;
                         home: z.ZodOptional<z.ZodObject<{
                             kind: z.ZodEnum<{
                                 unknown: "unknown";
                                 shift: "shift";
                                 waiting: "waiting";
-                                pot: "pot";
                                 nobody: "nobody";
-                                decide: "decide";
+                                pot: "pot";
                                 visit: "visit";
+                                decide: "decide";
                                 before_rule: "before_rule";
                             }>;
                             text: z.ZodString;

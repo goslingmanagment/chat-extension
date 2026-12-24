@@ -103,8 +103,8 @@ export declare const ofapiCollectionJobSchema: z.ZodObject<{
 }, z.core.$strict>;
 /** Which of a run's own ceilings ended it (admission says only `job_limit`). */
 export declare const ofapiCollectionExhaustedCapSchema: z.ZodEnum<{
-    bytes: "bytes";
     credits: "credits";
+    bytes: "bytes";
     calls: "calls";
 }>;
 /** One scheduled (background) run of a page and category. */
@@ -114,8 +114,8 @@ export declare const ofapiCollectionRunSummarySchema: z.ZodObject<{
     reason: z.ZodNullable<z.ZodString>;
     exhaustedLimit: z.ZodNullable<z.ZodString>;
     exhaustedCap: z.ZodNullable<z.ZodEnum<{
-        bytes: "bytes";
         credits: "credits";
+        bytes: "bytes";
         calls: "calls";
     }>>;
     usedCalls: z.ZodNumber;
@@ -143,8 +143,8 @@ export declare const ofapiCollectionScheduleHealthSchema: z.ZodObject<{
         reason: z.ZodNullable<z.ZodString>;
         exhaustedLimit: z.ZodNullable<z.ZodString>;
         exhaustedCap: z.ZodNullable<z.ZodEnum<{
-            bytes: "bytes";
             credits: "credits";
+            bytes: "bytes";
             calls: "calls";
         }>>;
         usedCalls: z.ZodNumber;
@@ -162,10 +162,10 @@ export declare const ofapiCollectionScheduleHealthSchema: z.ZodObject<{
 /** Job list filter: `unfinished` = queued, running or paused. */
 export declare const ofapiCollectionJobStateFilterSchema: z.ZodEnum<{
     failed: "failed";
+    paused: "paused";
     unfinished: "unfinished";
     queued: "queued";
     running: "running";
-    paused: "paused";
     completed: "completed";
 }>;
 export declare const ofapiCollectionSnapshotSchema: z.ZodObject<{
@@ -269,8 +269,8 @@ export declare const ofapiCollectionSnapshotSchema: z.ZodObject<{
                 reason: z.ZodNullable<z.ZodString>;
                 exhaustedLimit: z.ZodNullable<z.ZodString>;
                 exhaustedCap: z.ZodNullable<z.ZodEnum<{
-                    bytes: "bytes";
                     credits: "credits";
+                    bytes: "bytes";
                     calls: "calls";
                 }>>;
                 usedCalls: z.ZodNumber;
@@ -316,8 +316,8 @@ export declare const ofapiCollectionSnapshotSchema: z.ZodObject<{
         reason: z.ZodNullable<z.ZodString>;
         canFinishIncomplete: z.ZodBoolean;
         exhaustedCap: z.ZodNullable<z.ZodEnum<{
-            bytes: "bytes";
             credits: "credits";
+            bytes: "bytes";
             calls: "calls";
         }>>;
         stepsDone: z.ZodNullable<z.ZodNumber>;
@@ -383,10 +383,10 @@ export declare const ofapiCollectionRouteSchemas: {
             pageId: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
             jobState: z.ZodOptional<z.ZodEnum<{
                 failed: "failed";
+                paused: "paused";
                 unfinished: "unfinished";
                 queued: "queued";
                 running: "running";
-                paused: "paused";
                 completed: "completed";
             }>>;
         }, z.core.$strip>;
@@ -520,8 +520,8 @@ export declare const ofapiCollectionRouteSchemas: {
                             reason: z.ZodNullable<z.ZodString>;
                             exhaustedLimit: z.ZodNullable<z.ZodString>;
                             exhaustedCap: z.ZodNullable<z.ZodEnum<{
-                                bytes: "bytes";
                                 credits: "credits";
+                                bytes: "bytes";
                                 calls: "calls";
                             }>>;
                             usedCalls: z.ZodNumber;
@@ -567,8 +567,8 @@ export declare const ofapiCollectionRouteSchemas: {
                     reason: z.ZodNullable<z.ZodString>;
                     canFinishIncomplete: z.ZodBoolean;
                     exhaustedCap: z.ZodNullable<z.ZodEnum<{
-                        bytes: "bytes";
                         credits: "credits";
+                        bytes: "bytes";
                         calls: "calls";
                     }>>;
                     stepsDone: z.ZodNullable<z.ZodNumber>;

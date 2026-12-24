@@ -9,8 +9,8 @@ repo's `scripts/vendor-sdk.mjs`. Regenerate from core to update:
 node scripts/vendor-sdk.mjs <path-to-this-directory>
 ```
 
-- Contract hash: `50a7b9277661c8d1fde1a1c32717ed1744fb8a726730b413acd22125e805c134`
-- Core commit: `5e5eed1d021c92791724a668939876bcbd83d302`
+- Contract hash: `8cf7d09fad4c03125944545a6200e93fbb6b3979443a9f6d82f5a258fba86867`
+- Core commit: `921d2e055c51c5914e24cff170b43049d7514f96`
 
 The contract hash is exported at runtime as `KERNEL_CONTRACT_HASH`; drift CI
 compares it against core@main. Distribution via git-tag installs (DP 10) is

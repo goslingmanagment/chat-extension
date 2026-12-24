@@ -193,12 +193,12 @@ export declare const agentPlaneNameEnum: z.ZodEnum<{
 export declare const agentClaimFieldEnum: z.ZodEnum<{
     username: "username";
     currency: "currency";
-    platformUserId: "platformUserId";
+    grossMills: "grossMills";
     displayName: "displayName";
     netMills: "netMills";
-    amountMills: "amountMills";
-    grossMills: "grossMills";
     conversationRef: "conversationRef";
+    platformUserId: "platformUserId";
+    amountMills: "amountMills";
     priceMills: "priceMills";
     deletedAt: "deletedAt";
     textHtml: "textHtml";
@@ -327,6 +327,7 @@ export declare const agentClaimFieldEnum: z.ZodEnum<{
 export declare const agentDatasetEnum: z.ZodEnum<{
     notifications: "notifications";
     posts: "posts";
+    chargebacks: "chargebacks";
     subscriptions: "subscriptions";
     follows: "follows";
     ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -362,7 +363,6 @@ export declare const agentDatasetEnum: z.ZodEnum<{
     vault_media: "vault_media";
     subscription_tiers: "subscription_tiers";
     payouts: "payouts";
-    chargebacks: "chargebacks";
     capture_coverage: "capture_coverage";
     sync_streams: "sync_streams";
     creator_stats_views: "creator_stats_views";
@@ -1132,7 +1132,6 @@ export declare const agentFieldStateSchema: z.ZodObject<{
 }, z.core.$strict>;
 export declare const agentIngestPathEnum: z.ZodEnum<{
     unknown: "unknown";
-    operator: "operator";
     fansly_pull: "fansly_pull";
     ofapi_webhook: "ofapi_webhook";
     ofapi_rest_pull: "ofapi_rest_pull";
@@ -1140,6 +1139,7 @@ export declare const agentIngestPathEnum: z.ZodEnum<{
     desktop_harvest: "desktop_harvest";
     readthrough: "readthrough";
     command_result: "command_result";
+    operator: "operator";
     export_import: "export_import";
     legacy_seed: "legacy_seed";
     hot_projection: "hot_projection";
@@ -1147,7 +1147,6 @@ export declare const agentIngestPathEnum: z.ZodEnum<{
 export declare const agentProvenanceSchema: z.ZodObject<{
     ingestPaths: z.ZodArray<z.ZodEnum<{
         unknown: "unknown";
-        operator: "operator";
         fansly_pull: "fansly_pull";
         ofapi_webhook: "ofapi_webhook";
         ofapi_rest_pull: "ofapi_rest_pull";
@@ -1155,6 +1154,7 @@ export declare const agentProvenanceSchema: z.ZodObject<{
         desktop_harvest: "desktop_harvest";
         readthrough: "readthrough";
         command_result: "command_result";
+        operator: "operator";
         export_import: "export_import";
         legacy_seed: "legacy_seed";
         hot_projection: "hot_projection";
@@ -1172,12 +1172,12 @@ export declare const agentClaimSchema: z.ZodObject<{
     fields: z.ZodArray<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -1314,12 +1314,12 @@ export declare const agentClaimQuerySchema: z.ZodObject<{
     claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -1939,12 +1939,12 @@ export declare const agentCaptureSchema: z.ZodObject<{
     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -2334,8 +2334,8 @@ export declare const agentCoverageStatusEnum: z.ZodEnum<{
 export declare const agentSenderRoleEnum: z.ZodEnum<{
     unknown: "unknown";
     fan: "fan";
-    model: "model";
     system: "system";
+    model: "model";
 }>;
 export declare const agentMessageDirectionEnum: z.ZodEnum<{
     unknown: "unknown";
@@ -2420,7 +2420,6 @@ export declare const agentSyncStreamEnum: z.ZodEnum<{
     media_stats: "media_stats";
     payouts: "payouts";
     fan_earnings: "fan_earnings";
-    catalog: "catalog";
     light: "light";
     fan_identities: "fan_identities";
     top_spenders: "top_spenders";
@@ -2429,14 +2428,15 @@ export declare const agentSyncStreamEnum: z.ZodEnum<{
     followers_reconcile: "followers_reconcile";
     purchase_history: "purchase_history";
     stats_snapshot: "stats_snapshot";
+    catalog: "catalog";
     post_replies: "post_replies";
 }>;
 /** = CHECK `observations_source_check`, exactly seven. */
 export declare const agentObservationSourceEnum: z.ZodEnum<{
     webhook: "webhook";
-    operator: "operator";
     readthrough: "readthrough";
     command_result: "command_result";
+    operator: "operator";
     pull: "pull";
     client_capture: "client_capture";
     ofapi_capture: "ofapi_capture";
@@ -2492,7 +2492,6 @@ export declare const agentPlatformCapabilitiesSchema: z.ZodObject<{
         media_stats: "media_stats";
         payouts: "payouts";
         fan_earnings: "fan_earnings";
-        catalog: "catalog";
         light: "light";
         fan_identities: "fan_identities";
         top_spenders: "top_spenders";
@@ -2501,6 +2500,7 @@ export declare const agentPlatformCapabilitiesSchema: z.ZodObject<{
         followers_reconcile: "followers_reconcile";
         purchase_history: "purchase_history";
         stats_snapshot: "stats_snapshot";
+        catalog: "catalog";
         post_replies: "post_replies";
     }> & z.core.$partial, z.ZodNullable<z.ZodNumber>>;
 }, z.core.$strict>;
@@ -2508,6 +2508,7 @@ export declare const agentDatasetCatalogEntrySchema: z.ZodObject<{
     dataset: z.ZodUnion<readonly [z.ZodEnum<{
         notifications: "notifications";
         posts: "posts";
+        chargebacks: "chargebacks";
         subscriptions: "subscriptions";
         follows: "follows";
         ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -2543,7 +2544,6 @@ export declare const agentDatasetCatalogEntrySchema: z.ZodObject<{
         vault_media: "vault_media";
         subscription_tiers: "subscription_tiers";
         payouts: "payouts";
-        chargebacks: "chargebacks";
         capture_coverage: "capture_coverage";
         sync_streams: "sync_streams";
         creator_stats_views: "creator_stats_views";
@@ -2588,8 +2588,8 @@ export declare const agentDatasetCatalogEntrySchema: z.ZodObject<{
         blocks: "blocks";
     }>]>;
     availability: z.ZodEnum<{
-        available: "available";
         planned: "planned";
+        available: "available";
     }>;
     platforms: z.ZodArray<z.ZodEnum<{
         fansly: "fansly";
@@ -2798,7 +2798,6 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
             media_stats: "media_stats";
             payouts: "payouts";
             fan_earnings: "fan_earnings";
-            catalog: "catalog";
             light: "light";
             fan_identities: "fan_identities";
             top_spenders: "top_spenders";
@@ -2807,6 +2806,7 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
             followers_reconcile: "followers_reconcile";
             purchase_history: "purchase_history";
             stats_snapshot: "stats_snapshot";
+            catalog: "catalog";
             post_replies: "post_replies";
         }> & z.core.$partial, z.ZodNullable<z.ZodNumber>>;
     }, z.core.$strict>>;
@@ -2909,6 +2909,7 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
         dataset: z.ZodUnion<readonly [z.ZodEnum<{
             notifications: "notifications";
             posts: "posts";
+            chargebacks: "chargebacks";
             subscriptions: "subscriptions";
             follows: "follows";
             ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -2944,7 +2945,6 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
             vault_media: "vault_media";
             subscription_tiers: "subscription_tiers";
             payouts: "payouts";
-            chargebacks: "chargebacks";
             capture_coverage: "capture_coverage";
             sync_streams: "sync_streams";
             creator_stats_views: "creator_stats_views";
@@ -2989,8 +2989,8 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
             blocks: "blocks";
         }>]>;
         availability: z.ZodEnum<{
-            available: "available";
             planned: "planned";
+            available: "available";
         }>;
         platforms: z.ZodArray<z.ZodEnum<{
             fansly: "fansly";
@@ -3063,12 +3063,12 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
     claimFields: z.ZodArray<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -3705,12 +3705,12 @@ export declare const agentCapabilitiesResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -3934,9 +3934,9 @@ export declare const agentResolveHintEnum: z.ZodEnum<{
     auto: "auto";
     username: "username";
     url: "url";
+    displayName: "displayName";
     platformUserId: "platformUserId";
     alias: "alias";
-    displayName: "displayName";
 }>;
 export declare const agentResolveBodySchema: z.ZodObject<{
     platform: z.ZodOptional<z.ZodEnum<{
@@ -3950,9 +3950,9 @@ export declare const agentResolveBodySchema: z.ZodObject<{
             auto: "auto";
             username: "username";
             url: "url";
+            displayName: "displayName";
             platformUserId: "platformUserId";
             alias: "alias";
-            displayName: "displayName";
         }>>;
     }, z.core.$strict>>;
     includeAliases: z.ZodDefault<z.ZodBoolean>;
@@ -3961,12 +3961,12 @@ export declare const agentResolveBodySchema: z.ZodObject<{
         fields: z.ZodArray<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -4106,16 +4106,16 @@ export declare const agentResolveCandidateSchema: z.ZodObject<{
     displayName: z.ZodNullable<z.ZodString>;
     matchKind: z.ZodEnum<{
         username: "username";
+        displayName: "displayName";
         platformUserId: "platformUserId";
         alias: "alias";
-        displayName: "displayName";
     }>;
     matchedValue: z.ZodString;
     confidence: z.ZodEnum<{
+        ambiguous: "ambiguous";
         exact: "exact";
         alias_historical: "alias_historical";
         normalized: "normalized";
-        ambiguous: "ambiguous";
     }>;
     createdAtExternal: z.ZodNullable<z.ZodString>;
     deletedDetectedAt: z.ZodNullable<z.ZodString>;
@@ -4137,12 +4137,12 @@ export declare const agentResolveCandidateSchema: z.ZodObject<{
     fieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -4343,7 +4343,6 @@ export declare const agentResolveCandidateSchema: z.ZodObject<{
     provenance: z.ZodObject<{
         ingestPaths: z.ZodArray<z.ZodEnum<{
             unknown: "unknown";
-            operator: "operator";
             fansly_pull: "fansly_pull";
             ofapi_webhook: "ofapi_webhook";
             ofapi_rest_pull: "ofapi_rest_pull";
@@ -4351,6 +4350,7 @@ export declare const agentResolveCandidateSchema: z.ZodObject<{
             desktop_harvest: "desktop_harvest";
             readthrough: "readthrough";
             command_result: "command_result";
+            operator: "operator";
             export_import: "export_import";
             legacy_seed: "legacy_seed";
             hot_projection: "hot_projection";
@@ -4381,16 +4381,16 @@ export declare const agentResolveResponseSchema: z.ZodObject<{
             displayName: z.ZodNullable<z.ZodString>;
             matchKind: z.ZodEnum<{
                 username: "username";
+                displayName: "displayName";
                 platformUserId: "platformUserId";
                 alias: "alias";
-                displayName: "displayName";
             }>;
             matchedValue: z.ZodString;
             confidence: z.ZodEnum<{
+                ambiguous: "ambiguous";
                 exact: "exact";
                 alias_historical: "alias_historical";
                 normalized: "normalized";
-                ambiguous: "ambiguous";
             }>;
             createdAtExternal: z.ZodNullable<z.ZodString>;
             deletedDetectedAt: z.ZodNullable<z.ZodString>;
@@ -4412,12 +4412,12 @@ export declare const agentResolveResponseSchema: z.ZodObject<{
             fieldStates: z.ZodRecord<z.ZodEnum<{
                 username: "username";
                 currency: "currency";
-                platformUserId: "platformUserId";
+                grossMills: "grossMills";
                 displayName: "displayName";
                 netMills: "netMills";
-                amountMills: "amountMills";
-                grossMills: "grossMills";
                 conversationRef: "conversationRef";
+                platformUserId: "platformUserId";
+                amountMills: "amountMills";
                 priceMills: "priceMills";
                 deletedAt: "deletedAt";
                 textHtml: "textHtml";
@@ -4618,7 +4618,6 @@ export declare const agentResolveResponseSchema: z.ZodObject<{
             provenance: z.ZodObject<{
                 ingestPaths: z.ZodArray<z.ZodEnum<{
                     unknown: "unknown";
-                    operator: "operator";
                     fansly_pull: "fansly_pull";
                     ofapi_webhook: "ofapi_webhook";
                     ofapi_rest_pull: "ofapi_rest_pull";
@@ -4626,6 +4625,7 @@ export declare const agentResolveResponseSchema: z.ZodObject<{
                     desktop_harvest: "desktop_harvest";
                     readthrough: "readthrough";
                     command_result: "command_result";
+                    operator: "operator";
                     export_import: "export_import";
                     legacy_seed: "legacy_seed";
                     hot_projection: "hot_projection";
@@ -5151,12 +5151,12 @@ export declare const agentResolveResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -5379,12 +5379,12 @@ export declare const agentPersonQuerySchema: z.ZodObject<{
     claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -5525,9 +5525,9 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
         aliases: z.ZodArray<z.ZodObject<{
             kind: z.ZodEnum<{
                 username: "username";
+                displayName: "displayName";
                 platformUserId: "platformUserId";
                 alias: "alias";
-                displayName: "displayName";
             }>;
             value: z.ZodString;
             firstSeenAt: z.ZodNullable<z.ZodString>;
@@ -5635,12 +5635,12 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
         fieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -5841,7 +5841,6 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
         provenance: z.ZodObject<{
             ingestPaths: z.ZodArray<z.ZodEnum<{
                 unknown: "unknown";
-                operator: "operator";
                 fansly_pull: "fansly_pull";
                 ofapi_webhook: "ofapi_webhook";
                 ofapi_rest_pull: "ofapi_rest_pull";
@@ -5849,6 +5848,7 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
                 desktop_harvest: "desktop_harvest";
                 readthrough: "readthrough";
                 command_result: "command_result";
+                operator: "operator";
                 export_import: "export_import";
                 legacy_seed: "legacy_seed";
                 hot_projection: "hot_projection";
@@ -5953,10 +5953,10 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     linked: "linked";
-                    sale_not_counted: "sale_not_counted";
                     unresolved: "unresolved";
-                    unlinked: "unlinked";
                     merged: "merged";
+                    sale_not_counted: "sale_not_counted";
+                    unlinked: "unlinked";
                     voided: "voided";
                 }>;
                 isHistorical: z.ZodBoolean;
@@ -5990,12 +5990,12 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
             fieldStates: z.ZodRecord<z.ZodEnum<{
                 username: "username";
                 currency: "currency";
-                platformUserId: "platformUserId";
+                grossMills: "grossMills";
                 displayName: "displayName";
                 netMills: "netMills";
-                amountMills: "amountMills";
-                grossMills: "grossMills";
                 conversationRef: "conversationRef";
+                platformUserId: "platformUserId";
+                amountMills: "amountMills";
                 priceMills: "priceMills";
                 deletedAt: "deletedAt";
                 textHtml: "textHtml";
@@ -6235,12 +6235,12 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
     fieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -6441,7 +6441,6 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
     provenance: z.ZodObject<{
         ingestPaths: z.ZodArray<z.ZodEnum<{
             unknown: "unknown";
-            operator: "operator";
             fansly_pull: "fansly_pull";
             ofapi_webhook: "ofapi_webhook";
             ofapi_rest_pull: "ofapi_rest_pull";
@@ -6449,6 +6448,7 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
             desktop_harvest: "desktop_harvest";
             readthrough: "readthrough";
             command_result: "command_result";
+            operator: "operator";
             export_import: "export_import";
             legacy_seed: "legacy_seed";
             hot_projection: "hot_projection";
@@ -6971,12 +6971,12 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -7195,12 +7195,12 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
     }, z.core.$strict>;
 }, z.core.$strict>;
 export declare const agentTimelineLaneEnum: z.ZodEnum<{
+    presence: "presence";
+    money: "money";
     messages: "messages";
     subscriptions: "subscriptions";
     follows: "follows";
     post_tips: "post_tips";
-    money: "money";
-    presence: "presence";
 }>;
 /** `message.ppv_unlocked` is ABSENT and that is normative: it canonicalizes into
  *  `domain_events`, but no timeline or dataset exposes that event. */
@@ -7224,12 +7224,12 @@ export declare const agentPersonTimelineQuerySchema: z.ZodObject<{
     claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -7359,12 +7359,12 @@ export declare const agentPersonTimelineQuerySchema: z.ZodObject<{
     from: z.ZodOptional<z.ZodString>;
     to: z.ZodOptional<z.ZodString>;
     lanes: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
+        presence: "presence";
+        money: "money";
         messages: "messages";
         subscriptions: "subscriptions";
         follows: "follows";
         post_tips: "post_tips";
-        money: "money";
-        presence: "presence";
     }>>>, unknown>;
     pageLabel: z.ZodOptional<z.ZodString>;
     sortDir: z.ZodDefault<z.ZodEnum<{
@@ -7376,12 +7376,12 @@ export declare const agentPersonTimelineQuerySchema: z.ZodObject<{
 }, z.core.$strict>;
 export declare const agentTimelineItemSchema: z.ZodObject<{
     lane: z.ZodEnum<{
+        presence: "presence";
+        money: "money";
         messages: "messages";
         subscriptions: "subscriptions";
         follows: "follows";
         post_tips: "post_tips";
-        money: "money";
-        presence: "presence";
     }>;
     kind: z.ZodEnum<{
         "message.received": "message.received";
@@ -7439,8 +7439,8 @@ export declare const agentTimelineItemSchema: z.ZodObject<{
     senderRole: z.ZodNullable<z.ZodEnum<{
         unknown: "unknown";
         fan: "fan";
-        model: "model";
         system: "system";
+        model: "model";
     }>>;
     textLength: z.ZodNullable<z.ZodNumber>;
     hasMedia: z.ZodNullable<z.ZodBoolean>;
@@ -7453,12 +7453,12 @@ export declare const agentTimelineItemSchema: z.ZodObject<{
     fieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -7659,7 +7659,6 @@ export declare const agentTimelineItemSchema: z.ZodObject<{
     provenance: z.ZodObject<{
         ingestPaths: z.ZodArray<z.ZodEnum<{
             unknown: "unknown";
-            operator: "operator";
             fansly_pull: "fansly_pull";
             ofapi_webhook: "ofapi_webhook";
             ofapi_rest_pull: "ofapi_rest_pull";
@@ -7667,6 +7666,7 @@ export declare const agentTimelineItemSchema: z.ZodObject<{
             desktop_harvest: "desktop_harvest";
             readthrough: "readthrough";
             command_result: "command_result";
+            operator: "operator";
             export_import: "export_import";
             legacy_seed: "legacy_seed";
             hot_projection: "hot_projection";
@@ -7685,29 +7685,29 @@ export declare const agentPersonTimelineResponseSchema: z.ZodObject<{
         to: z.ZodString;
     }, z.core.$strict>;
     lanesRequested: z.ZodArray<z.ZodEnum<{
+        presence: "presence";
+        money: "money";
         messages: "messages";
         subscriptions: "subscriptions";
         follows: "follows";
         post_tips: "post_tips";
-        money: "money";
-        presence: "presence";
     }>>;
     lanesServed: z.ZodArray<z.ZodEnum<{
+        presence: "presence";
+        money: "money";
         messages: "messages";
         subscriptions: "subscriptions";
         follows: "follows";
         post_tips: "post_tips";
-        money: "money";
-        presence: "presence";
     }>>;
     items: z.ZodArray<z.ZodObject<{
         lane: z.ZodEnum<{
+            presence: "presence";
+            money: "money";
             messages: "messages";
             subscriptions: "subscriptions";
             follows: "follows";
             post_tips: "post_tips";
-            money: "money";
-            presence: "presence";
         }>;
         kind: z.ZodEnum<{
             "message.received": "message.received";
@@ -7765,8 +7765,8 @@ export declare const agentPersonTimelineResponseSchema: z.ZodObject<{
         senderRole: z.ZodNullable<z.ZodEnum<{
             unknown: "unknown";
             fan: "fan";
-            model: "model";
             system: "system";
+            model: "model";
         }>>;
         textLength: z.ZodNullable<z.ZodNumber>;
         hasMedia: z.ZodNullable<z.ZodBoolean>;
@@ -7779,12 +7779,12 @@ export declare const agentPersonTimelineResponseSchema: z.ZodObject<{
         fieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -7985,7 +7985,6 @@ export declare const agentPersonTimelineResponseSchema: z.ZodObject<{
         provenance: z.ZodObject<{
             ingestPaths: z.ZodArray<z.ZodEnum<{
                 unknown: "unknown";
-                operator: "operator";
                 fansly_pull: "fansly_pull";
                 ofapi_webhook: "ofapi_webhook";
                 ofapi_rest_pull: "ofapi_rest_pull";
@@ -7993,6 +7992,7 @@ export declare const agentPersonTimelineResponseSchema: z.ZodObject<{
                 desktop_harvest: "desktop_harvest";
                 readthrough: "readthrough";
                 command_result: "command_result";
+                operator: "operator";
                 export_import: "export_import";
                 legacy_seed: "legacy_seed";
                 hot_projection: "hot_projection";
@@ -8529,12 +8529,12 @@ export declare const agentPersonTimelineResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -8762,12 +8762,12 @@ export declare const agentThreadsQuerySchema: z.ZodObject<{
     claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -9001,12 +9001,12 @@ declare function agentThreadSummarySchema(): z.ZodObject<{
     fieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -9207,7 +9207,6 @@ declare function agentThreadSummarySchema(): z.ZodObject<{
     provenance: z.ZodObject<{
         ingestPaths: z.ZodArray<z.ZodEnum<{
             unknown: "unknown";
-            operator: "operator";
             fansly_pull: "fansly_pull";
             ofapi_webhook: "ofapi_webhook";
             ofapi_rest_pull: "ofapi_rest_pull";
@@ -9215,6 +9214,7 @@ declare function agentThreadSummarySchema(): z.ZodObject<{
             desktop_harvest: "desktop_harvest";
             readthrough: "readthrough";
             command_result: "command_result";
+            operator: "operator";
             export_import: "export_import";
             legacy_seed: "legacy_seed";
             hot_projection: "hot_projection";
@@ -9342,12 +9342,12 @@ export declare const agentThreadsResponseSchema: z.ZodObject<{
         fieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -9548,7 +9548,6 @@ export declare const agentThreadsResponseSchema: z.ZodObject<{
         provenance: z.ZodObject<{
             ingestPaths: z.ZodArray<z.ZodEnum<{
                 unknown: "unknown";
-                operator: "operator";
                 fansly_pull: "fansly_pull";
                 ofapi_webhook: "ofapi_webhook";
                 ofapi_rest_pull: "ofapi_rest_pull";
@@ -9556,6 +9555,7 @@ export declare const agentThreadsResponseSchema: z.ZodObject<{
                 desktop_harvest: "desktop_harvest";
                 readthrough: "readthrough";
                 command_result: "command_result";
+                operator: "operator";
                 export_import: "export_import";
                 legacy_seed: "legacy_seed";
                 hot_projection: "hot_projection";
@@ -10138,12 +10138,12 @@ export declare const agentThreadsResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -10369,12 +10369,12 @@ export declare const agentThreadMessagesQuerySchema: z.ZodObject<{
     claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -10511,8 +10511,8 @@ export declare const agentThreadMessagesQuerySchema: z.ZodObject<{
     senderRole: z.ZodOptional<z.ZodEnum<{
         unknown: "unknown";
         fan: "fan";
-        model: "model";
         system: "system";
+        model: "model";
     }>>;
     hasMedia: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
     hasPrice: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
@@ -10550,8 +10550,8 @@ export declare const agentMessageSchema: z.ZodObject<{
     senderRole: z.ZodEnum<{
         unknown: "unknown";
         fan: "fan";
-        model: "model";
         system: "system";
+        model: "model";
     }>;
     direction: z.ZodEnum<{
         unknown: "unknown";
@@ -10688,12 +10688,12 @@ export declare const agentMessageSchema: z.ZodObject<{
     fieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -10894,7 +10894,6 @@ export declare const agentMessageSchema: z.ZodObject<{
     provenance: z.ZodObject<{
         ingestPaths: z.ZodArray<z.ZodEnum<{
             unknown: "unknown";
-            operator: "operator";
             fansly_pull: "fansly_pull";
             ofapi_webhook: "ofapi_webhook";
             ofapi_rest_pull: "ofapi_rest_pull";
@@ -10902,6 +10901,7 @@ export declare const agentMessageSchema: z.ZodObject<{
             desktop_harvest: "desktop_harvest";
             readthrough: "readthrough";
             command_result: "command_result";
+            operator: "operator";
             export_import: "export_import";
             legacy_seed: "legacy_seed";
             hot_projection: "hot_projection";
@@ -10958,8 +10958,8 @@ export declare const agentThreadMessagesResponseSchema: z.ZodObject<{
         senderRole: z.ZodEnum<{
             unknown: "unknown";
             fan: "fan";
-            model: "model";
             system: "system";
+            model: "model";
         }>;
         direction: z.ZodEnum<{
             unknown: "unknown";
@@ -11096,12 +11096,12 @@ export declare const agentThreadMessagesResponseSchema: z.ZodObject<{
         fieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -11302,7 +11302,6 @@ export declare const agentThreadMessagesResponseSchema: z.ZodObject<{
         provenance: z.ZodObject<{
             ingestPaths: z.ZodArray<z.ZodEnum<{
                 unknown: "unknown";
-                operator: "operator";
                 fansly_pull: "fansly_pull";
                 ofapi_webhook: "ofapi_webhook";
                 ofapi_rest_pull: "ofapi_rest_pull";
@@ -11310,6 +11309,7 @@ export declare const agentThreadMessagesResponseSchema: z.ZodObject<{
                 desktop_harvest: "desktop_harvest";
                 readthrough: "readthrough";
                 command_result: "command_result";
+                operator: "operator";
                 export_import: "export_import";
                 legacy_seed: "legacy_seed";
                 hot_projection: "hot_projection";
@@ -11846,12 +11846,12 @@ export declare const agentThreadMessagesResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -12658,12 +12658,12 @@ export declare const agentThreadAvailabilityResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -12908,8 +12908,8 @@ export declare const agentSearchMessagesBodySchema: z.ZodObject<{
     senderRole: z.ZodOptional<z.ZodEnum<{
         unknown: "unknown";
         fan: "fan";
-        model: "model";
         system: "system";
+        model: "model";
     }>>;
     includeSnippet: z.ZodDefault<z.ZodBoolean>;
     limit: z.ZodDefault<z.ZodNumber>;
@@ -12917,12 +12917,12 @@ export declare const agentSearchMessagesBodySchema: z.ZodObject<{
         fields: z.ZodArray<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -13072,8 +13072,8 @@ export declare const agentSearchLocatorSchema: z.ZodObject<{
     senderRole: z.ZodEnum<{
         unknown: "unknown";
         fan: "fan";
-        model: "model";
         system: "system";
+        model: "model";
     }>;
     direction: z.ZodEnum<{
         unknown: "unknown";
@@ -13087,12 +13087,12 @@ export declare const agentSearchLocatorSchema: z.ZodObject<{
     fieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -13293,7 +13293,6 @@ export declare const agentSearchLocatorSchema: z.ZodObject<{
     provenance: z.ZodObject<{
         ingestPaths: z.ZodArray<z.ZodEnum<{
             unknown: "unknown";
-            operator: "operator";
             fansly_pull: "fansly_pull";
             ofapi_webhook: "ofapi_webhook";
             ofapi_rest_pull: "ofapi_rest_pull";
@@ -13301,6 +13300,7 @@ export declare const agentSearchLocatorSchema: z.ZodObject<{
             desktop_harvest: "desktop_harvest";
             readthrough: "readthrough";
             command_result: "command_result";
+            operator: "operator";
             export_import: "export_import";
             legacy_seed: "legacy_seed";
             hot_projection: "hot_projection";
@@ -13339,8 +13339,8 @@ export declare const agentSearchMessagesResponseSchema: z.ZodObject<{
         senderRole: z.ZodEnum<{
             unknown: "unknown";
             fan: "fan";
-            model: "model";
             system: "system";
+            model: "model";
         }>;
         direction: z.ZodEnum<{
             unknown: "unknown";
@@ -13354,12 +13354,12 @@ export declare const agentSearchMessagesResponseSchema: z.ZodObject<{
         fieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -13560,7 +13560,6 @@ export declare const agentSearchMessagesResponseSchema: z.ZodObject<{
         provenance: z.ZodObject<{
             ingestPaths: z.ZodArray<z.ZodEnum<{
                 unknown: "unknown";
-                operator: "operator";
                 fansly_pull: "fansly_pull";
                 ofapi_webhook: "ofapi_webhook";
                 ofapi_rest_pull: "ofapi_rest_pull";
@@ -13568,6 +13567,7 @@ export declare const agentSearchMessagesResponseSchema: z.ZodObject<{
                 desktop_harvest: "desktop_harvest";
                 readthrough: "readthrough";
                 command_result: "command_result";
+                operator: "operator";
                 export_import: "export_import";
                 legacy_seed: "legacy_seed";
                 hot_projection: "hot_projection";
@@ -14104,12 +14104,12 @@ export declare const agentSearchMessagesResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -14331,12 +14331,12 @@ export declare const agentCoverageQuerySchema: z.ZodObject<{
     claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -14874,12 +14874,12 @@ export declare const agentCoverageItemSchema: z.ZodObject<{
     fieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -15490,12 +15490,12 @@ export declare const agentCoverageResponseSchema: z.ZodObject<{
         fieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -16225,12 +16225,12 @@ export declare const agentCoverageResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -16459,9 +16459,9 @@ export declare const agentObservationsQuerySchema: z.ZodObject<{
     pageLabel: z.ZodOptional<z.ZodString>;
     source: z.ZodOptional<z.ZodEnum<{
         webhook: "webhook";
-        operator: "operator";
         readthrough: "readthrough";
         command_result: "command_result";
+        operator: "operator";
         pull: "pull";
         client_capture: "client_capture";
         ofapi_capture: "ofapi_capture";
@@ -16485,9 +16485,9 @@ export declare const agentObservationEnvelopeSchema: z.ZodObject<{
     observedAt: z.ZodNullable<z.ZodString>;
     source: z.ZodEnum<{
         webhook: "webhook";
-        operator: "operator";
         readthrough: "readthrough";
         command_result: "command_result";
+        operator: "operator";
         pull: "pull";
         client_capture: "client_capture";
         ofapi_capture: "ofapi_capture";
@@ -16519,9 +16519,9 @@ export declare const agentObservationsResponseSchema: z.ZodObject<{
         observedAt: z.ZodNullable<z.ZodString>;
         source: z.ZodEnum<{
             webhook: "webhook";
-            operator: "operator";
             readthrough: "readthrough";
             command_result: "command_result";
+            operator: "operator";
             pull: "pull";
             client_capture: "client_capture";
             ofapi_capture: "ofapi_capture";
@@ -17053,12 +17053,12 @@ export declare const agentObservationsResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -17293,9 +17293,9 @@ export declare const agentObservationPayloadResponseSchema: z.ZodObject<{
     kind: z.ZodString;
     source: z.ZodEnum<{
         webhook: "webhook";
-        operator: "operator";
         readthrough: "readthrough";
         command_result: "command_result";
+        operator: "operator";
         pull: "pull";
         client_capture: "client_capture";
         ofapi_capture: "ofapi_capture";
@@ -17827,12 +17827,12 @@ export declare const agentObservationPayloadResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -18057,6 +18057,7 @@ export declare const agentPageDatasetParamsSchema: z.ZodObject<{
     dataset: z.ZodEnum<{
         notifications: "notifications";
         posts: "posts";
+        chargebacks: "chargebacks";
         subscriptions: "subscriptions";
         follows: "follows";
         ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -18092,7 +18093,6 @@ export declare const agentPageDatasetParamsSchema: z.ZodObject<{
         vault_media: "vault_media";
         subscription_tiers: "subscription_tiers";
         payouts: "payouts";
-        chargebacks: "chargebacks";
         capture_coverage: "capture_coverage";
         sync_streams: "sync_streams";
         creator_stats_views: "creator_stats_views";
@@ -18177,12 +18177,12 @@ export declare const agentDatasetQueryBodySchema: z.ZodObject<{
         fields: z.ZodArray<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -18315,6 +18315,7 @@ export declare const agentDatasetRowSchema: z.ZodObject<{
     datasetRef: z.ZodEnum<{
         notifications: "notifications";
         posts: "posts";
+        chargebacks: "chargebacks";
         subscriptions: "subscriptions";
         follows: "follows";
         ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -18350,7 +18351,6 @@ export declare const agentDatasetRowSchema: z.ZodObject<{
         vault_media: "vault_media";
         subscription_tiers: "subscription_tiers";
         payouts: "payouts";
-        chargebacks: "chargebacks";
         capture_coverage: "capture_coverage";
         sync_streams: "sync_streams";
         creator_stats_views: "creator_stats_views";
@@ -18395,12 +18395,12 @@ export declare const agentDatasetRowSchema: z.ZodObject<{
     fieldStates: z.ZodRecord<z.ZodEnum<{
         username: "username";
         currency: "currency";
-        platformUserId: "platformUserId";
+        grossMills: "grossMills";
         displayName: "displayName";
         netMills: "netMills";
-        amountMills: "amountMills";
-        grossMills: "grossMills";
         conversationRef: "conversationRef";
+        platformUserId: "platformUserId";
+        amountMills: "amountMills";
         priceMills: "priceMills";
         deletedAt: "deletedAt";
         textHtml: "textHtml";
@@ -18601,7 +18601,6 @@ export declare const agentDatasetRowSchema: z.ZodObject<{
     provenance: z.ZodObject<{
         ingestPaths: z.ZodArray<z.ZodEnum<{
             unknown: "unknown";
-            operator: "operator";
             fansly_pull: "fansly_pull";
             ofapi_webhook: "ofapi_webhook";
             ofapi_rest_pull: "ofapi_rest_pull";
@@ -18609,6 +18608,7 @@ export declare const agentDatasetRowSchema: z.ZodObject<{
             desktop_harvest: "desktop_harvest";
             readthrough: "readthrough";
             command_result: "command_result";
+            operator: "operator";
             export_import: "export_import";
             legacy_seed: "legacy_seed";
             hot_projection: "hot_projection";
@@ -18643,6 +18643,7 @@ export declare const agentDatasetQueryResponseSchema: z.ZodObject<{
     datasetRef: z.ZodEnum<{
         notifications: "notifications";
         posts: "posts";
+        chargebacks: "chargebacks";
         subscriptions: "subscriptions";
         follows: "follows";
         ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -18678,7 +18679,6 @@ export declare const agentDatasetQueryResponseSchema: z.ZodObject<{
         vault_media: "vault_media";
         subscription_tiers: "subscription_tiers";
         payouts: "payouts";
-        chargebacks: "chargebacks";
         capture_coverage: "capture_coverage";
         sync_streams: "sync_streams";
         creator_stats_views: "creator_stats_views";
@@ -18730,6 +18730,7 @@ export declare const agentDatasetQueryResponseSchema: z.ZodObject<{
         datasetRef: z.ZodEnum<{
             notifications: "notifications";
             posts: "posts";
+            chargebacks: "chargebacks";
             subscriptions: "subscriptions";
             follows: "follows";
             ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -18765,7 +18766,6 @@ export declare const agentDatasetQueryResponseSchema: z.ZodObject<{
             vault_media: "vault_media";
             subscription_tiers: "subscription_tiers";
             payouts: "payouts";
-            chargebacks: "chargebacks";
             capture_coverage: "capture_coverage";
             sync_streams: "sync_streams";
             creator_stats_views: "creator_stats_views";
@@ -18810,12 +18810,12 @@ export declare const agentDatasetQueryResponseSchema: z.ZodObject<{
         fieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -19016,7 +19016,6 @@ export declare const agentDatasetQueryResponseSchema: z.ZodObject<{
         provenance: z.ZodObject<{
             ingestPaths: z.ZodArray<z.ZodEnum<{
                 unknown: "unknown";
-                operator: "operator";
                 fansly_pull: "fansly_pull";
                 ofapi_webhook: "ofapi_webhook";
                 ofapi_rest_pull: "ofapi_rest_pull";
@@ -19024,6 +19023,7 @@ export declare const agentDatasetQueryResponseSchema: z.ZodObject<{
                 desktop_harvest: "desktop_harvest";
                 readthrough: "readthrough";
                 command_result: "command_result";
+                operator: "operator";
                 export_import: "export_import";
                 legacy_seed: "legacy_seed";
                 hot_projection: "hot_projection";
@@ -19571,12 +19571,12 @@ export declare const agentDatasetQueryResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -19852,12 +19852,12 @@ export declare const agentHydrationRequestCreateBodySchema: z.ZodObject<{
         fields: z.ZodArray<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -20690,12 +20690,12 @@ export declare const agentHydrationRequestResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -21519,12 +21519,12 @@ export declare const agentHydrationRequestGetResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -22369,12 +22369,12 @@ export declare const agentHydrationRequestDecideResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -23221,12 +23221,12 @@ export declare const agentHydrationRequestListResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -23474,9 +23474,9 @@ export declare const agentHistoryRequesterKindEnum: z.ZodEnum<{
     switch_migration: "switch_migration";
 }>;
 export declare const agentHistorySatisfiedByEnum: z.ZodEnum<{
+    boundary: "boundary";
     empty_page: "empty_page";
     latest_n: "latest_n";
-    boundary: "boundary";
     already_satisfied: "already_satisfied";
 }>;
 /** "Почему ждёт" (plan §10): the engine's one closed dictionary. A reason is a
@@ -23484,8 +23484,8 @@ export declare const agentHistorySatisfiedByEnum: z.ZodEnum<{
  *  `route_budget` (the route's own pace admits the next request later) and
  *  `route_hold` (a 429 holds the route) name what `pacer` covered for a route. */
 export declare const agentSyncWaitingReasonEnum: z.ZodEnum<{
-    running: "running";
     paused: "paused";
+    running: "running";
     quarantined: "quarantined";
     not_due: "not_due";
     pacer: "pacer";
@@ -23569,12 +23569,12 @@ export declare const agentHistoryRequestCreateBodySchema: z.ZodObject<{
         fields: z.ZodArray<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -23790,8 +23790,8 @@ export declare const agentHistoryRequestSchema: z.ZodObject<{
     }, z.core.$strict>;
     queuePosition: z.ZodNullable<z.ZodNumber>;
     waitingReason: z.ZodNullable<z.ZodEnum<{
-        running: "running";
         paused: "paused";
+        running: "running";
         quarantined: "quarantined";
         not_due: "not_due";
         pacer: "pacer";
@@ -23837,8 +23837,8 @@ export declare const agentHistoryItemSchema: z.ZodObject<{
     excludedReason: z.ZodNullable<z.ZodString>;
     probeAt: z.ZodNullable<z.ZodString>;
     waitingReason: z.ZodNullable<z.ZodEnum<{
-        running: "running";
         paused: "paused";
+        running: "running";
         quarantined: "quarantined";
         not_due: "not_due";
         pacer: "pacer";
@@ -23868,9 +23868,9 @@ export declare const agentHistoryItemSchema: z.ZodObject<{
     anchorMessageRef: z.ZodNullable<z.ZodString>;
     satisfiedAt: z.ZodNullable<z.ZodString>;
     satisfiedBy: z.ZodNullable<z.ZodEnum<{
+        boundary: "boundary";
         empty_page: "empty_page";
         latest_n: "latest_n";
-        boundary: "boundary";
         already_satisfied: "already_satisfied";
     }>>;
     estimate: z.ZodObject<{
@@ -23951,8 +23951,8 @@ export declare const agentHistoryRequestCreateResponseSchema: z.ZodObject<{
         }, z.core.$strict>;
         queuePosition: z.ZodNullable<z.ZodNumber>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -23997,8 +23997,8 @@ export declare const agentHistoryRequestCreateResponseSchema: z.ZodObject<{
         excludedReason: z.ZodNullable<z.ZodString>;
         probeAt: z.ZodNullable<z.ZodString>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -24028,9 +24028,9 @@ export declare const agentHistoryRequestCreateResponseSchema: z.ZodObject<{
         anchorMessageRef: z.ZodNullable<z.ZodString>;
         satisfiedAt: z.ZodNullable<z.ZodString>;
         satisfiedBy: z.ZodNullable<z.ZodEnum<{
+            boundary: "boundary";
             empty_page: "empty_page";
             latest_n: "latest_n";
-            boundary: "boundary";
             already_satisfied: "already_satisfied";
         }>>;
         estimate: z.ZodObject<{
@@ -24549,12 +24549,12 @@ export declare const agentHistoryRequestCreateResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -24853,8 +24853,8 @@ export declare const agentHistoryRequestGetResponseSchema: z.ZodObject<{
         }, z.core.$strict>;
         queuePosition: z.ZodNullable<z.ZodNumber>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -24899,8 +24899,8 @@ export declare const agentHistoryRequestGetResponseSchema: z.ZodObject<{
         excludedReason: z.ZodNullable<z.ZodString>;
         probeAt: z.ZodNullable<z.ZodString>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -24930,9 +24930,9 @@ export declare const agentHistoryRequestGetResponseSchema: z.ZodObject<{
         anchorMessageRef: z.ZodNullable<z.ZodString>;
         satisfiedAt: z.ZodNullable<z.ZodString>;
         satisfiedBy: z.ZodNullable<z.ZodEnum<{
+            boundary: "boundary";
             empty_page: "empty_page";
             latest_n: "latest_n";
-            boundary: "boundary";
             already_satisfied: "already_satisfied";
         }>>;
         estimate: z.ZodObject<{
@@ -25451,12 +25451,12 @@ export declare const agentHistoryRequestGetResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -25752,8 +25752,8 @@ export declare const agentHistoryRequestCancelResponseSchema: z.ZodObject<{
         }, z.core.$strict>;
         queuePosition: z.ZodNullable<z.ZodNumber>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -26280,12 +26280,12 @@ export declare const agentHistoryRequestCancelResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -26582,8 +26582,8 @@ export declare const agentHistoryRequestListResponseSchema: z.ZodObject<{
         }, z.core.$strict>;
         queuePosition: z.ZodNullable<z.ZodNumber>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -27110,12 +27110,12 @@ export declare const agentHistoryRequestListResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -27345,17 +27345,17 @@ export declare const agentSyncWorkClassEnum: z.ZodEnum<{
     urgent: "urgent";
 }>;
 export declare const agentSyncWorkKindEnum: z.ZodEnum<{
+    goal: "goal";
     poll: "poll";
     trigger: "trigger";
-    goal: "goal";
     repair: "repair";
 }>;
 export declare const agentSyncWorkStateEnum: z.ZodEnum<{
     cancelled: "cancelled";
     running: "running";
     open: "open";
-    superseded: "superseded";
     done: "done";
+    superseded: "superseded";
     quarantined: "quarantined";
 }>;
 export declare const agentSyncPageHoldKindEnum: z.ZodEnum<{
@@ -27605,8 +27605,8 @@ export declare const agentSyncPageStatusSchema: z.ZodObject<{
         urgent: z.ZodObject<{
             runnable: z.ZodNumber;
             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                running: "running";
                 paused: "paused";
+                running: "running";
                 quarantined: "quarantined";
                 not_due: "not_due";
                 pacer: "pacer";
@@ -27624,8 +27624,8 @@ export declare const agentSyncPageStatusSchema: z.ZodObject<{
         requests: z.ZodObject<{
             runnable: z.ZodNumber;
             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                running: "running";
                 paused: "paused";
+                running: "running";
                 quarantined: "quarantined";
                 not_due: "not_due";
                 pacer: "pacer";
@@ -27643,8 +27643,8 @@ export declare const agentSyncPageStatusSchema: z.ZodObject<{
         planned: z.ZodObject<{
             runnable: z.ZodNumber;
             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                running: "running";
                 paused: "paused";
+                running: "running";
                 quarantined: "quarantined";
                 not_due: "not_due";
                 pacer: "pacer";
@@ -27844,9 +27844,9 @@ export declare const agentSyncWorkSchema: z.ZodObject<{
     subject: z.ZodString;
     shadow: z.ZodBoolean;
     kind: z.ZodEnum<{
+        goal: "goal";
         poll: "poll";
         trigger: "trigger";
-        goal: "goal";
         repair: "repair";
     }>;
     class: z.ZodEnum<{
@@ -27858,13 +27858,13 @@ export declare const agentSyncWorkSchema: z.ZodObject<{
         cancelled: "cancelled";
         running: "running";
         open: "open";
-        superseded: "superseded";
         done: "done";
+        superseded: "superseded";
         quarantined: "quarantined";
     }>;
     waitingReason: z.ZodNullable<z.ZodEnum<{
-        running: "running";
         paused: "paused";
+        running: "running";
         quarantined: "quarantined";
         not_due: "not_due";
         pacer: "pacer";
@@ -27941,8 +27941,8 @@ export declare const agentSyncStatusResponseSchema: z.ZodObject<{
             urgent: z.ZodObject<{
                 runnable: z.ZodNumber;
                 waitingByReason: z.ZodRecord<z.ZodEnum<{
-                    running: "running";
                     paused: "paused";
+                    running: "running";
                     quarantined: "quarantined";
                     not_due: "not_due";
                     pacer: "pacer";
@@ -27960,8 +27960,8 @@ export declare const agentSyncStatusResponseSchema: z.ZodObject<{
             requests: z.ZodObject<{
                 runnable: z.ZodNumber;
                 waitingByReason: z.ZodRecord<z.ZodEnum<{
-                    running: "running";
                     paused: "paused";
+                    running: "running";
                     quarantined: "quarantined";
                     not_due: "not_due";
                     pacer: "pacer";
@@ -27979,8 +27979,8 @@ export declare const agentSyncStatusResponseSchema: z.ZodObject<{
             planned: z.ZodObject<{
                 runnable: z.ZodNumber;
                 waitingByReason: z.ZodRecord<z.ZodEnum<{
-                    running: "running";
                     paused: "paused";
+                    running: "running";
                     quarantined: "quarantined";
                     not_due: "not_due";
                     pacer: "pacer";
@@ -28684,12 +28684,12 @@ export declare const agentSyncStatusResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -28972,9 +28972,9 @@ export declare const agentSyncWhyResponseSchema: z.ZodObject<{
         subject: z.ZodString;
         shadow: z.ZodBoolean;
         kind: z.ZodEnum<{
+            goal: "goal";
             poll: "poll";
             trigger: "trigger";
-            goal: "goal";
             repair: "repair";
         }>;
         class: z.ZodEnum<{
@@ -28986,13 +28986,13 @@ export declare const agentSyncWhyResponseSchema: z.ZodObject<{
             cancelled: "cancelled";
             running: "running";
             open: "open";
-            superseded: "superseded";
             done: "done";
+            superseded: "superseded";
             quarantined: "quarantined";
         }>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -29542,12 +29542,12 @@ export declare const agentSyncWhyResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -30385,12 +30385,12 @@ export declare const agentCrossSpendersResponseSchema: z.ZodObject<{
         scopeFieldStates: z.ZodRecord<z.ZodEnum<{
             username: "username";
             currency: "currency";
-            platformUserId: "platformUserId";
+            grossMills: "grossMills";
             displayName: "displayName";
             netMills: "netMills";
-            amountMills: "amountMills";
-            grossMills: "grossMills";
             conversationRef: "conversationRef";
+            platformUserId: "platformUserId";
+            amountMills: "amountMills";
             priceMills: "priceMills";
             deletedAt: "deletedAt";
             textHtml: "textHtml";
@@ -30760,7 +30760,6 @@ export declare const agentRouteSchemas: {
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -30769,6 +30768,7 @@ export declare const agentRouteSchemas: {
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }> & z.core.$partial, z.ZodNullable<z.ZodNumber>>;
                 }, z.core.$strict>>;
@@ -30871,6 +30871,7 @@ export declare const agentRouteSchemas: {
                     dataset: z.ZodUnion<readonly [z.ZodEnum<{
                         notifications: "notifications";
                         posts: "posts";
+                        chargebacks: "chargebacks";
                         subscriptions: "subscriptions";
                         follows: "follows";
                         ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -30906,7 +30907,6 @@ export declare const agentRouteSchemas: {
                         vault_media: "vault_media";
                         subscription_tiers: "subscription_tiers";
                         payouts: "payouts";
-                        chargebacks: "chargebacks";
                         capture_coverage: "capture_coverage";
                         sync_streams: "sync_streams";
                         creator_stats_views: "creator_stats_views";
@@ -30951,8 +30951,8 @@ export declare const agentRouteSchemas: {
                         blocks: "blocks";
                     }>]>;
                     availability: z.ZodEnum<{
-                        available: "available";
                         planned: "planned";
+                        available: "available";
                     }>;
                     platforms: z.ZodArray<z.ZodEnum<{
                         fansly: "fansly";
@@ -31025,12 +31025,12 @@ export declare const agentRouteSchemas: {
                 claimFields: z.ZodArray<z.ZodEnum<{
                     username: "username";
                     currency: "currency";
-                    platformUserId: "platformUserId";
+                    grossMills: "grossMills";
                     displayName: "displayName";
                     netMills: "netMills";
-                    amountMills: "amountMills";
-                    grossMills: "grossMills";
                     conversationRef: "conversationRef";
+                    platformUserId: "platformUserId";
+                    amountMills: "amountMills";
                     priceMills: "priceMills";
                     deletedAt: "deletedAt";
                     textHtml: "textHtml";
@@ -31667,12 +31667,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -31938,9 +31938,9 @@ export declare const agentRouteSchemas: {
                     auto: "auto";
                     username: "username";
                     url: "url";
+                    displayName: "displayName";
                     platformUserId: "platformUserId";
                     alias: "alias";
-                    displayName: "displayName";
                 }>>;
             }, z.core.$strict>>;
             includeAliases: z.ZodDefault<z.ZodBoolean>;
@@ -31949,12 +31949,12 @@ export declare const agentRouteSchemas: {
                 fields: z.ZodArray<z.ZodEnum<{
                     username: "username";
                     currency: "currency";
-                    platformUserId: "platformUserId";
+                    grossMills: "grossMills";
                     displayName: "displayName";
                     netMills: "netMills";
-                    amountMills: "amountMills";
-                    grossMills: "grossMills";
                     conversationRef: "conversationRef";
+                    platformUserId: "platformUserId";
+                    amountMills: "amountMills";
                     priceMills: "priceMills";
                     deletedAt: "deletedAt";
                     textHtml: "textHtml";
@@ -32102,16 +32102,16 @@ export declare const agentRouteSchemas: {
                         displayName: z.ZodNullable<z.ZodString>;
                         matchKind: z.ZodEnum<{
                             username: "username";
+                            displayName: "displayName";
                             platformUserId: "platformUserId";
                             alias: "alias";
-                            displayName: "displayName";
                         }>;
                         matchedValue: z.ZodString;
                         confidence: z.ZodEnum<{
+                            ambiguous: "ambiguous";
                             exact: "exact";
                             alias_historical: "alias_historical";
                             normalized: "normalized";
-                            ambiguous: "ambiguous";
                         }>;
                         createdAtExternal: z.ZodNullable<z.ZodString>;
                         deletedDetectedAt: z.ZodNullable<z.ZodString>;
@@ -32133,12 +32133,12 @@ export declare const agentRouteSchemas: {
                         fieldStates: z.ZodRecord<z.ZodEnum<{
                             username: "username";
                             currency: "currency";
-                            platformUserId: "platformUserId";
+                            grossMills: "grossMills";
                             displayName: "displayName";
                             netMills: "netMills";
-                            amountMills: "amountMills";
-                            grossMills: "grossMills";
                             conversationRef: "conversationRef";
+                            platformUserId: "platformUserId";
+                            amountMills: "amountMills";
                             priceMills: "priceMills";
                             deletedAt: "deletedAt";
                             textHtml: "textHtml";
@@ -32339,7 +32339,6 @@ export declare const agentRouteSchemas: {
                         provenance: z.ZodObject<{
                             ingestPaths: z.ZodArray<z.ZodEnum<{
                                 unknown: "unknown";
-                                operator: "operator";
                                 fansly_pull: "fansly_pull";
                                 ofapi_webhook: "ofapi_webhook";
                                 ofapi_rest_pull: "ofapi_rest_pull";
@@ -32347,6 +32346,7 @@ export declare const agentRouteSchemas: {
                                 desktop_harvest: "desktop_harvest";
                                 readthrough: "readthrough";
                                 command_result: "command_result";
+                                operator: "operator";
                                 export_import: "export_import";
                                 legacy_seed: "legacy_seed";
                                 hot_projection: "hot_projection";
@@ -32872,12 +32872,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -33151,12 +33151,12 @@ export declare const agentRouteSchemas: {
             claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
                 username: "username";
                 currency: "currency";
-                platformUserId: "platformUserId";
+                grossMills: "grossMills";
                 displayName: "displayName";
                 netMills: "netMills";
-                amountMills: "amountMills";
-                grossMills: "grossMills";
                 conversationRef: "conversationRef";
+                platformUserId: "platformUserId";
+                amountMills: "amountMills";
                 priceMills: "priceMills";
                 deletedAt: "deletedAt";
                 textHtml: "textHtml";
@@ -33298,9 +33298,9 @@ export declare const agentRouteSchemas: {
                     aliases: z.ZodArray<z.ZodObject<{
                         kind: z.ZodEnum<{
                             username: "username";
+                            displayName: "displayName";
                             platformUserId: "platformUserId";
                             alias: "alias";
-                            displayName: "displayName";
                         }>;
                         value: z.ZodString;
                         firstSeenAt: z.ZodNullable<z.ZodString>;
@@ -33408,12 +33408,12 @@ export declare const agentRouteSchemas: {
                     fieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -33614,7 +33614,6 @@ export declare const agentRouteSchemas: {
                     provenance: z.ZodObject<{
                         ingestPaths: z.ZodArray<z.ZodEnum<{
                             unknown: "unknown";
-                            operator: "operator";
                             fansly_pull: "fansly_pull";
                             ofapi_webhook: "ofapi_webhook";
                             ofapi_rest_pull: "ofapi_rest_pull";
@@ -33622,6 +33621,7 @@ export declare const agentRouteSchemas: {
                             desktop_harvest: "desktop_harvest";
                             readthrough: "readthrough";
                             command_result: "command_result";
+                            operator: "operator";
                             export_import: "export_import";
                             legacy_seed: "legacy_seed";
                             hot_projection: "hot_projection";
@@ -33726,10 +33726,10 @@ export declare const agentRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 linked: "linked";
-                                sale_not_counted: "sale_not_counted";
                                 unresolved: "unresolved";
-                                unlinked: "unlinked";
                                 merged: "merged";
+                                sale_not_counted: "sale_not_counted";
+                                unlinked: "unlinked";
                                 voided: "voided";
                             }>;
                             isHistorical: z.ZodBoolean;
@@ -33763,12 +33763,12 @@ export declare const agentRouteSchemas: {
                         fieldStates: z.ZodRecord<z.ZodEnum<{
                             username: "username";
                             currency: "currency";
-                            platformUserId: "platformUserId";
+                            grossMills: "grossMills";
                             displayName: "displayName";
                             netMills: "netMills";
-                            amountMills: "amountMills";
-                            grossMills: "grossMills";
                             conversationRef: "conversationRef";
+                            platformUserId: "platformUserId";
+                            amountMills: "amountMills";
                             priceMills: "priceMills";
                             deletedAt: "deletedAt";
                             textHtml: "textHtml";
@@ -34008,12 +34008,12 @@ export declare const agentRouteSchemas: {
                 fieldStates: z.ZodRecord<z.ZodEnum<{
                     username: "username";
                     currency: "currency";
-                    platformUserId: "platformUserId";
+                    grossMills: "grossMills";
                     displayName: "displayName";
                     netMills: "netMills";
-                    amountMills: "amountMills";
-                    grossMills: "grossMills";
                     conversationRef: "conversationRef";
+                    platformUserId: "platformUserId";
+                    amountMills: "amountMills";
                     priceMills: "priceMills";
                     deletedAt: "deletedAt";
                     textHtml: "textHtml";
@@ -34214,7 +34214,6 @@ export declare const agentRouteSchemas: {
                 provenance: z.ZodObject<{
                     ingestPaths: z.ZodArray<z.ZodEnum<{
                         unknown: "unknown";
-                        operator: "operator";
                         fansly_pull: "fansly_pull";
                         ofapi_webhook: "ofapi_webhook";
                         ofapi_rest_pull: "ofapi_rest_pull";
@@ -34222,6 +34221,7 @@ export declare const agentRouteSchemas: {
                         desktop_harvest: "desktop_harvest";
                         readthrough: "readthrough";
                         command_result: "command_result";
+                        operator: "operator";
                         export_import: "export_import";
                         legacy_seed: "legacy_seed";
                         hot_projection: "hot_projection";
@@ -34744,12 +34744,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -35022,12 +35022,12 @@ export declare const agentRouteSchemas: {
             claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
                 username: "username";
                 currency: "currency";
-                platformUserId: "platformUserId";
+                grossMills: "grossMills";
                 displayName: "displayName";
                 netMills: "netMills";
-                amountMills: "amountMills";
-                grossMills: "grossMills";
                 conversationRef: "conversationRef";
+                platformUserId: "platformUserId";
+                amountMills: "amountMills";
                 priceMills: "priceMills";
                 deletedAt: "deletedAt";
                 textHtml: "textHtml";
@@ -35157,12 +35157,12 @@ export declare const agentRouteSchemas: {
             from: z.ZodOptional<z.ZodString>;
             to: z.ZodOptional<z.ZodString>;
             lanes: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
+                presence: "presence";
+                money: "money";
                 messages: "messages";
                 subscriptions: "subscriptions";
                 follows: "follows";
                 post_tips: "post_tips";
-                money: "money";
-                presence: "presence";
             }>>>, unknown>;
             pageLabel: z.ZodOptional<z.ZodString>;
             sortDir: z.ZodDefault<z.ZodEnum<{
@@ -35179,29 +35179,29 @@ export declare const agentRouteSchemas: {
                     to: z.ZodString;
                 }, z.core.$strict>;
                 lanesRequested: z.ZodArray<z.ZodEnum<{
+                    presence: "presence";
+                    money: "money";
                     messages: "messages";
                     subscriptions: "subscriptions";
                     follows: "follows";
                     post_tips: "post_tips";
-                    money: "money";
-                    presence: "presence";
                 }>>;
                 lanesServed: z.ZodArray<z.ZodEnum<{
+                    presence: "presence";
+                    money: "money";
                     messages: "messages";
                     subscriptions: "subscriptions";
                     follows: "follows";
                     post_tips: "post_tips";
-                    money: "money";
-                    presence: "presence";
                 }>>;
                 items: z.ZodArray<z.ZodObject<{
                     lane: z.ZodEnum<{
+                        presence: "presence";
+                        money: "money";
                         messages: "messages";
                         subscriptions: "subscriptions";
                         follows: "follows";
                         post_tips: "post_tips";
-                        money: "money";
-                        presence: "presence";
                     }>;
                     kind: z.ZodEnum<{
                         "message.received": "message.received";
@@ -35259,8 +35259,8 @@ export declare const agentRouteSchemas: {
                     senderRole: z.ZodNullable<z.ZodEnum<{
                         unknown: "unknown";
                         fan: "fan";
-                        model: "model";
                         system: "system";
+                        model: "model";
                     }>>;
                     textLength: z.ZodNullable<z.ZodNumber>;
                     hasMedia: z.ZodNullable<z.ZodBoolean>;
@@ -35273,12 +35273,12 @@ export declare const agentRouteSchemas: {
                     fieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -35479,7 +35479,6 @@ export declare const agentRouteSchemas: {
                     provenance: z.ZodObject<{
                         ingestPaths: z.ZodArray<z.ZodEnum<{
                             unknown: "unknown";
-                            operator: "operator";
                             fansly_pull: "fansly_pull";
                             ofapi_webhook: "ofapi_webhook";
                             ofapi_rest_pull: "ofapi_rest_pull";
@@ -35487,6 +35486,7 @@ export declare const agentRouteSchemas: {
                             desktop_harvest: "desktop_harvest";
                             readthrough: "readthrough";
                             command_result: "command_result";
+                            operator: "operator";
                             export_import: "export_import";
                             legacy_seed: "legacy_seed";
                             hot_projection: "hot_projection";
@@ -36023,12 +36023,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -36293,12 +36293,12 @@ export declare const agentRouteSchemas: {
             claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
                 username: "username";
                 currency: "currency";
-                platformUserId: "platformUserId";
+                grossMills: "grossMills";
                 displayName: "displayName";
                 netMills: "netMills";
-                amountMills: "amountMills";
-                grossMills: "grossMills";
                 conversationRef: "conversationRef";
+                platformUserId: "platformUserId";
+                amountMills: "amountMills";
                 priceMills: "priceMills";
                 deletedAt: "deletedAt";
                 textHtml: "textHtml";
@@ -36527,12 +36527,12 @@ export declare const agentRouteSchemas: {
                     fieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -36733,7 +36733,6 @@ export declare const agentRouteSchemas: {
                     provenance: z.ZodObject<{
                         ingestPaths: z.ZodArray<z.ZodEnum<{
                             unknown: "unknown";
-                            operator: "operator";
                             fansly_pull: "fansly_pull";
                             ofapi_webhook: "ofapi_webhook";
                             ofapi_rest_pull: "ofapi_rest_pull";
@@ -36741,6 +36740,7 @@ export declare const agentRouteSchemas: {
                             desktop_harvest: "desktop_harvest";
                             readthrough: "readthrough";
                             command_result: "command_result";
+                            operator: "operator";
                             export_import: "export_import";
                             legacy_seed: "legacy_seed";
                             hot_projection: "hot_projection";
@@ -37323,12 +37323,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -37598,12 +37598,12 @@ export declare const agentRouteSchemas: {
             claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
                 username: "username";
                 currency: "currency";
-                platformUserId: "platformUserId";
+                grossMills: "grossMills";
                 displayName: "displayName";
                 netMills: "netMills";
-                amountMills: "amountMills";
-                grossMills: "grossMills";
                 conversationRef: "conversationRef";
+                platformUserId: "platformUserId";
+                amountMills: "amountMills";
                 priceMills: "priceMills";
                 deletedAt: "deletedAt";
                 textHtml: "textHtml";
@@ -37740,8 +37740,8 @@ export declare const agentRouteSchemas: {
             senderRole: z.ZodOptional<z.ZodEnum<{
                 unknown: "unknown";
                 fan: "fan";
-                model: "model";
                 system: "system";
+                model: "model";
             }>>;
             hasMedia: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
             hasPrice: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
@@ -37799,8 +37799,8 @@ export declare const agentRouteSchemas: {
                     senderRole: z.ZodEnum<{
                         unknown: "unknown";
                         fan: "fan";
-                        model: "model";
                         system: "system";
+                        model: "model";
                     }>;
                     direction: z.ZodEnum<{
                         unknown: "unknown";
@@ -37937,12 +37937,12 @@ export declare const agentRouteSchemas: {
                     fieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -38143,7 +38143,6 @@ export declare const agentRouteSchemas: {
                     provenance: z.ZodObject<{
                         ingestPaths: z.ZodArray<z.ZodEnum<{
                             unknown: "unknown";
-                            operator: "operator";
                             fansly_pull: "fansly_pull";
                             ofapi_webhook: "ofapi_webhook";
                             ofapi_rest_pull: "ofapi_rest_pull";
@@ -38151,6 +38150,7 @@ export declare const agentRouteSchemas: {
                             desktop_harvest: "desktop_harvest";
                             readthrough: "readthrough";
                             command_result: "command_result";
+                            operator: "operator";
                             export_import: "export_import";
                             legacy_seed: "legacy_seed";
                             hot_projection: "hot_projection";
@@ -38687,12 +38687,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -39507,12 +39507,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -39807,8 +39807,8 @@ export declare const agentRouteSchemas: {
             senderRole: z.ZodOptional<z.ZodEnum<{
                 unknown: "unknown";
                 fan: "fan";
-                model: "model";
                 system: "system";
+                model: "model";
             }>>;
             includeSnippet: z.ZodDefault<z.ZodBoolean>;
             limit: z.ZodDefault<z.ZodNumber>;
@@ -39816,12 +39816,12 @@ export declare const agentRouteSchemas: {
                 fields: z.ZodArray<z.ZodEnum<{
                     username: "username";
                     currency: "currency";
-                    platformUserId: "platformUserId";
+                    grossMills: "grossMills";
                     displayName: "displayName";
                     netMills: "netMills";
-                    amountMills: "amountMills";
-                    grossMills: "grossMills";
                     conversationRef: "conversationRef";
+                    platformUserId: "platformUserId";
+                    amountMills: "amountMills";
                     priceMills: "priceMills";
                     deletedAt: "deletedAt";
                     textHtml: "textHtml";
@@ -39977,8 +39977,8 @@ export declare const agentRouteSchemas: {
                     senderRole: z.ZodEnum<{
                         unknown: "unknown";
                         fan: "fan";
-                        model: "model";
                         system: "system";
+                        model: "model";
                     }>;
                     direction: z.ZodEnum<{
                         unknown: "unknown";
@@ -39992,12 +39992,12 @@ export declare const agentRouteSchemas: {
                     fieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -40198,7 +40198,6 @@ export declare const agentRouteSchemas: {
                     provenance: z.ZodObject<{
                         ingestPaths: z.ZodArray<z.ZodEnum<{
                             unknown: "unknown";
-                            operator: "operator";
                             fansly_pull: "fansly_pull";
                             ofapi_webhook: "ofapi_webhook";
                             ofapi_rest_pull: "ofapi_rest_pull";
@@ -40206,6 +40205,7 @@ export declare const agentRouteSchemas: {
                             desktop_harvest: "desktop_harvest";
                             readthrough: "readthrough";
                             command_result: "command_result";
+                            operator: "operator";
                             export_import: "export_import";
                             legacy_seed: "legacy_seed";
                             hot_projection: "hot_projection";
@@ -40742,12 +40742,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -41012,12 +41012,12 @@ export declare const agentRouteSchemas: {
             claimFields: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
                 username: "username";
                 currency: "currency";
-                platformUserId: "platformUserId";
+                grossMills: "grossMills";
                 displayName: "displayName";
                 netMills: "netMills";
-                amountMills: "amountMills";
-                grossMills: "grossMills";
                 conversationRef: "conversationRef";
+                platformUserId: "platformUserId";
+                amountMills: "amountMills";
                 priceMills: "priceMills";
                 deletedAt: "deletedAt";
                 textHtml: "textHtml";
@@ -41559,12 +41559,12 @@ export declare const agentRouteSchemas: {
                     fieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -42294,12 +42294,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -42571,9 +42571,9 @@ export declare const agentRouteSchemas: {
             pageLabel: z.ZodOptional<z.ZodString>;
             source: z.ZodOptional<z.ZodEnum<{
                 webhook: "webhook";
-                operator: "operator";
                 readthrough: "readthrough";
                 command_result: "command_result";
+                operator: "operator";
                 pull: "pull";
                 client_capture: "client_capture";
                 ofapi_capture: "ofapi_capture";
@@ -42601,9 +42601,9 @@ export declare const agentRouteSchemas: {
                     observedAt: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         webhook: "webhook";
-                        operator: "operator";
                         readthrough: "readthrough";
                         command_result: "command_result";
+                        operator: "operator";
                         pull: "pull";
                         client_capture: "client_capture";
                         ofapi_capture: "ofapi_capture";
@@ -43135,12 +43135,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -43413,9 +43413,9 @@ export declare const agentRouteSchemas: {
                 kind: z.ZodString;
                 source: z.ZodEnum<{
                     webhook: "webhook";
-                    operator: "operator";
                     readthrough: "readthrough";
                     command_result: "command_result";
+                    operator: "operator";
                     pull: "pull";
                     client_capture: "client_capture";
                     ofapi_capture: "ofapi_capture";
@@ -43947,12 +43947,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -44225,6 +44225,7 @@ export declare const agentRouteSchemas: {
             dataset: z.ZodEnum<{
                 notifications: "notifications";
                 posts: "posts";
+                chargebacks: "chargebacks";
                 subscriptions: "subscriptions";
                 follows: "follows";
                 ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -44260,7 +44261,6 @@ export declare const agentRouteSchemas: {
                 vault_media: "vault_media";
                 subscription_tiers: "subscription_tiers";
                 payouts: "payouts";
-                chargebacks: "chargebacks";
                 capture_coverage: "capture_coverage";
                 sync_streams: "sync_streams";
                 creator_stats_views: "creator_stats_views";
@@ -44332,12 +44332,12 @@ export declare const agentRouteSchemas: {
                 fields: z.ZodArray<z.ZodEnum<{
                     username: "username";
                     currency: "currency";
-                    platformUserId: "platformUserId";
+                    grossMills: "grossMills";
                     displayName: "displayName";
                     netMills: "netMills";
-                    amountMills: "amountMills";
-                    grossMills: "grossMills";
                     conversationRef: "conversationRef";
+                    platformUserId: "platformUserId";
+                    amountMills: "amountMills";
                     priceMills: "priceMills";
                     deletedAt: "deletedAt";
                     textHtml: "textHtml";
@@ -44471,6 +44471,7 @@ export declare const agentRouteSchemas: {
                 datasetRef: z.ZodEnum<{
                     notifications: "notifications";
                     posts: "posts";
+                    chargebacks: "chargebacks";
                     subscriptions: "subscriptions";
                     follows: "follows";
                     ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -44506,7 +44507,6 @@ export declare const agentRouteSchemas: {
                     vault_media: "vault_media";
                     subscription_tiers: "subscription_tiers";
                     payouts: "payouts";
-                    chargebacks: "chargebacks";
                     capture_coverage: "capture_coverage";
                     sync_streams: "sync_streams";
                     creator_stats_views: "creator_stats_views";
@@ -44558,6 +44558,7 @@ export declare const agentRouteSchemas: {
                     datasetRef: z.ZodEnum<{
                         notifications: "notifications";
                         posts: "posts";
+                        chargebacks: "chargebacks";
                         subscriptions: "subscriptions";
                         follows: "follows";
                         ofapi_financial_snapshots: "ofapi_financial_snapshots";
@@ -44593,7 +44594,6 @@ export declare const agentRouteSchemas: {
                         vault_media: "vault_media";
                         subscription_tiers: "subscription_tiers";
                         payouts: "payouts";
-                        chargebacks: "chargebacks";
                         capture_coverage: "capture_coverage";
                         sync_streams: "sync_streams";
                         creator_stats_views: "creator_stats_views";
@@ -44638,12 +44638,12 @@ export declare const agentRouteSchemas: {
                     fieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -44844,7 +44844,6 @@ export declare const agentRouteSchemas: {
                     provenance: z.ZodObject<{
                         ingestPaths: z.ZodArray<z.ZodEnum<{
                             unknown: "unknown";
-                            operator: "operator";
                             fansly_pull: "fansly_pull";
                             ofapi_webhook: "ofapi_webhook";
                             ofapi_rest_pull: "ofapi_rest_pull";
@@ -44852,6 +44851,7 @@ export declare const agentRouteSchemas: {
                             desktop_harvest: "desktop_harvest";
                             readthrough: "readthrough";
                             command_result: "command_result";
+                            operator: "operator";
                             export_import: "export_import";
                             legacy_seed: "legacy_seed";
                             hot_projection: "hot_projection";
@@ -45399,12 +45399,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -45690,12 +45690,12 @@ export declare const agentRouteSchemas: {
                 fields: z.ZodArray<z.ZodEnum<{
                     username: "username";
                     currency: "currency";
-                    platformUserId: "platformUserId";
+                    grossMills: "grossMills";
                     displayName: "displayName";
                     netMills: "netMills";
-                    amountMills: "amountMills";
-                    grossMills: "grossMills";
                     conversationRef: "conversationRef";
+                    platformUserId: "platformUserId";
+                    amountMills: "amountMills";
                     priceMills: "priceMills";
                     deletedAt: "deletedAt";
                     textHtml: "textHtml";
@@ -46435,12 +46435,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -47325,12 +47325,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -48229,12 +48229,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -49130,12 +49130,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -49405,12 +49405,12 @@ export declare const agentRouteSchemas: {
                 fields: z.ZodArray<z.ZodEnum<{
                     username: "username";
                     currency: "currency";
-                    platformUserId: "platformUserId";
+                    grossMills: "grossMills";
                     displayName: "displayName";
                     netMills: "netMills";
-                    amountMills: "amountMills";
-                    grossMills: "grossMills";
                     conversationRef: "conversationRef";
+                    platformUserId: "platformUserId";
+                    amountMills: "amountMills";
                     priceMills: "priceMills";
                     deletedAt: "deletedAt";
                     textHtml: "textHtml";
@@ -49631,8 +49631,8 @@ export declare const agentRouteSchemas: {
                     }, z.core.$strict>;
                     queuePosition: z.ZodNullable<z.ZodNumber>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -49677,8 +49677,8 @@ export declare const agentRouteSchemas: {
                     excludedReason: z.ZodNullable<z.ZodString>;
                     probeAt: z.ZodNullable<z.ZodString>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -49708,9 +49708,9 @@ export declare const agentRouteSchemas: {
                     anchorMessageRef: z.ZodNullable<z.ZodString>;
                     satisfiedAt: z.ZodNullable<z.ZodString>;
                     satisfiedBy: z.ZodNullable<z.ZodEnum<{
+                        boundary: "boundary";
                         empty_page: "empty_page";
                         latest_n: "latest_n";
-                        boundary: "boundary";
                         already_satisfied: "already_satisfied";
                     }>>;
                     estimate: z.ZodObject<{
@@ -50229,12 +50229,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -50594,8 +50594,8 @@ export declare const agentRouteSchemas: {
                     }, z.core.$strict>;
                     queuePosition: z.ZodNullable<z.ZodNumber>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -50640,8 +50640,8 @@ export declare const agentRouteSchemas: {
                     excludedReason: z.ZodNullable<z.ZodString>;
                     probeAt: z.ZodNullable<z.ZodString>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -50671,9 +50671,9 @@ export declare const agentRouteSchemas: {
                     anchorMessageRef: z.ZodNullable<z.ZodString>;
                     satisfiedAt: z.ZodNullable<z.ZodString>;
                     satisfiedBy: z.ZodNullable<z.ZodEnum<{
+                        boundary: "boundary";
                         empty_page: "empty_page";
                         latest_n: "latest_n";
-                        boundary: "boundary";
                         already_satisfied: "already_satisfied";
                     }>>;
                     estimate: z.ZodObject<{
@@ -51192,12 +51192,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -51546,8 +51546,8 @@ export declare const agentRouteSchemas: {
                     }, z.core.$strict>;
                     queuePosition: z.ZodNullable<z.ZodNumber>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -52074,12 +52074,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -52427,8 +52427,8 @@ export declare const agentRouteSchemas: {
                     }, z.core.$strict>;
                     queuePosition: z.ZodNullable<z.ZodNumber>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -52955,12 +52955,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -53258,8 +53258,8 @@ export declare const agentRouteSchemas: {
                         urgent: z.ZodObject<{
                             runnable: z.ZodNumber;
                             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                                running: "running";
                                 paused: "paused";
+                                running: "running";
                                 quarantined: "quarantined";
                                 not_due: "not_due";
                                 pacer: "pacer";
@@ -53277,8 +53277,8 @@ export declare const agentRouteSchemas: {
                         requests: z.ZodObject<{
                             runnable: z.ZodNumber;
                             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                                running: "running";
                                 paused: "paused";
+                                running: "running";
                                 quarantined: "quarantined";
                                 not_due: "not_due";
                                 pacer: "pacer";
@@ -53296,8 +53296,8 @@ export declare const agentRouteSchemas: {
                         planned: z.ZodObject<{
                             runnable: z.ZodNumber;
                             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                                running: "running";
                                 paused: "paused";
+                                running: "running";
                                 quarantined: "quarantined";
                                 not_due: "not_due";
                                 pacer: "pacer";
@@ -54001,12 +54001,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -54334,9 +54334,9 @@ export declare const agentRouteSchemas: {
                     subject: z.ZodString;
                     shadow: z.ZodBoolean;
                     kind: z.ZodEnum<{
+                        goal: "goal";
                         poll: "poll";
                         trigger: "trigger";
-                        goal: "goal";
                         repair: "repair";
                     }>;
                     class: z.ZodEnum<{
@@ -54348,13 +54348,13 @@ export declare const agentRouteSchemas: {
                         cancelled: "cancelled";
                         running: "running";
                         open: "open";
-                        superseded: "superseded";
                         done: "done";
+                        superseded: "superseded";
                         quarantined: "quarantined";
                     }>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -54904,12 +54904,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";
@@ -55759,12 +55759,12 @@ export declare const agentRouteSchemas: {
                     scopeFieldStates: z.ZodRecord<z.ZodEnum<{
                         username: "username";
                         currency: "currency";
-                        platformUserId: "platformUserId";
+                        grossMills: "grossMills";
                         displayName: "displayName";
                         netMills: "netMills";
-                        amountMills: "amountMills";
-                        grossMills: "grossMills";
                         conversationRef: "conversationRef";
+                        platformUserId: "platformUserId";
+                        amountMills: "amountMills";
                         priceMills: "priceMills";
                         deletedAt: "deletedAt";
                         textHtml: "textHtml";

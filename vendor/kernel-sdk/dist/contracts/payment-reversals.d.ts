@@ -30,10 +30,10 @@ export declare const paymentReversalAckResponseSchema: z.ZodObject<{
         id: z.ZodNumber;
         state: z.ZodEnum<{
             linked: "linked";
-            sale_not_counted: "sale_not_counted";
             unresolved: "unresolved";
-            unlinked: "unlinked";
             merged: "merged";
+            sale_not_counted: "sale_not_counted";
+            unlinked: "unlinked";
             voided: "voided";
         }>;
         acknowledgedAt: z.ZodString;

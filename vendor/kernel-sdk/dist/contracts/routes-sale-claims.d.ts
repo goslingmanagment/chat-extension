@@ -33,10 +33,10 @@ export declare const saleClaimAnswerResponseSchema: z.ZodObject<{
     claim: z.ZodObject<{
         id: z.ZodNumber;
         kind: z.ZodEnum<{
-            claim: "claim";
-            imported: "imported";
-            double: "double";
             question: "question";
+            claim: "claim";
+            double: "double";
+            imported: "imported";
         }>;
         transactionId: z.ZodNullable<z.ZodNumber>;
         pageLabel: z.ZodNullable<z.ZodString>;
@@ -58,9 +58,9 @@ export declare const saleClaimAnswerResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             owner: "owner";
             withdrawn: "withdrawn";
-            decided: "decided";
             asked: "asked";
             agreed: "agreed";
+            decided: "decided";
         }>;
         answer: z.ZodNullable<z.ZodEnum<{
             agree: "agree";
@@ -70,21 +70,21 @@ export declare const saleClaimAnswerResponseSchema: z.ZodObject<{
         answeredAt: z.ZodNullable<z.ZodString>;
         escalatedWhy: z.ZodNullable<z.ZodEnum<{
             paid: "paid";
-            silence: "silence";
-            disagree: "disagree";
-            appeal: "appeal";
-            imported: "imported";
-            double: "double";
             question: "question";
+            double: "double";
+            imported: "imported";
+            disagree: "disagree";
+            silence: "silence";
             no_side: "no_side";
+            appeal: "appeal";
         }>>;
         arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         decision: z.ZodNullable<z.ZodObject<{
             outcome: z.ZodEnum<{
                 second: "second";
                 nobody: "nobody";
-                imported: "imported";
                 first: "first";
+                imported: "imported";
                 half: "half";
                 said: "said";
             }>;
@@ -153,10 +153,10 @@ export declare const saleDisputeResponseSchema: z.ZodObject<{
     claims: z.ZodArray<z.ZodObject<{
         id: z.ZodNumber;
         kind: z.ZodEnum<{
-            claim: "claim";
-            imported: "imported";
-            double: "double";
             question: "question";
+            claim: "claim";
+            double: "double";
+            imported: "imported";
         }>;
         transactionId: z.ZodNullable<z.ZodNumber>;
         pageLabel: z.ZodNullable<z.ZodString>;
@@ -178,9 +178,9 @@ export declare const saleDisputeResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             owner: "owner";
             withdrawn: "withdrawn";
-            decided: "decided";
             asked: "asked";
             agreed: "agreed";
+            decided: "decided";
         }>;
         answer: z.ZodNullable<z.ZodEnum<{
             agree: "agree";
@@ -190,21 +190,21 @@ export declare const saleDisputeResponseSchema: z.ZodObject<{
         answeredAt: z.ZodNullable<z.ZodString>;
         escalatedWhy: z.ZodNullable<z.ZodEnum<{
             paid: "paid";
-            silence: "silence";
-            disagree: "disagree";
-            appeal: "appeal";
-            imported: "imported";
-            double: "double";
             question: "question";
+            double: "double";
+            imported: "imported";
+            disagree: "disagree";
+            silence: "silence";
             no_side: "no_side";
+            appeal: "appeal";
         }>>;
         arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         decision: z.ZodNullable<z.ZodObject<{
             outcome: z.ZodEnum<{
                 second: "second";
                 nobody: "nobody";
-                imported: "imported";
                 first: "first";
+                imported: "imported";
                 half: "half";
                 said: "said";
             }>;
@@ -254,15 +254,15 @@ export declare const saleDisputeResponseSchema: z.ZodObject<{
     outcomes: z.ZodArray<z.ZodObject<{
         outcome: z.ZodEnum<{
             second: "second";
-            pot: "pot";
+            return: "return";
             give: "give";
             nobody: "nobody";
-            rule: "rule";
             split: "split";
-            dismiss: "dismiss";
+            pot: "pot";
+            rule: "rule";
             first: "first";
             half: "half";
-            return: "return";
+            dismiss: "dismiss";
         }>;
         key: z.ZodDefault<z.ZodString>;
         label: z.ZodString;
@@ -306,15 +306,15 @@ export declare const saleDisputeDecideBodySchema: z.ZodObject<{
     claimId: z.ZodOptional<z.ZodNumber>;
     outcome: z.ZodEnum<{
         second: "second";
-        pot: "pot";
+        return: "return";
         give: "give";
         nobody: "nobody";
-        rule: "rule";
         split: "split";
-        dismiss: "dismiss";
+        pot: "pot";
+        rule: "rule";
         first: "first";
         half: "half";
-        return: "return";
+        dismiss: "dismiss";
     }>;
     shares: z.ZodOptional<z.ZodArray<z.ZodObject<{
         userId: z.ZodNumber;
@@ -515,10 +515,10 @@ export declare const saleDecisionsUnlinkedResponseSchema: z.ZodObject<{
             percent: z.ZodNumber;
         }, z.core.$strip>>;
         kind: z.ZodEnum<{
-            pot: "pot";
+            off_platform: "off_platform";
             nobody: "nobody";
             split: "split";
-            off_platform: "off_platform";
+            pot: "pot";
         }>;
         candidates: z.ZodArray<z.ZodObject<{
             transactionId: z.ZodNumber;
@@ -575,10 +575,10 @@ export declare const agentSaleClaimsResponseSchema: z.ZodObject<{
         transactionId: z.ZodNullable<z.ZodNumber>;
         pageLabel: z.ZodNullable<z.ZodString>;
         kind: z.ZodEnum<{
-            pot: "pot";
+            off_platform: "off_platform";
             nobody: "nobody";
             split: "split";
-            off_platform: "off_platform";
+            pot: "pot";
         }>;
         shares: z.ZodArray<z.ZodObject<{
             person: z.ZodNullable<z.ZodString>;
@@ -597,10 +597,10 @@ export declare const agentSaleClaimsResponseSchema: z.ZodObject<{
     claims: z.ZodArray<z.ZodObject<{
         id: z.ZodNumber;
         kind: z.ZodEnum<{
-            claim: "claim";
-            imported: "imported";
-            double: "double";
             question: "question";
+            claim: "claim";
+            double: "double";
+            imported: "imported";
         }>;
         transactionId: z.ZodNullable<z.ZodNumber>;
         pageLabel: z.ZodNullable<z.ZodString>;
@@ -622,9 +622,9 @@ export declare const agentSaleClaimsResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             owner: "owner";
             withdrawn: "withdrawn";
-            decided: "decided";
             asked: "asked";
             agreed: "agreed";
+            decided: "decided";
         }>;
         answer: z.ZodNullable<z.ZodEnum<{
             agree: "agree";
@@ -634,21 +634,21 @@ export declare const agentSaleClaimsResponseSchema: z.ZodObject<{
         answeredAt: z.ZodNullable<z.ZodString>;
         escalatedWhy: z.ZodNullable<z.ZodEnum<{
             paid: "paid";
-            silence: "silence";
-            disagree: "disagree";
-            appeal: "appeal";
-            imported: "imported";
-            double: "double";
             question: "question";
+            double: "double";
+            imported: "imported";
+            disagree: "disagree";
+            silence: "silence";
             no_side: "no_side";
+            appeal: "appeal";
         }>>;
         arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         decision: z.ZodNullable<z.ZodObject<{
             outcome: z.ZodEnum<{
                 second: "second";
                 nobody: "nobody";
-                imported: "imported";
                 first: "first";
+                imported: "imported";
                 half: "half";
                 said: "said";
             }>;
@@ -737,10 +737,10 @@ export declare const saleClaimRouteSchemas: {
                 claim: z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>;
                     transactionId: z.ZodNullable<z.ZodNumber>;
                     pageLabel: z.ZodNullable<z.ZodString>;
@@ -762,9 +762,9 @@ export declare const saleClaimRouteSchemas: {
                     state: z.ZodEnum<{
                         owner: "owner";
                         withdrawn: "withdrawn";
-                        decided: "decided";
                         asked: "asked";
                         agreed: "agreed";
+                        decided: "decided";
                     }>;
                     answer: z.ZodNullable<z.ZodEnum<{
                         agree: "agree";
@@ -774,21 +774,21 @@ export declare const saleClaimRouteSchemas: {
                     answeredAt: z.ZodNullable<z.ZodString>;
                     escalatedWhy: z.ZodNullable<z.ZodEnum<{
                         paid: "paid";
-                        silence: "silence";
-                        disagree: "disagree";
-                        appeal: "appeal";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        double: "double";
+                        imported: "imported";
+                        disagree: "disagree";
+                        silence: "silence";
                         no_side: "no_side";
+                        appeal: "appeal";
                     }>>;
                     arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     decision: z.ZodNullable<z.ZodObject<{
                         outcome: z.ZodEnum<{
                             second: "second";
                             nobody: "nobody";
-                            imported: "imported";
                             first: "first";
+                            imported: "imported";
                             half: "half";
                             said: "said";
                         }>;
@@ -888,10 +888,10 @@ export declare const saleClaimRouteSchemas: {
                 claims: z.ZodArray<z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>;
                     transactionId: z.ZodNullable<z.ZodNumber>;
                     pageLabel: z.ZodNullable<z.ZodString>;
@@ -913,9 +913,9 @@ export declare const saleClaimRouteSchemas: {
                     state: z.ZodEnum<{
                         owner: "owner";
                         withdrawn: "withdrawn";
-                        decided: "decided";
                         asked: "asked";
                         agreed: "agreed";
+                        decided: "decided";
                     }>;
                     answer: z.ZodNullable<z.ZodEnum<{
                         agree: "agree";
@@ -925,21 +925,21 @@ export declare const saleClaimRouteSchemas: {
                     answeredAt: z.ZodNullable<z.ZodString>;
                     escalatedWhy: z.ZodNullable<z.ZodEnum<{
                         paid: "paid";
-                        silence: "silence";
-                        disagree: "disagree";
-                        appeal: "appeal";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        double: "double";
+                        imported: "imported";
+                        disagree: "disagree";
+                        silence: "silence";
                         no_side: "no_side";
+                        appeal: "appeal";
                     }>>;
                     arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     decision: z.ZodNullable<z.ZodObject<{
                         outcome: z.ZodEnum<{
                             second: "second";
                             nobody: "nobody";
-                            imported: "imported";
                             first: "first";
+                            imported: "imported";
                             half: "half";
                             said: "said";
                         }>;
@@ -989,15 +989,15 @@ export declare const saleClaimRouteSchemas: {
                 outcomes: z.ZodArray<z.ZodObject<{
                     outcome: z.ZodEnum<{
                         second: "second";
-                        pot: "pot";
+                        return: "return";
                         give: "give";
                         nobody: "nobody";
-                        rule: "rule";
                         split: "split";
-                        dismiss: "dismiss";
+                        pot: "pot";
+                        rule: "rule";
                         first: "first";
                         half: "half";
-                        return: "return";
+                        dismiss: "dismiss";
                     }>;
                     key: z.ZodDefault<z.ZodString>;
                     label: z.ZodString;
@@ -1124,10 +1124,10 @@ export declare const saleClaimRouteSchemas: {
                 claims: z.ZodArray<z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>;
                     transactionId: z.ZodNullable<z.ZodNumber>;
                     pageLabel: z.ZodNullable<z.ZodString>;
@@ -1149,9 +1149,9 @@ export declare const saleClaimRouteSchemas: {
                     state: z.ZodEnum<{
                         owner: "owner";
                         withdrawn: "withdrawn";
-                        decided: "decided";
                         asked: "asked";
                         agreed: "agreed";
+                        decided: "decided";
                     }>;
                     answer: z.ZodNullable<z.ZodEnum<{
                         agree: "agree";
@@ -1161,21 +1161,21 @@ export declare const saleClaimRouteSchemas: {
                     answeredAt: z.ZodNullable<z.ZodString>;
                     escalatedWhy: z.ZodNullable<z.ZodEnum<{
                         paid: "paid";
-                        silence: "silence";
-                        disagree: "disagree";
-                        appeal: "appeal";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        double: "double";
+                        imported: "imported";
+                        disagree: "disagree";
+                        silence: "silence";
                         no_side: "no_side";
+                        appeal: "appeal";
                     }>>;
                     arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     decision: z.ZodNullable<z.ZodObject<{
                         outcome: z.ZodEnum<{
                             second: "second";
                             nobody: "nobody";
-                            imported: "imported";
                             first: "first";
+                            imported: "imported";
                             half: "half";
                             said: "said";
                         }>;
@@ -1225,15 +1225,15 @@ export declare const saleClaimRouteSchemas: {
                 outcomes: z.ZodArray<z.ZodObject<{
                     outcome: z.ZodEnum<{
                         second: "second";
-                        pot: "pot";
+                        return: "return";
                         give: "give";
                         nobody: "nobody";
-                        rule: "rule";
                         split: "split";
-                        dismiss: "dismiss";
+                        pot: "pot";
+                        rule: "rule";
                         first: "first";
                         half: "half";
-                        return: "return";
+                        dismiss: "dismiss";
                     }>;
                     key: z.ZodDefault<z.ZodString>;
                     label: z.ZodString;
@@ -1286,15 +1286,15 @@ export declare const saleClaimRouteSchemas: {
             claimId: z.ZodOptional<z.ZodNumber>;
             outcome: z.ZodEnum<{
                 second: "second";
-                pot: "pot";
+                return: "return";
                 give: "give";
                 nobody: "nobody";
-                rule: "rule";
                 split: "split";
-                dismiss: "dismiss";
+                pot: "pot";
+                rule: "rule";
                 first: "first";
                 half: "half";
-                return: "return";
+                dismiss: "dismiss";
             }>;
             shares: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 userId: z.ZodNumber;
@@ -1760,10 +1760,10 @@ export declare const saleClaimRouteSchemas: {
                         percent: z.ZodNumber;
                     }, z.core.$strip>>;
                     kind: z.ZodEnum<{
-                        pot: "pot";
+                        off_platform: "off_platform";
                         nobody: "nobody";
                         split: "split";
-                        off_platform: "off_platform";
+                        pot: "pot";
                     }>;
                     candidates: z.ZodArray<z.ZodObject<{
                         transactionId: z.ZodNumber;
@@ -1961,10 +1961,10 @@ export declare const saleClaimRouteSchemas: {
                     transactionId: z.ZodNullable<z.ZodNumber>;
                     pageLabel: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
-                        pot: "pot";
+                        off_platform: "off_platform";
                         nobody: "nobody";
                         split: "split";
-                        off_platform: "off_platform";
+                        pot: "pot";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
                         person: z.ZodNullable<z.ZodString>;
@@ -1983,10 +1983,10 @@ export declare const saleClaimRouteSchemas: {
                 claims: z.ZodArray<z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>;
                     transactionId: z.ZodNullable<z.ZodNumber>;
                     pageLabel: z.ZodNullable<z.ZodString>;
@@ -2008,9 +2008,9 @@ export declare const saleClaimRouteSchemas: {
                     state: z.ZodEnum<{
                         owner: "owner";
                         withdrawn: "withdrawn";
-                        decided: "decided";
                         asked: "asked";
                         agreed: "agreed";
+                        decided: "decided";
                     }>;
                     answer: z.ZodNullable<z.ZodEnum<{
                         agree: "agree";
@@ -2020,21 +2020,21 @@ export declare const saleClaimRouteSchemas: {
                     answeredAt: z.ZodNullable<z.ZodString>;
                     escalatedWhy: z.ZodNullable<z.ZodEnum<{
                         paid: "paid";
-                        silence: "silence";
-                        disagree: "disagree";
-                        appeal: "appeal";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        double: "double";
+                        imported: "imported";
+                        disagree: "disagree";
+                        silence: "silence";
                         no_side: "no_side";
+                        appeal: "appeal";
                     }>>;
                     arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     decision: z.ZodNullable<z.ZodObject<{
                         outcome: z.ZodEnum<{
                             second: "second";
                             nobody: "nobody";
-                            imported: "imported";
                             first: "first";
+                            imported: "imported";
                             half: "half";
                             said: "said";
                         }>;
@@ -2115,10 +2115,10 @@ export declare const saleClaimRouteSchemas: {
                 claim: z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>;
                     transactionId: z.ZodNullable<z.ZodNumber>;
                     pageLabel: z.ZodNullable<z.ZodString>;
@@ -2140,9 +2140,9 @@ export declare const saleClaimRouteSchemas: {
                     state: z.ZodEnum<{
                         owner: "owner";
                         withdrawn: "withdrawn";
-                        decided: "decided";
                         asked: "asked";
                         agreed: "agreed";
+                        decided: "decided";
                     }>;
                     answer: z.ZodNullable<z.ZodEnum<{
                         agree: "agree";
@@ -2152,21 +2152,21 @@ export declare const saleClaimRouteSchemas: {
                     answeredAt: z.ZodNullable<z.ZodString>;
                     escalatedWhy: z.ZodNullable<z.ZodEnum<{
                         paid: "paid";
-                        silence: "silence";
-                        disagree: "disagree";
-                        appeal: "appeal";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        double: "double";
+                        imported: "imported";
+                        disagree: "disagree";
+                        silence: "silence";
                         no_side: "no_side";
+                        appeal: "appeal";
                     }>>;
                     arbiterUntil: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     decision: z.ZodNullable<z.ZodObject<{
                         outcome: z.ZodEnum<{
                             second: "second";
                             nobody: "nobody";
-                            imported: "imported";
                             first: "first";
+                            imported: "imported";
                             half: "half";
                             said: "said";
                         }>;

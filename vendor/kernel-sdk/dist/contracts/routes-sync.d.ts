@@ -107,8 +107,8 @@ export declare const syncHistoryRequestCreateResponseSchema: z.ZodObject<{
         }, z.core.$strict>;
         queuePosition: z.ZodNullable<z.ZodNumber>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -153,8 +153,8 @@ export declare const syncHistoryRequestCreateResponseSchema: z.ZodObject<{
         excludedReason: z.ZodNullable<z.ZodString>;
         probeAt: z.ZodNullable<z.ZodString>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -184,9 +184,9 @@ export declare const syncHistoryRequestCreateResponseSchema: z.ZodObject<{
         anchorMessageRef: z.ZodNullable<z.ZodString>;
         satisfiedAt: z.ZodNullable<z.ZodString>;
         satisfiedBy: z.ZodNullable<z.ZodEnum<{
+            boundary: "boundary";
             empty_page: "empty_page";
             latest_n: "latest_n";
-            boundary: "boundary";
             already_satisfied: "already_satisfied";
         }>>;
         estimate: z.ZodObject<{
@@ -277,8 +277,8 @@ export declare const syncHistoryRequestGetResponseSchema: z.ZodObject<{
         }, z.core.$strict>;
         queuePosition: z.ZodNullable<z.ZodNumber>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -323,8 +323,8 @@ export declare const syncHistoryRequestGetResponseSchema: z.ZodObject<{
         excludedReason: z.ZodNullable<z.ZodString>;
         probeAt: z.ZodNullable<z.ZodString>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -354,9 +354,9 @@ export declare const syncHistoryRequestGetResponseSchema: z.ZodObject<{
         anchorMessageRef: z.ZodNullable<z.ZodString>;
         satisfiedAt: z.ZodNullable<z.ZodString>;
         satisfiedBy: z.ZodNullable<z.ZodEnum<{
+            boundary: "boundary";
             empty_page: "empty_page";
             latest_n: "latest_n";
-            boundary: "boundary";
             already_satisfied: "already_satisfied";
         }>>;
         estimate: z.ZodObject<{
@@ -443,8 +443,8 @@ export declare const syncHistoryRequestCancelResponseSchema: z.ZodObject<{
         }, z.core.$strict>;
         queuePosition: z.ZodNullable<z.ZodNumber>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -540,8 +540,8 @@ export declare const syncHistoryRequestsResponseSchema: z.ZodObject<{
         }, z.core.$strict>;
         queuePosition: z.ZodNullable<z.ZodNumber>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -569,11 +569,11 @@ export declare const syncResourceFileEnum: z.ZodEnum<{
     stats: "stats";
     transactions: "transactions";
     payouts: "payouts";
+    purchases: "purchases";
     catalog: "catalog";
     repair: "repair";
     probe: "probe";
     ws: "ws";
-    purchases: "purchases";
     "dm-conversations": "dm-conversations";
     "dm-messages": "dm-messages";
     "dm-live": "dm-live";
@@ -618,8 +618,8 @@ export declare const syncPagesResponseSchema: z.ZodObject<{
             urgent: z.ZodObject<{
                 runnable: z.ZodNumber;
                 waitingByReason: z.ZodRecord<z.ZodEnum<{
-                    running: "running";
                     paused: "paused";
+                    running: "running";
                     quarantined: "quarantined";
                     not_due: "not_due";
                     pacer: "pacer";
@@ -637,8 +637,8 @@ export declare const syncPagesResponseSchema: z.ZodObject<{
             requests: z.ZodObject<{
                 runnable: z.ZodNumber;
                 waitingByReason: z.ZodRecord<z.ZodEnum<{
-                    running: "running";
                     paused: "paused";
+                    running: "running";
                     quarantined: "quarantined";
                     not_due: "not_due";
                     pacer: "pacer";
@@ -656,8 +656,8 @@ export declare const syncPagesResponseSchema: z.ZodObject<{
             planned: z.ZodObject<{
                 runnable: z.ZodNumber;
                 waitingByReason: z.ZodRecord<z.ZodEnum<{
-                    running: "running";
                     paused: "paused";
+                    running: "running";
                     quarantined: "quarantined";
                     not_due: "not_due";
                     pacer: "pacer";
@@ -909,8 +909,8 @@ export declare const syncPageWorkQuerySchema: z.ZodObject<{
         cancelled: "cancelled";
         running: "running";
         open: "open";
-        superseded: "superseded";
         done: "done";
+        superseded: "superseded";
         quarantined: "quarantined";
     }>>;
     limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -923,9 +923,9 @@ export declare const syncPageWorkResponseSchema: z.ZodObject<{
         subject: z.ZodString;
         shadow: z.ZodBoolean;
         kind: z.ZodEnum<{
+            goal: "goal";
             poll: "poll";
             trigger: "trigger";
-            goal: "goal";
             repair: "repair";
         }>;
         class: z.ZodEnum<{
@@ -937,13 +937,13 @@ export declare const syncPageWorkResponseSchema: z.ZodObject<{
             cancelled: "cancelled";
             running: "running";
             open: "open";
-            superseded: "superseded";
             done: "done";
+            superseded: "superseded";
             quarantined: "quarantined";
         }>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -994,9 +994,9 @@ export declare const syncPageWorkGetResponseSchema: z.ZodObject<{
         subject: z.ZodString;
         shadow: z.ZodBoolean;
         kind: z.ZodEnum<{
+            goal: "goal";
             poll: "poll";
             trigger: "trigger";
-            goal: "goal";
             repair: "repair";
         }>;
         class: z.ZodEnum<{
@@ -1008,13 +1008,13 @@ export declare const syncPageWorkGetResponseSchema: z.ZodObject<{
             cancelled: "cancelled";
             running: "running";
             open: "open";
-            superseded: "superseded";
             done: "done";
+            superseded: "superseded";
             quarantined: "quarantined";
         }>;
         waitingReason: z.ZodNullable<z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -1064,11 +1064,11 @@ export declare const syncPageRefreshBodySchema: z.ZodObject<{
         stats: "stats";
         transactions: "transactions";
         payouts: "payouts";
+        purchases: "purchases";
         catalog: "catalog";
         repair: "repair";
         probe: "probe";
         ws: "ws";
-        purchases: "purchases";
         "dm-conversations": "dm-conversations";
         "dm-messages": "dm-messages";
         "dm-live": "dm-live";
@@ -1126,8 +1126,8 @@ export declare const syncRouteSchemas: {
                         urgent: z.ZodObject<{
                             runnable: z.ZodNumber;
                             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                                running: "running";
                                 paused: "paused";
+                                running: "running";
                                 quarantined: "quarantined";
                                 not_due: "not_due";
                                 pacer: "pacer";
@@ -1145,8 +1145,8 @@ export declare const syncRouteSchemas: {
                         requests: z.ZodObject<{
                             runnable: z.ZodNumber;
                             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                                running: "running";
                                 paused: "paused";
+                                running: "running";
                                 quarantined: "quarantined";
                                 not_due: "not_due";
                                 pacer: "pacer";
@@ -1164,8 +1164,8 @@ export declare const syncRouteSchemas: {
                         planned: z.ZodObject<{
                             runnable: z.ZodNumber;
                             waitingByReason: z.ZodRecord<z.ZodEnum<{
-                                running: "running";
                                 paused: "paused";
+                                running: "running";
                                 quarantined: "quarantined";
                                 not_due: "not_due";
                                 pacer: "pacer";
@@ -1442,8 +1442,8 @@ export declare const syncRouteSchemas: {
                 cancelled: "cancelled";
                 running: "running";
                 open: "open";
-                superseded: "superseded";
                 done: "done";
+                superseded: "superseded";
                 quarantined: "quarantined";
             }>>;
             limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -1457,9 +1457,9 @@ export declare const syncRouteSchemas: {
                     subject: z.ZodString;
                     shadow: z.ZodBoolean;
                     kind: z.ZodEnum<{
+                        goal: "goal";
                         poll: "poll";
                         trigger: "trigger";
-                        goal: "goal";
                         repair: "repair";
                     }>;
                     class: z.ZodEnum<{
@@ -1471,13 +1471,13 @@ export declare const syncRouteSchemas: {
                         cancelled: "cancelled";
                         running: "running";
                         open: "open";
-                        superseded: "superseded";
                         done: "done";
+                        superseded: "superseded";
                         quarantined: "quarantined";
                     }>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -1565,9 +1565,9 @@ export declare const syncRouteSchemas: {
                     subject: z.ZodString;
                     shadow: z.ZodBoolean;
                     kind: z.ZodEnum<{
+                        goal: "goal";
                         poll: "poll";
                         trigger: "trigger";
-                        goal: "goal";
                         repair: "repair";
                     }>;
                     class: z.ZodEnum<{
@@ -1579,13 +1579,13 @@ export declare const syncRouteSchemas: {
                         cancelled: "cancelled";
                         running: "running";
                         open: "open";
-                        superseded: "superseded";
                         done: "done";
+                        superseded: "superseded";
                         quarantined: "quarantined";
                     }>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -1674,11 +1674,11 @@ export declare const syncRouteSchemas: {
                 stats: "stats";
                 transactions: "transactions";
                 payouts: "payouts";
+                purchases: "purchases";
                 catalog: "catalog";
                 repair: "repair";
                 probe: "probe";
                 ws: "ws";
-                purchases: "purchases";
                 "dm-conversations": "dm-conversations";
                 "dm-messages": "dm-messages";
                 "dm-live": "dm-live";
@@ -1819,8 +1819,8 @@ export declare const syncRouteSchemas: {
                     }, z.core.$strict>;
                     queuePosition: z.ZodNullable<z.ZodNumber>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -1970,8 +1970,8 @@ export declare const syncRouteSchemas: {
                     }, z.core.$strict>;
                     queuePosition: z.ZodNullable<z.ZodNumber>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -2016,8 +2016,8 @@ export declare const syncRouteSchemas: {
                     excludedReason: z.ZodNullable<z.ZodString>;
                     probeAt: z.ZodNullable<z.ZodString>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -2047,9 +2047,9 @@ export declare const syncRouteSchemas: {
                     anchorMessageRef: z.ZodNullable<z.ZodString>;
                     satisfiedAt: z.ZodNullable<z.ZodString>;
                     satisfiedBy: z.ZodNullable<z.ZodEnum<{
+                        boundary: "boundary";
                         empty_page: "empty_page";
                         latest_n: "latest_n";
-                        boundary: "boundary";
                         already_satisfied: "already_satisfied";
                     }>>;
                     estimate: z.ZodObject<{
@@ -2187,8 +2187,8 @@ export declare const syncRouteSchemas: {
                     }, z.core.$strict>;
                     queuePosition: z.ZodNullable<z.ZodNumber>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -2233,8 +2233,8 @@ export declare const syncRouteSchemas: {
                     excludedReason: z.ZodNullable<z.ZodString>;
                     probeAt: z.ZodNullable<z.ZodString>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";
@@ -2264,9 +2264,9 @@ export declare const syncRouteSchemas: {
                     anchorMessageRef: z.ZodNullable<z.ZodString>;
                     satisfiedAt: z.ZodNullable<z.ZodString>;
                     satisfiedBy: z.ZodNullable<z.ZodEnum<{
+                        boundary: "boundary";
                         empty_page: "empty_page";
                         latest_n: "latest_n";
-                        boundary: "boundary";
                         already_satisfied: "already_satisfied";
                     }>>;
                     estimate: z.ZodObject<{
@@ -2393,8 +2393,8 @@ export declare const syncRouteSchemas: {
                     }, z.core.$strict>;
                     queuePosition: z.ZodNullable<z.ZodNumber>;
                     waitingReason: z.ZodNullable<z.ZodEnum<{
-                        running: "running";
                         paused: "paused";
+                        running: "running";
                         quarantined: "quarantined";
                         not_due: "not_due";
                         pacer: "pacer";

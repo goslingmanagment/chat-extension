@@ -37,6 +37,14 @@ export declare const MOSCOW_UTC_OFFSET_MS: number;
  * instant throws `RangeError`, as the Intl form does.
  */
 export declare function moscowDayOfMs(at: number): string;
+/** The instant a Moscow day `YYYY-MM-DD` starts at, epoch ms, without a formatter. */
+export declare function moscowDayStartMs(day: string): number;
+/**
+ * The Moscow day a shift is reported on and paid by — the ledger's `ReportDate` (internal/payroll/source.go), the one
+ * day every system puts a shift's report on: the day it starts, except that a shift starting within two hours before
+ * midnight that mostly lies in the next day belongs to the next day (a night entered at 23:54 is the morning's).
+ */
+export declare function shiftReportDay(startedAt: string | number | Date, endedAt: string | number | Date): string;
 export declare function isValidBusinessDateString(value: string): boolean;
 export declare function parseBusinessDate(value: string): Pick<DateParts, "day" | "month" | "year">;
 /** The agency's day: Moscow midnight to midnight, the same day the shifts and the

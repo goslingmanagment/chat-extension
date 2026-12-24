@@ -1,10 +1,6 @@
 /**
- * Стирание фана, the ledger's side: the ledger keeps its own copies of what Hub served it (report lines and their
- * notes, «мимо площадки», the old decisions' and questions' words, its sales' payloads), which Hub's erasure cannot
- * reach. This feed serves, after a cursor, every fan erasure Hub has completed, with what the ledger needs to find its
- * rows — the platform and the fan's ref, exactly as Hub's tombstone (`erasure_log`) keeps them — and nothing more: no
- * name, no sale ids (Hub keeps no list of the erased fan's sales: the anonymized sales are not tied back to him, and a
- * list here would tie them again). The ledger finds his sales by the fan id its own sales carry, and blanks the words.
+ * Стирание фана, the ledger's side: the ledger's job `hub-erasures` asks this feed which fans to blank in its own
+ * copies. Hub erases nobody since 2026-12-23, so the list is always empty; the shape stays for the released ledger.
  */
 import { z } from "zod";
 export declare const agentErasuresFeedQuerySchema: z.ZodObject<{
@@ -41,8 +37,8 @@ export declare const erasureRouteSchemas: {
             readonly kind: "agentKey";
         };
         readonly tags: readonly ["agent"];
-        readonly summary: "Every fan erasure Hub completed, after a cursor: the platform and the fan's ref, for the ledger to blank its own copies (needs read:team and read:money)";
-        readonly description: string;
+        readonly summary: "The fans Hub erased, for the ledger to blank its own copies: always empty (needs read:team and read:money)";
+        readonly description: "Hub erases nobody, so `erasures` is empty and `next` is `since` (or \"0\"). Kept for the ledger's job `hub-erasures`.";
         readonly querystring: z.ZodObject<{
             since: z.ZodOptional<z.ZodString>;
             limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;

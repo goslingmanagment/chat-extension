@@ -33,8 +33,8 @@ export declare const peopleRouteSchemas: {
                     steps: import("zod").ZodArray<import("zod").ZodObject<{
                         step: import("zod").ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>;
@@ -45,8 +45,8 @@ export declare const peopleRouteSchemas: {
                     total: import("zod").ZodNumber;
                     current: import("zod").ZodNullable<import("zod").ZodEnum<{
                         extension: "extension";
-                        pages: "pages";
                         install: "install";
+                        pages: "pages";
                         activity: "activity";
                         payout: "payout";
                     }>>;
@@ -169,10 +169,10 @@ export declare const peopleRouteSchemas: {
                         contractor: "contractor";
                     }>;
                     state: import("zod").ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                     leftOn: import("zod").ZodNullable<import("zod").ZodString>;
                     telegram: import("zod").ZodObject<{
@@ -190,10 +190,10 @@ export declare const peopleRouteSchemas: {
                             content_manager: "content_manager";
                         }>;
                         state: import("zod").ZodEnum<{
-                            active: "active";
-                            disabled: "disabled";
                             deleted: "deleted";
+                            active: "active";
                             invited: "invited";
+                            disabled: "disabled";
                         }>;
                         lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
@@ -281,8 +281,8 @@ export declare const peopleRouteSchemas: {
                     }, import("zod/v4/core").$strip>>;
                     origin: import("zod").ZodEnum<{
                         owner: "owner";
-                        proposal: "proposal";
                         import: "import";
+                        proposal: "proposal";
                     }>;
                     openProposals: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
@@ -298,10 +298,10 @@ export declare const peopleRouteSchemas: {
                         content_manager: "content_manager";
                     }>;
                     state: import("zod").ZodEnum<{
-                        active: "active";
-                        disabled: "disabled";
                         deleted: "deleted";
+                        active: "active";
                         invited: "invited";
+                        disabled: "disabled";
                     }>;
                     lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                 }, import("zod/v4/core").$strip>>;
@@ -374,10 +374,10 @@ export declare const peopleRouteSchemas: {
                         contractor: "contractor";
                     }>;
                     state: import("zod").ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                     leftOn: import("zod").ZodNullable<import("zod").ZodString>;
                     telegram: import("zod").ZodObject<{
@@ -395,10 +395,10 @@ export declare const peopleRouteSchemas: {
                             content_manager: "content_manager";
                         }>;
                         state: import("zod").ZodEnum<{
-                            active: "active";
-                            disabled: "disabled";
                             deleted: "deleted";
+                            active: "active";
                             invited: "invited";
+                            disabled: "disabled";
                         }>;
                         lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
@@ -486,8 +486,8 @@ export declare const peopleRouteSchemas: {
                     }, import("zod/v4/core").$strip>>;
                     origin: import("zod").ZodEnum<{
                         owner: "owner";
-                        proposal: "proposal";
                         import: "import";
+                        proposal: "proposal";
                     }>;
                     openProposals: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
@@ -559,8 +559,8 @@ export declare const peopleRouteSchemas: {
                     steps: import("zod").ZodArray<import("zod").ZodObject<{
                         step: import("zod").ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>;
@@ -571,8 +571,8 @@ export declare const peopleRouteSchemas: {
                     total: import("zod").ZodNumber;
                     current: import("zod").ZodNullable<import("zod").ZodEnum<{
                         extension: "extension";
-                        pages: "pages";
                         install: "install";
+                        pages: "pages";
                         activity: "activity";
                         payout: "payout";
                     }>>;
@@ -614,10 +614,10 @@ export declare const peopleRouteSchemas: {
         readonly description: string;
         readonly body: import("zod").ZodObject<{
             state: import("zod").ZodOptional<import("zod").ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>>;
             leftOn: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
             telegram: import("zod").ZodOptional<import("zod").ZodObject<{
@@ -755,10 +755,10 @@ export declare const peopleRouteSchemas: {
                         contractor: "contractor";
                     }>;
                     state: import("zod").ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                     leftOn: import("zod").ZodNullable<import("zod").ZodString>;
                     telegram: import("zod").ZodObject<{
@@ -776,10 +776,10 @@ export declare const peopleRouteSchemas: {
                             content_manager: "content_manager";
                         }>;
                         state: import("zod").ZodEnum<{
-                            active: "active";
-                            disabled: "disabled";
                             deleted: "deleted";
+                            active: "active";
                             invited: "invited";
+                            disabled: "disabled";
                         }>;
                         lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
@@ -867,8 +867,8 @@ export declare const peopleRouteSchemas: {
                     }, import("zod/v4/core").$strip>>;
                     origin: import("zod").ZodEnum<{
                         owner: "owner";
-                        proposal: "proposal";
                         import: "import";
+                        proposal: "proposal";
                     }>;
                     openProposals: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
@@ -940,8 +940,8 @@ export declare const peopleRouteSchemas: {
                     steps: import("zod").ZodArray<import("zod").ZodObject<{
                         step: import("zod").ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>;
@@ -952,8 +952,8 @@ export declare const peopleRouteSchemas: {
                     total: import("zod").ZodNumber;
                     current: import("zod").ZodNullable<import("zod").ZodEnum<{
                         extension: "extension";
-                        pages: "pages";
                         install: "install";
+                        pages: "pages";
                         activity: "activity";
                         payout: "payout";
                     }>>;
@@ -1018,10 +1018,10 @@ export declare const peopleRouteSchemas: {
                 contractor: "contractor";
             }>>;
             state: import("zod").ZodOptional<import("zod").ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>>;
             leftOn: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
             telegram: import("zod").ZodOptional<import("zod").ZodObject<{
@@ -1137,10 +1137,10 @@ export declare const peopleRouteSchemas: {
                         contractor: "contractor";
                     }>;
                     state: import("zod").ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                     leftOn: import("zod").ZodNullable<import("zod").ZodString>;
                     telegram: import("zod").ZodObject<{
@@ -1158,10 +1158,10 @@ export declare const peopleRouteSchemas: {
                             content_manager: "content_manager";
                         }>;
                         state: import("zod").ZodEnum<{
-                            active: "active";
-                            disabled: "disabled";
                             deleted: "deleted";
+                            active: "active";
                             invited: "invited";
+                            disabled: "disabled";
                         }>;
                         lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
@@ -1249,8 +1249,8 @@ export declare const peopleRouteSchemas: {
                     }, import("zod/v4/core").$strip>>;
                     origin: import("zod").ZodEnum<{
                         owner: "owner";
-                        proposal: "proposal";
                         import: "import";
+                        proposal: "proposal";
                     }>;
                     openProposals: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
@@ -1322,8 +1322,8 @@ export declare const peopleRouteSchemas: {
                     steps: import("zod").ZodArray<import("zod").ZodObject<{
                         step: import("zod").ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>;
@@ -1334,8 +1334,8 @@ export declare const peopleRouteSchemas: {
                     total: import("zod").ZodNumber;
                     current: import("zod").ZodNullable<import("zod").ZodEnum<{
                         extension: "extension";
-                        pages: "pages";
                         install: "install";
+                        pages: "pages";
                         activity: "activity";
                         payout: "payout";
                     }>>;
@@ -1441,10 +1441,10 @@ export declare const peopleRouteSchemas: {
                         contractor: "contractor";
                     }>;
                     state: import("zod").ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                     leftOn: import("zod").ZodNullable<import("zod").ZodString>;
                     telegram: import("zod").ZodObject<{
@@ -1462,10 +1462,10 @@ export declare const peopleRouteSchemas: {
                             content_manager: "content_manager";
                         }>;
                         state: import("zod").ZodEnum<{
-                            active: "active";
-                            disabled: "disabled";
                             deleted: "deleted";
+                            active: "active";
                             invited: "invited";
+                            disabled: "disabled";
                         }>;
                         lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
@@ -1553,8 +1553,8 @@ export declare const peopleRouteSchemas: {
                     }, import("zod/v4/core").$strip>>;
                     origin: import("zod").ZodEnum<{
                         owner: "owner";
-                        proposal: "proposal";
                         import: "import";
+                        proposal: "proposal";
                     }>;
                     openProposals: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
@@ -1626,8 +1626,8 @@ export declare const peopleRouteSchemas: {
                     steps: import("zod").ZodArray<import("zod").ZodObject<{
                         step: import("zod").ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>;
@@ -1638,8 +1638,8 @@ export declare const peopleRouteSchemas: {
                     total: import("zod").ZodNumber;
                     current: import("zod").ZodNullable<import("zod").ZodEnum<{
                         extension: "extension";
-                        pages: "pages";
                         install: "install";
+                        pages: "pages";
                         activity: "activity";
                         payout: "payout";
                     }>>;
@@ -1743,10 +1743,10 @@ export declare const peopleRouteSchemas: {
                         contractor: "contractor";
                     }>;
                     state: import("zod").ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                     leftOn: import("zod").ZodNullable<import("zod").ZodString>;
                     telegram: import("zod").ZodObject<{
@@ -1764,10 +1764,10 @@ export declare const peopleRouteSchemas: {
                             content_manager: "content_manager";
                         }>;
                         state: import("zod").ZodEnum<{
-                            active: "active";
-                            disabled: "disabled";
                             deleted: "deleted";
+                            active: "active";
                             invited: "invited";
+                            disabled: "disabled";
                         }>;
                         lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
@@ -1855,8 +1855,8 @@ export declare const peopleRouteSchemas: {
                     }, import("zod/v4/core").$strip>>;
                     origin: import("zod").ZodEnum<{
                         owner: "owner";
-                        proposal: "proposal";
                         import: "import";
+                        proposal: "proposal";
                     }>;
                     openProposals: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
@@ -1928,8 +1928,8 @@ export declare const peopleRouteSchemas: {
                     steps: import("zod").ZodArray<import("zod").ZodObject<{
                         step: import("zod").ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>;
@@ -1940,8 +1940,8 @@ export declare const peopleRouteSchemas: {
                     total: import("zod").ZodNumber;
                     current: import("zod").ZodNullable<import("zod").ZodEnum<{
                         extension: "extension";
-                        pages: "pages";
                         install: "install";
+                        pages: "pages";
                         activity: "activity";
                         payout: "payout";
                     }>>;
@@ -2145,10 +2145,10 @@ export declare const peopleRouteSchemas: {
                         contractor: "contractor";
                     }>;
                     state: import("zod").ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                     leftOn: import("zod").ZodNullable<import("zod").ZodString>;
                     telegram: import("zod").ZodObject<{
@@ -2166,10 +2166,10 @@ export declare const peopleRouteSchemas: {
                             content_manager: "content_manager";
                         }>;
                         state: import("zod").ZodEnum<{
-                            active: "active";
-                            disabled: "disabled";
                             deleted: "deleted";
+                            active: "active";
                             invited: "invited";
+                            disabled: "disabled";
                         }>;
                         lastSeenAt: import("zod").ZodNullable<import("zod").ZodString>;
                     }, import("zod/v4/core").$strip>>;
@@ -2257,8 +2257,8 @@ export declare const peopleRouteSchemas: {
                     }, import("zod/v4/core").$strip>>;
                     origin: import("zod").ZodEnum<{
                         owner: "owner";
-                        proposal: "proposal";
                         import: "import";
+                        proposal: "proposal";
                     }>;
                     openProposals: import("zod").ZodNumber;
                     createdAt: import("zod").ZodString;
@@ -2340,10 +2340,10 @@ export declare const peopleRouteSchemas: {
                         contractor: "contractor";
                     }>;
                     state: import("zod").ZodEnum<{
-                        left: "left";
                         invited: "invited";
                         set_up: "set_up";
                         working: "working";
+                        left: "left";
                     }>;
                     leftOn: import("zod").ZodNullable<import("zod").ZodString>;
                     telegram: import("zod").ZodObject<{
@@ -2464,10 +2464,10 @@ export declare const peopleRouteSchemas: {
                     contractor: "contractor";
                 }>>;
                 state: import("zod").ZodOptional<import("zod").ZodEnum<{
-                    left: "left";
                     invited: "invited";
                     set_up: "set_up";
                     working: "working";
+                    left: "left";
                 }>>;
                 leftOn: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                 telegram: import("zod").ZodOptional<import("zod").ZodObject<{
@@ -2532,14 +2532,12 @@ export declare const peopleRouteSchemas: {
                     agent: "agent";
                     service: "service";
                 }>>;
-                displayName: import("zod").ZodString;
                 state: import("zod").ZodOptional<import("zod").ZodEnum<{
-                    left: "left";
                     invited: "invited";
                     set_up: "set_up";
                     working: "working";
+                    left: "left";
                 }>>;
-                note: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                 role: import("zod").ZodEnum<{
                     owner: "owner";
                     team_lead: "team_lead";
@@ -2549,16 +2547,7 @@ export declare const peopleRouteSchemas: {
                     service: "service";
                     contractor: "contractor";
                 }>;
-                code: import("zod").ZodString;
-                leftOn: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
-                logins: import("zod").ZodOptional<import("zod").ZodObject<{
-                    add: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodNumber>>;
-                    remove: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodNumber>>;
-                }, import("zod/v4/core").$strip>>;
-                agentKeys: import("zod").ZodOptional<import("zod").ZodObject<{
-                    add: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodNumber>>;
-                    remove: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodNumber>>;
-                }, import("zod/v4/core").$strip>>;
+                note: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                 schedule: import("zod").ZodOptional<import("zod").ZodObject<{
                     pageLabel: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                     from: import("zod").ZodNullable<import("zod").ZodString>;
@@ -2576,6 +2565,11 @@ export declare const peopleRouteSchemas: {
                         }>>>>;
                     }, import("zod/v4/core").$strip>>;
                 }, import("zod/v4/core").$strip>>;
+                displayName: import("zod").ZodString;
+                logins: import("zod").ZodOptional<import("zod").ZodObject<{
+                    add: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodNumber>>;
+                    remove: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodNumber>>;
+                }, import("zod/v4/core").$strip>>;
                 rights: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodEnum<{
                     customs_lead: "customs_lead";
                     records_customs: "records_customs";
@@ -2583,6 +2577,12 @@ export declare const peopleRouteSchemas: {
                     sees_own_pay: "sees_own_pay";
                     reviews_shift_reports: "reviews_shift_reports";
                 }>>>;
+                code: import("zod").ZodString;
+                leftOn: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                agentKeys: import("zod").ZodOptional<import("zod").ZodObject<{
+                    add: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodNumber>>;
+                    remove: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodNumber>>;
+                }, import("zod/v4/core").$strip>>;
                 onboarding: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
                     step: import("zod").ZodString;
                     doneAt: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodISODateTime>>;
@@ -2644,16 +2644,16 @@ export declare const peopleRouteSchemas: {
                         update: "update";
                         create: "create";
                     }>;
-                    reason: import("zod").ZodString;
                     state: import("zod").ZodEnum<{
                         rejected: "rejected";
                         withdrawn: "withdrawn";
                         open: "open";
                         accepted: "accepted";
                     }>;
+                    createdAt: import("zod").ZodString;
+                    reason: import("zod").ZodString;
                     personCode: import("zod").ZodString;
                     decidedAt: import("zod").ZodNullable<import("zod").ZodString>;
-                    createdAt: import("zod").ZodString;
                     change: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
                     requestedBy: import("zod").ZodNullable<import("zod").ZodString>;
                     sourceRef: import("zod").ZodNullable<import("zod").ZodString>;
@@ -2721,16 +2721,16 @@ export declare const peopleRouteSchemas: {
                         update: "update";
                         create: "create";
                     }>;
-                    reason: import("zod").ZodString;
                     state: import("zod").ZodEnum<{
                         rejected: "rejected";
                         withdrawn: "withdrawn";
                         open: "open";
                         accepted: "accepted";
                     }>;
+                    createdAt: import("zod").ZodString;
+                    reason: import("zod").ZodString;
                     personCode: import("zod").ZodString;
                     decidedAt: import("zod").ZodNullable<import("zod").ZodString>;
-                    createdAt: import("zod").ZodString;
                     change: import("zod").ZodRecord<import("zod").ZodString, import("zod").ZodUnknown>;
                     requestedBy: import("zod").ZodNullable<import("zod").ZodString>;
                     sourceRef: import("zod").ZodNullable<import("zod").ZodString>;

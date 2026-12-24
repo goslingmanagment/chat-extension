@@ -74,9 +74,9 @@ export declare const peopleMessageRouteSchemas: {
                         state: import("zod").ZodEnum<{
                             unknown: "unknown";
                             failed: "failed";
+                            sent: "sent";
                             held: "held";
                             sending: "sending";
-                            sent: "sent";
                         }>;
                         reason: import("zod").ZodNullable<import("zod").ZodEnum<{
                             cap: "cap";
@@ -306,9 +306,9 @@ export declare const peopleMessageRouteSchemas: {
                 state: import("zod").ZodUnion<readonly [import("zod").ZodEnum<{
                     unknown: "unknown";
                     failed: "failed";
+                    sent: "sent";
                     held: "held";
                     sending: "sending";
-                    sent: "sent";
                 }>, import("zod").ZodLiteral<"duplicate">]>;
                 reason: import("zod").ZodNullable<import("zod").ZodEnum<{
                     cap: "cap";

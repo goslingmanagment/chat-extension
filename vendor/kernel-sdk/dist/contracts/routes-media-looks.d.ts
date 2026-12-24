@@ -93,8 +93,8 @@ export declare const mediaLookRouteSchemas: {
                 requestsSent: import("zod").ZodNumber;
                 media: import("zod").ZodObject<{
                     type: import("zod").ZodNullable<import("zod").ZodEnum<{
-                        image: "image";
                         video: "video";
+                        image: "image";
                     }>>;
                     durationMs: import("zod").ZodNullable<import("zod").ZodNumber>;
                 }, import("zod/v4/core").$strip>;
@@ -211,8 +211,8 @@ export declare const mediaLookRouteSchemas: {
                 requestsSent: import("zod").ZodNumber;
                 media: import("zod").ZodObject<{
                     type: import("zod").ZodNullable<import("zod").ZodEnum<{
-                        image: "image";
                         video: "video";
+                        image: "image";
                     }>>;
                     durationMs: import("zod").ZodNullable<import("zod").ZodNumber>;
                 }, import("zod/v4/core").$strip>;

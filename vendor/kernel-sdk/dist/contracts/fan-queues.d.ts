@@ -121,8 +121,8 @@ export declare const fanQueueScenarioSchema: z.ZodObject<{
         auto: "auto";
         reply: "reply";
         hi: "hi";
-        template: "template";
         own: "own";
+        template: "template";
     }>;
     sendMode: z.ZodDefault<z.ZodEnum<{
         one: "one";
@@ -339,8 +339,8 @@ export declare const agentFanQueueCreateBodySchema: z.ZodObject<{
             auto: "auto";
             reply: "reply";
             hi: "hi";
-            template: "template";
             own: "own";
+            template: "template";
         }>;
         sendMode: z.ZodDefault<z.ZodEnum<{
             one: "one";
@@ -379,8 +379,8 @@ export declare const agentFanQueueUpdateBodySchema: z.ZodObject<{
         why: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>;
     status: z.ZodOptional<z.ZodEnum<{
-        active: "active";
         paused: "paused";
+        active: "active";
         done: "done";
     }>>;
     name: z.ZodOptional<z.ZodString>;
@@ -391,8 +391,8 @@ export declare const agentFanQueueUpdateBodySchema: z.ZodObject<{
             auto: "auto";
             reply: "reply";
             hi: "hi";
-            template: "template";
             own: "own";
+            template: "template";
         }>;
         sendMode: z.ZodDefault<z.ZodEnum<{
             one: "one";
@@ -495,8 +495,8 @@ export declare const agentFanQueueListQuerySchema: z.ZodObject<{
     pageLabel: z.ZodOptional<z.ZodString>;
     status: z.ZodDefault<z.ZodEnum<{
         all: "all";
-        active: "active";
         paused: "paused";
+        active: "active";
         open: "open";
         done: "done";
     }>>;
@@ -971,15 +971,15 @@ export declare const clientFanQueueTakeResponseSchema: z.ZodObject<{
 }, z.core.$strip>;
 export declare const clientFanQueueItemDoneBodySchema: z.ZodObject<{
     outcome: z.ZodEnum<{
-        skipped: "skipped";
         sent: "sent";
+        skipped: "skipped";
     }>;
     act: z.ZodOptional<z.ZodEnum<{
         ping: "ping";
         reply: "reply";
         hi: "hi";
-        template: "template";
         own: "own";
+        template: "template";
     }>>;
     templateId: z.ZodOptional<z.ZodString>;
     skipReason: z.ZodOptional<z.ZodEnum<{

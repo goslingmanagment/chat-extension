@@ -9,15 +9,11 @@
  *   narrow session the extension opens; the answer reaches the extension's icon number as the asker's matter
  *   (`question.answered`, `clientMatters`).
  *
- * Answering is a decision: a full session only (never the extension's narrow one). Database only; no money of anyone.
+ * Answering is a decision: a session only, never the extension's device token. Database only; no money of anyone.
  */
+import { TEAM_QUESTION_KINDS, type TeamQuestionKind } from "../shared/index";
 import { z } from "zod";
-/**
- * The kinds, in the form's order: скидка больше 50 %, бесплатно платное, цена кастома, условия киту, подмена, опоздание;
- * and «График» (products package W): a lead's proposal of the standing schedule, always the owner's to answer.
- */
-export declare const TEAM_QUESTION_KINDS: readonly ["discount_over_50", "free_paid", "custom_price", "whale_terms", "swap", "late", "schedule"];
-export type TeamQuestionKind = (typeof TEAM_QUESTION_KINDS)[number];
+export { TEAM_QUESTION_KINDS, type TeamQuestionKind };
 /** The kinds' words, the same in every door. */
 export declare const TEAM_QUESTION_KIND_WORDS: Readonly<Record<TeamQuestionKind, string>>;
 /**
@@ -64,12 +60,12 @@ export declare const teamQuestionSchema: z.ZodObject<{
     id: z.ZodNumber;
     kind: z.ZodEnum<{
         late: "late";
-        schedule: "schedule";
         discount_over_50: "discount_over_50";
         free_paid: "free_paid";
         custom_price: "custom_price";
         whale_terms: "whale_terms";
         swap: "swap";
+        schedule: "schedule";
     }>;
     text: z.ZodString;
     pageLabel: z.ZodString;
@@ -89,8 +85,8 @@ export declare const teamQuestionSchema: z.ZodObject<{
         name: z.ZodString;
     }, z.core.$strip>;
     door: z.ZodEnum<{
-        extension: "extension";
         workboard: "workboard";
+        extension: "extension";
     }>;
     askedAt: z.ZodString;
     state: z.ZodEnum<{
@@ -135,12 +131,12 @@ export declare const teamQuestionsResponseSchema: z.ZodObject<{
         id: z.ZodNumber;
         kind: z.ZodEnum<{
             late: "late";
-            schedule: "schedule";
             discount_over_50: "discount_over_50";
             free_paid: "free_paid";
             custom_price: "custom_price";
             whale_terms: "whale_terms";
             swap: "swap";
+            schedule: "schedule";
         }>;
         text: z.ZodString;
         pageLabel: z.ZodString;
@@ -160,8 +156,8 @@ export declare const teamQuestionsResponseSchema: z.ZodObject<{
             name: z.ZodString;
         }, z.core.$strip>;
         door: z.ZodEnum<{
-            extension: "extension";
             workboard: "workboard";
+            extension: "extension";
         }>;
         askedAt: z.ZodString;
         state: z.ZodEnum<{
@@ -204,19 +200,19 @@ export declare const teamQuestionAskBodySchema: z.ZodObject<{
     pageLabel: z.ZodString;
     kind: z.ZodEnum<{
         late: "late";
-        schedule: "schedule";
         discount_over_50: "discount_over_50";
         free_paid: "free_paid";
         custom_price: "custom_price";
         whale_terms: "whale_terms";
         swap: "swap";
+        schedule: "schedule";
     }>;
     text: z.ZodString;
     fanRef: z.ZodOptional<z.ZodString>;
     fanName: z.ZodOptional<z.ZodString>;
     door: z.ZodDefault<z.ZodEnum<{
-        extension: "extension";
         workboard: "workboard";
+        extension: "extension";
     }>>;
     swap: z.ZodOptional<z.ZodObject<{
         date: z.ZodString;
@@ -238,8 +234,8 @@ export declare const teamQuestionAnswerBodySchema: z.ZodObject<{
 export type TeamQuestionAnswerBody = z.infer<typeof teamQuestionAnswerBodySchema>;
 export declare const teamQuestionCloseBodySchema: z.ZodObject<{
     how: z.ZodEnum<{
-        withdraw: "withdraw";
         seen: "seen";
+        withdraw: "withdraw";
     }>;
 }, z.core.$strip>;
 export type TeamQuestionCloseBody = z.infer<typeof teamQuestionCloseBodySchema>;
@@ -251,12 +247,12 @@ export declare const teamQuestionWriteResponseSchema: z.ZodObject<{
         id: z.ZodNumber;
         kind: z.ZodEnum<{
             late: "late";
-            schedule: "schedule";
             discount_over_50: "discount_over_50";
             free_paid: "free_paid";
             custom_price: "custom_price";
             whale_terms: "whale_terms";
             swap: "swap";
+            schedule: "schedule";
         }>;
         text: z.ZodString;
         pageLabel: z.ZodString;
@@ -276,8 +272,8 @@ export declare const teamQuestionWriteResponseSchema: z.ZodObject<{
             name: z.ZodString;
         }, z.core.$strip>;
         door: z.ZodEnum<{
-            extension: "extension";
             workboard: "workboard";
+            extension: "extension";
         }>;
         askedAt: z.ZodString;
         state: z.ZodEnum<{
@@ -391,12 +387,12 @@ export declare const teamQuestionRouteSchemas: {
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
                         late: "late";
-                        schedule: "schedule";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
+                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -416,8 +412,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        extension: "extension";
                         workboard: "workboard";
+                        extension: "extension";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{
@@ -468,19 +464,19 @@ export declare const teamQuestionRouteSchemas: {
             pageLabel: z.ZodString;
             kind: z.ZodEnum<{
                 late: "late";
-                schedule: "schedule";
                 discount_over_50: "discount_over_50";
                 free_paid: "free_paid";
                 custom_price: "custom_price";
                 whale_terms: "whale_terms";
                 swap: "swap";
+                schedule: "schedule";
             }>;
             text: z.ZodString;
             fanRef: z.ZodOptional<z.ZodString>;
             fanName: z.ZodOptional<z.ZodString>;
             door: z.ZodDefault<z.ZodEnum<{
-                extension: "extension";
                 workboard: "workboard";
+                extension: "extension";
             }>>;
             swap: z.ZodOptional<z.ZodObject<{
                 date: z.ZodString;
@@ -532,12 +528,12 @@ export declare const teamQuestionRouteSchemas: {
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
                         late: "late";
-                        schedule: "schedule";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
+                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -557,8 +553,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        extension: "extension";
                         workboard: "workboard";
+                        extension: "extension";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{
@@ -656,12 +652,12 @@ export declare const teamQuestionRouteSchemas: {
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
                         late: "late";
-                        schedule: "schedule";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
+                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -681,8 +677,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        extension: "extension";
                         workboard: "workboard";
+                        extension: "extension";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{
@@ -734,8 +730,8 @@ export declare const teamQuestionRouteSchemas: {
         }, z.core.$strip>;
         readonly body: z.ZodObject<{
             how: z.ZodEnum<{
-                withdraw: "withdraw";
                 seen: "seen";
+                withdraw: "withdraw";
             }>;
         }, z.core.$strip>;
         readonly response: {
@@ -779,12 +775,12 @@ export declare const teamQuestionRouteSchemas: {
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
                         late: "late";
-                        schedule: "schedule";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
+                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -804,8 +800,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        extension: "extension";
                         workboard: "workboard";
+                        extension: "extension";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{
@@ -917,7 +913,7 @@ export declare const teamQuestionRouteSchemas: {
         };
         readonly tags: readonly ["client"];
         readonly summary: "Take an approved swap back before its day: its one-day lines are marked taken back, nothing is deleted";
-        readonly description: "The swap's decider or the owner, a full session. The asker's answer matter says it.";
+        readonly description: "The swap's decider or the owner. The asker's answer matter says it.";
         readonly params: z.ZodObject<{
             id: z.ZodCoercedNumber<unknown>;
         }, z.core.$strip>;
@@ -962,12 +958,12 @@ export declare const teamQuestionRouteSchemas: {
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
                         late: "late";
-                        schedule: "schedule";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
+                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -987,8 +983,8 @@ export declare const teamQuestionRouteSchemas: {
                         name: z.ZodString;
                     }, z.core.$strip>;
                     door: z.ZodEnum<{
-                        extension: "extension";
                         workboard: "workboard";
+                        extension: "extension";
                     }>;
                     askedAt: z.ZodString;
                     state: z.ZodEnum<{

@@ -1,3 +1,4 @@
+import { WB_TOPICS } from "../shared/index";
 import { z } from "zod";
 import { businessDate, errorResponseSchema } from "./primitives";
 /**
@@ -6,27 +7,27 @@ import { businessDate, errorResponseSchema } from "./primitives";
  * **Live** (`workboardLive`, and `shiftReportLive` for the extension's «Отчёт»: one answer, two addresses). A tab asks
  * with the cursor it has and waits up to `wait` seconds; it is answered as soon as something the READER sees changed,
  * with the topics to read again. No event carries data: the tab reads the screens it has open as it always did. The
- * cursor is a keyed hash of what the reader sees, topic by topic: it says nothing about anyone else's activity, and one of
- * another process (a restarted Hub) simply reads as «everything changed».
+ * cursor says nothing about anyone else's activity, and one Hub does not know (of another process, of another way to look:
+ * a print of the database, or Workboard's rows) simply reads as «everything changed».
  *
  * **Menu** (`workboardNav`): what Workboard's frame needs to draw the menu, in one small read.
  */
-/**
- * What a screen is made of, as the live door names it. `sales` — the pages' sales, whose they are, what is said and
- * decided about them, their reversals; `shifts` — who works now; `sent` — messages written by the team (at most once in
- * 15 seconds); `pulse` — tasks, held chats, holds; `customs` — the customs and their findings; `report` — shift reports;
- * `matters` — what waits for the reader; `people` — the registry and the schedule.
- */
-export const WORKBOARD_LIVE_TOPICS = ["sales", "shifts", "sent", "pulse", "customs", "report", "matters", "people"];
+/** What a screen is made of, as the live door names it (packages/shared, wb/topics.ts). */
+export const WORKBOARD_LIVE_TOPICS = WB_TOPICS;
 /** The longest wait, seconds. A hidden tab's; a visible one waits 10, the extension's frame does not wait (0). */
 export const WORKBOARD_LIVE_MAX_WAIT_SECONDS = 25;
-export const workboardLiveQuerySchema = z.object({
+const liveQuery = z.object({
     /** The cursor of the last answer; absent — the first request: answered at once, nothing changed. */
     since: z.string().max(400).optional(),
     /** Seconds to wait for a change; 0 — answer now. */
     wait: z.coerce.number().int().min(0).max(WORKBOARD_LIVE_MAX_WAIT_SECONDS).default(0),
     /** The first request of a page: milliseconds from the navigation to the first numbers, for one line of the log. */
     open: z.coerce.number().int().min(0).max(600_000).optional(),
+});
+export const workboardLiveQuerySchema = liveQuery.extend({
+    /** One visible page load, after the person's shift rows (or their empty state) were drawn. Never an address or an id. */
+    journal: z.enum(["mine", "today"]).optional(),
+    journalMs: z.coerce.number().int().min(0).max(600_000).optional(),
 });
 export const workboardLiveResponseSchema = z.object({
     /** For the next request's `since`. Opaque. */
@@ -43,15 +44,15 @@ export const workboardNavResponseSchema = z.object({
     newcomer: z.boolean(),
     /** «Обучение» has a page for the reader. */
     learn: z.boolean(),
-    /** The reviewed traffic links the reader may open; null — not for this session (the extension's narrow one, the test team). */
-    sources: z.number().int().nonnegative().nullable(),
-    /** The pages of «Пульс» the reader may open; null — as `sources`. */
-    pulsePages: z.number().int().nonnegative().nullable(),
+    /** The reviewed traffic links the reader may open. */
+    sources: z.number().int().nonnegative(),
+    /** The pages of «Пульс» the reader may open. */
+    pulsePages: z.number().int().nonnegative(),
     /** «Ждут вас», the number of the menu: the owner's is Workboard's part. `unknown` — a source could not be checked. */
     waitingCount: z.object({ value: z.number().int().nonnegative(), unknown: z.boolean() }),
     /** The first Moscow day the one rule of whose a sale is counts on the screens; null — off. */
     ruleFrom: businessDate.nullable(),
-    /** Whether OnlyFans API is connected: the live owner's full session alone; null for anyone else. */
+    /** Whether OnlyFans API is connected: the owner's full session alone; null for anyone else. */
     ofapiEnabled: z.boolean().nullable(),
     /** Whether the person (any login of theirs) has ever had a shift. */
     hasOwnShifts: z.boolean(),
@@ -75,7 +76,7 @@ export const workboardLiveRouteSchemas = {
         summary: "Which of the reader's Workboard topics changed: the extension's «Отчёт» and «Кастомы»",
         description: "`workboardLive` under the address the released extension may call; any session or the chat extension's device token. "
             + `The extension asks with \`wait=0\`. ${LIVE}`,
-        querystring: workboardLiveQuerySchema,
+        querystring: liveQuery,
         response: { 200: workboardLiveResponseSchema, ...liveErrors },
     },
     workboardNav: {

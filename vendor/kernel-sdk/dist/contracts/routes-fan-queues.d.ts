@@ -250,8 +250,8 @@ export declare const fanQueueRouteSchemas: {
                     auto: "auto";
                     reply: "reply";
                     hi: "hi";
-                    template: "template";
                     own: "own";
+                    template: "template";
                 }>;
                 sendMode: import("zod").ZodDefault<import("zod").ZodEnum<{
                     one: "one";
@@ -386,8 +386,8 @@ export declare const fanQueueRouteSchemas: {
             pageLabel: import("zod").ZodOptional<import("zod").ZodString>;
             status: import("zod").ZodDefault<import("zod").ZodEnum<{
                 all: "all";
-                active: "active";
                 paused: "paused";
+                active: "active";
                 open: "open";
                 done: "done";
             }>>;
@@ -641,8 +641,8 @@ export declare const fanQueueRouteSchemas: {
                 why: import("zod").ZodOptional<import("zod").ZodString>;
             }, import("zod/v4/core").$strict>>>;
             status: import("zod").ZodOptional<import("zod").ZodEnum<{
-                active: "active";
                 paused: "paused";
+                active: "active";
                 done: "done";
             }>>;
             name: import("zod").ZodOptional<import("zod").ZodString>;
@@ -653,8 +653,8 @@ export declare const fanQueueRouteSchemas: {
                     auto: "auto";
                     reply: "reply";
                     hi: "hi";
-                    template: "template";
                     own: "own";
+                    template: "template";
                 }>;
                 sendMode: import("zod").ZodDefault<import("zod").ZodEnum<{
                     one: "one";
@@ -1205,15 +1205,15 @@ export declare const fanQueueRouteSchemas: {
         }, import("zod/v4/core").$strip>;
         readonly body: import("zod").ZodObject<{
             outcome: import("zod").ZodEnum<{
-                skipped: "skipped";
                 sent: "sent";
+                skipped: "skipped";
             }>;
             act: import("zod").ZodOptional<import("zod").ZodEnum<{
                 ping: "ping";
                 reply: "reply";
                 hi: "hi";
-                template: "template";
                 own: "own";
+                template: "template";
             }>>;
             templateId: import("zod").ZodOptional<import("zod").ZodString>;
             skipReason: import("zod").ZodOptional<import("zod").ZodEnum<{

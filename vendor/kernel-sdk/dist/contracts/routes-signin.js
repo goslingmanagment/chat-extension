@@ -246,10 +246,10 @@ export const signinRouteSchemas = {
     authStaticReports: {
         auth: { kind: "public" },
         tags: ["auth"],
-        summary: "For nginx's guard of the static reports on chatgoose. (`/customs/`, `/fyp/`): 204 for a signed-in live person",
-        description: "The reports hold the agency's real data: 204 for any signed-in person of the live agency (what `auth/me` "
-            + "let in before), 401 with no sign-in, 403 for a person of the test team (Hub's sandbox/realm.ts). Reads only.",
-        response: { 204: z.null(), 401: errorResponseSchema, 403: errorResponseSchema },
+        summary: "For nginx's guard of the static reports on chatgoose. (`/customs/`, `/fyp/`): 204 for a signed-in person",
+        description: "The reports hold the agency's real data: 204 for any signed-in person (what `auth/me` let in before), "
+            + "401 with no sign-in. Reads only.",
+        response: { 204: z.null(), 401: errorResponseSchema },
     },
     authSsoRedeem: {
         auth: { kind: "agentKey" },
@@ -361,8 +361,8 @@ export const signinRouteSchemas = {
         auth: { kind: "device-token" },
         tags: ["auth"],
         summary: "A one-time link into the team's place for this device's person: it opens a narrow web session (web-link-v1)",
-        description: "The narrow session opens only the team's place, is refused every owner route (an owner's device "
-            + "too) and stops signing in with this device token. The link works once, within 60 s.",
+        description: "The narrow session opens only the team's place with its person's rights (an owner acts as a chatter "
+            + "there) and stops signing in with this device token. The link works once, within 60 s.",
         body: authWebLinkBodySchema,
         response: {
             200: authWebLinkResponseSchema,

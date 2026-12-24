@@ -16,9 +16,9 @@ export declare const agentSaleDecisionBodySchema: z.ZodObject<{
     sourceRef: z.ZodString;
     kind: z.ZodEnum<{
         owner: "owner";
-        pot: "pot";
-        split: "split";
         off_platform: "off_platform";
+        split: "split";
+        pot: "pot";
         exclude: "exclude";
     }>;
     shares: z.ZodDefault<z.ZodArray<z.ZodObject<{
@@ -74,9 +74,9 @@ export declare const agentSaleDecisionSchema: z.ZodObject<{
     occurredAt: z.ZodNullable<z.ZodString>;
     kind: z.ZodEnum<{
         owner: "owner";
-        pot: "pot";
-        split: "split";
         off_platform: "off_platform";
+        split: "split";
+        pot: "pot";
         exclude: "exclude";
     }>;
     shares: z.ZodArray<z.ZodObject<{
@@ -91,8 +91,8 @@ export declare const agentSaleDecisionSchema: z.ZodObject<{
     note: z.ZodNullable<z.ZodString>;
     source: z.ZodEnum<{
         agent: "agent";
-        dispute: "dispute";
         ledger: "ledger";
+        dispute: "dispute";
     }>;
     status: z.ZodEnum<{
         cancelled: "cancelled";
@@ -119,9 +119,9 @@ export declare const agentSaleDecisionsResponseSchema: z.ZodObject<{
         occurredAt: z.ZodNullable<z.ZodString>;
         kind: z.ZodEnum<{
             owner: "owner";
-            pot: "pot";
-            split: "split";
             off_platform: "off_platform";
+            split: "split";
+            pot: "pot";
             exclude: "exclude";
         }>;
         shares: z.ZodArray<z.ZodObject<{
@@ -136,8 +136,8 @@ export declare const agentSaleDecisionsResponseSchema: z.ZodObject<{
         note: z.ZodNullable<z.ZodString>;
         source: z.ZodEnum<{
             agent: "agent";
-            dispute: "dispute";
             ledger: "ledger";
+            dispute: "dispute";
         }>;
         status: z.ZodEnum<{
             cancelled: "cancelled";
@@ -167,9 +167,9 @@ export declare const agentSaleDecisionWriteResponseSchema: z.ZodObject<{
         occurredAt: z.ZodNullable<z.ZodString>;
         kind: z.ZodEnum<{
             owner: "owner";
-            pot: "pot";
-            split: "split";
             off_platform: "off_platform";
+            split: "split";
+            pot: "pot";
             exclude: "exclude";
         }>;
         shares: z.ZodArray<z.ZodObject<{
@@ -184,8 +184,8 @@ export declare const agentSaleDecisionWriteResponseSchema: z.ZodObject<{
         note: z.ZodNullable<z.ZodString>;
         source: z.ZodEnum<{
             agent: "agent";
-            dispute: "dispute";
             ledger: "ledger";
+            dispute: "dispute";
         }>;
         status: z.ZodEnum<{
             cancelled: "cancelled";
@@ -268,18 +268,18 @@ export declare const agentSaleQuestionSchema: z.ZodObject<{
     sourceLink: z.ZodNullable<z.ZodString>;
     status: z.ZodEnum<{
         closed: "closed";
-        decided: "decided";
         open: "open";
         answered: "answered";
+        decided: "decided";
     }>;
     decisionId: z.ZodNullable<z.ZodNumber>;
     answer: z.ZodNullable<z.ZodString>;
     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
     kind: z.ZodOptional<z.ZodEnum<{
-        claim: "claim";
-        imported: "imported";
-        double: "double";
         question: "question";
+        claim: "claim";
+        double: "double";
+        imported: "imported";
     }>>;
     match: z.ZodOptional<z.ZodEnum<{
         page: "page";
@@ -309,18 +309,18 @@ export declare const agentSaleQuestionsResponseSchema: z.ZodObject<{
         sourceLink: z.ZodNullable<z.ZodString>;
         status: z.ZodEnum<{
             closed: "closed";
-            decided: "decided";
             open: "open";
             answered: "answered";
+            decided: "decided";
         }>;
         decisionId: z.ZodNullable<z.ZodNumber>;
         answer: z.ZodNullable<z.ZodString>;
         ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
         kind: z.ZodOptional<z.ZodEnum<{
-            claim: "claim";
-            imported: "imported";
-            double: "double";
             question: "question";
+            claim: "claim";
+            double: "double";
+            imported: "imported";
         }>>;
         match: z.ZodOptional<z.ZodEnum<{
             page: "page";
@@ -364,18 +364,18 @@ export declare const agentSaleQuestionWriteResponseSchema: z.ZodObject<{
         sourceLink: z.ZodNullable<z.ZodString>;
         status: z.ZodEnum<{
             closed: "closed";
-            decided: "decided";
             open: "open";
             answered: "answered";
+            decided: "decided";
         }>;
         decisionId: z.ZodNullable<z.ZodNumber>;
         answer: z.ZodNullable<z.ZodString>;
         ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
         kind: z.ZodOptional<z.ZodEnum<{
-            claim: "claim";
-            imported: "imported";
-            double: "double";
             question: "question";
+            claim: "claim";
+            double: "double";
+            imported: "imported";
         }>>;
         match: z.ZodOptional<z.ZodEnum<{
             page: "page";
@@ -392,7 +392,7 @@ export declare const agentSaleDecisionsFeedQuerySchema: z.ZodObject<{
 }, z.core.$strip>;
 /**
  * A decision as the feed carries it: as it is now. Its structured fields carry no fan's name (the sale is Hub's id and
- * its page); `note` is the team's free text, served as written — it may name the fan, and a fan's erasure clears it.
+ * its page); `note` is the team's free text, served as written — it may name the fan.
  */
 export declare const agentSaleDecisionFeedDecisionSchema: z.ZodObject<{
     id: z.ZodNumber;
@@ -400,9 +400,9 @@ export declare const agentSaleDecisionFeedDecisionSchema: z.ZodObject<{
     pageLabel: z.ZodNullable<z.ZodString>;
     kind: z.ZodEnum<{
         owner: "owner";
-        pot: "pot";
-        split: "split";
         off_platform: "off_platform";
+        split: "split";
+        pot: "pot";
         exclude: "exclude";
     }>;
     shares: z.ZodArray<z.ZodObject<{
@@ -420,8 +420,8 @@ export declare const agentSaleDecisionFeedDecisionSchema: z.ZodObject<{
     }>;
     source: z.ZodEnum<{
         agent: "agent";
-        dispute: "dispute";
         ledger: "ledger";
+        dispute: "dispute";
     }>;
     saidBy: z.ZodNullable<z.ZodString>;
     saidAt: z.ZodNullable<z.ZodString>;
@@ -469,9 +469,9 @@ export declare const agentSaleDecisionsFeedResponseSchema: z.ZodObject<{
             pageLabel: z.ZodNullable<z.ZodString>;
             kind: z.ZodEnum<{
                 owner: "owner";
-                pot: "pot";
-                split: "split";
                 off_platform: "off_platform";
+                split: "split";
+                pot: "pot";
                 exclude: "exclude";
             }>;
             shares: z.ZodArray<z.ZodObject<{
@@ -489,8 +489,8 @@ export declare const agentSaleDecisionsFeedResponseSchema: z.ZodObject<{
             }>;
             source: z.ZodEnum<{
                 agent: "agent";
-                dispute: "dispute";
                 ledger: "ledger";
+                dispute: "dispute";
             }>;
             saidBy: z.ZodNullable<z.ZodString>;
             saidAt: z.ZodNullable<z.ZodString>;
@@ -549,9 +549,9 @@ export declare const saleDecisionRouteSchemas: {
             sourceRef: z.ZodString;
             kind: z.ZodEnum<{
                 owner: "owner";
-                pot: "pot";
-                split: "split";
                 off_platform: "off_platform";
+                split: "split";
+                pot: "pot";
                 exclude: "exclude";
             }>;
             shares: z.ZodDefault<z.ZodArray<z.ZodObject<{
@@ -629,9 +629,9 @@ export declare const saleDecisionRouteSchemas: {
                     occurredAt: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
                         owner: "owner";
-                        pot: "pot";
-                        split: "split";
                         off_platform: "off_platform";
+                        split: "split";
+                        pot: "pot";
                         exclude: "exclude";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
@@ -646,8 +646,8 @@ export declare const saleDecisionRouteSchemas: {
                     note: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         agent: "agent";
-                        dispute: "dispute";
                         ledger: "ledger";
+                        dispute: "dispute";
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
@@ -738,9 +738,9 @@ export declare const saleDecisionRouteSchemas: {
                     occurredAt: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
                         owner: "owner";
-                        pot: "pot";
-                        split: "split";
                         off_platform: "off_platform";
+                        split: "split";
+                        pot: "pot";
                         exclude: "exclude";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
@@ -755,8 +755,8 @@ export declare const saleDecisionRouteSchemas: {
                     note: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         agent: "agent";
-                        dispute: "dispute";
                         ledger: "ledger";
+                        dispute: "dispute";
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
@@ -846,9 +846,9 @@ export declare const saleDecisionRouteSchemas: {
                     occurredAt: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
                         owner: "owner";
-                        pot: "pot";
-                        split: "split";
                         off_platform: "off_platform";
+                        split: "split";
+                        pot: "pot";
                         exclude: "exclude";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
@@ -863,8 +863,8 @@ export declare const saleDecisionRouteSchemas: {
                     note: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         agent: "agent";
-                        dispute: "dispute";
                         ledger: "ledger";
+                        dispute: "dispute";
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
@@ -960,9 +960,9 @@ export declare const saleDecisionRouteSchemas: {
                     occurredAt: z.ZodNullable<z.ZodString>;
                     kind: z.ZodEnum<{
                         owner: "owner";
-                        pot: "pot";
-                        split: "split";
                         off_platform: "off_platform";
+                        split: "split";
+                        pot: "pot";
                         exclude: "exclude";
                     }>;
                     shares: z.ZodArray<z.ZodObject<{
@@ -977,8 +977,8 @@ export declare const saleDecisionRouteSchemas: {
                     note: z.ZodNullable<z.ZodString>;
                     source: z.ZodEnum<{
                         agent: "agent";
-                        dispute: "dispute";
                         ledger: "ledger";
+                        dispute: "dispute";
                     }>;
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
@@ -1068,9 +1068,9 @@ export declare const saleDecisionRouteSchemas: {
                         pageLabel: z.ZodNullable<z.ZodString>;
                         kind: z.ZodEnum<{
                             owner: "owner";
-                            pot: "pot";
-                            split: "split";
                             off_platform: "off_platform";
+                            split: "split";
+                            pot: "pot";
                             exclude: "exclude";
                         }>;
                         shares: z.ZodArray<z.ZodObject<{
@@ -1088,8 +1088,8 @@ export declare const saleDecisionRouteSchemas: {
                         }>;
                         source: z.ZodEnum<{
                             agent: "agent";
-                            dispute: "dispute";
                             ledger: "ledger";
+                            dispute: "dispute";
                         }>;
                         saidBy: z.ZodNullable<z.ZodString>;
                         saidAt: z.ZodNullable<z.ZodString>;
@@ -1224,18 +1224,18 @@ export declare const saleDecisionRouteSchemas: {
                     sourceLink: z.ZodNullable<z.ZodString>;
                     status: z.ZodEnum<{
                         closed: "closed";
-                        decided: "decided";
                         open: "open";
                         answered: "answered";
+                        decided: "decided";
                     }>;
                     decisionId: z.ZodNullable<z.ZodNumber>;
                     answer: z.ZodNullable<z.ZodString>;
                     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
                     kind: z.ZodOptional<z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>>;
                     match: z.ZodOptional<z.ZodEnum<{
                         page: "page";
@@ -1325,18 +1325,18 @@ export declare const saleDecisionRouteSchemas: {
                     sourceLink: z.ZodNullable<z.ZodString>;
                     status: z.ZodEnum<{
                         closed: "closed";
-                        decided: "decided";
                         open: "open";
                         answered: "answered";
+                        decided: "decided";
                     }>;
                     decisionId: z.ZodNullable<z.ZodNumber>;
                     answer: z.ZodNullable<z.ZodString>;
                     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
                     kind: z.ZodOptional<z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>>;
                     match: z.ZodOptional<z.ZodEnum<{
                         page: "page";
@@ -1426,18 +1426,18 @@ export declare const saleDecisionRouteSchemas: {
                     sourceLink: z.ZodNullable<z.ZodString>;
                     status: z.ZodEnum<{
                         closed: "closed";
-                        decided: "decided";
                         open: "open";
                         answered: "answered";
+                        decided: "decided";
                     }>;
                     decisionId: z.ZodNullable<z.ZodNumber>;
                     answer: z.ZodNullable<z.ZodString>;
                     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
                     kind: z.ZodOptional<z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>>;
                     match: z.ZodOptional<z.ZodEnum<{
                         page: "page";
@@ -1534,18 +1534,18 @@ export declare const saleDecisionRouteSchemas: {
                     sourceLink: z.ZodNullable<z.ZodString>;
                     status: z.ZodEnum<{
                         closed: "closed";
-                        decided: "decided";
                         open: "open";
                         answered: "answered";
+                        decided: "decided";
                     }>;
                     decisionId: z.ZodNullable<z.ZodNumber>;
                     answer: z.ZodNullable<z.ZodString>;
                     ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
                     kind: z.ZodOptional<z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>>;
                     match: z.ZodOptional<z.ZodEnum<{
                         page: "page";

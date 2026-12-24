@@ -1,4 +1,4 @@
-import { agentCustomCardsBodySchema, agentCustomCardsResponseSchema, agentCustomEventsQuerySchema, agentCustomEventsResponseSchema, agentCustomFindingActBodySchema, agentCustomFindingsBodySchema, agentCustomFindingsResponseSchema, agentCustomOrderCreateBodySchema, agentCustomOrderResponseSchema, agentCustomOrdersQuerySchema, agentCustomOrdersResponseSchema, agentCustomOrderUpdateBodySchema, agentCustomStatusesQuerySchema, agentCustomStatusesResponseSchema, customFindingActionBodySchema, customFindingActionResponseSchema, customFindingParamsSchema, customFindingsListResponseSchema, customOrderActionBodySchema, customOrderChangesResponseSchema, customOrderCreateBodySchema, customOrderDetailResponseSchema, customOrderParamsSchema, customOrdersBoardQuerySchema, customOrdersBoardResponseSchema, customOrdersDoneQuerySchema, customOrdersDoneResponseSchema, customOrderTakersQuerySchema, customOrderTakersResponseSchema, customSaleDismissResponseSchema, customSaleParamsSchema, } from "./custom-orders";
+import { agentCustomCardsBodySchema, agentCustomCardsResponseSchema, agentCustomEventsQuerySchema, agentCustomEventsResponseSchema, agentCustomFindingActBodySchema, agentCustomFindingsBodySchema, agentCustomFindingsResponseSchema, agentCustomOrderCreateBodySchema, agentCustomOrderResponseSchema, agentCustomOrdersQuerySchema, agentCustomOrdersResponseSchema, agentCustomOrderUpdateBodySchema, agentCustomStatusesQuerySchema, agentCustomStatusesResponseSchema, customFindingActionBodySchema, customFindingActionResponseSchema, customFindingParamsSchema, customFindingsListResponseSchema, customOrderActionBodySchema, customOrderChangesResponseSchema, customOrderCreateBodySchema, customOrderDetailResponseSchema, customOrderParamsSchema, customOrdersBoardQuerySchema, customOrdersBoardResponseSchema, customOrdersDoneQuerySchema, customOrdersDoneResponseSchema, customOrderTakersQuerySchema, customOrderTakersResponseSchema, } from "./custom-orders";
 import { errorResponseSchema } from "./primitives";
 // Заказ кастома (custom-orders.ts): the board «Кастомы» of Workboard by any
 // session (the lead and the owner every order, a team lead and a chatter the
@@ -6,7 +6,7 @@ import { errorResponseSchema } from "./primitives";
 // extension records and gives an order through these routes with its narrow
 // token and reads the orders in clientFanCard's `customs`. Database only.
 /** The board's reads the extension's frame calls with the device token (the launcher's «Кастомы»). */
-const FRAME_TOKEN = " The extension's device token too: Workboard's «Кастомы» in its frame over the site, read as a chatter.";
+const FRAME_TOKEN = " The extension's device token too: Workboard's «Кастомы» in its frame over the site.";
 const sessionErrors = {
     400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema, 404: errorResponseSchema,
     // not_allowed (the step is not the viewer's, or not from this state) | not_suggested | taken
@@ -19,7 +19,7 @@ const agentErrors = {
 export const customOrderRouteSchemas = {
     customOrdersBoard: {
         auth: { kind: "any" }, tags: ["admin"],
-        summary: "The board «Кастомы»: open custom orders by step, the given of the last week, and sales that look like a custom with no order",
+        summary: "The board «Кастомы»: the live custom orders, and the counts of the findings, the last day's changes, the given and the closed",
         description: "Database only. The lead (the right «ведёт кастомы») and the owner see every order; a team lead and a chatter the orders "
             + "of the pages they reach. An order of no known page is the lead's, the owner's and the team leads'." + FRAME_TOKEN,
         querystring: customOrdersBoardQuerySchema,
@@ -28,16 +28,16 @@ export const customOrderRouteSchemas = {
     customOrdersDone: {
         auth: { kind: "any" }, tags: ["admin"],
         summary: "The board «Кастомы»: the orders given and waiting for the fan's word, and the closed of the last days",
-        description: "Database only. The board's visibility: the lead and the owner every order of their realm, a team lead and a "
-            + "chatter the orders of the pages they reach. Without the card document." + FRAME_TOKEN,
+        description: "Database only. The board's visibility: the lead and the owner every order, a team lead and a chatter the "
+            + "orders of the pages they reach. Without the card document." + FRAME_TOKEN,
         querystring: customOrdersDoneQuerySchema,
         response: { 200: customOrdersDoneResponseSchema, ...sessionErrors },
     },
     customFindingsList: {
         auth: { kind: "any" }, tags: ["admin"],
         summary: "«Найдено без заказа»: the open findings of a custom with no order the viewer resolves",
-        description: "Database only. The check's leader of the finding's page, the customs lead and the owner, of their realm; anyone "
-            + "else reads an empty list." + FRAME_TOKEN,
+        description: "Database only. The check's leader of the finding's page, the customs lead and the owner; anyone else reads an "
+            + "empty list." + FRAME_TOKEN,
         response: { 200: customFindingsListResponseSchema, ...sessionErrors },
     },
     customOrderChanges: {
@@ -64,7 +64,7 @@ export const customOrderRouteSchemas = {
             + "and the check's leader; a step not from the order's state is 409 `not_allowed`. Taking off a sale or a message the system "
             + "or an agent applied is remembered: they never apply it to the order again. Answers the order after it. "
             + "A session or the extension's device token (the fan panel's «Отдан», package R5, and the steps of Workboard's «Кастомы» "
-            + "in its frame): it reads as a chatter, so it takes a narrow session's steps and no other.",
+            + "in its frame).",
         params: customOrderParamsSchema,
         body: customOrderActionBodySchema,
         response: { 200: customOrderDetailResponseSchema, ...sessionErrors },
@@ -81,9 +81,8 @@ export const customOrderRouteSchemas = {
     customOrderTakers: {
         auth: { kind: "any" }, tags: ["admin"],
         summary: "«Принял»: who may be named a custom order's taker on a page — its chatters — and whom a record names by default",
-        description: "Database only. A page the viewer sees (else 404); the test realm's people for a test page only. The default: the "
-            + "sale's one home when one chatter holds it whole, else the viewer when they are a chatter of the page; never the owner "
-            + "or a lead." + FRAME_TOKEN,
+        description: "Database only. A page the viewer sees (else 404). The default: the sale's one home when one chatter holds it "
+            + "whole, else the viewer when they are a chatter of the page; never the owner or a lead." + FRAME_TOKEN,
         querystring: customOrderTakersQuerySchema,
         response: { 200: customOrderTakersResponseSchema, ...sessionErrors },
     },
@@ -93,12 +92,6 @@ export const customOrderRouteSchemas = {
         description: "A session, or the extension's device token: the board's own form in the extension's frame (package R5).",
         body: customOrderCreateBodySchema,
         response: { 200: customOrderDetailResponseSchema, ...sessionErrors },
-    },
-    customSaleDismiss: {
-        auth: { kind: "any-session" }, tags: ["admin"],
-        summary: "«Не кастом»: a sale the custom check pointed at is not a custom; its matter closes",
-        params: customSaleParamsSchema,
-        response: { 200: customSaleDismissResponseSchema, ...sessionErrors },
     },
     agentCustomStatuses: {
         auth: { kind: "agentKey" }, tags: ["agent"],
@@ -169,7 +162,7 @@ export const customOrderRouteSchemas = {
     },
     agentCustomCards: {
         auth: { kind: "agentKey" }, tags: ["agent"],
-        summary: "Report the Telegram cards no order has: each becomes the lead's matter until a card is attached (needs write:customs)",
+        summary: "Report the Telegram cards no order has: each becomes an open finding until it is attached to an order or a person resolves it (needs write:customs)",
         body: agentCustomCardsBodySchema,
         response: { 200: agentCustomCardsResponseSchema, ...agentErrors },
     },

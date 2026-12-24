@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { CHATTER_SHIFT_MIN_MESSAGES, CHATTER_SHIFT_MIN_WORKED_MINUTES } from "./routes-client";
 import { shiftReviewFansMessage, shiftReviewMedian, shiftReviewPpv, shiftReviewSeen, shiftReviewUnanswered, } from "./shift-review-rules";
+export { SHIFT_ABANDONED_PPV_MIN_AGE_SECONDS, SHIFT_LIVE_ITEMS_MAX, SHIFT_LIVE_PAID_WAIT_SECONDS, SHIFT_LIVE_PPV_MIN_AGE_SECONDS, SHIFT_LIVE_WAIT_OVER_SECONDS, shiftThresholdLeft, } from "../shared/index";
 /** What a going shift still lacks to be counted as one were it closed now; null — nothing, it is one. */
 export const shiftThresholdLeftSchema = z.object({
     /** Minutes of work still to go (0 — enough). */
@@ -8,16 +8,6 @@ export const shiftThresholdLeftSchema = z.object({
     /** The person's messages still to go (0 — enough). */
     leftMessages: z.number().int().nonnegative(),
 });
-/** What a going shift still lacks to be counted (`ShiftIfClosedNow`); null — it would be a shift. Pure. */
-export function shiftThresholdLeft(ifClosedNow) {
-    if (ifClosedNow === null || ifClosedNow === undefined)
-        return null;
-    const leftMinutes = Math.max(0, CHATTER_SHIFT_MIN_WORKED_MINUTES - Math.floor(ifClosedNow.workedMinutes));
-    const leftMessages = Math.max(0, CHATTER_SHIFT_MIN_MESSAGES - Math.floor(ifClosedNow.messages));
-    return leftMinutes === 0 && leftMessages === 0 ? null : { leftMinutes, leftMessages };
-}
-/** A PPV that stood this long before the shift's end with no word after it is «брошенный»: the shift's `abandonedPpv`. */
-export const SHIFT_ABANDONED_PPV_MIN_AGE_SECONDS = 60 * 60;
 /** The chatter's PPV that is still not bought: personal, not a Hi greeting, seen by the fan. */
 function unboughtPpvOfChatter(message) {
     return message.by === "me" && !message.mass && message.hi !== true && shiftReviewSeen(message) && shiftReviewPpv(message) && message.bought !== true;
@@ -78,22 +68,15 @@ export function shiftPpvWithoutFollowUp(data, window) {
     return out.sort((a, b) => a.at - b.at || a.chat.localeCompare(b.chat));
 }
 // ── The five live numbers of a going shift (`accountShiftLive`, routes-shift-live.ts) ──
-/** M1: a PPV of the shift not bought and not followed up this long is «без добивки» live: the closed shift's «брошенный» rule. */
-export const SHIFT_LIVE_PPV_MIN_AGE_SECONDS = SHIFT_ABANDONED_PPV_MIN_AGE_SECONDS;
-/** M2: a fan who paid and got no word for longer than this waits (Hub knew of the payment this long). */
-export const SHIFT_LIVE_PAID_WAIT_SECONDS = 10 * 60;
-/** M3: a fan waiting for an answer longer than this is «ждёт больше 20 минут». */
-export const SHIFT_LIVE_WAIT_OVER_SECONDS = 20 * 60;
+// What waits, by its moments; which of it is late by now is `shiftLiveAt`'s (packages/shared wb/shift-live.ts).
 /** M5: the pace's recent window: the replies sent in the last hour. */
 export const SHIFT_LIVE_PACE_WINDOW_SECONDS = 60 * 60;
 /** M1: a fan Hub saw online this recently is online now. */
 export const SHIFT_LIVE_FAN_ONLINE_MINUTES = 10;
 /** OnlyFans: a confirmed send the archive still lacks this long says the page's events reach Hub late. */
 export const SHIFT_LIVE_STALE_SEND_SECONDS = 15 * 60;
-/** The fans named in each block at most, the most urgent first, after the full counts. */
-export const SHIFT_LIVE_ITEMS_MAX = 10;
 const SECOND_MS = 1000;
-const wholeSeconds = (ms) => Math.max(0, Math.floor(ms / SECOND_MS));
+const iso = (ms) => new Date(ms).toISOString();
 /**
  * Which PPVs of a chat its purchases take as bought (`shiftLivePpv`'s insurance), one purchase for one PPV:
  * 1. A purchase whose exact `messageRef` is known (Fansly offer/bundle or OnlyFans unlock) claims only that message
@@ -153,12 +136,11 @@ function ppvsTakenByPurchases(messages, purchases, from) {
     return taken;
 }
 /**
- * M1: the chatter's PPVs sent in [`from`, `until`) not bought and not followed up for SHIFT_LIVE_PPV_MIN_AGE_SECONDS
- * (`shiftPpvWithoutFollowUp`), by chat, the oldest first. A page the chatter already handed over (its `watchTo` before
- * `until`) is the colleague's now: none of its PPVs waits for this chatter, as no wait of it does (`shiftLiveWaiting`).
- * A purchase is insurance against an archive or an offer not caught up yet: a fan's message purchase in the chat
- * (`purchases`, by chat key) takes its exact message when known, else at most one preceding in-shift PPV not already
- * accounted for (`ppvsTakenByPurchases`). Pure.
+ * M1: the chatter's PPVs sent in [`from`, `until`) not bought and not followed up (`shiftPpvWithoutFollowUp`), however
+ * young, the oldest first. A page the chatter already handed over (its `watchTo` before `until`) is the colleague's now:
+ * none of its PPVs waits for this chatter, as no wait of it does (`shiftLiveWaiting`). A purchase is insurance against an
+ * archive or an offer not caught up yet: a fan's message purchase in the chat (`purchases`, by chat key) takes its exact
+ * message when known, else at most one preceding in-shift PPV not already accounted for (`ppvsTakenByPurchases`). Pure.
  */
 export function shiftLivePpv(data, window) {
     const handedOver = new Set((data.shift?.pages ?? [])
@@ -174,62 +156,27 @@ export function shiftLivePpv(data, window) {
             return taken.size === 0 ? chat : { ...chat, messages: chat.messages.map((message, index) => (taken.has(index) ? { ...message, bought: true } : message)) };
         }),
     };
-    const byChat = new Map();
-    for (const one of shiftPpvWithoutFollowUp(insured, { from: window.from, until: window.until, minAgeSeconds: SHIFT_LIVE_PPV_MIN_AGE_SECONDS })) {
-        const known = byChat.get(one.chat) ?? { chat: one.chat, ppvs: 0, oldestSeconds: 0, fanWrote: false, twoInRow: false };
-        byChat.set(one.chat, {
-            chat: one.chat,
-            ppvs: known.ppvs + 1,
-            oldestSeconds: Math.max(known.oldestSeconds, Math.floor(one.ageSeconds)),
-            fanWrote: known.fanWrote || one.fanWrote,
-            twoInRow: known.twoInRow || one.twoInRow,
-        });
-    }
-    return [...byChat.values()].sort((a, b) => b.oldestSeconds - a.oldestSeconds || a.chat.localeCompare(b.chat));
+    return shiftPpvWithoutFollowUp(insured, { from: window.from, until: window.until, minAgeSeconds: 0 })
+        .map(({ chat, at, fanWrote, twoInRow }) => ({ chat, at: iso(at), fanWrote, twoInRow }));
 }
 /**
- * M2: the chats whose fan paid and got no word since: a payment Hub knew of more than SHIFT_LIVE_PAID_WAIT_SECONDS
- * before `now` with no page message answering the fan at or after the payment's own time (`answers`: by chat key, the
- * times of the page's personal messages and of the chatter's confirmed sends the archive does not hold yet, ms). The
- * longest wait first. Pure.
+ * M2: the payments with no word to the fan since: no page message answering the fan at or after the payment's own time
+ * (`answers`: by chat key, the times of the page's personal messages and of the chatter's confirmed sends the archive does
+ * not hold yet, ms). Pure.
  */
-export function shiftLivePaid(events, answers, now) {
-    const byChat = new Map();
-    for (const event of events) {
-        if (now - event.knownAt <= SHIFT_LIVE_PAID_WAIT_SECONDS * SECOND_MS || event.at > now)
-            continue;
-        if ((answers.get(event.chat) ?? []).some((at) => at >= event.at))
-            continue;
-        const first = byChat.get(event.chat);
-        if (first === undefined || event.at < first.at)
-            byChat.set(event.chat, event);
-    }
-    return [...byChat.values()]
-        .map((event) => ({ chat: event.chat, kind: event.kind, waitingSeconds: wholeSeconds(now - event.at) }))
-        .sort((a, b) => b.waitingSeconds - a.waitingSeconds || a.chat.localeCompare(b.chat));
+export function shiftLivePaid(events, answers) {
+    return events.filter((event) => !(answers.get(event.chat) ?? []).some((at) => at >= event.at))
+        .map(({ chat, kind, at, knownAt }) => ({ chat, kind, at: iso(at), knownAt: iso(knownAt) }));
 }
 /**
  * M3: the chatter's fans waiting for an answer at `until` (`shiftReviewWaits`, the review's «без ответа» rule
- * `shiftReviewUnanswered`): a wait still open then, not cut by a handover of its page. The ones who came back first,
- * then the longest wait. Pure.
+ * `shiftReviewUnanswered`): a wait still open then, not cut by a handover of its page. One from before the shift is
+ * counted from its start. Pure.
  */
 export function shiftLiveWaiting(waits, until) {
     return waits
         .filter((wait) => wait.by === null && wait.to >= until && shiftReviewUnanswered(wait))
-        .map((wait) => ({ chat: wait.chat, waitingSeconds: Math.floor(wait.seconds), cameBack: wait.fanBack !== null }))
-        .sort((a, b) => Number(b.cameBack) - Number(a.cameBack) || b.waitingSeconds - a.waitingSeconds || a.chat.localeCompare(b.chat));
-}
-/** M3's numbers: over SHIFT_LIVE_WAIT_OVER_SECONDS, the longest wait, the ones who came back. Pure. */
-export function shiftLiveWaitingCounts(waiting) {
-    return {
-        over: waiting.filter((one) => one.waitingSeconds > SHIFT_LIVE_WAIT_OVER_SECONDS).length,
-        oldestSeconds: waiting.reduce((oldest, one) => Math.max(oldest, one.waitingSeconds), 0),
-        cameBack: waiting.filter((one) => one.cameBack).length,
-    };
-}
-/** M3's fans worth naming: over SHIFT_LIVE_WAIT_OVER_SECONDS, or back after a silence. Pure. */
-export function shiftLiveWaitingNamed(waiting) {
-    return waiting.filter((one) => one.cameBack || one.waitingSeconds > SHIFT_LIVE_WAIT_OVER_SECONDS);
+        .map((wait) => ({ chat: wait.chat, since: iso(Math.round(wait.to - wait.seconds * SECOND_MS)), cameBack: wait.fanBack !== null }));
 }
 /**
  * M5 from the shift's replies (`shiftReviewCounts.replies`: each counted reply with when it was sent, ms): the median of
@@ -269,22 +216,4 @@ export function shiftLiveStaleBySends(sends, now) {
         since.set(send.page, Math.min(since.get(send.page) ?? send.at, send.at));
     }
     return since;
-}
-/** A live shift as a narrow session (no password) gets it: every count, no fan. Pure. */
-export function shiftLiveWithoutItems(shift) {
-    const { items: _ppv, ...ppv } = shift.ppv;
-    const { items: _paid, ...paid } = shift.paid;
-    const { items: _waiting, ...waiting } = shift.waiting;
-    return { ...shift, ppv, paid, waiting };
-}
-/**
- * The most urgent first, then cut to SHIFT_LIVE_ITEMS_MAX: the active ones (`active`) before the rest, each part by the
- * longest wait (`seconds`). Pure.
- */
-export function shiftLiveUrgentFirst(items, seconds, active = () => false) {
-    return [...items]
-        .map((item, index) => ({ item, index }))
-        .sort((a, b) => Number(active(b.item)) - Number(active(a.item)) || seconds(b.item) - seconds(a.item) || a.index - b.index)
-        .slice(0, SHIFT_LIVE_ITEMS_MAX)
-        .map((one) => one.item);
 }

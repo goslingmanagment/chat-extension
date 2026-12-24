@@ -1,8 +1,7 @@
 /**
  * The ledger's feed of computed sale homes (0441, Contract K1): every `sale_homes` row change (`upsert` or `retract`)
  * after a cursor, with the person (`personCode`) and report day (`reportDate`, `daySource`) of every share. Needs
- * `read:money` and page grants; test-realm rows are filtered before `held` so they never enter a live key's feed, held
- * list, or cursor.
+ * `read:money` and page grants.
  */
 import { z } from "zod";
 export declare const SALE_HOME_SHARE_DAY_SOURCES: readonly ["report", "shift", "visit", "holding_shift", "sale_day", "unresolved"];
@@ -19,11 +18,11 @@ export declare const agentSaleHomeShareSchema: z.ZodObject<{
     reportDate: z.ZodNullable<z.ZodString>;
     daySource: z.ZodEnum<{
         shift: "shift";
-        unresolved: "unresolved";
         report: "report";
         visit: "visit";
         holding_shift: "holding_shift";
         sale_day: "sale_day";
+        unresolved: "unresolved";
     }>;
     percent: z.ZodNumber;
     mills: z.ZodNumber;
@@ -58,11 +57,11 @@ export declare const agentSaleHomeFeedItemSchema: z.ZodObject<{
         reportDate: z.ZodNullable<z.ZodString>;
         daySource: z.ZodEnum<{
             shift: "shift";
-            unresolved: "unresolved";
             report: "report";
             visit: "visit";
             holding_shift: "holding_shift";
             sale_day: "sale_day";
+            unresolved: "unresolved";
         }>;
         percent: z.ZodNumber;
         mills: z.ZodNumber;
@@ -99,11 +98,11 @@ export declare const agentSaleHomesFeedResponseSchema: z.ZodObject<{
             reportDate: z.ZodNullable<z.ZodString>;
             daySource: z.ZodEnum<{
                 shift: "shift";
-                unresolved: "unresolved";
                 report: "report";
                 visit: "visit";
                 holding_shift: "holding_shift";
                 sale_day: "sale_day";
+                unresolved: "unresolved";
             }>;
             percent: z.ZodNumber;
             mills: z.ZodNumber;
@@ -202,11 +201,11 @@ export declare const saleHomesRouteSchemas: {
                         reportDate: z.ZodNullable<z.ZodString>;
                         daySource: z.ZodEnum<{
                             shift: "shift";
-                            unresolved: "unresolved";
                             report: "report";
                             visit: "visit";
                             holding_shift: "holding_shift";
                             sale_day: "sale_day";
+                            unresolved: "unresolved";
                         }>;
                         percent: z.ZodNumber;
                         mills: z.ZodNumber;

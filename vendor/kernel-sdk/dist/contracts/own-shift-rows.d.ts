@@ -1,37 +1,17 @@
+/**
+ * Which report is which shift's (products package W): the ONE pairing of a person's own shifts with their reports —
+ * Hub's shift (its sales by the rule), the ledger's report (the post in «Отчётность», the agent's draft) and the report
+ * handed in in Hub. Pure rules; Hub's server runs them (apps/runtime/src/services/own-shift-rows.ts, `accountShifts`) and
+ * every screen reads the paired rows from there — no screen pairs them again (the demo plays the server with them).
+ */
+import { type OwnShiftsWindow } from "../shared/index";
 import type { ChatterStats } from "./chatter-stats";
 import type { AccountShiftReport } from "./routes-account-reports";
 import type { ShiftReportsListResponse } from "./routes-shift-handins";
 import type { OwnShiftRow } from "./routes-workboard-today";
 type StatsShift = ChatterStats["shifts"][number];
 type HubShiftReport = ShiftReportsListResponse["shifts"][number];
-export interface OwnShiftsWindow {
-    days: number;
-    /** The shown Moscow days, both included. */
-    from: string;
-    to: string;
-    /** `[startsAt, endsAt)`, ms. */
-    startsAt: number;
-    endsAt: number;
-    /** The report dates to read: a report is dated by the Moscow day its shift BEGAN, so a night begun the evening before is in. */
-    reportsFrom: string;
-    reportsTo: string;
-    previous: {
-        startsAt: number;
-        endsAt: number;
-        reportsFrom: string;
-        reportsTo: string;
-    };
-}
-/**
- * The window of `days` Moscow days ending on `until` (default today): a later `until` keeps today inside and lists the
- * days to come empty. The ONE window: chatter-stats.ts `statsWindow` and team-shift-sales.ts `shiftSalesWindow` (the
- * owner's «Смены», the notes beside them) cut it at `now` from here, so a chatter's week is the owner's. Pure.
- */
-export declare function ownShiftsWindow(input: {
-    days: number;
-    until?: string | undefined;
-    now: number;
-}): OwnShiftsWindow;
+export { ownShiftsWindow, type OwnShiftsWindow } from "../shared/index";
 /**
  * The window before, cut at the same point while this one goes on — and at the start of the shift going on, if there
  * is one: its report comes only when it ends, so the same shift of the window before is left out too. Pure.
@@ -89,4 +69,3 @@ export declare function previousReportedMills(reports: readonly AccountShiftRepo
     startsAt: number;
     endsAt: number;
 }, hub?: ShiftReportsListResponse | null): number | null;
-export {};

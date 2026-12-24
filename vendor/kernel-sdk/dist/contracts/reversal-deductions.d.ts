@@ -50,8 +50,8 @@ export declare const reversalDeductionQuoteSchema: z.ZodObject<{
 export type ReversalDeductionQuote = z.infer<typeof reversalDeductionQuoteSchema>;
 export declare const reversalDeductionTargetItemSchema: z.ZodObject<{
     target: z.ZodEnum<{
-        person: "person";
         pot: "pot";
+        person: "person";
     }>;
     personId: z.ZodNullable<z.ZodNumber>;
     personCode: z.ZodNullable<z.ZodString>;
@@ -117,14 +117,14 @@ export declare const reversalDeductionEventSchema: z.ZodObject<{
     pending: z.ZodBoolean;
     mode: z.ZodEnum<{
         pending: "pending";
-        agency: "agency";
         deduct: "deduct";
+        agency: "agency";
     }>;
     decidedAt: z.ZodNullable<z.ZodString>;
     targets: z.ZodArray<z.ZodObject<{
         target: z.ZodEnum<{
-            person: "person";
             pot: "pot";
+            person: "person";
         }>;
         personId: z.ZodNullable<z.ZodNumber>;
         personCode: z.ZodNullable<z.ZodString>;
@@ -159,6 +159,7 @@ export declare const reversalDeductionEventSchema: z.ZodObject<{
             capMills: z.ZodNullable<z.ZodNumber>;
         }, z.core.$strip>>;
     }, z.core.$strip>>;
+    contentHash: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 export type ReversalDeductionEvent = z.infer<typeof reversalDeductionEventSchema>;
 export declare const reversalDeductionsQueueResponseSchema: z.ZodObject<{
@@ -194,14 +195,14 @@ export declare const reversalDeductionsQueueResponseSchema: z.ZodObject<{
         pending: z.ZodBoolean;
         mode: z.ZodEnum<{
             pending: "pending";
-            agency: "agency";
             deduct: "deduct";
+            agency: "agency";
         }>;
         decidedAt: z.ZodNullable<z.ZodString>;
         targets: z.ZodArray<z.ZodObject<{
             target: z.ZodEnum<{
-                person: "person";
                 pot: "pot";
+                person: "person";
             }>;
             personId: z.ZodNullable<z.ZodNumber>;
             personCode: z.ZodNullable<z.ZodString>;
@@ -236,6 +237,7 @@ export declare const reversalDeductionsQueueResponseSchema: z.ZodObject<{
                 capMills: z.ZodNullable<z.ZodNumber>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
+        contentHash: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
@@ -275,8 +277,8 @@ export declare const reversalDeductionsQuoteResponseSchema: z.ZodObject<{
 export type ReversalDeductionsQuoteResponse = z.infer<typeof reversalDeductionsQuoteResponseSchema>;
 export declare const reversalDeductionTargetWriteSchema: z.ZodObject<{
     target: z.ZodEnum<{
-        person: "person";
         pot: "pot";
+        person: "person";
     }>;
     personCode: z.ZodOptional<z.ZodString>;
     reportDate: z.ZodOptional<z.ZodString>;
@@ -288,13 +290,13 @@ export type ReversalDeductionTargetWrite = z.infer<typeof reversalDeductionTarge
 export declare const reversalDeductionDecisionItemSchema: z.ZodObject<{
     reversalId: z.ZodNumber;
     mode: z.ZodEnum<{
-        agency: "agency";
         deduct: "deduct";
+        agency: "agency";
     }>;
     targets: z.ZodOptional<z.ZodArray<z.ZodObject<{
         target: z.ZodEnum<{
-            person: "person";
             pot: "pot";
+            person: "person";
         }>;
         personCode: z.ZodOptional<z.ZodString>;
         reportDate: z.ZodOptional<z.ZodString>;
@@ -302,19 +304,20 @@ export declare const reversalDeductionDecisionItemSchema: z.ZodObject<{
         baseMills: z.ZodNumber;
         expectedCountedBaseMills: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>>>;
+    expectedContentHash: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 export type ReversalDeductionDecisionItem = z.infer<typeof reversalDeductionDecisionItemSchema>;
 export declare const reversalDeductionsDecideBodySchema: z.ZodObject<{
     decisions: z.ZodArray<z.ZodObject<{
         reversalId: z.ZodNumber;
         mode: z.ZodEnum<{
-            agency: "agency";
             deduct: "deduct";
+            agency: "agency";
         }>;
         targets: z.ZodOptional<z.ZodArray<z.ZodObject<{
             target: z.ZodEnum<{
-                person: "person";
                 pot: "pot";
+                person: "person";
             }>;
             personCode: z.ZodOptional<z.ZodString>;
             reportDate: z.ZodOptional<z.ZodString>;
@@ -322,6 +325,7 @@ export declare const reversalDeductionsDecideBodySchema: z.ZodObject<{
             baseMills: z.ZodNumber;
             expectedCountedBaseMills: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strict>>>;
+        expectedContentHash: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     note: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
@@ -331,9 +335,9 @@ export declare const reversalDeductionSavedRowSchema: z.ZodObject<{
     reversalId: z.ZodNumber;
     transactionId: z.ZodNumber;
     target: z.ZodEnum<{
-        person: "person";
         pot: "pot";
         agency: "agency";
+        person: "person";
     }>;
     personCode: z.ZodNullable<z.ZodString>;
     reportDate: z.ZodNullable<z.ZodString>;
@@ -356,9 +360,9 @@ export declare const reversalDeductionsDecideResponseSchema: z.ZodObject<{
         reversalId: z.ZodNumber;
         transactionId: z.ZodNumber;
         target: z.ZodEnum<{
-            person: "person";
             pot: "pot";
             agency: "agency";
+            person: "person";
         }>;
         personCode: z.ZodNullable<z.ZodString>;
         reportDate: z.ZodNullable<z.ZodString>;
@@ -391,8 +395,8 @@ export declare const agentReversalDeductionItemSchema: z.ZodObject<{
     pageLabel: z.ZodString;
     modelSlug: z.ZodString;
     target: z.ZodEnum<{
-        person: "person";
         agency: "agency";
+        person: "person";
     }>;
     person: z.ZodString;
     reportDate: z.ZodString;
@@ -433,8 +437,8 @@ export declare const agentReversalDeductionsResponseSchema: z.ZodObject<{
         pageLabel: z.ZodString;
         modelSlug: z.ZodString;
         target: z.ZodEnum<{
-            person: "person";
             agency: "agency";
+            person: "person";
         }>;
         person: z.ZodString;
         reportDate: z.ZodString;
@@ -545,14 +549,14 @@ export declare const reversalDeductionRouteSchemas: {
                     pending: z.ZodBoolean;
                     mode: z.ZodEnum<{
                         pending: "pending";
-                        agency: "agency";
                         deduct: "deduct";
+                        agency: "agency";
                     }>;
                     decidedAt: z.ZodNullable<z.ZodString>;
                     targets: z.ZodArray<z.ZodObject<{
                         target: z.ZodEnum<{
-                            person: "person";
                             pot: "pot";
+                            person: "person";
                         }>;
                         personId: z.ZodNullable<z.ZodNumber>;
                         personCode: z.ZodNullable<z.ZodString>;
@@ -587,6 +591,7 @@ export declare const reversalDeductionRouteSchemas: {
                             capMills: z.ZodNullable<z.ZodNumber>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
+                    contentHash: z.ZodOptional<z.ZodString>;
                 }, z.core.$strip>>;
                 serverNow: z.ZodString;
             }, z.core.$strip>;
@@ -677,13 +682,13 @@ export declare const reversalDeductionRouteSchemas: {
             decisions: z.ZodArray<z.ZodObject<{
                 reversalId: z.ZodNumber;
                 mode: z.ZodEnum<{
-                    agency: "agency";
                     deduct: "deduct";
+                    agency: "agency";
                 }>;
                 targets: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     target: z.ZodEnum<{
-                        person: "person";
                         pot: "pot";
+                        person: "person";
                     }>;
                     personCode: z.ZodOptional<z.ZodString>;
                     reportDate: z.ZodOptional<z.ZodString>;
@@ -691,6 +696,7 @@ export declare const reversalDeductionRouteSchemas: {
                     baseMills: z.ZodNumber;
                     expectedCountedBaseMills: z.ZodOptional<z.ZodNumber>;
                 }, z.core.$strict>>>;
+                expectedContentHash: z.ZodOptional<z.ZodString>;
             }, z.core.$strict>>;
             note: z.ZodOptional<z.ZodString>;
         }, z.core.$strict>;
@@ -738,9 +744,9 @@ export declare const reversalDeductionRouteSchemas: {
                     reversalId: z.ZodNumber;
                     transactionId: z.ZodNumber;
                     target: z.ZodEnum<{
-                        person: "person";
                         pot: "pot";
                         agency: "agency";
+                        person: "person";
                     }>;
                     personCode: z.ZodNullable<z.ZodString>;
                     reportDate: z.ZodNullable<z.ZodString>;
@@ -820,8 +826,8 @@ export declare const reversalDeductionRouteSchemas: {
                     pageLabel: z.ZodString;
                     modelSlug: z.ZodString;
                     target: z.ZodEnum<{
-                        person: "person";
                         agency: "agency";
+                        person: "person";
                     }>;
                     person: z.ZodString;
                     reportDate: z.ZodString;

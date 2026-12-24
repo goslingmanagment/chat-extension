@@ -53,8 +53,8 @@ export declare const opsLivePageSchema: z.ZodObject<{
     nextDueAt: z.ZodNullable<z.ZodString>;
     waiting: z.ZodArray<z.ZodObject<{
         reason: z.ZodEnum<{
-            running: "running";
             paused: "paused";
+            running: "running";
             quarantined: "quarantined";
             not_due: "not_due";
             pacer: "pacer";
@@ -76,9 +76,9 @@ export declare const opsLivePageSchema: z.ZodObject<{
  *  own site requests and login operations (Project Browser), which serve no work. */
 export declare const opsLiveAttemptClassEnum: z.ZodEnum<{
     planned: "planned";
-    site: "site";
     requests: "requests";
     urgent: "urgent";
+    site: "site";
 }>;
 export declare const opsLiveAttemptSchema: z.ZodObject<{
     id: z.ZodString;
@@ -87,9 +87,9 @@ export declare const opsLiveAttemptSchema: z.ZodObject<{
     operation: z.ZodString;
     class: z.ZodNullable<z.ZodEnum<{
         planned: "planned";
-        site: "site";
         requests: "requests";
         urgent: "urgent";
+        site: "site";
     }>>;
     sentAt: z.ZodString;
     completedAt: z.ZodNullable<z.ZodString>;
@@ -146,8 +146,8 @@ export declare const opsLiveResponseSchema: z.ZodObject<{
         nextDueAt: z.ZodNullable<z.ZodString>;
         waiting: z.ZodArray<z.ZodObject<{
             reason: z.ZodEnum<{
-                running: "running";
                 paused: "paused";
+                running: "running";
                 quarantined: "quarantined";
                 not_due: "not_due";
                 pacer: "pacer";
@@ -172,9 +172,9 @@ export declare const opsLiveResponseSchema: z.ZodObject<{
         operation: z.ZodString;
         class: z.ZodNullable<z.ZodEnum<{
             planned: "planned";
-            site: "site";
             requests: "requests";
             urgent: "urgent";
+            site: "site";
         }>>;
         sentAt: z.ZodString;
         completedAt: z.ZodNullable<z.ZodString>;
@@ -248,8 +248,8 @@ export declare const opsLiveRouteSchemas: {
                     nextDueAt: z.ZodNullable<z.ZodString>;
                     waiting: z.ZodArray<z.ZodObject<{
                         reason: z.ZodEnum<{
-                            running: "running";
                             paused: "paused";
+                            running: "running";
                             quarantined: "quarantined";
                             not_due: "not_due";
                             pacer: "pacer";
@@ -274,9 +274,9 @@ export declare const opsLiveRouteSchemas: {
                     operation: z.ZodString;
                     class: z.ZodNullable<z.ZodEnum<{
                         planned: "planned";
-                        site: "site";
                         requests: "requests";
                         urgent: "urgent";
+                        site: "site";
                     }>>;
                     sentAt: z.ZodString;
                     completedAt: z.ZodNullable<z.ZodString>;

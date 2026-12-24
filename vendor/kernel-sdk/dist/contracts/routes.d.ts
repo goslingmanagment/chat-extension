@@ -10,6 +10,7 @@ import { customCandidateRouteSchemas } from "./routes-custom-candidates";
 import { peopleRouteSchemas } from "./routes-people";
 import { teamRouteSchemas } from "./routes-teams";
 import { workboardLiveRouteSchemas } from "./routes-workboard-live";
+import { workboardRowRouteSchemas } from "./routes-workboard-rows";
 import { workboardTodayRouteSchemas } from "./routes-workboard-today";
 import { teamQuestionRouteSchemas } from "./routes-team-questions";
 import { forbiddenWordRouteSchemas } from "./routes-forbidden-words";
@@ -327,10 +328,10 @@ export declare const authStateSchema: z.ZodObject<{
     }, z.core.$strip>;
     narrow: z.ZodOptional<z.ZodLiteral<true>>;
     products: z.ZodOptional<z.ZodArray<z.ZodEnum<{
+        tasks: "tasks";
         hub: "hub";
         workboard: "workboard";
         contentops: "contentops";
-        tasks: "tasks";
         monitor: "monitor";
     }>>>;
     teams: z.ZodOptional<z.ZodObject<{
@@ -338,15 +339,14 @@ export declare const authStateSchema: z.ZodObject<{
         view: z.ZodArray<z.ZodNumber>;
         lead: z.ZodArray<z.ZodNumber>;
     }, z.core.$strip>>;
-    test: z.ZodOptional<z.ZodLiteral<true>>;
     ownMoney: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
 export declare const syncUxSummarySchema: z.ZodObject<{
     state: z.ZodEnum<{
         healthy: "healthy";
         off: "off";
-        attention: "attention";
         catching_up: "catching_up";
+        attention: "attention";
         syncing: "syncing";
         retrying: "retrying";
         setup: "setup";
@@ -666,8 +666,8 @@ export declare const spenderListQuerySchema: z.ZodObject<{
     query: z.ZodOptional<z.ZodString>;
     sortBy: z.ZodOptional<z.ZodEnum<{
         username: "username";
-        platformUserId: "platformUserId";
         displayName: "displayName";
+        platformUserId: "platformUserId";
         lastTransactionAt: "lastTransactionAt";
         grossAmountMills: "grossAmountMills";
         creatorNetAmountMills: "creatorNetAmountMills";
@@ -1082,8 +1082,8 @@ export declare const pageRevenueItemSchema: z.ZodObject<{
         telegram: "telegram";
     }>>;
     status: z.ZodOptional<z.ZodEnum<{
-        active: "active";
         deleted: "deleted";
+        active: "active";
     }>>;
 }, z.core.$strip>;
 export declare const modelRevenueItemSchema: z.ZodObject<{
@@ -1211,8 +1211,8 @@ export declare const overviewRevenueResponseSchema: z.ZodObject<{
             telegram: "telegram";
         }>>;
         status: z.ZodOptional<z.ZodEnum<{
-            active: "active";
             deleted: "deleted";
+            active: "active";
         }>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
@@ -1317,8 +1317,8 @@ export declare const modelRevenueResponseSchema: z.ZodObject<{
             telegram: "telegram";
         }>>;
         status: z.ZodOptional<z.ZodEnum<{
-            active: "active";
             deleted: "deleted";
+            active: "active";
         }>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
@@ -1881,8 +1881,8 @@ export declare const spenderListResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 blocked: "blocked";
                 unchecked: "unchecked";
-                seen: "seen";
                 deleted: "deleted";
+                seen: "seen";
             }>;
             since: z.ZodNullable<z.ZodString>;
             checkedAt: z.ZodString;
@@ -1987,8 +1987,8 @@ export declare const pageSpenderAutoListDetailResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 blocked: "blocked";
                 unchecked: "unchecked";
-                seen: "seen";
                 deleted: "deleted";
+                seen: "seen";
             }>;
             since: z.ZodNullable<z.ZodString>;
             checkedAt: z.ZodString;
@@ -2414,9 +2414,9 @@ export declare const fansSearchItemSchema: z.ZodObject<{
     }, z.core.$strip>;
     matchKind: z.ZodEnum<{
         username: "username";
+        displayName: "displayName";
         platformUserId: "platformUserId";
         alias: "alias";
-        displayName: "displayName";
     }>;
     matchedValue: z.ZodNullable<z.ZodString>;
     pages: z.ZodArray<z.ZodObject<{
@@ -2477,9 +2477,9 @@ export declare const fansSearchResponseSchema: z.ZodObject<{
         }, z.core.$strip>;
         matchKind: z.ZodEnum<{
             username: "username";
+            displayName: "displayName";
             platformUserId: "platformUserId";
             alias: "alias";
-            displayName: "displayName";
         }>;
         matchedValue: z.ZodNullable<z.ZodString>;
         pages: z.ZodArray<z.ZodObject<{
@@ -2578,8 +2578,8 @@ export declare const pageConversationPreviewResponseSchema: z.ZodObject<{
         state: z.ZodEnum<{
             healthy: "healthy";
             off: "off";
-            attention: "attention";
             catching_up: "catching_up";
+            attention: "attention";
             syncing: "syncing";
             retrying: "retrying";
             setup: "setup";
@@ -2598,8 +2598,8 @@ export declare const pageConversationPreviewResponseSchema: z.ZodObject<{
         senderRole: z.ZodEnum<{
             unknown: "unknown";
             fan: "fan";
-            model: "model";
             system: "system";
+            model: "model";
         }>;
         createdAt: z.ZodString;
         content: z.ZodString;
@@ -2694,8 +2694,8 @@ export declare const connectionItemSchema: z.ZodObject<{
         state: z.ZodEnum<{
             healthy: "healthy";
             off: "off";
-            attention: "attention";
             catching_up: "catching_up";
+            attention: "attention";
             syncing: "syncing";
             retrying: "retrying";
             setup: "setup";
@@ -2738,8 +2738,8 @@ export declare const overviewResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 healthy: "healthy";
                 off: "off";
-                attention: "attention";
                 catching_up: "catching_up";
+                attention: "attention";
                 syncing: "syncing";
                 retrying: "retrying";
                 setup: "setup";
@@ -2800,8 +2800,8 @@ export declare const overviewResponseSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 healthy: "healthy";
                 off: "off";
-                attention: "attention";
                 catching_up: "catching_up";
+                attention: "attention";
                 syncing: "syncing";
                 retrying: "retrying";
                 setup: "setup";
@@ -4617,7 +4617,6 @@ export declare const syncBlockIntervalSchema: z.ZodObject<{
         media_stats: "media_stats";
         payouts: "payouts";
         fan_earnings: "fan_earnings";
-        catalog: "catalog";
         light: "light";
         fan_identities: "fan_identities";
         top_spenders: "top_spenders";
@@ -4626,6 +4625,7 @@ export declare const syncBlockIntervalSchema: z.ZodObject<{
         followers_reconcile: "followers_reconcile";
         purchase_history: "purchase_history";
         stats_snapshot: "stats_snapshot";
+        catalog: "catalog";
         post_replies: "post_replies";
     }>;
     cadenceSeconds: z.ZodNumber;
@@ -4640,7 +4640,6 @@ export declare const syncBlockSubstreamSchema: z.ZodObject<{
         media_stats: "media_stats";
         payouts: "payouts";
         fan_earnings: "fan_earnings";
-        catalog: "catalog";
         light: "light";
         fan_identities: "fan_identities";
         top_spenders: "top_spenders";
@@ -4649,6 +4648,7 @@ export declare const syncBlockSubstreamSchema: z.ZodObject<{
         followers_reconcile: "followers_reconcile";
         purchase_history: "purchase_history";
         stats_snapshot: "stats_snapshot";
+        catalog: "catalog";
         post_replies: "post_replies";
     }>;
     role: z.ZodEnum<{
@@ -4657,15 +4657,15 @@ export declare const syncBlockSubstreamSchema: z.ZodObject<{
     }>;
     state: z.ZodEnum<{
         failed: "failed";
-        scheduled: "scheduled";
         paused: "paused";
+        scheduled: "scheduled";
+        delayed: "delayed";
         engine: "engine";
         syncing: "syncing";
         retrying: "retrying";
         not_started: "not_started";
         backfilling: "backfilling";
         up_to_date: "up_to_date";
-        delayed: "delayed";
     }>;
     succeededAt: z.ZodNullable<z.ZodString>;
     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -4716,15 +4716,15 @@ export declare const syncBlockStatusSchema: z.ZodObject<{
     }>;
     state: z.ZodEnum<{
         failed: "failed";
-        scheduled: "scheduled";
         paused: "paused";
+        scheduled: "scheduled";
+        delayed: "delayed";
         engine: "engine";
         syncing: "syncing";
         retrying: "retrying";
         not_started: "not_started";
         backfilling: "backfilling";
         up_to_date: "up_to_date";
-        delayed: "delayed";
         not_available: "not_available";
     }>;
     engineMode: z.ZodOptional<z.ZodEnum<{
@@ -4809,7 +4809,6 @@ export declare const syncBlockStatusSchema: z.ZodObject<{
             media_stats: "media_stats";
             payouts: "payouts";
             fan_earnings: "fan_earnings";
-            catalog: "catalog";
             light: "light";
             fan_identities: "fan_identities";
             top_spenders: "top_spenders";
@@ -4818,6 +4817,7 @@ export declare const syncBlockStatusSchema: z.ZodObject<{
             followers_reconcile: "followers_reconcile";
             purchase_history: "purchase_history";
             stats_snapshot: "stats_snapshot";
+            catalog: "catalog";
             post_replies: "post_replies";
         }>;
         cadenceSeconds: z.ZodNumber;
@@ -4825,8 +4825,8 @@ export declare const syncBlockStatusSchema: z.ZodObject<{
     metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
     connectionStatus: z.ZodNullable<z.ZodEnum<{
         error: "error";
-        connected: "connected";
         not_connected: "not_connected";
+        connected: "connected";
     }>>;
     substreams: z.ZodArray<z.ZodObject<{
         stream: z.ZodEnum<{
@@ -4838,7 +4838,6 @@ export declare const syncBlockStatusSchema: z.ZodObject<{
             media_stats: "media_stats";
             payouts: "payouts";
             fan_earnings: "fan_earnings";
-            catalog: "catalog";
             light: "light";
             fan_identities: "fan_identities";
             top_spenders: "top_spenders";
@@ -4847,6 +4846,7 @@ export declare const syncBlockStatusSchema: z.ZodObject<{
             followers_reconcile: "followers_reconcile";
             purchase_history: "purchase_history";
             stats_snapshot: "stats_snapshot";
+            catalog: "catalog";
             post_replies: "post_replies";
         }>;
         role: z.ZodEnum<{
@@ -4855,15 +4855,15 @@ export declare const syncBlockStatusSchema: z.ZodObject<{
         }>;
         state: z.ZodEnum<{
             failed: "failed";
-            scheduled: "scheduled";
             paused: "paused";
+            scheduled: "scheduled";
+            delayed: "delayed";
             engine: "engine";
             syncing: "syncing";
             retrying: "retrying";
             not_started: "not_started";
             backfilling: "backfilling";
             up_to_date: "up_to_date";
-            delayed: "delayed";
         }>;
         succeededAt: z.ZodNullable<z.ZodString>;
         nextDueAt: z.ZodNullable<z.ZodString>;
@@ -4964,15 +4964,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             }>;
             state: z.ZodEnum<{
                 failed: "failed";
-                scheduled: "scheduled";
                 paused: "paused";
+                scheduled: "scheduled";
+                delayed: "delayed";
                 engine: "engine";
                 syncing: "syncing";
                 retrying: "retrying";
                 not_started: "not_started";
                 backfilling: "backfilling";
                 up_to_date: "up_to_date";
-                delayed: "delayed";
                 not_available: "not_available";
             }>;
             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -5057,7 +5057,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5066,6 +5065,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 cadenceSeconds: z.ZodNumber;
@@ -5073,8 +5073,8 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
             connectionStatus: z.ZodNullable<z.ZodEnum<{
                 error: "error";
-                connected: "connected";
                 not_connected: "not_connected";
+                connected: "connected";
             }>>;
             substreams: z.ZodArray<z.ZodObject<{
                 stream: z.ZodEnum<{
@@ -5086,7 +5086,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5095,6 +5094,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 role: z.ZodEnum<{
@@ -5103,15 +5103,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                 }>;
                 succeededAt: z.ZodNullable<z.ZodString>;
                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -5163,15 +5163,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             }>;
             state: z.ZodEnum<{
                 failed: "failed";
-                scheduled: "scheduled";
                 paused: "paused";
+                scheduled: "scheduled";
+                delayed: "delayed";
                 engine: "engine";
                 syncing: "syncing";
                 retrying: "retrying";
                 not_started: "not_started";
                 backfilling: "backfilling";
                 up_to_date: "up_to_date";
-                delayed: "delayed";
                 not_available: "not_available";
             }>;
             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -5256,7 +5256,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5265,6 +5264,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 cadenceSeconds: z.ZodNumber;
@@ -5272,8 +5272,8 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
             connectionStatus: z.ZodNullable<z.ZodEnum<{
                 error: "error";
-                connected: "connected";
                 not_connected: "not_connected";
+                connected: "connected";
             }>>;
             substreams: z.ZodArray<z.ZodObject<{
                 stream: z.ZodEnum<{
@@ -5285,7 +5285,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5294,6 +5293,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 role: z.ZodEnum<{
@@ -5302,15 +5302,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                 }>;
                 succeededAt: z.ZodNullable<z.ZodString>;
                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -5362,15 +5362,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             }>;
             state: z.ZodEnum<{
                 failed: "failed";
-                scheduled: "scheduled";
                 paused: "paused";
+                scheduled: "scheduled";
+                delayed: "delayed";
                 engine: "engine";
                 syncing: "syncing";
                 retrying: "retrying";
                 not_started: "not_started";
                 backfilling: "backfilling";
                 up_to_date: "up_to_date";
-                delayed: "delayed";
                 not_available: "not_available";
             }>;
             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -5455,7 +5455,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5464,6 +5463,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 cadenceSeconds: z.ZodNumber;
@@ -5471,8 +5471,8 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
             connectionStatus: z.ZodNullable<z.ZodEnum<{
                 error: "error";
-                connected: "connected";
                 not_connected: "not_connected";
+                connected: "connected";
             }>>;
             substreams: z.ZodArray<z.ZodObject<{
                 stream: z.ZodEnum<{
@@ -5484,7 +5484,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5493,6 +5492,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 role: z.ZodEnum<{
@@ -5501,15 +5501,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                 }>;
                 succeededAt: z.ZodNullable<z.ZodString>;
                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -5561,15 +5561,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             }>;
             state: z.ZodEnum<{
                 failed: "failed";
-                scheduled: "scheduled";
                 paused: "paused";
+                scheduled: "scheduled";
+                delayed: "delayed";
                 engine: "engine";
                 syncing: "syncing";
                 retrying: "retrying";
                 not_started: "not_started";
                 backfilling: "backfilling";
                 up_to_date: "up_to_date";
-                delayed: "delayed";
                 not_available: "not_available";
             }>;
             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -5654,7 +5654,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5663,6 +5662,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 cadenceSeconds: z.ZodNumber;
@@ -5670,8 +5670,8 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
             connectionStatus: z.ZodNullable<z.ZodEnum<{
                 error: "error";
-                connected: "connected";
                 not_connected: "not_connected";
+                connected: "connected";
             }>>;
             substreams: z.ZodArray<z.ZodObject<{
                 stream: z.ZodEnum<{
@@ -5683,7 +5683,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5692,6 +5691,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 role: z.ZodEnum<{
@@ -5700,15 +5700,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                 }>;
                 succeededAt: z.ZodNullable<z.ZodString>;
                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -5760,15 +5760,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             }>;
             state: z.ZodEnum<{
                 failed: "failed";
-                scheduled: "scheduled";
                 paused: "paused";
+                scheduled: "scheduled";
+                delayed: "delayed";
                 engine: "engine";
                 syncing: "syncing";
                 retrying: "retrying";
                 not_started: "not_started";
                 backfilling: "backfilling";
                 up_to_date: "up_to_date";
-                delayed: "delayed";
                 not_available: "not_available";
             }>;
             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -5853,7 +5853,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5862,6 +5861,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 cadenceSeconds: z.ZodNumber;
@@ -5869,8 +5869,8 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
             connectionStatus: z.ZodNullable<z.ZodEnum<{
                 error: "error";
-                connected: "connected";
                 not_connected: "not_connected";
+                connected: "connected";
             }>>;
             substreams: z.ZodArray<z.ZodObject<{
                 stream: z.ZodEnum<{
@@ -5882,7 +5882,6 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     media_stats: "media_stats";
                     payouts: "payouts";
                     fan_earnings: "fan_earnings";
-                    catalog: "catalog";
                     light: "light";
                     fan_identities: "fan_identities";
                     top_spenders: "top_spenders";
@@ -5891,6 +5890,7 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                     followers_reconcile: "followers_reconcile";
                     purchase_history: "purchase_history";
                     stats_snapshot: "stats_snapshot";
+                    catalog: "catalog";
                     post_replies: "post_replies";
                 }>;
                 role: z.ZodEnum<{
@@ -5899,15 +5899,15 @@ export declare const syncBlocksPageSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                 }>;
                 succeededAt: z.ZodNullable<z.ZodString>;
                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -6012,15 +6012,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -6105,7 +6105,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6114,6 +6113,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -6121,8 +6121,8 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -6134,7 +6134,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6143,6 +6142,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -6151,15 +6151,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -6211,15 +6211,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -6304,7 +6304,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6313,6 +6312,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -6320,8 +6320,8 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -6333,7 +6333,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6342,6 +6341,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -6350,15 +6350,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -6410,15 +6410,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -6503,7 +6503,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6512,6 +6511,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -6519,8 +6519,8 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -6532,7 +6532,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6541,6 +6540,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -6549,15 +6549,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -6609,15 +6609,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -6702,7 +6702,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6711,6 +6710,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -6718,8 +6718,8 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -6731,7 +6731,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6740,6 +6739,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -6748,15 +6748,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -6808,15 +6808,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -6901,7 +6901,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6910,6 +6909,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -6917,8 +6917,8 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -6930,7 +6930,6 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -6939,6 +6938,7 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -6947,15 +6947,15 @@ export declare const syncOverviewResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -7046,15 +7046,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -7139,7 +7139,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7148,6 +7147,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -7155,8 +7155,8 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -7168,7 +7168,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7177,6 +7176,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -7185,15 +7185,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -7245,15 +7245,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -7338,7 +7338,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7347,6 +7346,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -7354,8 +7354,8 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -7367,7 +7367,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7376,6 +7375,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -7384,15 +7384,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -7444,15 +7444,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -7537,7 +7537,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7546,6 +7545,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -7553,8 +7553,8 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -7566,7 +7566,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7575,6 +7574,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -7583,15 +7583,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -7643,15 +7643,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -7736,7 +7736,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7745,6 +7744,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -7752,8 +7752,8 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -7765,7 +7765,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7774,6 +7773,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -7782,15 +7782,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -7842,15 +7842,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 }>;
                 state: z.ZodEnum<{
                     failed: "failed";
-                    scheduled: "scheduled";
                     paused: "paused";
+                    scheduled: "scheduled";
+                    delayed: "delayed";
                     engine: "engine";
                     syncing: "syncing";
                     retrying: "retrying";
                     not_started: "not_started";
                     backfilling: "backfilling";
                     up_to_date: "up_to_date";
-                    delayed: "delayed";
                     not_available: "not_available";
                 }>;
                 engineMode: z.ZodOptional<z.ZodEnum<{
@@ -7935,7 +7935,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7944,6 +7943,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     cadenceSeconds: z.ZodNumber;
@@ -7951,8 +7951,8 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                 metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 connectionStatus: z.ZodNullable<z.ZodEnum<{
                     error: "error";
-                    connected: "connected";
                     not_connected: "not_connected";
+                    connected: "connected";
                 }>>;
                 substreams: z.ZodArray<z.ZodObject<{
                     stream: z.ZodEnum<{
@@ -7964,7 +7964,6 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -7973,6 +7972,7 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     role: z.ZodEnum<{
@@ -7981,15 +7981,15 @@ export declare const pageSyncBlocksResponseSchema: z.ZodObject<{
                     }>;
                     state: z.ZodEnum<{
                         failed: "failed";
-                        scheduled: "scheduled";
                         paused: "paused";
+                        scheduled: "scheduled";
+                        delayed: "delayed";
                         engine: "engine";
                         syncing: "syncing";
                         retrying: "retrying";
                         not_started: "not_started";
                         backfilling: "backfilling";
                         up_to_date: "up_to_date";
-                        delayed: "delayed";
                     }>;
                     succeededAt: z.ZodNullable<z.ZodString>;
                     nextDueAt: z.ZodNullable<z.ZodString>;
@@ -8054,7 +8054,6 @@ export declare const adminSyncBlockRequestSchema: z.ZodObject<{
         media_stats: "media_stats";
         payouts: "payouts";
         fan_earnings: "fan_earnings";
-        catalog: "catalog";
         light: "light";
         fan_identities: "fan_identities";
         top_spenders: "top_spenders";
@@ -8063,6 +8062,7 @@ export declare const adminSyncBlockRequestSchema: z.ZodObject<{
         followers_reconcile: "followers_reconcile";
         purchase_history: "purchase_history";
         stats_snapshot: "stats_snapshot";
+        catalog: "catalog";
         post_replies: "post_replies";
     }>;
     requestedSeq: z.ZodNumber;
@@ -8093,7 +8093,6 @@ export declare const adminSyncBlockResponseSchema: z.ZodObject<{
             media_stats: "media_stats";
             payouts: "payouts";
             fan_earnings: "fan_earnings";
-            catalog: "catalog";
             light: "light";
             fan_identities: "fan_identities";
             top_spenders: "top_spenders";
@@ -8102,6 +8101,7 @@ export declare const adminSyncBlockResponseSchema: z.ZodObject<{
             followers_reconcile: "followers_reconcile";
             purchase_history: "purchase_history";
             stats_snapshot: "stats_snapshot";
+            catalog: "catalog";
             post_replies: "post_replies";
         }>;
         requestedSeq: z.ZodNumber;
@@ -8133,7 +8133,6 @@ export declare const adminFollowersReconcileResetResponseSchema: z.ZodObject<{
             media_stats: "media_stats";
             payouts: "payouts";
             fan_earnings: "fan_earnings";
-            catalog: "catalog";
             light: "light";
             fan_identities: "fan_identities";
             top_spenders: "top_spenders";
@@ -8142,6 +8141,7 @@ export declare const adminFollowersReconcileResetResponseSchema: z.ZodObject<{
             followers_reconcile: "followers_reconcile";
             purchase_history: "purchase_history";
             stats_snapshot: "stats_snapshot";
+            catalog: "catalog";
             post_replies: "post_replies";
         }>;
         requestedSeq: z.ZodNumber;
@@ -8406,6 +8406,7 @@ export declare const notificationsIncidentItemSchema: z.ZodObject<{
     incidentKey: z.ZodString;
     kind: z.ZodEnum<{
         proxy_missing: "proxy_missing";
+        publishing_stopped: "publishing_stopped";
         auth_blocked: "auth_blocked";
         proxy_failed: "proxy_failed";
         stream_failed_threshold: "stream_failed_threshold";
@@ -8428,7 +8429,6 @@ export declare const notificationsIncidentItemSchema: z.ZodObject<{
         ofapi_binding_conflict: "ofapi_binding_conflict";
         sync_silent: "sync_silent";
         fansly_sync_engine: "fansly_sync_engine";
-        publishing_stopped: "publishing_stopped";
         publication_not_published: "publication_not_published";
         ofapi_platform_notice: "ofapi_platform_notice";
         chatspace_tab: "chatspace_tab";
@@ -8453,8 +8453,8 @@ export declare const notificationsIncidentItemSchema: z.ZodObject<{
     outboxState: z.ZodNullable<z.ZodEnum<{
         pending: "pending";
         leased: "leased";
-        suppressed: "suppressed";
         delivered: "delivered";
+        suppressed: "suppressed";
         exhausted: "exhausted";
     }>>;
     outboxAttemptCount: z.ZodNullable<z.ZodNumber>;
@@ -8468,6 +8468,7 @@ export declare const notificationsIncidentsQuerySchema: z.ZodObject<{
     }>>;
     kind: z.ZodOptional<z.ZodEnum<{
         proxy_missing: "proxy_missing";
+        publishing_stopped: "publishing_stopped";
         auth_blocked: "auth_blocked";
         proxy_failed: "proxy_failed";
         stream_failed_threshold: "stream_failed_threshold";
@@ -8490,7 +8491,6 @@ export declare const notificationsIncidentsQuerySchema: z.ZodObject<{
         ofapi_binding_conflict: "ofapi_binding_conflict";
         sync_silent: "sync_silent";
         fansly_sync_engine: "fansly_sync_engine";
-        publishing_stopped: "publishing_stopped";
         publication_not_published: "publication_not_published";
         ofapi_platform_notice: "ofapi_platform_notice";
         chatspace_tab: "chatspace_tab";
@@ -8505,6 +8505,7 @@ export declare const notificationsIncidentsResponseSchema: z.ZodObject<{
         incidentKey: z.ZodString;
         kind: z.ZodEnum<{
             proxy_missing: "proxy_missing";
+            publishing_stopped: "publishing_stopped";
             auth_blocked: "auth_blocked";
             proxy_failed: "proxy_failed";
             stream_failed_threshold: "stream_failed_threshold";
@@ -8527,7 +8528,6 @@ export declare const notificationsIncidentsResponseSchema: z.ZodObject<{
             ofapi_binding_conflict: "ofapi_binding_conflict";
             sync_silent: "sync_silent";
             fansly_sync_engine: "fansly_sync_engine";
-            publishing_stopped: "publishing_stopped";
             publication_not_published: "publication_not_published";
             ofapi_platform_notice: "ofapi_platform_notice";
             chatspace_tab: "chatspace_tab";
@@ -8552,8 +8552,8 @@ export declare const notificationsIncidentsResponseSchema: z.ZodObject<{
         outboxState: z.ZodNullable<z.ZodEnum<{
             pending: "pending";
             leased: "leased";
-            suppressed: "suppressed";
             delivered: "delivered";
+            suppressed: "suppressed";
             exhausted: "exhausted";
         }>>;
         outboxAttemptCount: z.ZodNullable<z.ZodNumber>;
@@ -10129,8 +10129,8 @@ export declare const routeAuthPolicySchema: z.ZodObject<{
         apiKey: "apiKey";
         "any-session": "any-session";
         session: "session";
-        public: "public";
         ownerAgentKey: "ownerAgentKey";
+        public: "public";
         monitoring: "monitoring";
         "device-token": "device-token";
         hmac: "hmac";
@@ -10627,8 +10627,8 @@ export declare const pagePromoResponseSchema: z.ZodObject<{
 export declare const pageMassMessagesQuerySchema: z.ZodObject<{
     list: z.ZodDefault<z.ZodEnum<{
         all: "all";
-        scheduled: "scheduled";
         deleted: "deleted";
+        scheduled: "scheduled";
         live: "live";
     }>>;
     limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -11026,9 +11026,9 @@ export declare const creatorStatsAudienceResponseSchema: z.ZodObject<{
         groups: z.ZodArray<z.ZodObject<{
             group: z.ZodEnum<{
                 unknown: "unknown";
+                own: "own";
                 search: "search";
                 suggestions: "suggestions";
-                own: "own";
                 fyp: "fyp";
                 fansly_other: "fansly_other";
             }>;
@@ -11163,8 +11163,8 @@ export declare const statsCoverageResponseSchema: z.ZodObject<{
             waiting: z.ZodNullable<z.ZodObject<{
                 resource: z.ZodString;
                 reason: z.ZodEnum<{
-                    running: "running";
                     paused: "paused";
+                    running: "running";
                     quarantined: "quarantined";
                     not_due: "not_due";
                     pacer: "pacer";
@@ -11305,9 +11305,9 @@ export declare const moneyRevenueMixResponseSchema: z.ZodObject<{
         typeCode: z.ZodNumber;
         typeLabel: z.ZodString;
         typeEra: z.ZodNullable<z.ZodEnum<{
-            current: "current";
             legacy: "legacy";
             single: "single";
+            current: "current";
         }>>;
         mappingVersion: z.ZodNumber;
         grossMills: z.ZodNullable<z.ZodNumber>;
@@ -11601,8 +11601,8 @@ export declare const personDoorRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -11844,8 +11844,8 @@ export declare const personDoorRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -12242,8 +12242,8 @@ export declare const personDoorRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -12477,8 +12477,8 @@ export declare const personDoorRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -12722,8 +12722,8 @@ export declare const personDoorRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -12958,8 +12958,8 @@ export declare const personDoorRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -13202,8 +13202,8 @@ export declare const personDoorRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -13379,8 +13379,8 @@ export declare const personDoorRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -14064,8 +14064,8 @@ export declare const personDoorRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -14312,8 +14312,8 @@ export declare const personDoorRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -14839,7 +14839,7 @@ export declare const personDoorRouteSchemas: {
             readonly kind: "agentKey";
         };
         readonly tags: readonly ["person-door"];
-        readonly summary: "As the signed-in person: the open custom orders of their shooting (all of the owner's realm, a content manager's models, the models whose customs they lead)";
+        readonly summary: "As the signed-in person: the open custom orders of their shooting (all of them for the owner, a content manager's models, the models whose customs they lead)";
         readonly body: z.ZodObject<{
             client: z.ZodLiteral<"contentops">;
             grant: z.ZodString;
@@ -14891,52 +14891,11 @@ export declare const personDoorRouteSchemas: {
             readonly 200: z.ZodObject<{
                 orders: z.ZodArray<z.ZodObject<{
                     id: z.ZodNumber;
-                    pageLabel: z.ZodNullable<z.ZodString>;
-                    platform: z.ZodNullable<z.ZodString>;
-                    state: z.ZodEnum<{
-                        cancelled: "cancelled";
-                        paid: "paid";
-                        refused: "refused";
-                        closed: "closed";
-                        recorded: "recorded";
-                        revision: "revision";
-                        checked: "checked";
-                        at_model: "at_model";
-                        partly: "partly";
-                        shot: "shot";
-                        given: "given";
-                    }>;
-                    modelSlug: z.ZodNullable<z.ZodString>;
                     fan: z.ZodNullable<z.ZodObject<{
                         platform: z.ZodString;
                         fanRef: z.ZodString;
                         username: z.ZodNullable<z.ZodString>;
                         displayName: z.ZodNullable<z.ZodString>;
-                    }, z.core.$strip>>;
-                    model: z.ZodNullable<z.ZodString>;
-                    version: z.ZodNumber;
-                    createdAt: z.ZodString;
-                    code: z.ZodString;
-                    updatedAt: z.ZodString;
-                    origin: z.ZodEnum<{
-                        agent: "agent";
-                        extension: "extension";
-                        workboard: "workboard";
-                        import: "import";
-                    }>;
-                    deadlineOn: z.ZodNullable<z.ZodString>;
-                    overdueDays: z.ZodNullable<z.ZodNumber>;
-                    leader: z.ZodNullable<z.ZodObject<{
-                        name: z.ZodNullable<z.ZodString>;
-                        phase: z.ZodEnum<{
-                            check: "check";
-                            give: "give";
-                            shoot: "shoot";
-                        }>;
-                        product: z.ZodEnum<{
-                            workboard: "workboard";
-                            contentops: "contentops";
-                        }>;
                     }, z.core.$strip>>;
                     card: z.ZodObject<{
                         date: z.ZodOptional<z.ZodString>;
@@ -14959,13 +14918,54 @@ export declare const personDoorRouteSchemas: {
                         wantsVideo: z.ZodOptional<z.ZodBoolean>;
                         wantsPhotos: z.ZodOptional<z.ZodNumber>;
                     }, z.core.$strict>;
-                    payments: z.ZodNumber;
-                    what: z.ZodString;
+                    stateNote: z.ZodNullable<z.ZodString>;
+                    deadlineOn: z.ZodNullable<z.ZodString>;
                     stateAt: z.ZodString;
+                    state: z.ZodEnum<{
+                        cancelled: "cancelled";
+                        paid: "paid";
+                        refused: "refused";
+                        recorded: "recorded";
+                        checked: "checked";
+                        at_model: "at_model";
+                        partly: "partly";
+                        shot: "shot";
+                        revision: "revision";
+                        given: "given";
+                        closed: "closed";
+                    }>;
+                    createdAt: z.ZodString;
+                    payments: z.ZodNumber;
+                    model: z.ZodNullable<z.ZodString>;
+                    version: z.ZodNumber;
+                    pageLabel: z.ZodNullable<z.ZodString>;
+                    platform: z.ZodNullable<z.ZodString>;
+                    modelSlug: z.ZodNullable<z.ZodString>;
+                    code: z.ZodString;
+                    updatedAt: z.ZodString;
+                    origin: z.ZodEnum<{
+                        agent: "agent";
+                        workboard: "workboard";
+                        extension: "extension";
+                        import: "import";
+                    }>;
+                    overdueDays: z.ZodNullable<z.ZodNumber>;
+                    leader: z.ZodNullable<z.ZodObject<{
+                        name: z.ZodNullable<z.ZodString>;
+                        phase: z.ZodEnum<{
+                            check: "check";
+                            shoot: "shoot";
+                            give: "give";
+                        }>;
+                        product: z.ZodEnum<{
+                            workboard: "workboard";
+                            contentops: "contentops";
+                        }>;
+                    }, z.core.$strip>>;
+                    what: z.ZodString;
                     buyer: z.ZodNullable<z.ZodString>;
                     fanErased: z.ZodBoolean;
                     stateWord: z.ZodString;
-                    stateNote: z.ZodNullable<z.ZodString>;
                     stateRef: z.ZodNullable<z.ZodString>;
                     givenAt: z.ZodNullable<z.ZodString>;
                     givenMessageRef: z.ZodNullable<z.ZodString>;
@@ -14980,14 +14980,21 @@ export declare const personDoorRouteSchemas: {
                         photos: "photos";
                     }>>;
                     openRevisions: z.ZodNumber;
-                    priceMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    issue: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                        text: z.ZodString;
+                        by: z.ZodNullable<z.ZodString>;
+                        at: z.ZodString;
+                    }, z.core.$strip>>>;
+                    fanAskedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    sentAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    deadlineDefault: z.ZodOptional<z.ZodBoolean>;
                     facts: z.ZodOptional<z.ZodObject<{
                         paid: z.ZodObject<{
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -14997,8 +15004,8 @@ export declare const personDoorRouteSchemas: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -15008,8 +15015,8 @@ export declare const personDoorRouteSchemas: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -15019,17 +15026,14 @@ export declare const personDoorRouteSchemas: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
                             note: z.ZodOptional<z.ZodString>;
                         }, z.core.$strip>;
                     }, z.core.$strip>>;
-                    sentAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-                    dueLeftDays: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-                    deadlineDefault: z.ZodOptional<z.ZodBoolean>;
                     paidWord: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         kind: z.ZodEnum<{
                             gift: "gift";
@@ -15040,20 +15044,16 @@ export declare const personDoorRouteSchemas: {
                         at: z.ZodString;
                     }, z.core.$strip>>>;
                     holdReason: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-                    issue: z.ZodOptional<z.ZodNullable<z.ZodObject<{
-                        text: z.ZodString;
-                        by: z.ZodNullable<z.ZodString>;
-                        at: z.ZodString;
-                    }, z.core.$strip>>>;
-                    fanAskedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    priceMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    dueLeftDays: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     move: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         who: z.ZodNullable<z.ZodString>;
                         whoKind: z.ZodEnum<{
                             owner: "owner";
-                            none: "none";
                             shift: "shift";
-                            person: "person";
+                            none: "none";
                             fan: "fan";
+                            person: "person";
                             model: "model";
                         }>;
                         userId: z.ZodNullable<z.ZodNumber>;
@@ -15075,11 +15075,11 @@ export declare const personDoorRouteSchemas: {
                         eventRef: z.ZodNullable<z.ZodString>;
                         ordinal: z.ZodNumber;
                         kind: z.ZodEnum<{
-                            note: "note";
                             revision: "revision";
                             delivery: "delivery";
                             repost: "repost";
                             confirmation: "confirmation";
+                            note: "note";
                         }>;
                         part: z.ZodNullable<z.ZodEnum<{
                             video: "video";
@@ -15116,10 +15116,10 @@ export declare const personDoorRouteSchemas: {
             code: z.ZodString;
             step: z.ZodEnum<{
                 refused: "refused";
-                revision: "revision";
                 at_model: "at_model";
                 partly: "partly";
                 shot: "shot";
+                revision: "revision";
             }>;
             deadlineOn: z.ZodOptional<z.ZodString>;
             note: z.ZodOptional<z.ZodString>;
@@ -15174,52 +15174,11 @@ export declare const personDoorRouteSchemas: {
             readonly 200: z.ZodObject<{
                 order: z.ZodObject<{
                     id: z.ZodNumber;
-                    pageLabel: z.ZodNullable<z.ZodString>;
-                    platform: z.ZodNullable<z.ZodString>;
-                    state: z.ZodEnum<{
-                        cancelled: "cancelled";
-                        paid: "paid";
-                        refused: "refused";
-                        closed: "closed";
-                        recorded: "recorded";
-                        revision: "revision";
-                        checked: "checked";
-                        at_model: "at_model";
-                        partly: "partly";
-                        shot: "shot";
-                        given: "given";
-                    }>;
-                    modelSlug: z.ZodNullable<z.ZodString>;
                     fan: z.ZodNullable<z.ZodObject<{
                         platform: z.ZodString;
                         fanRef: z.ZodString;
                         username: z.ZodNullable<z.ZodString>;
                         displayName: z.ZodNullable<z.ZodString>;
-                    }, z.core.$strip>>;
-                    model: z.ZodNullable<z.ZodString>;
-                    version: z.ZodNumber;
-                    createdAt: z.ZodString;
-                    code: z.ZodString;
-                    updatedAt: z.ZodString;
-                    origin: z.ZodEnum<{
-                        agent: "agent";
-                        extension: "extension";
-                        workboard: "workboard";
-                        import: "import";
-                    }>;
-                    deadlineOn: z.ZodNullable<z.ZodString>;
-                    overdueDays: z.ZodNullable<z.ZodNumber>;
-                    leader: z.ZodNullable<z.ZodObject<{
-                        name: z.ZodNullable<z.ZodString>;
-                        phase: z.ZodEnum<{
-                            check: "check";
-                            give: "give";
-                            shoot: "shoot";
-                        }>;
-                        product: z.ZodEnum<{
-                            workboard: "workboard";
-                            contentops: "contentops";
-                        }>;
                     }, z.core.$strip>>;
                     card: z.ZodObject<{
                         date: z.ZodOptional<z.ZodString>;
@@ -15242,13 +15201,54 @@ export declare const personDoorRouteSchemas: {
                         wantsVideo: z.ZodOptional<z.ZodBoolean>;
                         wantsPhotos: z.ZodOptional<z.ZodNumber>;
                     }, z.core.$strict>;
-                    payments: z.ZodNumber;
-                    what: z.ZodString;
+                    stateNote: z.ZodNullable<z.ZodString>;
+                    deadlineOn: z.ZodNullable<z.ZodString>;
                     stateAt: z.ZodString;
+                    state: z.ZodEnum<{
+                        cancelled: "cancelled";
+                        paid: "paid";
+                        refused: "refused";
+                        recorded: "recorded";
+                        checked: "checked";
+                        at_model: "at_model";
+                        partly: "partly";
+                        shot: "shot";
+                        revision: "revision";
+                        given: "given";
+                        closed: "closed";
+                    }>;
+                    createdAt: z.ZodString;
+                    payments: z.ZodNumber;
+                    model: z.ZodNullable<z.ZodString>;
+                    version: z.ZodNumber;
+                    pageLabel: z.ZodNullable<z.ZodString>;
+                    platform: z.ZodNullable<z.ZodString>;
+                    modelSlug: z.ZodNullable<z.ZodString>;
+                    code: z.ZodString;
+                    updatedAt: z.ZodString;
+                    origin: z.ZodEnum<{
+                        agent: "agent";
+                        workboard: "workboard";
+                        extension: "extension";
+                        import: "import";
+                    }>;
+                    overdueDays: z.ZodNullable<z.ZodNumber>;
+                    leader: z.ZodNullable<z.ZodObject<{
+                        name: z.ZodNullable<z.ZodString>;
+                        phase: z.ZodEnum<{
+                            check: "check";
+                            shoot: "shoot";
+                            give: "give";
+                        }>;
+                        product: z.ZodEnum<{
+                            workboard: "workboard";
+                            contentops: "contentops";
+                        }>;
+                    }, z.core.$strip>>;
+                    what: z.ZodString;
                     buyer: z.ZodNullable<z.ZodString>;
                     fanErased: z.ZodBoolean;
                     stateWord: z.ZodString;
-                    stateNote: z.ZodNullable<z.ZodString>;
                     stateRef: z.ZodNullable<z.ZodString>;
                     givenAt: z.ZodNullable<z.ZodString>;
                     givenMessageRef: z.ZodNullable<z.ZodString>;
@@ -15263,14 +15263,21 @@ export declare const personDoorRouteSchemas: {
                         photos: "photos";
                     }>>;
                     openRevisions: z.ZodNumber;
-                    priceMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    issue: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                        text: z.ZodString;
+                        by: z.ZodNullable<z.ZodString>;
+                        at: z.ZodString;
+                    }, z.core.$strip>>>;
+                    fanAskedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    sentAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    deadlineDefault: z.ZodOptional<z.ZodBoolean>;
                     facts: z.ZodOptional<z.ZodObject<{
                         paid: z.ZodObject<{
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -15280,8 +15287,8 @@ export declare const personDoorRouteSchemas: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -15291,8 +15298,8 @@ export declare const personDoorRouteSchemas: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -15302,17 +15309,14 @@ export declare const personDoorRouteSchemas: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
                             note: z.ZodOptional<z.ZodString>;
                         }, z.core.$strip>;
                     }, z.core.$strip>>;
-                    sentAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-                    dueLeftDays: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
-                    deadlineDefault: z.ZodOptional<z.ZodBoolean>;
                     paidWord: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         kind: z.ZodEnum<{
                             gift: "gift";
@@ -15323,20 +15327,16 @@ export declare const personDoorRouteSchemas: {
                         at: z.ZodString;
                     }, z.core.$strip>>>;
                     holdReason: z.ZodOptional<z.ZodNullable<z.ZodString>>;
-                    issue: z.ZodOptional<z.ZodNullable<z.ZodObject<{
-                        text: z.ZodString;
-                        by: z.ZodNullable<z.ZodString>;
-                        at: z.ZodString;
-                    }, z.core.$strip>>>;
-                    fanAskedAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    priceMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    dueLeftDays: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     move: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         who: z.ZodNullable<z.ZodString>;
                         whoKind: z.ZodEnum<{
                             owner: "owner";
-                            none: "none";
                             shift: "shift";
-                            person: "person";
+                            none: "none";
                             fan: "fan";
+                            person: "person";
                             model: "model";
                         }>;
                         userId: z.ZodNullable<z.ZodNumber>;
@@ -15358,11 +15358,11 @@ export declare const personDoorRouteSchemas: {
                         eventRef: z.ZodNullable<z.ZodString>;
                         ordinal: z.ZodNumber;
                         kind: z.ZodEnum<{
-                            note: "note";
                             revision: "revision";
                             delivery: "delivery";
                             repost: "repost";
                             confirmation: "confirmation";
+                            note: "note";
                         }>;
                         part: z.ZodNullable<z.ZodEnum<{
                             video: "video";
@@ -15411,8 +15411,8 @@ export declare const personDoorRouteSchemas: {
                     reason: z.ZodNullable<z.ZodEnum<{
                         rejected: "rejected";
                         taken: "taken";
-                        not_found: "not_found";
                         capability_missing: "capability_missing";
+                        not_found: "not_found";
                         order_no_page: "order_no_page";
                         order_no_fan: "order_no_fan";
                         other_model: "other_model";
@@ -15429,9 +15429,9 @@ export declare const personDoorRouteSchemas: {
                     }>;
                     source: z.ZodNullable<z.ZodEnum<{
                         agent: "agent";
-                        manual: "manual";
                         card: "card";
                         sale: "sale";
+                        manual: "manual";
                         backfill: "backfill";
                     }>>;
                     reason: z.ZodNullable<z.ZodEnum<{
@@ -17466,7 +17466,6 @@ declare const baseRouteSchemas: {
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -17475,6 +17474,7 @@ declare const baseRouteSchemas: {
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     requestedSeq: z.ZodNumber;
@@ -17575,7 +17575,6 @@ declare const baseRouteSchemas: {
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -17584,6 +17583,7 @@ declare const baseRouteSchemas: {
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     requestedSeq: z.ZodNumber;
@@ -17677,7 +17677,6 @@ declare const baseRouteSchemas: {
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -17686,6 +17685,7 @@ declare const baseRouteSchemas: {
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     requestedSeq: z.ZodNumber;
@@ -17779,7 +17779,6 @@ declare const baseRouteSchemas: {
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -17788,6 +17787,7 @@ declare const baseRouteSchemas: {
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     requestedSeq: z.ZodNumber;
@@ -17870,7 +17870,6 @@ declare const baseRouteSchemas: {
                         media_stats: "media_stats";
                         payouts: "payouts";
                         fan_earnings: "fan_earnings";
-                        catalog: "catalog";
                         light: "light";
                         fan_identities: "fan_identities";
                         top_spenders: "top_spenders";
@@ -17879,6 +17878,7 @@ declare const baseRouteSchemas: {
                         followers_reconcile: "followers_reconcile";
                         purchase_history: "purchase_history";
                         stats_snapshot: "stats_snapshot";
+                        catalog: "catalog";
                         post_replies: "post_replies";
                     }>;
                     requestedSeq: z.ZodNumber;
@@ -18106,8 +18106,8 @@ declare const baseRouteSchemas: {
                     state: z.ZodEnum<{
                         healthy: "healthy";
                         off: "off";
-                        attention: "attention";
                         catching_up: "catching_up";
+                        attention: "attention";
                         syncing: "syncing";
                         retrying: "retrying";
                         setup: "setup";
@@ -19027,6 +19027,7 @@ declare const baseRouteSchemas: {
             }>>;
             kind: z.ZodOptional<z.ZodEnum<{
                 proxy_missing: "proxy_missing";
+                publishing_stopped: "publishing_stopped";
                 auth_blocked: "auth_blocked";
                 proxy_failed: "proxy_failed";
                 stream_failed_threshold: "stream_failed_threshold";
@@ -19049,7 +19050,6 @@ declare const baseRouteSchemas: {
                 ofapi_binding_conflict: "ofapi_binding_conflict";
                 sync_silent: "sync_silent";
                 fansly_sync_engine: "fansly_sync_engine";
-                publishing_stopped: "publishing_stopped";
                 publication_not_published: "publication_not_published";
                 ofapi_platform_notice: "ofapi_platform_notice";
                 chatspace_tab: "chatspace_tab";
@@ -19065,6 +19065,7 @@ declare const baseRouteSchemas: {
                     incidentKey: z.ZodString;
                     kind: z.ZodEnum<{
                         proxy_missing: "proxy_missing";
+                        publishing_stopped: "publishing_stopped";
                         auth_blocked: "auth_blocked";
                         proxy_failed: "proxy_failed";
                         stream_failed_threshold: "stream_failed_threshold";
@@ -19087,7 +19088,6 @@ declare const baseRouteSchemas: {
                         ofapi_binding_conflict: "ofapi_binding_conflict";
                         sync_silent: "sync_silent";
                         fansly_sync_engine: "fansly_sync_engine";
-                        publishing_stopped: "publishing_stopped";
                         publication_not_published: "publication_not_published";
                         ofapi_platform_notice: "ofapi_platform_notice";
                         chatspace_tab: "chatspace_tab";
@@ -19112,8 +19112,8 @@ declare const baseRouteSchemas: {
                     outboxState: z.ZodNullable<z.ZodEnum<{
                         pending: "pending";
                         leased: "leased";
-                        suppressed: "suppressed";
                         delivered: "delivered";
+                        suppressed: "suppressed";
                         exhausted: "exhausted";
                     }>>;
                     outboxAttemptCount: z.ZodNullable<z.ZodNumber>;
@@ -19912,8 +19912,8 @@ declare const baseRouteSchemas: {
         readonly querystring: z.ZodObject<{
             list: z.ZodDefault<z.ZodEnum<{
                 all: "all";
-                scheduled: "scheduled";
                 deleted: "deleted";
+                scheduled: "scheduled";
                 live: "live";
             }>>;
             limit: z.ZodDefault<z.ZodCoercedNumber<unknown>>;
@@ -20516,9 +20516,9 @@ declare const baseRouteSchemas: {
                     groups: z.ZodArray<z.ZodObject<{
                         group: z.ZodEnum<{
                             unknown: "unknown";
+                            own: "own";
                             search: "search";
                             suggestions: "suggestions";
-                            own: "own";
                             fyp: "fyp";
                             fansly_other: "fansly_other";
                         }>;
@@ -20636,8 +20636,8 @@ declare const baseRouteSchemas: {
                         waiting: z.ZodNullable<z.ZodObject<{
                             resource: z.ZodString;
                             reason: z.ZodEnum<{
-                                running: "running";
                                 paused: "paused";
+                                running: "running";
                                 quarantined: "quarantined";
                                 not_due: "not_due";
                                 pacer: "pacer";
@@ -20884,9 +20884,9 @@ declare const baseRouteSchemas: {
                     typeCode: z.ZodNumber;
                     typeLabel: z.ZodString;
                     typeEra: z.ZodNullable<z.ZodEnum<{
-                        current: "current";
                         legacy: "legacy";
                         single: "single";
+                        current: "current";
                     }>>;
                     mappingVersion: z.ZodNumber;
                     grossMills: z.ZodNullable<z.ZodNumber>;
@@ -21349,10 +21349,10 @@ declare const baseRouteSchemas: {
                 saleQuestions: z.ZodDefault<z.ZodArray<z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
-                        claim: "claim";
-                        imported: "imported";
-                        double: "double";
                         question: "question";
+                        claim: "claim";
+                        double: "double";
+                        imported: "imported";
                     }>;
                     transactionId: z.ZodNullable<z.ZodNumber>;
                     pageLabel: z.ZodNullable<z.ZodString>;
@@ -21416,14 +21416,14 @@ declare const baseRouteSchemas: {
                     pending: z.ZodBoolean;
                     mode: z.ZodEnum<{
                         pending: "pending";
-                        agency: "agency";
                         deduct: "deduct";
+                        agency: "agency";
                     }>;
                     decidedAt: z.ZodNullable<z.ZodString>;
                     targets: z.ZodArray<z.ZodObject<{
                         target: z.ZodEnum<{
-                            person: "person";
                             pot: "pot";
+                            person: "person";
                         }>;
                         personId: z.ZodNullable<z.ZodNumber>;
                         personCode: z.ZodNullable<z.ZodString>;
@@ -21458,6 +21458,7 @@ declare const baseRouteSchemas: {
                             capMills: z.ZodNullable<z.ZodNumber>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
+                    contentHash: z.ZodOptional<z.ZodString>;
                 }, z.core.$strip>>>;
                 chargebacks: z.ZodDefault<z.ZodObject<{
                     ledgerRev: z.ZodNumber;
@@ -21953,8 +21954,8 @@ declare const baseRouteSchemas: {
                             edited: z.ZodNullable<z.ZodBoolean>;
                             origin: z.ZodNullable<z.ZodEnum<{
                                 fix: "fix";
-                                ai: "ai";
                                 own: "own";
+                                ai: "ai";
                             }>>;
                             aiShare: z.ZodNullable<z.ZodNumber>;
                             aiFeature: z.ZodNullable<z.ZodString>;
@@ -21991,8 +21992,8 @@ declare const baseRouteSchemas: {
                     netMills: z.ZodNumber;
                     shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
-                        none: "none";
                         mine: "mine";
+                        none: "none";
                         both: "both";
                         theirs: "theirs";
                     }>;
@@ -22005,23 +22006,23 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        post_tip: "post_tip";
+                        campaign: "campaign";
                         own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
                         nobody_wrote_48h: "nobody_wrote_48h";
-                        post_tip: "post_tip";
-                        campaign: "campaign";
                     }>;
                     home: z.ZodOptional<z.ZodObject<{
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
                             waiting: "waiting";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
                             visit: "visit";
+                            decide: "decide";
                             before_rule: "before_rule";
                         }>;
                         text: z.ZodString;
@@ -22043,8 +22044,8 @@ declare const baseRouteSchemas: {
                     netMills: z.ZodNumber;
                     shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
-                        none: "none";
                         mine: "mine";
+                        none: "none";
                         both: "both";
                         theirs: "theirs";
                     }>;
@@ -22057,23 +22058,23 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        post_tip: "post_tip";
+                        campaign: "campaign";
                         own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
                         nobody_wrote_48h: "nobody_wrote_48h";
-                        post_tip: "post_tip";
-                        campaign: "campaign";
                     }>;
                     home: z.ZodOptional<z.ZodObject<{
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
                             waiting: "waiting";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
                             visit: "visit";
+                            decide: "decide";
                             before_rule: "before_rule";
                         }>;
                         text: z.ZodString;
@@ -22095,8 +22096,8 @@ declare const baseRouteSchemas: {
                     netMills: z.ZodNumber;
                     shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
-                        none: "none";
                         mine: "mine";
+                        none: "none";
                         both: "both";
                         theirs: "theirs";
                     }>;
@@ -22109,23 +22110,23 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        post_tip: "post_tip";
+                        campaign: "campaign";
                         own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
                         nobody_wrote_48h: "nobody_wrote_48h";
-                        post_tip: "post_tip";
-                        campaign: "campaign";
                     }>;
                     home: z.ZodOptional<z.ZodObject<{
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
                             waiting: "waiting";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
                             visit: "visit";
+                            decide: "decide";
                             before_rule: "before_rule";
                         }>;
                         text: z.ZodString;
@@ -22147,8 +22148,8 @@ declare const baseRouteSchemas: {
                     netMills: z.ZodNumber;
                     shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
-                        none: "none";
                         mine: "mine";
+                        none: "none";
                         both: "both";
                         theirs: "theirs";
                     }>;
@@ -22161,23 +22162,23 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        post_tip: "post_tip";
+                        campaign: "campaign";
                         own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
                         nobody_wrote_48h: "nobody_wrote_48h";
-                        post_tip: "post_tip";
-                        campaign: "campaign";
                     }>;
                     home: z.ZodOptional<z.ZodObject<{
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
                             waiting: "waiting";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
                             visit: "visit";
+                            decide: "decide";
                             before_rule: "before_rule";
                         }>;
                         text: z.ZodString;
@@ -22361,9 +22362,23 @@ declare const baseRouteSchemas: {
                     }, z.core.$strip>>;
                     salesNetMills: z.ZodNumber;
                 }, z.core.$strip>;
-                serverNow: z.ZodString;
                 deleted: z.ZodNumber;
-                nextAt: z.ZodNullable<z.ZodString>;
+                activity: z.ZodArray<z.ZodObject<{
+                    at: z.ZodString;
+                    input: z.ZodBoolean;
+                }, z.core.$strip>>;
+                waits: z.ZodArray<z.ZodObject<{
+                    chat: z.ZodString;
+                    since: z.ZodString;
+                    from: z.ZodString;
+                    to: z.ZodString;
+                    by: z.ZodNullable<z.ZodEnum<{
+                        other: "other";
+                        none: "none";
+                        me: "me";
+                    }>>;
+                    pending: z.ZodOptional<z.ZodBoolean>;
+                }, z.core.$strip>>;
                 sales: z.ZodArray<z.ZodObject<{
                     saleRef: z.ZodString;
                     at: z.ZodString;
@@ -22380,8 +22395,8 @@ declare const baseRouteSchemas: {
                     netMills: z.ZodNumber;
                     shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
-                        none: "none";
                         mine: "mine";
+                        none: "none";
                         both: "both";
                         theirs: "theirs";
                     }>;
@@ -22394,33 +22409,31 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        post_tip: "post_tip";
+                        campaign: "campaign";
                         own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
                         nobody_wrote_48h: "nobody_wrote_48h";
-                        post_tip: "post_tip";
-                        campaign: "campaign";
                     }>;
                     home: z.ZodOptional<z.ZodObject<{
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
                             waiting: "waiting";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
                             visit: "visit";
+                            decide: "decide";
                             before_rule: "before_rule";
                         }>;
                         text: z.ZodString;
                     }, z.core.$strip>>;
                 }, z.core.$strip>>;
                 ruleFrom: z.ZodOptional<z.ZodString>;
-                activity: z.ZodArray<z.ZodObject<{
-                    at: z.ZodString;
-                    input: z.ZodBoolean;
-                }, z.core.$strip>>;
+                serverNow: z.ZodString;
+                nextAt: z.ZodNullable<z.ZodString>;
                 unarchived: z.ZodNumber;
                 previousAt: z.ZodNullable<z.ZodString>;
                 beforeSales: z.ZodArray<z.ZodObject<{
@@ -22439,8 +22452,8 @@ declare const baseRouteSchemas: {
                     netMills: z.ZodNumber;
                     shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
-                        none: "none";
                         mine: "mine";
+                        none: "none";
                         both: "both";
                         theirs: "theirs";
                     }>;
@@ -22453,23 +22466,23 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        post_tip: "post_tip";
+                        campaign: "campaign";
                         own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
                         nobody_wrote_48h: "nobody_wrote_48h";
-                        post_tip: "post_tip";
-                        campaign: "campaign";
                     }>;
                     home: z.ZodOptional<z.ZodObject<{
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
                             waiting: "waiting";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
                             visit: "visit";
+                            decide: "decide";
                             before_rule: "before_rule";
                         }>;
                         text: z.ZodString;
@@ -22491,8 +22504,8 @@ declare const baseRouteSchemas: {
                     netMills: z.ZodNumber;
                     shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
-                        none: "none";
                         mine: "mine";
+                        none: "none";
                         both: "both";
                         theirs: "theirs";
                     }>;
@@ -22505,23 +22518,23 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        post_tip: "post_tip";
+                        campaign: "campaign";
                         own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
                         nobody_wrote_48h: "nobody_wrote_48h";
-                        post_tip: "post_tip";
-                        campaign: "campaign";
                     }>;
                     home: z.ZodOptional<z.ZodObject<{
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
                             waiting: "waiting";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
                             visit: "visit";
+                            decide: "decide";
                             before_rule: "before_rule";
                         }>;
                         text: z.ZodString;
@@ -22543,8 +22556,8 @@ declare const baseRouteSchemas: {
                     netMills: z.ZodNumber;
                     shareMills: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     verdict: z.ZodEnum<{
-                        none: "none";
                         mine: "mine";
+                        none: "none";
                         both: "both";
                         theirs: "theirs";
                     }>;
@@ -22557,40 +22570,28 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        post_tip: "post_tip";
+                        campaign: "campaign";
                         own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
                         nobody_wrote_48h: "nobody_wrote_48h";
-                        post_tip: "post_tip";
-                        campaign: "campaign";
                     }>;
                     home: z.ZodOptional<z.ZodObject<{
                         kind: z.ZodEnum<{
                             unknown: "unknown";
                             shift: "shift";
                             waiting: "waiting";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
                             visit: "visit";
+                            decide: "decide";
                             before_rule: "before_rule";
                         }>;
                         text: z.ZodString;
                     }, z.core.$strip>>;
                 }, z.core.$strip>>>;
-                waits: z.ZodArray<z.ZodObject<{
-                    chat: z.ZodString;
-                    since: z.ZodString;
-                    from: z.ZodString;
-                    to: z.ZodString;
-                    by: z.ZodNullable<z.ZodEnum<{
-                        other: "other";
-                        none: "none";
-                        me: "me";
-                    }>>;
-                    pending: z.ZodOptional<z.ZodBoolean>;
-                }, z.core.$strip>>;
                 colleagueSpans: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     pageLabel: z.ZodString;
                     name: z.ZodString;
@@ -22615,11 +22616,11 @@ declare const baseRouteSchemas: {
                 }, z.core.$strip>>>;
                 chats: z.ZodArray<z.ZodObject<{
                     pageLabel: z.ZodString;
-                    platform: z.ZodString;
-                    key: z.ZodString;
                     fanRef: z.ZodNullable<z.ZodString>;
-                    fanUsername: z.ZodNullable<z.ZodString>;
+                    platform: z.ZodString;
                     conversationRef: z.ZodString;
+                    key: z.ZodString;
+                    fanUsername: z.ZodNullable<z.ZodString>;
                     ai: z.ZodOptional<z.ZodArray<z.ZodObject<{
                         feature: z.ZodString;
                         count: z.ZodNumber;
@@ -22762,8 +22763,8 @@ declare const baseRouteSchemas: {
                             edited: z.ZodNullable<z.ZodBoolean>;
                             origin: z.ZodNullable<z.ZodEnum<{
                                 fix: "fix";
-                                ai: "ai";
                                 own: "own";
+                                ai: "ai";
                             }>>;
                             aiShare: z.ZodNullable<z.ZodNumber>;
                             aiFeature: z.ZodNullable<z.ZodString>;
@@ -24110,8 +24111,8 @@ declare const baseRouteSchemas: {
                     label: z.ZodString;
                     status: z.ZodEnum<{
                         open: "open";
-                        ok: "ok";
                         mismatch: "mismatch";
+                        ok: "ok";
                         unmapped: "unmapped";
                         no_source: "no_source";
                         not_synced: "not_synced";
@@ -24572,10 +24573,10 @@ declare const baseRouteSchemas: {
                 }, z.core.$strip>;
                 narrow: z.ZodOptional<z.ZodLiteral<true>>;
                 products: z.ZodOptional<z.ZodArray<z.ZodEnum<{
+                    tasks: "tasks";
                     hub: "hub";
                     workboard: "workboard";
                     contentops: "contentops";
-                    tasks: "tasks";
                     monitor: "monitor";
                 }>>>;
                 teams: z.ZodOptional<z.ZodObject<{
@@ -24583,7 +24584,6 @@ declare const baseRouteSchemas: {
                     view: z.ZodArray<z.ZodNumber>;
                     lead: z.ZodArray<z.ZodNumber>;
                 }, z.core.$strip>>;
-                test: z.ZodOptional<z.ZodLiteral<true>>;
                 ownMoney: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>;
             readonly 400: z.ZodObject<{
@@ -24657,10 +24657,10 @@ declare const baseRouteSchemas: {
                 }, z.core.$strip>;
                 narrow: z.ZodOptional<z.ZodLiteral<true>>;
                 products: z.ZodOptional<z.ZodArray<z.ZodEnum<{
+                    tasks: "tasks";
                     hub: "hub";
                     workboard: "workboard";
                     contentops: "contentops";
-                    tasks: "tasks";
                     monitor: "monitor";
                 }>>>;
                 teams: z.ZodOptional<z.ZodObject<{
@@ -24668,7 +24668,6 @@ declare const baseRouteSchemas: {
                     view: z.ZodArray<z.ZodNumber>;
                     lead: z.ZodArray<z.ZodNumber>;
                 }, z.core.$strip>>;
-                test: z.ZodOptional<z.ZodLiteral<true>>;
                 ownMoney: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strip>;
             readonly 401: z.ZodObject<{
@@ -27832,8 +27831,8 @@ declare const baseRouteSchemas: {
                         telegram: "telegram";
                     }>>;
                     status: z.ZodOptional<z.ZodEnum<{
-                        active: "active";
                         deleted: "deleted";
+                        active: "active";
                     }>>;
                 }, z.core.$strip>>;
             }, z.core.$strip>;
@@ -28474,8 +28473,8 @@ declare const baseRouteSchemas: {
                         state: z.ZodEnum<{
                             blocked: "blocked";
                             unchecked: "unchecked";
-                            seen: "seen";
                             deleted: "deleted";
+                            seen: "seen";
                         }>;
                         since: z.ZodNullable<z.ZodString>;
                         checkedAt: z.ZodString;
@@ -29087,8 +29086,8 @@ declare const baseRouteSchemas: {
             query: z.ZodOptional<z.ZodString>;
             sortBy: z.ZodOptional<z.ZodEnum<{
                 username: "username";
-                platformUserId: "platformUserId";
                 displayName: "displayName";
+                platformUserId: "platformUserId";
                 lastTransactionAt: "lastTransactionAt";
                 grossAmountMills: "grossAmountMills";
                 creatorNetAmountMills: "creatorNetAmountMills";
@@ -29244,8 +29243,8 @@ declare const baseRouteSchemas: {
                         state: z.ZodEnum<{
                             blocked: "blocked";
                             unchecked: "unchecked";
-                            seen: "seen";
                             deleted: "deleted";
+                            seen: "seen";
                         }>;
                         since: z.ZodNullable<z.ZodString>;
                         checkedAt: z.ZodString;
@@ -29877,9 +29876,9 @@ declare const baseRouteSchemas: {
                     }, z.core.$strip>;
                     matchKind: z.ZodEnum<{
                         username: "username";
+                        displayName: "displayName";
                         platformUserId: "platformUserId";
                         alias: "alias";
-                        displayName: "displayName";
                     }>;
                     matchedValue: z.ZodNullable<z.ZodString>;
                     pages: z.ZodArray<z.ZodObject<{
@@ -30023,8 +30022,8 @@ declare const baseRouteSchemas: {
                     state: z.ZodEnum<{
                         healthy: "healthy";
                         off: "off";
-                        attention: "attention";
                         catching_up: "catching_up";
+                        attention: "attention";
                         syncing: "syncing";
                         retrying: "retrying";
                         setup: "setup";
@@ -30043,8 +30042,8 @@ declare const baseRouteSchemas: {
                     senderRole: z.ZodEnum<{
                         unknown: "unknown";
                         fan: "fan";
-                        model: "model";
                         system: "system";
+                        model: "model";
                     }>;
                     createdAt: z.ZodString;
                     content: z.ZodString;
@@ -30122,8 +30121,8 @@ declare const baseRouteSchemas: {
                         state: z.ZodEnum<{
                             healthy: "healthy";
                             off: "off";
-                            attention: "attention";
                             catching_up: "catching_up";
+                            attention: "attention";
                             syncing: "syncing";
                             retrying: "retrying";
                             setup: "setup";
@@ -30184,8 +30183,8 @@ declare const baseRouteSchemas: {
                         state: z.ZodEnum<{
                             healthy: "healthy";
                             off: "off";
-                            attention: "attention";
                             catching_up: "catching_up";
+                            attention: "attention";
                             syncing: "syncing";
                             retrying: "retrying";
                             setup: "setup";
@@ -30289,15 +30288,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -30382,7 +30381,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -30391,6 +30389,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -30398,8 +30397,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -30411,7 +30410,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -30420,6 +30418,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -30428,15 +30427,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -30488,15 +30487,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -30581,7 +30580,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -30590,6 +30588,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -30597,8 +30596,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -30610,7 +30609,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -30619,6 +30617,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -30627,15 +30626,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -30687,15 +30686,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -30780,7 +30779,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -30789,6 +30787,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -30796,8 +30795,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -30809,7 +30808,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -30818,6 +30816,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -30826,15 +30825,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -30886,15 +30885,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -30979,7 +30978,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -30988,6 +30986,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -30995,8 +30994,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -31008,7 +31007,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31017,6 +31015,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -31025,15 +31024,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -31085,15 +31084,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -31178,7 +31177,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31187,6 +31185,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -31194,8 +31193,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -31207,7 +31206,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31216,6 +31214,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -31224,15 +31223,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -31347,15 +31346,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -31440,7 +31439,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31449,6 +31447,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -31456,8 +31455,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -31469,7 +31468,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31478,6 +31476,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -31486,15 +31485,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -31546,15 +31545,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -31639,7 +31638,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31648,6 +31646,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -31655,8 +31654,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -31668,7 +31667,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31677,6 +31675,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -31685,15 +31684,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -31745,15 +31744,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -31838,7 +31837,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31847,6 +31845,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -31854,8 +31853,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -31867,7 +31866,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -31876,6 +31874,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -31884,15 +31883,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -31944,15 +31943,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -32037,7 +32036,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -32046,6 +32044,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -32053,8 +32052,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -32066,7 +32065,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -32075,6 +32073,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -32083,15 +32082,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -32143,15 +32142,15 @@ declare const baseRouteSchemas: {
                             }>;
                             state: z.ZodEnum<{
                                 failed: "failed";
-                                scheduled: "scheduled";
                                 paused: "paused";
+                                scheduled: "scheduled";
+                                delayed: "delayed";
                                 engine: "engine";
                                 syncing: "syncing";
                                 retrying: "retrying";
                                 not_started: "not_started";
                                 backfilling: "backfilling";
                                 up_to_date: "up_to_date";
-                                delayed: "delayed";
                                 not_available: "not_available";
                             }>;
                             engineMode: z.ZodOptional<z.ZodEnum<{
@@ -32236,7 +32235,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -32245,6 +32243,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 cadenceSeconds: z.ZodNumber;
@@ -32252,8 +32251,8 @@ declare const baseRouteSchemas: {
                             metrics: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                             connectionStatus: z.ZodNullable<z.ZodEnum<{
                                 error: "error";
-                                connected: "connected";
                                 not_connected: "not_connected";
+                                connected: "connected";
                             }>>;
                             substreams: z.ZodArray<z.ZodObject<{
                                 stream: z.ZodEnum<{
@@ -32265,7 +32264,6 @@ declare const baseRouteSchemas: {
                                     media_stats: "media_stats";
                                     payouts: "payouts";
                                     fan_earnings: "fan_earnings";
-                                    catalog: "catalog";
                                     light: "light";
                                     fan_identities: "fan_identities";
                                     top_spenders: "top_spenders";
@@ -32274,6 +32272,7 @@ declare const baseRouteSchemas: {
                                     followers_reconcile: "followers_reconcile";
                                     purchase_history: "purchase_history";
                                     stats_snapshot: "stats_snapshot";
+                                    catalog: "catalog";
                                     post_replies: "post_replies";
                                 }>;
                                 role: z.ZodEnum<{
@@ -32282,15 +32281,15 @@ declare const baseRouteSchemas: {
                                 }>;
                                 state: z.ZodEnum<{
                                     failed: "failed";
-                                    scheduled: "scheduled";
                                     paused: "paused";
+                                    scheduled: "scheduled";
+                                    delayed: "delayed";
                                     engine: "engine";
                                     syncing: "syncing";
                                     retrying: "retrying";
                                     not_started: "not_started";
                                     backfilling: "backfilling";
                                     up_to_date: "up_to_date";
-                                    delayed: "delayed";
                                 }>;
                                 succeededAt: z.ZodNullable<z.ZodString>;
                                 nextDueAt: z.ZodNullable<z.ZodString>;
@@ -33214,8 +33213,8 @@ declare const baseRouteSchemas: {
                     nextDueAt: z.ZodNullable<z.ZodString>;
                     waiting: z.ZodArray<z.ZodObject<{
                         reason: z.ZodEnum<{
-                            running: "running";
                             paused: "paused";
+                            running: "running";
                             quarantined: "quarantined";
                             not_due: "not_due";
                             pacer: "pacer";
@@ -33240,9 +33239,9 @@ declare const baseRouteSchemas: {
                     operation: z.ZodString;
                     class: z.ZodNullable<z.ZodEnum<{
                         planned: "planned";
-                        site: "site";
                         requests: "requests";
                         urgent: "urgent";
+                        site: "site";
                     }>>;
                     sentAt: z.ZodString;
                     completedAt: z.ZodNullable<z.ZodString>;
@@ -34275,9 +34274,9 @@ declare const baseRouteSchemas: {
                             post: "post";
                             ppv: "ppv";
                         }>;
+                        netMills: z.ZodNumber;
                         pageLabel: z.ZodString;
                         fanName: z.ZodNullable<z.ZodString>;
-                        netMills: z.ZodNumber;
                     }, z.core.$strip>>;
                     streakDays: z.ZodNumber;
                     longestStreakDays: z.ZodNumber;
@@ -34291,9 +34290,9 @@ declare const baseRouteSchemas: {
                         post: "post";
                         ppv: "ppv";
                     }>;
+                    netMills: z.ZodNumber;
                     pageLabel: z.ZodString;
                     fanName: z.ZodNullable<z.ZodString>;
-                    netMills: z.ZodNumber;
                     date: z.ZodString;
                 }, z.core.$strip>>>;
                 serverNow: z.ZodString;
@@ -34499,9 +34498,9 @@ declare const baseRouteSchemas: {
                                 post: "post";
                                 ppv: "ppv";
                             }>;
+                            netMills: z.ZodNumber;
                             pageLabel: z.ZodString;
                             fanName: z.ZodNullable<z.ZodString>;
-                            netMills: z.ZodNumber;
                         }, z.core.$strip>>;
                         streakDays: z.ZodNumber;
                         longestStreakDays: z.ZodNumber;
@@ -34515,9 +34514,9 @@ declare const baseRouteSchemas: {
                             post: "post";
                             ppv: "ppv";
                         }>;
+                        netMills: z.ZodNumber;
                         pageLabel: z.ZodString;
                         fanName: z.ZodNullable<z.ZodString>;
-                        netMills: z.ZodNumber;
                         date: z.ZodString;
                     }, z.core.$strip>>>;
                     serverNow: z.ZodString;
@@ -34590,10 +34589,10 @@ declare const baseRouteSchemas: {
                         neededMills: z.ZodNullable<z.ZodNumber>;
                         state: z.ZodEnum<{
                             pending: "pending";
+                            upcoming: "upcoming";
                             missed: "missed";
                             behind: "behind";
                             on_pace: "on_pace";
-                            upcoming: "upcoming";
                             starting: "starting";
                             reached: "reached";
                             stretch: "stretch";
@@ -34675,8 +34674,8 @@ declare const baseRouteSchemas: {
                     quality: z.ZodOptional<z.ZodObject<{
                         status: z.ZodEnum<{
                             pending: "pending";
-                            stored: "stored";
                             live: "live";
+                            stored: "stored";
                         }>;
                         value: z.ZodNullable<z.ZodObject<{
                             replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -34721,11 +34720,11 @@ declare const baseRouteSchemas: {
                         visitBy: z.ZodNullable<z.ZodString>;
                         home: z.ZodOptional<z.ZodEnum<{
                             waiting: "waiting";
-                            person: "person";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
+                            person: "person";
                             visit: "visit";
+                            decide: "decide";
                         }>>;
                     }, z.core.$strip>>;
                     personNetMills: z.ZodOptional<z.ZodNumber>;
@@ -34803,8 +34802,8 @@ declare const baseRouteSchemas: {
                     role: z.ZodString;
                     state: z.ZodEnum<{
                         active: "active";
-                        disabled: "disabled";
                         invited: "invited";
+                        disabled: "disabled";
                     }>;
                     disabledAt: z.ZodNullable<z.ZodString>;
                     pages: z.ZodArray<z.ZodString>;
@@ -34833,8 +34832,8 @@ declare const baseRouteSchemas: {
                 quality: z.ZodObject<{
                     status: z.ZodEnum<{
                         pending: "pending";
-                        stored: "stored";
                         live: "live";
+                        stored: "stored";
                     }>;
                     value: z.ZodNullable<z.ZodObject<{
                         shifts: z.ZodNumber;
@@ -34864,8 +34863,8 @@ declare const baseRouteSchemas: {
                     quality: z.ZodObject<{
                         status: z.ZodEnum<{
                             pending: "pending";
-                            stored: "stored";
                             live: "live";
+                            stored: "stored";
                         }>;
                         value: z.ZodNullable<z.ZodObject<{
                             replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
@@ -34907,9 +34906,9 @@ declare const baseRouteSchemas: {
                         post: "post";
                         ppv: "ppv";
                     }>;
+                    netMills: z.ZodNumber;
                     pageLabel: z.ZodString;
                     fanName: z.ZodNullable<z.ZodString>;
-                    netMills: z.ZodNumber;
                     date: z.ZodString;
                 }, z.core.$strip>>;
                 ai: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
@@ -35010,8 +35009,8 @@ declare const baseRouteSchemas: {
                     quality: z.ZodObject<{
                         status: z.ZodEnum<{
                             pending: "pending";
-                            stored: "stored";
                             live: "live";
+                            stored: "stored";
                         }>;
                         value: z.ZodNullable<z.ZodObject<{
                             shifts: z.ZodNumber;
@@ -35700,8 +35699,8 @@ declare const baseRouteSchemas: {
                         userId: z.ZodNumber;
                         mark: z.ZodEnum<{
                             mine: "mine";
-                            not_mine: "not_mine";
                             share: "share";
+                            not_mine: "not_mine";
                         }>;
                         shareWithUserId: z.ZodNullable<z.ZodNumber>;
                         amountMills: z.ZodNullable<z.ZodNumber>;
@@ -35713,9 +35712,9 @@ declare const baseRouteSchemas: {
                     }, z.core.$strip>>>;
                     decision: z.ZodDefault<z.ZodNullable<z.ZodObject<{
                         kind: z.ZodEnum<{
-                            pot: "pot";
                             nobody: "nobody";
                             split: "split";
+                            pot: "pot";
                         }>;
                         pot: z.ZodNullable<z.ZodString>;
                     }, z.core.$strip>>>;
@@ -35975,8 +35974,8 @@ declare const baseRouteSchemas: {
                     auto: "auto";
                     reply: "reply";
                     hi: "hi";
-                    template: "template";
                     own: "own";
+                    template: "template";
                 }>;
                 sendMode: z.ZodDefault<z.ZodEnum<{
                     one: "one";
@@ -36111,8 +36110,8 @@ declare const baseRouteSchemas: {
             pageLabel: z.ZodOptional<z.ZodString>;
             status: z.ZodDefault<z.ZodEnum<{
                 all: "all";
-                active: "active";
                 paused: "paused";
+                active: "active";
                 open: "open";
                 done: "done";
             }>>;
@@ -36366,8 +36365,8 @@ declare const baseRouteSchemas: {
                 why: z.ZodOptional<z.ZodString>;
             }, z.core.$strict>>>;
             status: z.ZodOptional<z.ZodEnum<{
-                active: "active";
                 paused: "paused";
+                active: "active";
                 done: "done";
             }>>;
             name: z.ZodOptional<z.ZodString>;
@@ -36378,8 +36377,8 @@ declare const baseRouteSchemas: {
                     auto: "auto";
                     reply: "reply";
                     hi: "hi";
-                    template: "template";
                     own: "own";
+                    template: "template";
                 }>;
                 sendMode: z.ZodDefault<z.ZodEnum<{
                     one: "one";
@@ -36930,15 +36929,15 @@ declare const baseRouteSchemas: {
         }, z.core.$strip>;
         readonly body: z.ZodObject<{
             outcome: z.ZodEnum<{
-                skipped: "skipped";
                 sent: "sent";
+                skipped: "skipped";
             }>;
             act: z.ZodOptional<z.ZodEnum<{
                 ping: "ping";
                 reply: "reply";
                 hi: "hi";
-                template: "template";
                 own: "own";
+                template: "template";
             }>>;
             templateId: z.ZodOptional<z.ZodString>;
             skipReason: z.ZodOptional<z.ZodEnum<{
@@ -37143,8 +37142,8 @@ declare const baseRouteSchemas: {
                 requestsSent: z.ZodNumber;
                 media: z.ZodObject<{
                     type: z.ZodNullable<z.ZodEnum<{
-                        image: "image";
                         video: "video";
+                        image: "image";
                     }>>;
                     durationMs: z.ZodNullable<z.ZodNumber>;
                 }, z.core.$strip>;
@@ -37261,8 +37260,8 @@ declare const baseRouteSchemas: {
                 requestsSent: z.ZodNumber;
                 media: z.ZodObject<{
                     type: z.ZodNullable<z.ZodEnum<{
-                        image: "image";
                         video: "video";
+                        image: "image";
                     }>>;
                     durationMs: z.ZodNullable<z.ZodNumber>;
                 }, z.core.$strip>;
@@ -37485,8 +37484,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -37773,8 +37772,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -37997,8 +37996,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -38332,8 +38331,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -38567,8 +38566,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -38793,8 +38792,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -39028,8 +39027,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -39205,8 +39204,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -39442,8 +39441,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -39680,8 +39679,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -39918,8 +39917,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -40144,8 +40143,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -40703,8 +40702,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -40962,8 +40961,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -41023,8 +41022,8 @@ declare const baseRouteSchemas: {
         }, z.core.$strip>;
         readonly querystring: z.ZodObject<{
             type: z.ZodOptional<z.ZodEnum<{
-                image: "image";
                 video: "video";
+                image: "image";
                 audio: "audio";
             }>>;
             publishAt: z.ZodOptional<z.ZodISODateTime>;
@@ -41093,8 +41092,8 @@ declare const baseRouteSchemas: {
                 media: z.ZodArray<z.ZodObject<{
                     mediaRef: z.ZodString;
                     type: z.ZodNullable<z.ZodEnum<{
-                        image: "image";
                         video: "video";
+                        image: "image";
                         audio: "audio";
                     }>>;
                     mimeType: z.ZodNullable<z.ZodString>;
@@ -41329,8 +41328,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -41569,8 +41568,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -41819,8 +41818,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -41943,11 +41942,11 @@ declare const baseRouteSchemas: {
                 }>;
                 outcome: z.ZodEnum<{
                     unknown: "unknown";
+                    deleted: "deleted";
                     rejected: "rejected";
                     withdrawn: "withdrawn";
                     refused: "refused";
                     accepted: "accepted";
-                    deleted: "deleted";
                     not_sent: "not_sent";
                 }>;
                 reason: z.ZodNullable<z.ZodString>;
@@ -42084,8 +42083,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -42221,11 +42220,11 @@ declare const baseRouteSchemas: {
                 }>;
                 outcome: z.ZodEnum<{
                     unknown: "unknown";
+                    deleted: "deleted";
                     rejected: "rejected";
                     withdrawn: "withdrawn";
                     refused: "refused";
                     accepted: "accepted";
-                    deleted: "deleted";
                     not_sent: "not_sent";
                 }>;
                 reason: z.ZodNullable<z.ZodString>;
@@ -42362,8 +42361,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            read: "read";
                             done: "done";
+                            read: "read";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -42651,8 +42650,8 @@ declare const baseRouteSchemas: {
                 }>;
                 album: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        found: "found";
                         new: "new";
+                        found: "found";
                         similar: "similar";
                     }>;
                     albumRef: z.ZodNullable<z.ZodString>;
@@ -43139,10 +43138,10 @@ declare const baseRouteSchemas: {
                 albumTitle: z.ZodNullable<z.ZodString>;
                 outcome: z.ZodEnum<{
                     unknown: "unknown";
+                    deleted: "deleted";
                     rejected: "rejected";
                     refused: "refused";
                     accepted: "accepted";
-                    deleted: "deleted";
                     not_sent: "not_sent";
                 }>;
                 reason: z.ZodNullable<z.ZodString>;
@@ -43234,10 +43233,10 @@ declare const baseRouteSchemas: {
                 albumTitle: z.ZodNullable<z.ZodString>;
                 outcome: z.ZodEnum<{
                     unknown: "unknown";
+                    deleted: "deleted";
                     rejected: "rejected";
                     refused: "refused";
                     accepted: "accepted";
-                    deleted: "deleted";
                     not_sent: "not_sent";
                 }>;
                 reason: z.ZodNullable<z.ZodString>;
@@ -43642,8 +43641,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -43936,8 +43935,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                read: "read";
                                 done: "done";
+                                read: "read";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -44242,8 +44241,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        read: "read";
                         done: "done";
+                        read: "read";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -44373,10 +44372,10 @@ declare const baseRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 confirmed: z.ZodBoolean;
                 publishing: z.ZodObject<{
@@ -44562,10 +44561,10 @@ declare const baseRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -44640,10 +44639,10 @@ declare const baseRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -44717,10 +44716,10 @@ declare const baseRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -44824,8 +44823,8 @@ declare const baseRouteSchemas: {
                     onboarding: z.ZodEnum<{
                         off: "off";
                         open: "open";
-                        login: "login";
                         closing: "closing";
+                        login: "login";
                     }>;
                     createdAt: z.ZodISODateTime;
                     proxySet: z.ZodBoolean;
@@ -44907,8 +44906,8 @@ declare const baseRouteSchemas: {
                     onboarding: z.ZodEnum<{
                         off: "off";
                         open: "open";
-                        login: "login";
                         closing: "closing";
+                        login: "login";
                     }>;
                     createdAt: z.ZodISODateTime;
                     proxySet: z.ZodBoolean;
@@ -44964,8 +44963,8 @@ declare const baseRouteSchemas: {
                     state: z.ZodEnum<{
                         off: "off";
                         open: "open";
-                        login: "login";
                         closing: "closing";
+                        login: "login";
                     }>;
                     changedAt: z.ZodNullable<z.ZodISODateTime>;
                 }, z.core.$strict>;
@@ -44993,10 +44992,10 @@ declare const baseRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 screenUrl: z.ZodString;
                 identity: z.ZodObject<{
@@ -45564,8 +45563,8 @@ declare const baseRouteSchemas: {
                 state: z.ZodEnum<{
                     off: "off";
                     open: "open";
-                    login: "login";
                     closing: "closing";
+                    login: "login";
                 }>;
                 changed: z.ZodBoolean;
             }, z.core.$strict>;
@@ -45620,8 +45619,8 @@ declare const baseRouteSchemas: {
                 state: z.ZodEnum<{
                     off: "off";
                     open: "open";
-                    login: "login";
                     closing: "closing";
+                    login: "login";
                 }>;
                 changed: z.ZodBoolean;
             }, z.core.$strict>;
@@ -45692,10 +45691,10 @@ declare const baseRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -45770,10 +45769,10 @@ declare const baseRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -45847,10 +45846,10 @@ declare const baseRouteSchemas: {
                     codeFrom: z.ZodOptional<z.ZodLiteral<"email">>;
                 }, z.core.$strict>>;
                 refused: z.ZodNullable<z.ZodEnum<{
+                    busy: "busy";
                     token: "token";
                     not_manual_login: "not_manual_login";
                     screen_changed: "screen_changed";
-                    busy: "busy";
                 }>>;
                 unreachable: z.ZodBoolean;
             }, z.core.$strict>;
@@ -45953,8 +45952,8 @@ declare const baseRouteSchemas: {
                 state: z.ZodEnum<{
                     off: "off";
                     open: "open";
-                    login: "login";
                     closing: "closing";
+                    login: "login";
                 }>;
                 changed: z.ZodBoolean;
             }, z.core.$strict>;
@@ -46672,8 +46671,8 @@ declare const baseRouteSchemas: {
                             vendorNetMills: z.ZodNumber;
                             hubMoney: z.ZodObject<{
                                 state: z.ZodEnum<{
-                                    available: "available";
                                     partial: "partial";
+                                    available: "available";
                                     no_data: "no_data";
                                 }>;
                                 reason: z.ZodNullable<z.ZodEnum<{
@@ -46720,8 +46719,8 @@ declare const baseRouteSchemas: {
                         vendorNetMills: z.ZodNumber;
                         hubMoney: z.ZodObject<{
                             state: z.ZodEnum<{
-                                available: "available";
                                 partial: "partial";
+                                available: "available";
                                 no_data: "no_data";
                             }>;
                             reason: z.ZodNullable<z.ZodEnum<{
@@ -46829,8 +46828,8 @@ declare const baseRouteSchemas: {
                         vendorNetMills: z.ZodNumber;
                         hubMoney: z.ZodObject<{
                             state: z.ZodEnum<{
-                                available: "available";
                                 partial: "partial";
+                                available: "available";
                                 no_data: "no_data";
                             }>;
                             reason: z.ZodNullable<z.ZodEnum<{
@@ -46916,10 +46915,10 @@ declare const baseRouteSchemas: {
             pageId: z.ZodOptional<z.ZodCoercedNumber<unknown>>;
             jobState: z.ZodOptional<z.ZodEnum<{
                 failed: "failed";
+                paused: "paused";
                 unfinished: "unfinished";
                 queued: "queued";
                 running: "running";
-                paused: "paused";
                 completed: "completed";
             }>>;
         }, z.core.$strip>;
@@ -47053,8 +47052,8 @@ declare const baseRouteSchemas: {
                             reason: z.ZodNullable<z.ZodString>;
                             exhaustedLimit: z.ZodNullable<z.ZodString>;
                             exhaustedCap: z.ZodNullable<z.ZodEnum<{
-                                bytes: "bytes";
                                 credits: "credits";
+                                bytes: "bytes";
                                 calls: "calls";
                             }>>;
                             usedCalls: z.ZodNumber;
@@ -47100,8 +47099,8 @@ declare const baseRouteSchemas: {
                     reason: z.ZodNullable<z.ZodString>;
                     canFinishIncomplete: z.ZodBoolean;
                     exhaustedCap: z.ZodNullable<z.ZodEnum<{
-                        bytes: "bytes";
                         credits: "credits";
+                        bytes: "bytes";
                         calls: "calls";
                     }>>;
                     stepsDone: z.ZodNullable<z.ZodNumber>;
@@ -48764,9 +48763,9 @@ declare const baseRouteSchemas: {
                     durationUnit: z.ZodLiteral<"vendor_unspecified">;
                     availability: z.ZodEnum<{
                         complete: "complete";
-                        partial: "partial";
                         missing: "missing";
                         unavailable: "unavailable";
+                        partial: "partial";
                         ineligible: "ineligible";
                     }>;
                     observedAt: z.ZodNullable<z.ZodString>;
@@ -49338,11 +49337,11 @@ declare const baseRouteSchemas: {
                     rows: z.ZodArray<z.ZodObject<{
                         nativeId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         period: z.ZodOptional<z.ZodEnum<{
-                            summary: "summary";
+                            cohort: "cohort";
                             daily: "daily";
+                            summary: "summary";
                             monthly: "monthly";
                             row: "row";
-                            cohort: "cohort";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -49398,8 +49397,8 @@ declare const baseRouteSchemas: {
                             field: z.ZodEnum<{
                                 name: "name";
                                 tags: "tags";
-                                platform: "platform";
                                 label: "label";
+                                platform: "platform";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";
@@ -49564,11 +49563,11 @@ declare const baseRouteSchemas: {
                     rows: z.ZodArray<z.ZodObject<{
                         nativeId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         period: z.ZodOptional<z.ZodEnum<{
-                            summary: "summary";
+                            cohort: "cohort";
                             daily: "daily";
+                            summary: "summary";
                             monthly: "monthly";
                             row: "row";
-                            cohort: "cohort";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -49624,8 +49623,8 @@ declare const baseRouteSchemas: {
                             field: z.ZodEnum<{
                                 name: "name";
                                 tags: "tags";
-                                platform: "platform";
                                 label: "label";
+                                platform: "platform";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";
@@ -49713,8 +49712,8 @@ declare const baseRouteSchemas: {
                 linkId: z.ZodString;
                 platform: z.ZodEnum<{
                     meta: "meta";
-                    snapchat: "snapchat";
                     tiktok: "tiktok";
+                    snapchat: "snapchat";
                     creatortraffic: "creatortraffic";
                 }>;
             }, z.core.$strict>, z.ZodObject<{
@@ -49875,8 +49874,8 @@ declare const baseRouteSchemas: {
                         field: z.ZodEnum<{
                             name: "name";
                             tags: "tags";
-                            platform: "platform";
                             label: "label";
+                            platform: "platform";
                             link_type: "link_type";
                             free_trial_days: "free_trial_days";
                             pixel_id: "pixel_id";
@@ -49993,8 +49992,8 @@ declare const baseRouteSchemas: {
                         field: z.ZodEnum<{
                             name: "name";
                             tags: "tags";
-                            platform: "platform";
                             label: "label";
+                            platform: "platform";
                             link_type: "link_type";
                             free_trial_days: "free_trial_days";
                             pixel_id: "pixel_id";
@@ -50159,11 +50158,11 @@ declare const baseRouteSchemas: {
                     rows: z.ZodArray<z.ZodObject<{
                         nativeId: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         period: z.ZodOptional<z.ZodEnum<{
-                            summary: "summary";
+                            cohort: "cohort";
                             daily: "daily";
+                            summary: "summary";
                             monthly: "monthly";
                             row: "row";
-                            cohort: "cohort";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -50219,8 +50218,8 @@ declare const baseRouteSchemas: {
                             field: z.ZodEnum<{
                                 name: "name";
                                 tags: "tags";
-                                platform: "platform";
                                 label: "label";
+                                platform: "platform";
                                 link_type: "link_type";
                                 free_trial_days: "free_trial_days";
                                 pixel_id: "pixel_id";
@@ -50261,7 +50260,7 @@ declare const baseRouteSchemas: {
         };
     };
 };
-export type RouteSchemas = typeof baseRouteSchemas & typeof ofapiActionRouteSchemas & typeof agentRouteSchemas & typeof agentKeyAdminRouteSchemas & typeof syncRouteSchemas & typeof clientRouteSchemas & typeof agentDoorRouteSchemas & typeof agentKeyIntrospectRouteSchemas & typeof matterRouteSchemas & typeof agentReportRouteSchemas & typeof accountPayRouteSchemas & typeof peopleRouteSchemas & typeof teamRouteSchemas & typeof teamQuestionRouteSchemas & typeof learnRouteSchemas & typeof forbiddenWordRouteSchemas & typeof pageChangeRouteSchemas & typeof fanRouteSchemas & typeof signinRouteSchemas & typeof systemStateRouteSchemas & typeof customOrderRouteSchemas & typeof customCandidateRouteSchemas & typeof shiftHandinRouteSchemas & typeof peopleMessageRouteSchemas & typeof saleArbiterRouteSchemas & typeof saleClaimRouteSchemas & typeof saleChainRouteSchemas & typeof shiftReportNoteRouteSchemas & typeof erasureRouteSchemas & typeof saleDecisionRouteSchemas & typeof saleHomesRouteSchemas & typeof potsRouteSchemas & typeof workboardLiveRouteSchemas & typeof workboardTodayRouteSchemas & typeof shiftLiveRouteSchemas & typeof personDoorRouteSchemas & typeof ownerAgentRouteSchemas & typeof paymentReversalRouteSchemas & typeof reversalDeductionRouteSchemas & typeof connectivityRouteSchemas;
+export type RouteSchemas = typeof baseRouteSchemas & typeof ofapiActionRouteSchemas & typeof agentRouteSchemas & typeof agentKeyAdminRouteSchemas & typeof syncRouteSchemas & typeof clientRouteSchemas & typeof agentDoorRouteSchemas & typeof agentKeyIntrospectRouteSchemas & typeof matterRouteSchemas & typeof agentReportRouteSchemas & typeof accountPayRouteSchemas & typeof peopleRouteSchemas & typeof teamRouteSchemas & typeof teamQuestionRouteSchemas & typeof learnRouteSchemas & typeof forbiddenWordRouteSchemas & typeof pageChangeRouteSchemas & typeof fanRouteSchemas & typeof signinRouteSchemas & typeof systemStateRouteSchemas & typeof customOrderRouteSchemas & typeof customCandidateRouteSchemas & typeof shiftHandinRouteSchemas & typeof peopleMessageRouteSchemas & typeof saleArbiterRouteSchemas & typeof saleClaimRouteSchemas & typeof saleChainRouteSchemas & typeof shiftReportNoteRouteSchemas & typeof erasureRouteSchemas & typeof saleDecisionRouteSchemas & typeof saleHomesRouteSchemas & typeof potsRouteSchemas & typeof workboardLiveRouteSchemas & typeof workboardRowRouteSchemas & typeof workboardTodayRouteSchemas & typeof shiftLiveRouteSchemas & typeof personDoorRouteSchemas & typeof ownerAgentRouteSchemas & typeof paymentReversalRouteSchemas & typeof reversalDeductionRouteSchemas & typeof connectivityRouteSchemas;
 export declare const routeSchemas: RouteSchemas;
 export type AdminUser = z.infer<typeof adminUserSchema>;
 export type AssignedPage = z.infer<typeof assignedPageSchema>;

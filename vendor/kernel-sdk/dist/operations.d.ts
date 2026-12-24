@@ -1503,10 +1503,6 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/custom-orders/done";
     };
-    readonly customSaleDismiss: {
-        readonly method: "POST";
-        readonly path: "/api/v1/custom-orders/sales/:transactionRef/dismiss";
-    };
     readonly diagReportSubmit: {
         readonly method: "POST";
         readonly path: "/api/v1/diag/reports";
@@ -1523,6 +1519,10 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/fans/pages";
     };
+    readonly fanPulseDate: {
+        readonly method: "PUT";
+        readonly path: "/api/v1/fan-pulse/:pageLabel/members/:member/date";
+    };
     readonly fanPulseHistory: {
         readonly method: "GET";
         readonly path: "/api/v1/fan-pulse/:pageLabel/members/:member";
@@ -1534,6 +1534,10 @@ export declare const kernelOperations: {
     readonly fanPulsePages: {
         readonly method: "GET";
         readonly path: "/api/v1/fan-pulse";
+    };
+    readonly fanPulsePreviews: {
+        readonly method: "GET";
+        readonly path: "/api/v1/fan-pulse/:pageLabel/previews";
     };
     readonly fanSourceHistory: {
         readonly method: "GET";
@@ -2634,6 +2638,14 @@ export declare const kernelOperations: {
     readonly workboardPreviewChatters: {
         readonly method: "GET";
         readonly path: "/api/v1/workboard/preview-chatters";
+    };
+    readonly workboardRows: {
+        readonly method: "GET";
+        readonly path: "/api/v1/workboard/rows";
+    };
+    readonly workboardStream: {
+        readonly method: "GET";
+        readonly path: "/api/v1/workboard/stream";
     };
     readonly workboardToday: {
         readonly method: "GET";

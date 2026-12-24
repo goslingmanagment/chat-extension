@@ -44,10 +44,10 @@ export declare const ownerAgentPersonSchema: z.ZodObject<{
         contractor: "contractor";
     }>;
     state: z.ZodEnum<{
-        left: "left";
         invited: "invited";
         set_up: "set_up";
         working: "working";
+        left: "left";
     }>;
     leftOn: z.ZodNullable<z.ZodString>;
     telegram: z.ZodObject<{
@@ -65,10 +65,10 @@ export declare const ownerAgentPersonSchema: z.ZodObject<{
             content_manager: "content_manager";
         }>;
         state: z.ZodEnum<{
-            active: "active";
-            disabled: "disabled";
             deleted: "deleted";
+            active: "active";
             invited: "invited";
+            disabled: "disabled";
         }>;
         lastSeenAt: z.ZodNullable<z.ZodString>;
     }, z.core.$strip>>;
@@ -172,8 +172,8 @@ export declare const ownerAgentPersonSchema: z.ZodObject<{
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
                 extension: "extension";
-                pages: "pages";
                 install: "install";
+                pages: "pages";
                 activity: "activity";
                 payout: "payout";
             }>;
@@ -184,8 +184,8 @@ export declare const ownerAgentPersonSchema: z.ZodObject<{
         total: z.ZodNumber;
         current: z.ZodNullable<z.ZodEnum<{
             extension: "extension";
-            pages: "pages";
             install: "install";
+            pages: "pages";
             activity: "activity";
             payout: "payout";
         }>>;
@@ -261,15 +261,15 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     open: "open";
                     submitted: "submitted";
                 }>;
+                endedAt: z.ZodString;
+                pages: z.ZodArray<z.ZodString>;
+                version: z.ZodNullable<z.ZodNumber>;
+                startedAt: z.ZodString;
+                ongoing: z.ZodBoolean;
+                userId: z.ZodOptional<z.ZodNumber>;
                 reportDate: z.ZodString;
                 shiftId: z.ZodNumber;
-                userId: z.ZodOptional<z.ZodNumber>;
                 totalMills: z.ZodNullable<z.ZodNumber>;
-                pages: z.ZodArray<z.ZodString>;
-                startedAt: z.ZodString;
-                endedAt: z.ZodString;
-                ongoing: z.ZodBoolean;
-                version: z.ZodNullable<z.ZodNumber>;
                 submittedAt: z.ZodNullable<z.ZodString>;
                 phase: z.ZodNullable<z.ZodEnum<{
                     draft: "draft";
@@ -319,8 +319,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 submittedAt: z.ZodNullable<z.ZodString>;
                 door: z.ZodNullable<z.ZodEnum<{
                     telegram: "telegram";
-                    extension: "extension";
                     workboard: "workboard";
+                    extension: "extension";
                 }>>;
                 lines: z.ZodArray<z.ZodObject<{
                     transactionId: z.ZodNumber;
@@ -349,8 +349,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     }, z.core.$strip>;
                     statement: z.ZodNullable<z.ZodEnum<{
                         mine: "mine";
-                        not_mine: "not_mine";
                         share: "share";
+                        not_mine: "not_mine";
                     }>>;
                     shareWithUserId: z.ZodNullable<z.ZodNumber>;
                     shareWithName: z.ZodNullable<z.ZodString>;
@@ -429,8 +429,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 submittedAt: z.ZodString;
                 door: z.ZodEnum<{
                     telegram: "telegram";
-                    extension: "extension";
                     workboard: "workboard";
+                    extension: "extension";
                 }>;
                 by: z.ZodString;
                 totalMills: z.ZodNumber;
@@ -454,8 +454,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 submittedAt: z.ZodString;
                 door: z.ZodEnum<{
                     telegram: "telegram";
-                    extension: "extension";
                     workboard: "workboard";
+                    extension: "extension";
                 }>;
                 by: z.ZodString;
                 totalMills: z.ZodNumber;
@@ -504,9 +504,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 occurredAt: z.ZodNullable<z.ZodString>;
                 kind: z.ZodEnum<{
                     owner: "owner";
-                    pot: "pot";
-                    split: "split";
                     off_platform: "off_platform";
+                    split: "split";
+                    pot: "pot";
                     exclude: "exclude";
                 }>;
                 shares: z.ZodArray<z.ZodObject<{
@@ -521,8 +521,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 note: z.ZodNullable<z.ZodString>;
                 source: z.ZodEnum<{
                     agent: "agent";
-                    dispute: "dispute";
                     ledger: "ledger";
+                    dispute: "dispute";
                 }>;
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
@@ -538,10 +538,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             claims: z.ZodArray<z.ZodObject<{
                 id: z.ZodNumber;
                 kind: z.ZodEnum<{
-                    claim: "claim";
-                    imported: "imported";
-                    double: "double";
                     question: "question";
+                    claim: "claim";
+                    double: "double";
+                    imported: "imported";
                 }>;
                 state: z.ZodString;
                 claimant: z.ZodNullable<z.ZodString>;
@@ -569,8 +569,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             transactionId: z.ZodNumber;
             kind: z.ZodEnum<{
                 owner: "owner";
-                pot: "pot";
                 split: "split";
+                pot: "pot";
                 exclude: "exclude";
             }>;
             shares: z.ZodDefault<z.ZodArray<z.ZodObject<{
@@ -596,9 +596,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 occurredAt: z.ZodNullable<z.ZodString>;
                 kind: z.ZodEnum<{
                     owner: "owner";
-                    pot: "pot";
-                    split: "split";
                     off_platform: "off_platform";
+                    split: "split";
+                    pot: "pot";
                     exclude: "exclude";
                 }>;
                 shares: z.ZodArray<z.ZodObject<{
@@ -613,8 +613,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 note: z.ZodNullable<z.ZodString>;
                 source: z.ZodEnum<{
                     agent: "agent";
-                    dispute: "dispute";
                     ledger: "ledger";
+                    dispute: "dispute";
                 }>;
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
@@ -639,13 +639,13 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             transactionId: z.ZodOptional<z.ZodNumber>;
             claimId: z.ZodOptional<z.ZodNumber>;
             outcome: z.ZodEnum<{
-                pot: "pot";
+                return: "return";
                 give: "give";
                 nobody: "nobody";
-                rule: "rule";
                 split: "split";
+                pot: "pot";
+                rule: "rule";
                 dismiss: "dismiss";
-                return: "return";
             }>;
             shares: z.ZodDefault<z.ZodArray<z.ZodObject<{
                 person: z.ZodString;
@@ -675,9 +675,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 occurredAt: z.ZodNullable<z.ZodString>;
                 kind: z.ZodEnum<{
                     owner: "owner";
-                    pot: "pot";
-                    split: "split";
                     off_platform: "off_platform";
+                    split: "split";
+                    pot: "pot";
                     exclude: "exclude";
                 }>;
                 shares: z.ZodArray<z.ZodObject<{
@@ -692,8 +692,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 note: z.ZodNullable<z.ZodString>;
                 source: z.ZodEnum<{
                     agent: "agent";
-                    dispute: "dispute";
                     ledger: "ledger";
+                    dispute: "dispute";
                 }>;
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
@@ -741,9 +741,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             sides: z.ZodArray<z.ZodString>;
             parties: z.ZodArray<z.ZodObject<{
                 name: z.ZodString;
+                userId: z.ZodNumber;
                 personId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                 shiftId: z.ZodNullable<z.ZodNumber>;
-                userId: z.ZodNumber;
                 claimedMills: z.ZodDefault<z.ZodNullable<z.ZodNumber>>;
                 says: z.ZodArray<z.ZodString>;
                 countedMills: z.ZodNullable<z.ZodNumber>;
@@ -752,10 +752,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             claims: z.ZodArray<z.ZodObject<{
                 id: z.ZodNumber;
                 kind: z.ZodEnum<{
-                    claim: "claim";
-                    imported: "imported";
-                    double: "double";
                     question: "question";
+                    claim: "claim";
+                    double: "double";
+                    imported: "imported";
                 }>;
                 state: z.ZodString;
                 claimant: z.ZodNullable<z.ZodString>;
@@ -808,13 +808,13 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             }, z.core.$strip>>;
             outcomes: z.ZodArray<z.ZodObject<{
                 outcome: z.ZodEnum<{
-                    pot: "pot";
+                    return: "return";
                     give: "give";
                     nobody: "nobody";
-                    rule: "rule";
                     split: "split";
+                    pot: "pot";
+                    rule: "rule";
                     dismiss: "dismiss";
-                    return: "return";
                 }>;
                 label: z.ZodString;
                 shares: z.ZodArray<z.ZodObject<{
@@ -844,9 +844,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 occurredAt: z.ZodNullable<z.ZodString>;
                 kind: z.ZodEnum<{
                     owner: "owner";
-                    pot: "pot";
-                    split: "split";
                     off_platform: "off_platform";
+                    split: "split";
+                    pot: "pot";
                     exclude: "exclude";
                 }>;
                 shares: z.ZodArray<z.ZodObject<{
@@ -861,8 +861,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 note: z.ZodNullable<z.ZodString>;
                 source: z.ZodEnum<{
                     agent: "agent";
-                    dispute: "dispute";
                     ledger: "ledger";
+                    dispute: "dispute";
                 }>;
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
@@ -904,9 +904,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 occurredAt: z.ZodNullable<z.ZodString>;
                 kind: z.ZodEnum<{
                     owner: "owner";
-                    pot: "pot";
-                    split: "split";
                     off_platform: "off_platform";
+                    split: "split";
+                    pot: "pot";
                     exclude: "exclude";
                 }>;
                 shares: z.ZodArray<z.ZodObject<{
@@ -921,8 +921,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 note: z.ZodNullable<z.ZodString>;
                 source: z.ZodEnum<{
                     agent: "agent";
-                    dispute: "dispute";
                     ledger: "ledger";
+                    dispute: "dispute";
                 }>;
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
@@ -961,9 +961,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 occurredAt: z.ZodNullable<z.ZodString>;
                 kind: z.ZodEnum<{
                     owner: "owner";
-                    pot: "pot";
-                    split: "split";
                     off_platform: "off_platform";
+                    split: "split";
+                    pot: "pot";
                     exclude: "exclude";
                 }>;
                 shares: z.ZodArray<z.ZodObject<{
@@ -978,8 +978,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 note: z.ZodNullable<z.ZodString>;
                 source: z.ZodEnum<{
                     agent: "agent";
-                    dispute: "dispute";
                     ledger: "ledger";
+                    dispute: "dispute";
                 }>;
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
@@ -1025,18 +1025,18 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 sourceLink: z.ZodNullable<z.ZodString>;
                 status: z.ZodEnum<{
                     closed: "closed";
-                    decided: "decided";
                     open: "open";
                     answered: "answered";
+                    decided: "decided";
                 }>;
                 decisionId: z.ZodNullable<z.ZodNumber>;
                 answer: z.ZodNullable<z.ZodString>;
                 ledgerQuestionId: z.ZodNullable<z.ZodNumber>;
                 kind: z.ZodOptional<z.ZodEnum<{
-                    claim: "claim";
-                    imported: "imported";
-                    double: "double";
                     question: "question";
+                    claim: "claim";
+                    double: "double";
+                    imported: "imported";
                 }>>;
                 match: z.ZodOptional<z.ZodEnum<{
                     page: "page";
@@ -1084,10 +1084,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     contractor: "contractor";
                 }>;
                 state: z.ZodEnum<{
-                    left: "left";
                     invited: "invited";
                     set_up: "set_up";
                     working: "working";
+                    left: "left";
                 }>;
                 leftOn: z.ZodNullable<z.ZodString>;
                 telegram: z.ZodObject<{
@@ -1105,10 +1105,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         content_manager: "content_manager";
                     }>;
                     state: z.ZodEnum<{
-                        active: "active";
-                        disabled: "disabled";
                         deleted: "deleted";
+                        active: "active";
                         invited: "invited";
+                        disabled: "disabled";
                     }>;
                     lastSeenAt: z.ZodNullable<z.ZodString>;
                 }, z.core.$strip>>;
@@ -1212,8 +1212,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     steps: z.ZodArray<z.ZodObject<{
                         step: z.ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>;
@@ -1224,8 +1224,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     total: z.ZodNumber;
                     current: z.ZodNullable<z.ZodEnum<{
                         extension: "extension";
-                        pages: "pages";
                         install: "install";
+                        pages: "pages";
                         activity: "activity";
                         payout: "payout";
                     }>>;
@@ -1290,10 +1290,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             }, z.core.$strict>]>>;
             workingPageLabels: z.ZodOptional<z.ZodArray<z.ZodString>>;
             state: z.ZodOptional<z.ZodEnum<{
-                left: "left";
                 invited: "invited";
                 set_up: "set_up";
                 working: "working";
+                left: "left";
             }>>;
             leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         }, z.core.$strict>;
@@ -1316,10 +1316,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     contractor: "contractor";
                 }>;
                 state: z.ZodEnum<{
-                    left: "left";
                     invited: "invited";
                     set_up: "set_up";
                     working: "working";
+                    left: "left";
                 }>;
                 leftOn: z.ZodNullable<z.ZodString>;
                 telegram: z.ZodObject<{
@@ -1337,10 +1337,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         content_manager: "content_manager";
                     }>;
                     state: z.ZodEnum<{
-                        active: "active";
-                        disabled: "disabled";
                         deleted: "deleted";
+                        active: "active";
                         invited: "invited";
+                        disabled: "disabled";
                     }>;
                     lastSeenAt: z.ZodNullable<z.ZodString>;
                 }, z.core.$strip>>;
@@ -1444,8 +1444,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     steps: z.ZodArray<z.ZodObject<{
                         step: z.ZodEnum<{
                             extension: "extension";
-                            pages: "pages";
                             install: "install";
+                            pages: "pages";
                             activity: "activity";
                             payout: "payout";
                         }>;
@@ -1456,8 +1456,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     total: z.ZodNumber;
                     current: z.ZodNullable<z.ZodEnum<{
                         extension: "extension";
-                        pages: "pages";
                         install: "install";
+                        pages: "pages";
                         activity: "activity";
                         payout: "payout";
                     }>>;
@@ -1506,42 +1506,30 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             factsOn: z.ZodBoolean;
             orders: z.ZodArray<z.ZodObject<{
                 id: z.ZodNumber;
-                reason: z.ZodNullable<z.ZodString>;
-                pageLabel: z.ZodNullable<z.ZodString>;
-                platform: z.ZodNullable<z.ZodString>;
-                state: z.ZodEnum<{
-                    cancelled: "cancelled";
-                    paid: "paid";
-                    refused: "refused";
-                    closed: "closed";
-                    recorded: "recorded";
-                    revision: "revision";
-                    checked: "checked";
-                    at_model: "at_model";
-                    partly: "partly";
-                    shot: "shot";
-                    given: "given";
-                }>;
-                modelSlug: z.ZodNullable<z.ZodString>;
                 fan: z.ZodNullable<z.ZodObject<{
                     platform: z.ZodString;
                     fanRef: z.ZodString;
                     username: z.ZodNullable<z.ZodString>;
                     displayName: z.ZodNullable<z.ZodString>;
                 }, z.core.$strip>>;
-                model: z.ZodNullable<z.ZodString>;
-                version: z.ZodNumber;
-                createdAt: z.ZodString;
-                priceMills: z.ZodNullable<z.ZodNumber>;
-                code: z.ZodString;
-                updatedAt: z.ZodString;
+                issue: z.ZodNullable<z.ZodObject<{
+                    text: z.ZodString;
+                    by: z.ZodNullable<z.ZodString>;
+                    at: z.ZodString;
+                }, z.core.$strip>>;
+                fanAskedAt: z.ZodNullable<z.ZodString>;
+                sentAt: z.ZodNullable<z.ZodString>;
+                stateNote: z.ZodNullable<z.ZodString>;
+                deadlineOn: z.ZodNullable<z.ZodString>;
+                deadlineDefault: z.ZodBoolean;
+                stateAt: z.ZodString;
                 facts: z.ZodObject<{
                     paid: z.ZodObject<{
                         value: z.ZodEnum<{
                             unknown: "unknown";
                             conflict: "conflict";
-                            part: "part";
                             yes: "yes";
+                            part: "part";
                             no: "no";
                             wait: "wait";
                         }>;
@@ -1551,8 +1539,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         value: z.ZodEnum<{
                             unknown: "unknown";
                             conflict: "conflict";
-                            part: "part";
                             yes: "yes";
+                            part: "part";
                             no: "no";
                             wait: "wait";
                         }>;
@@ -1562,8 +1550,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         value: z.ZodEnum<{
                             unknown: "unknown";
                             conflict: "conflict";
-                            part: "part";
                             yes: "yes";
+                            part: "part";
                             no: "no";
                             wait: "wait";
                         }>;
@@ -1573,55 +1561,29 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         value: z.ZodEnum<{
                             unknown: "unknown";
                             conflict: "conflict";
-                            part: "part";
                             yes: "yes";
+                            part: "part";
                             no: "no";
                             wait: "wait";
                         }>;
                         note: z.ZodOptional<z.ZodString>;
                     }, z.core.$strip>;
                 }, z.core.$strip>;
-                sentAt: z.ZodNullable<z.ZodString>;
-                origin: z.ZodEnum<{
-                    agent: "agent";
-                    extension: "extension";
-                    workboard: "workboard";
-                    import: "import";
+                state: z.ZodEnum<{
+                    cancelled: "cancelled";
+                    paid: "paid";
+                    refused: "refused";
+                    recorded: "recorded";
+                    checked: "checked";
+                    at_model: "at_model";
+                    partly: "partly";
+                    shot: "shot";
+                    revision: "revision";
+                    given: "given";
+                    closed: "closed";
                 }>;
-                deadlineOn: z.ZodNullable<z.ZodString>;
-                overdueDays: z.ZodNullable<z.ZodNumber>;
-                leader: z.ZodNullable<z.ZodObject<{
-                    name: z.ZodNullable<z.ZodString>;
-                    phase: z.ZodEnum<{
-                        check: "check";
-                        give: "give";
-                        shoot: "shoot";
-                    }>;
-                    product: z.ZodEnum<{
-                        workboard: "workboard";
-                        contentops: "contentops";
-                    }>;
-                }, z.core.$strip>>;
+                createdAt: z.ZodString;
                 payments: z.ZodNumber;
-                what: z.ZodString;
-                stateAt: z.ZodString;
-                paidGrossMills: z.ZodNumber;
-                paidNetMills: z.ZodNumber;
-                buyer: z.ZodNullable<z.ZodString>;
-                fanErased: z.ZodBoolean;
-                stateWord: z.ZodString;
-                stateNote: z.ZodNullable<z.ZodString>;
-                stateRef: z.ZodNullable<z.ZodString>;
-                givenAt: z.ZodNullable<z.ZodString>;
-                givenMessageRef: z.ZodNullable<z.ZodString>;
-                givenBy: z.ZodNullable<z.ZodString>;
-                acceptedBy: z.ZodNullable<z.ZodString>;
-                acceptedByUserId: z.ZodNullable<z.ZodNumber>;
-                acceptedByName: z.ZodNullable<z.ZodString>;
-                telegramRefs: z.ZodArray<z.ZodString>;
-                contentopsRef: z.ZodNullable<z.ZodString>;
-                dueLeftDays: z.ZodNullable<z.ZodNumber>;
-                deadlineDefault: z.ZodBoolean;
                 paidWord: z.ZodNullable<z.ZodObject<{
                     kind: z.ZodEnum<{
                         gift: "gift";
@@ -1632,20 +1594,66 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     at: z.ZodString;
                 }, z.core.$strip>>;
                 holdReason: z.ZodNullable<z.ZodString>;
-                issue: z.ZodNullable<z.ZodObject<{
-                    text: z.ZodString;
-                    by: z.ZodNullable<z.ZodString>;
-                    at: z.ZodString;
+                timer: z.ZodNullable<z.ZodObject<{
+                    kind: z.ZodLiteral<"forwarding">;
+                    level: z.ZodEnum<{
+                        amber: "amber";
+                        red: "red";
+                    }>;
+                    since: z.ZodString;
                 }, z.core.$strip>>;
-                fanAskedAt: z.ZodNullable<z.ZodString>;
+                model: z.ZodNullable<z.ZodString>;
+                version: z.ZodNumber;
+                reason: z.ZodNullable<z.ZodString>;
+                pageLabel: z.ZodNullable<z.ZodString>;
+                platform: z.ZodNullable<z.ZodString>;
+                modelSlug: z.ZodNullable<z.ZodString>;
+                priceMills: z.ZodNullable<z.ZodNumber>;
+                code: z.ZodString;
+                updatedAt: z.ZodString;
+                origin: z.ZodEnum<{
+                    agent: "agent";
+                    workboard: "workboard";
+                    extension: "extension";
+                    import: "import";
+                }>;
+                overdueDays: z.ZodNullable<z.ZodNumber>;
+                leader: z.ZodNullable<z.ZodObject<{
+                    name: z.ZodNullable<z.ZodString>;
+                    phase: z.ZodEnum<{
+                        check: "check";
+                        shoot: "shoot";
+                        give: "give";
+                    }>;
+                    product: z.ZodEnum<{
+                        workboard: "workboard";
+                        contentops: "contentops";
+                    }>;
+                }, z.core.$strip>>;
+                what: z.ZodString;
+                paidGrossMills: z.ZodNumber;
+                paidNetMills: z.ZodNumber;
+                buyer: z.ZodNullable<z.ZodString>;
+                fanErased: z.ZodBoolean;
+                stateWord: z.ZodString;
+                stateRef: z.ZodNullable<z.ZodString>;
+                givenAt: z.ZodNullable<z.ZodString>;
+                givenMessageRef: z.ZodNullable<z.ZodString>;
+                givenBy: z.ZodNullable<z.ZodString>;
+                acceptedBy: z.ZodNullable<z.ZodString>;
+                acceptedByUserId: z.ZodNullable<z.ZodNumber>;
+                acceptedByName: z.ZodNullable<z.ZodString>;
+                telegramRefs: z.ZodArray<z.ZodString>;
+                contentopsRef: z.ZodNullable<z.ZodString>;
+                dueLeftDays: z.ZodNullable<z.ZodNumber>;
                 move: z.ZodNullable<z.ZodObject<{
                     who: z.ZodNullable<z.ZodString>;
                     whoKind: z.ZodEnum<{
                         owner: "owner";
-                        none: "none";
                         shift: "shift";
-                        person: "person";
+                        none: "none";
                         fan: "fan";
+                        person: "person";
                         model: "model";
                     }>;
                     userId: z.ZodNullable<z.ZodNumber>;
@@ -1660,14 +1668,6 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     what: z.ZodString;
                 }, z.core.$strip>>;
                 burning: z.ZodBoolean;
-                timer: z.ZodNullable<z.ZodObject<{
-                    kind: z.ZodLiteral<"forwarding">;
-                    level: z.ZodEnum<{
-                        amber: "amber";
-                        red: "red";
-                    }>;
-                    since: z.ZodString;
-                }, z.core.$strip>>;
                 partsDone: z.ZodArray<z.ZodEnum<{
                     video: "video";
                     photos: "photos";
@@ -1694,6 +1694,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     wantsVideo: z.ZodOptional<z.ZodBoolean>;
                     wantsPhotos: z.ZodOptional<z.ZodNumber>;
                 }, z.core.$strict>>;
+                quickActions: z.ZodOptional<z.ZodArray<z.ZodEnum<{
+                    at_model: "at_model";
+                    given: "given";
+                }>>>;
                 volume: z.ZodNullable<z.ZodString>;
             }, z.core.$strip>>;
             capped: z.ZodBoolean;
@@ -1806,22 +1810,22 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     cancelled: "cancelled";
                     paid: "paid";
                     refused: "refused";
-                    closed: "closed";
                     recorded: "recorded";
-                    revision: "revision";
                     checked: "checked";
                     at_model: "at_model";
                     partly: "partly";
                     shot: "shot";
+                    revision: "revision";
                     given: "given";
+                    closed: "closed";
                 }>;
                 stateWord: z.ZodString;
                 leader: z.ZodNullable<z.ZodObject<{
                     name: z.ZodNullable<z.ZodString>;
                     phase: z.ZodEnum<{
                         check: "check";
-                        give: "give";
                         shoot: "shoot";
+                        give: "give";
                     }>;
                     product: z.ZodEnum<{
                         workboard: "workboard";
@@ -1844,8 +1848,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 contentopsRef: z.ZodNullable<z.ZodString>;
                 origin: z.ZodEnum<{
                     agent: "agent";
-                    extension: "extension";
                     workboard: "workboard";
+                    extension: "extension";
                     import: "import";
                 }>;
                 overdueDays: z.ZodNullable<z.ZodNumber>;
@@ -1856,8 +1860,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         value: z.ZodEnum<{
                             unknown: "unknown";
                             conflict: "conflict";
-                            part: "part";
                             yes: "yes";
+                            part: "part";
                             no: "no";
                             wait: "wait";
                         }>;
@@ -1867,8 +1871,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         value: z.ZodEnum<{
                             unknown: "unknown";
                             conflict: "conflict";
-                            part: "part";
                             yes: "yes";
+                            part: "part";
                             no: "no";
                             wait: "wait";
                         }>;
@@ -1878,8 +1882,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         value: z.ZodEnum<{
                             unknown: "unknown";
                             conflict: "conflict";
-                            part: "part";
                             yes: "yes";
+                            part: "part";
                             no: "no";
                             wait: "wait";
                         }>;
@@ -1889,8 +1893,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         value: z.ZodEnum<{
                             unknown: "unknown";
                             conflict: "conflict";
-                            part: "part";
                             yes: "yes";
+                            part: "part";
                             no: "no";
                             wait: "wait";
                         }>;
@@ -1919,10 +1923,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     who: z.ZodNullable<z.ZodString>;
                     whoKind: z.ZodEnum<{
                         owner: "owner";
-                        none: "none";
                         shift: "shift";
-                        person: "person";
+                        none: "none";
                         fan: "fan";
+                        person: "person";
                         model: "model";
                     }>;
                     userId: z.ZodNullable<z.ZodNumber>;
@@ -1962,11 +1966,11 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 eventRef: z.ZodNullable<z.ZodString>;
                 ordinal: z.ZodNumber;
                 kind: z.ZodEnum<{
-                    note: "note";
                     revision: "revision";
                     delivery: "delivery";
                     repost: "repost";
                     confirmation: "confirmation";
+                    note: "note";
                 }>;
                 part: z.ZodNullable<z.ZodEnum<{
                     video: "video";
@@ -2011,24 +2015,24 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 changes: z.ZodRecord<z.ZodString, z.ZodUnknown>;
             }, z.core.$strip>>;
             actions: z.ZodArray<z.ZodEnum<{
+                payment: "payment";
                 refused: "refused";
-                fan: "fan";
-                card: "card";
-                cancel: "cancel";
-                revision: "revision";
-                hold: "hold";
                 checked: "checked";
                 at_model: "at_model";
                 partly: "partly";
                 shot: "shot";
+                revision: "revision";
                 given: "given";
                 edit: "edit";
                 deadline: "deadline";
-                payment: "payment";
+                fan: "fan";
+                card: "card";
                 unpay: "unpay";
                 ungive: "ungive";
                 retract: "retract";
                 close: "close";
+                cancel: "cancel";
+                hold: "hold";
                 unhold: "unhold";
                 issue_clear: "issue_clear";
                 paid_word: "paid_word";
@@ -2089,22 +2093,22 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         cancelled: "cancelled";
                         paid: "paid";
                         refused: "refused";
-                        closed: "closed";
                         recorded: "recorded";
-                        revision: "revision";
                         checked: "checked";
                         at_model: "at_model";
                         partly: "partly";
                         shot: "shot";
+                        revision: "revision";
                         given: "given";
+                        closed: "closed";
                     }>;
                     stateWord: z.ZodString;
                     leader: z.ZodNullable<z.ZodObject<{
                         name: z.ZodNullable<z.ZodString>;
                         phase: z.ZodEnum<{
                             check: "check";
-                            give: "give";
                             shoot: "shoot";
+                            give: "give";
                         }>;
                         product: z.ZodEnum<{
                             workboard: "workboard";
@@ -2127,8 +2131,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     contentopsRef: z.ZodNullable<z.ZodString>;
                     origin: z.ZodEnum<{
                         agent: "agent";
-                        extension: "extension";
                         workboard: "workboard";
+                        extension: "extension";
                         import: "import";
                     }>;
                     overdueDays: z.ZodNullable<z.ZodNumber>;
@@ -2139,8 +2143,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -2150,8 +2154,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -2161,8 +2165,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -2172,8 +2176,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                             value: z.ZodEnum<{
                                 unknown: "unknown";
                                 conflict: "conflict";
-                                part: "part";
                                 yes: "yes";
+                                part: "part";
                                 no: "no";
                                 wait: "wait";
                             }>;
@@ -2202,10 +2206,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                         who: z.ZodNullable<z.ZodString>;
                         whoKind: z.ZodEnum<{
                             owner: "owner";
-                            none: "none";
                             shift: "shift";
-                            person: "person";
+                            none: "none";
                             fan: "fan";
+                            person: "person";
                             model: "model";
                         }>;
                         userId: z.ZodNullable<z.ZodNumber>;
@@ -2245,11 +2249,11 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     eventRef: z.ZodNullable<z.ZodString>;
                     ordinal: z.ZodNumber;
                     kind: z.ZodEnum<{
-                        note: "note";
                         revision: "revision";
                         delivery: "delivery";
                         repost: "repost";
                         confirmation: "confirmation";
+                        note: "note";
                     }>;
                     part: z.ZodNullable<z.ZodEnum<{
                         video: "video";
@@ -2294,24 +2298,24 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     changes: z.ZodRecord<z.ZodString, z.ZodUnknown>;
                 }, z.core.$strip>>;
                 actions: z.ZodArray<z.ZodEnum<{
+                    payment: "payment";
                     refused: "refused";
-                    fan: "fan";
-                    card: "card";
-                    cancel: "cancel";
-                    revision: "revision";
-                    hold: "hold";
                     checked: "checked";
                     at_model: "at_model";
                     partly: "partly";
                     shot: "shot";
+                    revision: "revision";
                     given: "given";
                     edit: "edit";
                     deadline: "deadline";
-                    payment: "payment";
+                    fan: "fan";
+                    card: "card";
                     unpay: "unpay";
                     ungive: "ungive";
                     retract: "retract";
                     close: "close";
+                    cancel: "cancel";
+                    hold: "hold";
                     unhold: "unhold";
                     issue_clear: "issue_clear";
                     paid_word: "paid_word";
@@ -2331,9 +2335,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     verdict: z.ZodEnum<{
                         order: "order";
                         waiting: "waiting";
-                        reply: "reply";
                         delivery: "delivery";
                         lead: "lead";
+                        reply: "reply";
                         unclear: "unclear";
                     }>;
                     at: z.ZodString;
@@ -2365,20 +2369,20 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 quote: z.ZodNullable<z.ZodString>;
                 happenedAt: z.ZodString;
                 status: z.ZodEnum<{
-                    linked: "linked";
-                    open: "open";
                     recorded: "recorded";
+                    open: "open";
+                    linked: "linked";
                     dismissed: "dismissed";
                 }>;
                 orderCode: z.ZodNullable<z.ZodString>;
                 dismissReason: z.ZodNullable<z.ZodEnum<{
-                    duplicate: "duplicate";
-                    delivered: "delivered";
                     not_custom: "not_custom";
                     sexting: "sexting";
                     unused: "unused";
+                    duplicate: "duplicate";
                     test: "test";
                     not_asked: "not_asked";
+                    delivered: "delivered";
                     not_agreed: "not_agreed";
                 }>>;
                 resolvedAt: z.ZodNullable<z.ZodString>;
@@ -2390,9 +2394,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     verdict: z.ZodEnum<{
                         order: "order";
                         waiting: "waiting";
-                        reply: "reply";
                         delivery: "delivery";
                         lead: "lead";
+                        reply: "reply";
                         unclear: "unclear";
                     }>;
                     at: z.ZodString;
@@ -2424,20 +2428,20 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 quote: z.ZodNullable<z.ZodString>;
                 happenedAt: z.ZodString;
                 status: z.ZodEnum<{
-                    linked: "linked";
-                    open: "open";
                     recorded: "recorded";
+                    open: "open";
+                    linked: "linked";
                     dismissed: "dismissed";
                 }>;
                 orderCode: z.ZodNullable<z.ZodString>;
                 dismissReason: z.ZodNullable<z.ZodEnum<{
-                    duplicate: "duplicate";
-                    delivered: "delivered";
                     not_custom: "not_custom";
                     sexting: "sexting";
                     unused: "unused";
+                    duplicate: "duplicate";
                     test: "test";
                     not_asked: "not_asked";
+                    delivered: "delivered";
                     not_agreed: "not_agreed";
                 }>>;
                 resolvedAt: z.ZodNullable<z.ZodString>;
@@ -2459,9 +2463,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     verdict: z.ZodEnum<{
                         order: "order";
                         waiting: "waiting";
-                        reply: "reply";
                         delivery: "delivery";
                         lead: "lead";
+                        reply: "reply";
                         unclear: "unclear";
                     }>;
                     at: z.ZodString;
@@ -2493,20 +2497,20 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 quote: z.ZodNullable<z.ZodString>;
                 happenedAt: z.ZodString;
                 status: z.ZodEnum<{
-                    linked: "linked";
-                    open: "open";
                     recorded: "recorded";
+                    open: "open";
+                    linked: "linked";
                     dismissed: "dismissed";
                 }>;
                 orderCode: z.ZodNullable<z.ZodString>;
                 dismissReason: z.ZodNullable<z.ZodEnum<{
-                    duplicate: "duplicate";
-                    delivered: "delivered";
                     not_custom: "not_custom";
                     sexting: "sexting";
                     unused: "unused";
+                    duplicate: "duplicate";
                     test: "test";
                     not_asked: "not_asked";
+                    delivered: "delivered";
                     not_agreed: "not_agreed";
                 }>>;
                 resolvedAt: z.ZodNullable<z.ZodString>;
@@ -2534,9 +2538,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 kind: z.ZodString;
                 source: z.ZodEnum<{
                     agent: "agent";
-                    person: "person";
-                    ledger: "ledger";
                     contentops: "contentops";
+                    ledger: "ledger";
+                    person: "person";
                     server: "server";
                 }>;
                 state: z.ZodEnum<{
@@ -2654,9 +2658,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 title: z.ZodString;
                 section: z.ZodEnum<{
                     system: "system";
-                    team: "team";
                     content: "content";
                     traffic: "traffic";
+                    team: "team";
                     learn: "learn";
                 }>;
                 teamLeads: z.ZodBoolean;
@@ -2687,9 +2691,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 title: z.ZodString;
                 section: z.ZodEnum<{
                     system: "system";
-                    team: "team";
                     content: "content";
                     traffic: "traffic";
+                    team: "team";
                     learn: "learn";
                 }>;
                 teamLeads: z.ZodBoolean;
@@ -2722,9 +2726,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 title: z.ZodString;
                 section: z.ZodEnum<{
                     system: "system";
-                    team: "team";
                     content: "content";
                     traffic: "traffic";
+                    team: "team";
                     learn: "learn";
                 }>;
                 teamLeads: z.ZodBoolean;
@@ -2779,12 +2783,12 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 id: z.ZodNumber;
                 kind: z.ZodEnum<{
                     late: "late";
-                    schedule: "schedule";
                     discount_over_50: "discount_over_50";
                     free_paid: "free_paid";
                     custom_price: "custom_price";
                     whale_terms: "whale_terms";
                     swap: "swap";
+                    schedule: "schedule";
                 }>;
                 text: z.ZodString;
                 pageLabel: z.ZodString;
@@ -2804,8 +2808,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     name: z.ZodString;
                 }, z.core.$strip>;
                 door: z.ZodEnum<{
-                    extension: "extension";
                     workboard: "workboard";
+                    extension: "extension";
                 }>;
                 askedAt: z.ZodString;
                 state: z.ZodEnum<{
@@ -2854,12 +2858,12 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 id: z.ZodNumber;
                 kind: z.ZodEnum<{
                     late: "late";
-                    schedule: "schedule";
                     discount_over_50: "discount_over_50";
                     free_paid: "free_paid";
                     custom_price: "custom_price";
                     whale_terms: "whale_terms";
                     swap: "swap";
+                    schedule: "schedule";
                 }>;
                 text: z.ZodString;
                 pageLabel: z.ZodString;
@@ -2879,8 +2883,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     name: z.ZodString;
                 }, z.core.$strip>;
                 door: z.ZodEnum<{
-                    extension: "extension";
                     workboard: "workboard";
+                    extension: "extension";
                 }>;
                 askedAt: z.ZodString;
                 state: z.ZodEnum<{
@@ -2935,10 +2939,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     percent: z.ZodNumber;
                 }, z.core.$strip>>;
                 kind: z.ZodEnum<{
-                    pot: "pot";
+                    off_platform: "off_platform";
                     nobody: "nobody";
                     split: "split";
-                    off_platform: "off_platform";
+                    pot: "pot";
                 }>;
                 candidates: z.ZodArray<z.ZodObject<{
                     transactionId: z.ZodNumber;
@@ -2972,13 +2976,13 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
     readonly "pot.list": {
         readonly args: z.ZodObject<{}, z.core.$strict>;
         readonly result: z.ZodObject<{
-            serverNow: z.ZodString;
             people: z.ZodArray<z.ZodObject<{
                 code: z.ZodString;
                 displayName: z.ZodString;
                 role: z.ZodString;
                 state: z.ZodString;
             }, z.core.$strip>>;
+            serverNow: z.ZodString;
             models: z.ZodArray<z.ZodObject<{
                 id: z.ZodNumber;
                 slug: z.ZodString;
@@ -3007,8 +3011,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 opensOn: z.ZodString;
                 closesOn: z.ZodNullable<z.ZodString>;
                 participantsMode: z.ZodEnum<{
-                    listed: "listed";
                     page_workers: "page_workers";
+                    listed: "listed";
                 }>;
                 participants: z.ZodArray<z.ZodObject<{
                     personCode: z.ZodString;
@@ -3017,9 +3021,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 }, z.core.$strip>>;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -3084,8 +3088,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 opensOn: z.ZodString;
                 closesOn: z.ZodNullable<z.ZodString>;
                 participantsMode: z.ZodEnum<{
-                    listed: "listed";
                     page_workers: "page_workers";
+                    listed: "listed";
                 }>;
                 participants: z.ZodArray<z.ZodObject<{
                     personCode: z.ZodString;
@@ -3094,9 +3098,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 }, z.core.$strip>>;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -3138,9 +3142,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 day: z.ZodString;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -3178,6 +3182,7 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 }>;
                 decidedAt: z.ZodString;
             }, z.core.$strip>>>;
+            contentHash: z.ZodOptional<z.ZodString>;
             serverNow: z.ZodString;
         }, z.core.$strip>;
         readonly writes: false;
@@ -3195,8 +3200,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             opensOn: z.ZodString;
             closesOn: z.ZodDefault<z.ZodNullable<z.ZodString>>;
             participantsMode: z.ZodEnum<{
-                listed: "listed";
                 page_workers: "page_workers";
+                listed: "listed";
             }>;
             participants: z.ZodDefault<z.ZodArray<z.ZodObject<{
                 personCode: z.ZodString;
@@ -3205,9 +3210,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             }, z.core.$strict>>>;
             formula: z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strict>;
@@ -3230,8 +3235,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 opensOn: z.ZodString;
                 closesOn: z.ZodNullable<z.ZodString>;
                 participantsMode: z.ZodEnum<{
-                    listed: "listed";
                     page_workers: "page_workers";
+                    listed: "listed";
                 }>;
                 participants: z.ZodArray<z.ZodObject<{
                     personCode: z.ZodString;
@@ -3240,9 +3245,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 }, z.core.$strip>>;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -3277,8 +3282,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             opensOn: z.ZodOptional<z.ZodString>;
             closesOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             participantsMode: z.ZodOptional<z.ZodEnum<{
-                listed: "listed";
                 page_workers: "page_workers";
+                listed: "listed";
             }>>;
             participants: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 personCode: z.ZodString;
@@ -3287,9 +3292,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             }, z.core.$strict>>>;
             formula: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strict>>;
@@ -3312,8 +3317,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 opensOn: z.ZodString;
                 closesOn: z.ZodNullable<z.ZodString>;
                 participantsMode: z.ZodEnum<{
-                    listed: "listed";
                     page_workers: "page_workers";
+                    listed: "listed";
                 }>;
                 participants: z.ZodArray<z.ZodObject<{
                     personCode: z.ZodString;
@@ -3322,9 +3327,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 }, z.core.$strip>>;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -3353,9 +3358,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             day: z.ZodOptional<z.ZodString>;
             formula: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strict>>;
@@ -3369,9 +3374,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             day: z.ZodString;
             formula: z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strip>;
@@ -3402,9 +3407,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             day: z.ZodOptional<z.ZodString>;
             formula: z.ZodOptional<z.ZodObject<{
                 kind: z.ZodEnum<{
-                    manual: "manual";
                     equal: "equal";
                     weights: "weights";
+                    manual: "manual";
                 }>;
                 params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             }, z.core.$strict>>;
@@ -3420,9 +3425,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 day: z.ZodString;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -3460,9 +3465,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 day: z.ZodString;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -3509,8 +3514,8 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 opensOn: z.ZodString;
                 closesOn: z.ZodNullable<z.ZodString>;
                 participantsMode: z.ZodEnum<{
-                    listed: "listed";
                     page_workers: "page_workers";
+                    listed: "listed";
                 }>;
                 participants: z.ZodArray<z.ZodObject<{
                     personCode: z.ZodString;
@@ -3519,9 +3524,9 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 }, z.core.$strip>>;
                 formula: z.ZodObject<{
                     kind: z.ZodEnum<{
-                        manual: "manual";
                         equal: "equal";
                         weights: "weights";
+                        manual: "manual";
                     }>;
                     params: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 }, z.core.$strip>;
@@ -3553,10 +3558,10 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                 id: z.ZodNumber;
                 state: z.ZodEnum<{
                     linked: "linked";
-                    sale_not_counted: "sale_not_counted";
                     unresolved: "unresolved";
-                    unlinked: "unlinked";
                     merged: "merged";
+                    sale_not_counted: "sale_not_counted";
+                    unlinked: "unlinked";
                     voided: "voided";
                 }>;
                 acknowledgedAt: z.ZodString;
@@ -3577,13 +3582,13 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
             decisions: z.ZodArray<z.ZodObject<{
                 reversalId: z.ZodNumber;
                 mode: z.ZodEnum<{
-                    agency: "agency";
                     deduct: "deduct";
+                    agency: "agency";
                 }>;
                 targets: z.ZodOptional<z.ZodArray<z.ZodObject<{
                     target: z.ZodEnum<{
-                        person: "person";
                         pot: "pot";
+                        person: "person";
                     }>;
                     personCode: z.ZodOptional<z.ZodString>;
                     reportDate: z.ZodOptional<z.ZodString>;
@@ -3591,21 +3596,22 @@ export declare const OWNER_AGENT_OPERATION_SCHEMAS: {
                     baseMills: z.ZodNumber;
                     expectedCountedBaseMills: z.ZodOptional<z.ZodNumber>;
                 }, z.core.$strict>>>;
+                expectedContentHash: z.ZodOptional<z.ZodString>;
             }, z.core.$strict>>;
             note: z.ZodOptional<z.ZodString>;
         }, z.core.$strict>;
         readonly result: z.ZodObject<{
-            serverNow: z.ZodString;
             rev: z.ZodNumber;
+            serverNow: z.ZodString;
             changed: z.ZodBoolean;
             deductions: z.ZodArray<z.ZodObject<{
                 id: z.ZodNumber;
                 reversalId: z.ZodNumber;
                 transactionId: z.ZodNumber;
                 target: z.ZodEnum<{
-                    person: "person";
                     pot: "pot";
                     agency: "agency";
+                    person: "person";
                 }>;
                 personCode: z.ZodNullable<z.ZodString>;
                 reportDate: z.ZodNullable<z.ZodString>;

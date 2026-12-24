@@ -128,7 +128,7 @@ export declare const teamRouteSchemas: {
         };
         readonly tags: readonly ["client"];
         readonly summary: "Grant or take back «видит команду», «ведёт кастомы» (the model's lead, the owner) or «ведёт команду» (the owner)";
-        readonly description: string;
+        readonly description: "A record is never deleted: taking it back marks it. Database only.";
         readonly body: z.ZodObject<{
             personCode: z.ZodString;
             modelId: z.ZodNumber;
@@ -234,7 +234,7 @@ export declare const teamRouteSchemas: {
         };
         readonly tags: readonly ["client"];
         readonly summary: "A lead's (or the owner's) note to the chatter on a shift or one chat of it";
-        readonly description: "The lead of a model of the shift, or the owner; a full session. Database only.";
+        readonly description: "The lead of a model of the shift, or the owner. Database only.";
         readonly body: z.ZodObject<{
             userId: z.ZodNumber;
             at: z.ZodISODateTime;

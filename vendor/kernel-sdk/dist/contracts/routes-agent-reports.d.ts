@@ -14,9 +14,9 @@ export declare const agentReportRouteSchemas: {
             title: z.ZodString;
             section: z.ZodEnum<{
                 system: "system";
-                team: "team";
                 content: "content";
                 traffic: "traffic";
+                team: "team";
                 learn: "learn";
             }>;
             body: z.ZodString;
@@ -72,9 +72,9 @@ export declare const agentReportRouteSchemas: {
                     title: z.ZodString;
                     section: z.ZodEnum<{
                         system: "system";
-                        team: "team";
                         content: "content";
                         traffic: "traffic";
+                        team: "team";
                         learn: "learn";
                     }>;
                     teamLeads: z.ZodBoolean;
@@ -148,9 +148,9 @@ export declare const agentReportRouteSchemas: {
                     title: z.ZodString;
                     section: z.ZodEnum<{
                         system: "system";
-                        team: "team";
                         content: "content";
                         traffic: "traffic";
+                        team: "team";
                         learn: "learn";
                     }>;
                     teamLeads: z.ZodBoolean;
@@ -211,9 +211,9 @@ export declare const agentReportRouteSchemas: {
                     title: z.ZodString;
                     section: z.ZodEnum<{
                         system: "system";
-                        team: "team";
                         content: "content";
                         traffic: "traffic";
+                        team: "team";
                         learn: "learn";
                     }>;
                     teamLeads: z.ZodBoolean;
@@ -276,9 +276,9 @@ export declare const agentReportRouteSchemas: {
                     title: z.ZodString;
                     section: z.ZodEnum<{
                         system: "system";
-                        team: "team";
                         content: "content";
                         traffic: "traffic";
+                        team: "team";
                         learn: "learn";
                     }>;
                     teamLeads: z.ZodBoolean;

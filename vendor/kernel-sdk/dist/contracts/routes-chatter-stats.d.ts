@@ -192,9 +192,9 @@ export declare const chatterStatsRouteSchemas: {
                             post: "post";
                             ppv: "ppv";
                         }>;
+                        netMills: import("zod").ZodNumber;
                         pageLabel: import("zod").ZodString;
                         fanName: import("zod").ZodNullable<import("zod").ZodString>;
-                        netMills: import("zod").ZodNumber;
                     }, import("zod/v4/core").$strip>>;
                     streakDays: import("zod").ZodNumber;
                     longestStreakDays: import("zod").ZodNumber;
@@ -208,9 +208,9 @@ export declare const chatterStatsRouteSchemas: {
                         post: "post";
                         ppv: "ppv";
                     }>;
+                    netMills: import("zod").ZodNumber;
                     pageLabel: import("zod").ZodString;
                     fanName: import("zod").ZodNullable<import("zod").ZodString>;
-                    netMills: import("zod").ZodNumber;
                     date: import("zod").ZodString;
                 }, import("zod/v4/core").$strip>>>;
                 serverNow: import("zod").ZodString;
@@ -416,9 +416,9 @@ export declare const chatterStatsRouteSchemas: {
                                 post: "post";
                                 ppv: "ppv";
                             }>;
+                            netMills: import("zod").ZodNumber;
                             pageLabel: import("zod").ZodString;
                             fanName: import("zod").ZodNullable<import("zod").ZodString>;
-                            netMills: import("zod").ZodNumber;
                         }, import("zod/v4/core").$strip>>;
                         streakDays: import("zod").ZodNumber;
                         longestStreakDays: import("zod").ZodNumber;
@@ -432,9 +432,9 @@ export declare const chatterStatsRouteSchemas: {
                             post: "post";
                             ppv: "ppv";
                         }>;
+                        netMills: import("zod").ZodNumber;
                         pageLabel: import("zod").ZodString;
                         fanName: import("zod").ZodNullable<import("zod").ZodString>;
-                        netMills: import("zod").ZodNumber;
                         date: import("zod").ZodString;
                     }, import("zod/v4/core").$strip>>>;
                     serverNow: import("zod").ZodString;
@@ -507,10 +507,10 @@ export declare const chatterStatsRouteSchemas: {
                         neededMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                         state: import("zod").ZodEnum<{
                             pending: "pending";
+                            upcoming: "upcoming";
                             missed: "missed";
                             behind: "behind";
                             on_pace: "on_pace";
-                            upcoming: "upcoming";
                             starting: "starting";
                             reached: "reached";
                             stretch: "stretch";
@@ -592,8 +592,8 @@ export declare const chatterStatsRouteSchemas: {
                     quality: import("zod").ZodOptional<import("zod").ZodObject<{
                         status: import("zod").ZodEnum<{
                             pending: "pending";
-                            stored: "stored";
                             live: "live";
+                            stored: "stored";
                         }>;
                         value: import("zod").ZodNullable<import("zod").ZodObject<{
                             replyMedianSeconds: import("zod").ZodNullable<import("zod").ZodNumber>;
@@ -638,11 +638,11 @@ export declare const chatterStatsRouteSchemas: {
                         visitBy: import("zod").ZodNullable<import("zod").ZodString>;
                         home: import("zod").ZodOptional<import("zod").ZodEnum<{
                             waiting: "waiting";
-                            person: "person";
-                            pot: "pot";
                             nobody: "nobody";
-                            decide: "decide";
+                            pot: "pot";
+                            person: "person";
                             visit: "visit";
+                            decide: "decide";
                         }>>;
                     }, import("zod/v4/core").$strip>>;
                     personNetMills: import("zod").ZodOptional<import("zod").ZodNumber>;
@@ -720,8 +720,8 @@ export declare const chatterStatsRouteSchemas: {
                     role: import("zod").ZodString;
                     state: import("zod").ZodEnum<{
                         active: "active";
-                        disabled: "disabled";
                         invited: "invited";
+                        disabled: "disabled";
                     }>;
                     disabledAt: import("zod").ZodNullable<import("zod").ZodString>;
                     pages: import("zod").ZodArray<import("zod").ZodString>;
@@ -750,8 +750,8 @@ export declare const chatterStatsRouteSchemas: {
                 quality: import("zod").ZodObject<{
                     status: import("zod").ZodEnum<{
                         pending: "pending";
-                        stored: "stored";
                         live: "live";
+                        stored: "stored";
                     }>;
                     value: import("zod").ZodNullable<import("zod").ZodObject<{
                         shifts: import("zod").ZodNumber;
@@ -781,8 +781,8 @@ export declare const chatterStatsRouteSchemas: {
                     quality: import("zod").ZodObject<{
                         status: import("zod").ZodEnum<{
                             pending: "pending";
-                            stored: "stored";
                             live: "live";
+                            stored: "stored";
                         }>;
                         value: import("zod").ZodNullable<import("zod").ZodObject<{
                             replyMedianSeconds: import("zod").ZodNullable<import("zod").ZodNumber>;
@@ -824,9 +824,9 @@ export declare const chatterStatsRouteSchemas: {
                         post: "post";
                         ppv: "ppv";
                     }>;
+                    netMills: import("zod").ZodNumber;
                     pageLabel: import("zod").ZodString;
                     fanName: import("zod").ZodNullable<import("zod").ZodString>;
-                    netMills: import("zod").ZodNumber;
                     date: import("zod").ZodString;
                 }, import("zod/v4/core").$strip>>;
                 ai: import("zod").ZodOptional<import("zod").ZodDiscriminatedUnion<[import("zod").ZodObject<{
@@ -927,8 +927,8 @@ export declare const chatterStatsRouteSchemas: {
                     quality: import("zod").ZodObject<{
                         status: import("zod").ZodEnum<{
                             pending: "pending";
-                            stored: "stored";
                             live: "live";
+                            stored: "stored";
                         }>;
                         value: import("zod").ZodNullable<import("zod").ZodObject<{
                             shifts: import("zod").ZodNumber;

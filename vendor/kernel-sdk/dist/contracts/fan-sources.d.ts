@@ -8,12 +8,12 @@ export declare const fanSourceSchema: z.ZodObject<{
 export declare const fanSourceAnalysisSchema: z.ZodObject<{
     group: z.ZodEnum<{
         unknown: "unknown";
+        check: "check";
         end: "end";
         rest: "rest";
-        check: "check";
+        lead: "lead";
         reply: "reply";
         quiet: "quiet";
-        lead: "lead";
         first: "first";
         tech: "tech";
     }>;
@@ -61,8 +61,8 @@ export declare const fanSourceHoldBodySchema: z.ZodObject<{
     revision: z.ZodNumber;
     action: z.ZodEnum<{
         open: "open";
-        release: "release";
         later: "later";
+        release: "release";
     }>;
 }, z.core.$strict>;
 export declare const fanSourceHoldResultSchema: z.ZodObject<{
@@ -85,27 +85,27 @@ declare const sourceWorkSchema: z.ZodObject<{
     kind: z.ZodEnum<{
         check: "check";
         closed: "closed";
+        wait: "wait";
         reply: "reply";
+        first: "first";
         follow: "follow";
         stop: "stop";
-        wait: "wait";
-        first: "first";
     }>;
     reason: z.ZodEnum<{
         unknown: "unknown";
-        restricted: "restricted";
-        incoming: "incoming";
-        review: "review";
-        recent: "recent";
-        quiet: "quiet";
-        dismissed: "dismissed";
-        attempt: "attempt";
-        busy: "busy";
         ended: "ended";
+        restricted: "restricted";
+        dismissed: "dismissed";
+        quiet: "quiet";
+        recent: "recent";
+        review: "review";
+        incoming: "incoming";
         no_contact: "no_contact";
         after_hi: "after_hi";
         opt_out: "opt_out";
         catching_up: "catching_up";
+        busy: "busy";
+        attempt: "attempt";
         handoff: "handoff";
         no_request: "no_request";
     }>;
@@ -136,9 +136,9 @@ export declare const fanSourceRowSchema: z.ZodObject<{
     closed: z.ZodNullable<z.ZodString>;
     basis: z.ZodEnum<{
         unknown: "unknown";
-        prior: "prior";
         single: "single";
         multi: "multi";
+        prior: "prior";
     }>;
     online: z.ZodNullable<z.ZodString>;
     status: z.ZodNullable<z.ZodString>;
@@ -149,8 +149,8 @@ export declare const fanSourceRowSchema: z.ZodObject<{
     last: z.ZodNullable<z.ZodString>;
     side: z.ZodNullable<z.ZodEnum<{
         fan: "fan";
-        hi: "hi";
         us: "us";
+        hi: "hi";
     }>>;
     sender: z.ZodNullable<z.ZodString>;
     lastIn: z.ZodNullable<z.ZodString>;
@@ -166,27 +166,27 @@ export declare const fanSourceRowSchema: z.ZodObject<{
         kind: z.ZodEnum<{
             check: "check";
             closed: "closed";
+            wait: "wait";
             reply: "reply";
+            first: "first";
             follow: "follow";
             stop: "stop";
-            wait: "wait";
-            first: "first";
         }>;
         reason: z.ZodEnum<{
             unknown: "unknown";
-            restricted: "restricted";
-            incoming: "incoming";
-            review: "review";
-            recent: "recent";
-            quiet: "quiet";
-            dismissed: "dismissed";
-            attempt: "attempt";
-            busy: "busy";
             ended: "ended";
+            restricted: "restricted";
+            dismissed: "dismissed";
+            quiet: "quiet";
+            recent: "recent";
+            review: "review";
+            incoming: "incoming";
             no_contact: "no_contact";
             after_hi: "after_hi";
             opt_out: "opt_out";
             catching_up: "catching_up";
+            busy: "busy";
+            attempt: "attempt";
             handoff: "handoff";
             no_request: "no_request";
         }>;
@@ -214,12 +214,12 @@ export declare const fanSourceRowSchema: z.ZodObject<{
     analysis: z.ZodNullable<z.ZodObject<{
         group: z.ZodEnum<{
             unknown: "unknown";
+            check: "check";
             end: "end";
             rest: "rest";
-            check: "check";
+            lead: "lead";
             reply: "reply";
             quiet: "quiet";
-            lead: "lead";
             first: "first";
             tech: "tech";
         }>;
@@ -243,11 +243,11 @@ export declare const fanSourceMessageSchema: z.ZodObject<{
     ref: z.ZodString;
     at: z.ZodString;
     kind: z.ZodEnum<{
-        fan: "fan";
         deleted: "deleted";
-        hi: "hi";
+        fan: "fan";
         service: "service";
         us: "us";
+        hi: "hi";
         bulk: "bulk";
     }>;
     sender: z.ZodNullable<z.ZodString>;
@@ -298,9 +298,9 @@ export declare const fanSourceBoardSchema: z.ZodObject<{
         closed: z.ZodNullable<z.ZodString>;
         basis: z.ZodEnum<{
             unknown: "unknown";
-            prior: "prior";
             single: "single";
             multi: "multi";
+            prior: "prior";
         }>;
         online: z.ZodNullable<z.ZodString>;
         status: z.ZodNullable<z.ZodString>;
@@ -311,8 +311,8 @@ export declare const fanSourceBoardSchema: z.ZodObject<{
         last: z.ZodNullable<z.ZodString>;
         side: z.ZodNullable<z.ZodEnum<{
             fan: "fan";
-            hi: "hi";
             us: "us";
+            hi: "hi";
         }>>;
         sender: z.ZodNullable<z.ZodString>;
         lastIn: z.ZodNullable<z.ZodString>;
@@ -328,27 +328,27 @@ export declare const fanSourceBoardSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 check: "check";
                 closed: "closed";
+                wait: "wait";
                 reply: "reply";
+                first: "first";
                 follow: "follow";
                 stop: "stop";
-                wait: "wait";
-                first: "first";
             }>;
             reason: z.ZodEnum<{
                 unknown: "unknown";
-                restricted: "restricted";
-                incoming: "incoming";
-                review: "review";
-                recent: "recent";
-                quiet: "quiet";
-                dismissed: "dismissed";
-                attempt: "attempt";
-                busy: "busy";
                 ended: "ended";
+                restricted: "restricted";
+                dismissed: "dismissed";
+                quiet: "quiet";
+                recent: "recent";
+                review: "review";
+                incoming: "incoming";
                 no_contact: "no_contact";
                 after_hi: "after_hi";
                 opt_out: "opt_out";
                 catching_up: "catching_up";
+                busy: "busy";
+                attempt: "attempt";
                 handoff: "handoff";
                 no_request: "no_request";
             }>;
@@ -376,12 +376,12 @@ export declare const fanSourceBoardSchema: z.ZodObject<{
         analysis: z.ZodNullable<z.ZodObject<{
             group: z.ZodEnum<{
                 unknown: "unknown";
+                check: "check";
                 end: "end";
                 rest: "rest";
-                check: "check";
+                lead: "lead";
                 reply: "reply";
                 quiet: "quiet";
-                lead: "lead";
                 first: "first";
                 tech: "tech";
             }>;
@@ -421,11 +421,11 @@ export declare const fanSourceHistorySchema: z.ZodObject<{
         ref: z.ZodString;
         at: z.ZodString;
         kind: z.ZodEnum<{
-            fan: "fan";
             deleted: "deleted";
-            hi: "hi";
+            fan: "fan";
             service: "service";
             us: "us";
+            hi: "hi";
             bulk: "bulk";
         }>;
         sender: z.ZodNullable<z.ZodString>;

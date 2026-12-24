@@ -4,47 +4,14 @@
  * handed in in Hub. Pure rules; Hub's server runs them (apps/runtime/src/services/own-shift-rows.ts, `accountShifts`) and
  * every screen reads the paired rows from there — no screen pairs them again (the demo plays the server with them).
  */
-import { millsToWholeCents, moscowDayOfMs } from "../shared/index";
+import { millsToWholeCents, moscowDayOfMs, moscowDayStartMs } from "../shared/index";
 /** The Moscow day holding most of a piece of work (Hub's `dayOfWork`, chatter-shifts.ts): its middle's. */
 function dayOfWork(work) {
     return moscowDayOfMs(Math.floor((work.startedAt + work.endedAt - 1) / 2));
 }
 const DAY_MS = 86_400_000;
-function addDays(day, days) {
-    return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
-}
-function moscowMidnight(day) {
-    return Date.parse(`${day}T00:00:00+03:00`);
-}
-/**
- * The window of `days` Moscow days ending on `until` (default today): a later `until` keeps today inside and lists the
- * days to come empty. The ONE window: chatter-stats.ts `statsWindow` and team-shift-sales.ts `shiftSalesWindow` (the
- * owner's «Смены», the notes beside them) cut it at `now` from here, so a chatter's week is the owner's. Pure.
- */
-export function ownShiftsWindow(input) {
-    const today = moscowDayOfMs(input.now);
-    const latest = addDays(today, input.days - 1);
-    const asked = input.until ?? today;
-    const to = asked > latest ? latest : asked;
-    const from = addDays(to, -(input.days - 1));
-    const startsAt = moscowMidnight(from);
-    const previousTo = addDays(from, -1);
-    return {
-        days: input.days,
-        from,
-        to,
-        startsAt,
-        endsAt: moscowMidnight(addDays(to, 1)),
-        reportsFrom: addDays(from, -1),
-        reportsTo: to > today ? today : to,
-        previous: {
-            startsAt: startsAt - input.days * DAY_MS,
-            endsAt: startsAt,
-            reportsFrom: addDays(from, -input.days - 1),
-            reportsTo: previousTo > today ? today : previousTo,
-        },
-    };
-}
+// ─────────────────────────────────────────────────────────────── The window
+export { ownShiftsWindow } from "../shared/index";
 /**
  * The window before, cut at the same point while this one goes on — and at the start of the shift going on, if there
  * is one: its report comes only when it ends, so the same shift of the window before is left out too. Pure.
@@ -77,7 +44,7 @@ function overlapOf(report, shift) {
 export function reportInWindow(report, startsAt, endsAt) {
     const window = windowOf(report);
     if (window === null) {
-        const day = moscowMidnight(report.reportDate);
+        const day = moscowDayStartMs(report.reportDate);
         return day >= startsAt && day < endsAt;
     }
     const middle = Math.floor((window.from + window.to - 1) / 2);
@@ -230,7 +197,7 @@ export function pairShiftsWithReports(input) {
                 hub: null,
                 preliminary: false,
             },
-            at: own?.from ?? moscowMidnight(report.reportDate),
+            at: own?.from ?? moscowDayStartMs(report.reportDate),
             ongoing: false,
         });
     });

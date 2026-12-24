@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FAN_PULSE_QUEUES } from "../shared/index";
 import { intId, isoTimestamp, mills } from "./primitives";
 const count = z.number().int().nonnegative();
 const instant = isoTimestamp.nullable();
@@ -6,11 +7,7 @@ const page = z.object({
     pageLabel: z.string(), model: z.string(), account: z.string(), platform: z.enum(["fansly", "onlyfans"]),
 });
 const lane = z.enum(["answer", "personal", "return", "check", "wait", "hold", "archive"]);
-/** The queues of a page's list, as its screen names them; those of a reader's own marks («Отложены», «Просмотрено») are the browser's. */
-export const FAN_PULSE_QUEUES = [
-    "shift", "risk", "answer", "return", "personal", "check", "all", "soon", "whales", "whaleRisk", "afterGoal", "cohort", "reviewed",
-    "important", "written", "upcoming", "returns", "guard", "sent", "tips", "tasks", "mine", "pause", "other", "archive",
-];
+export { FAN_PULSE_QUEUES };
 const queueName = z.enum(FAN_PULSE_QUEUES);
 const queueCounts = z.partialRecord(queueName, count);
 /** The longest signed cursor a list gives (services/fan-pulse.ts signs about 270 characters). */
@@ -68,20 +65,54 @@ const paymentTest = z.object({
     fanFirst: count, teamFirst: count, quiet: count, tied: count, paid: count, replied: count,
     earlier: count, earlierFirst: count, later: count, laterFirst: count,
 });
+const outreach = z.object({ attempts: count, fans: count, replies: count, returned: count, pending: count });
 const calibration = z.object({
+    /** Visible roster, this page only. Staff aggregates are restricted to the owner session. */
+    reach: z.object({
+        from: isoTimestamp, eligible: count, waiting: count, backlog: count, priority: count, archiveChecks: count,
+        total: outreach, team: z.array(outreach.extend({ name: z.string().nullable() })),
+    }).optional(),
     from: isoTimestamp, cut: isoTimestamp, until: isoTimestamp, excluded: count,
+    /** Clean personal restarts on this page by prior active days (0–1, 2–4, 5+). */
+    restarts: z.object({ sparse: trial, occasional: trial, frequent: trial }).optional(),
     windows: z.array(z.object({
         group: z.enum(["all", "early", "late", "paid", "tip", "unpaid", "active", "sparse"]),
         total: trial, before: trial, after: trial,
     })),
     weeks: z.array(forecasts), paymentTests: z.array(paymentTest), sunday: isoTimestamp,
 });
+const teamDate = z.strictObject({
+    revision: count.max(2_147_483_646),
+    schedule: z.strictObject({ day: z.iso.date(), purpose: z.enum(["request", "promise", "topic"]) }).nullable(),
+});
+export const fanPulseDateBodySchema = teamDate.extend({ conversation: z.string().min(1).max(128) });
+export const fanPulseDateResultSchema = z.object({ revision: count });
 const row = z.object({
     member: intId, ref: z.string(), conversation: z.string().nullable(), name: z.string(), handle: z.string().nullable(), rank: intId.nullable(),
     grossMills: mills, version: z.string(), subscribed: z.boolean(), seenAt: instant, hasChat: z.boolean(), partial: z.boolean(),
     account: z.enum(["seen", "blocked", "deleted", "unchecked", "unknown", "legacy"]), checkedAt: instant,
-    queue: z.object({ name: z.string(), mine: z.boolean(), by: z.string().nullable(), leased: z.boolean() }).nullable(),
+    historyPaused: z.boolean().optional(),
+    /** Timestamp only, of a fan line matching a possible stop request on this page. */
+    stopAt: instant.optional(),
+    /** Read-only evidence. An unanswered lookup has an attempt time, not an account verdict. */
+    access: z.object({
+        issue: z.enum(["never", "omitted", "missing", "publicOnly", "notFound", "blocked", "deleted",
+            "closed", "restricted", "permission", "noChat", "hidden", "unavailable"]),
+        attemptedAt: instant, missingSince: instant, publicCheckedAt: instant,
+        signal: z.enum(["message", "payment", "online", "permission"]).nullable(), signalAt: instant,
+    }).optional(),
+    queue: z.object({
+        name: z.string(), mine: z.boolean(), by: z.string().nullable(), leased: z.boolean(),
+        timing: z.object({ addedAt: isoTimestamp, notBefore: instant, endsAt: instant, paused: z.boolean() }).optional(),
+    }).nullable(),
     lastIn: instant, lastOut: instant, author: z.string().nullable(), lastPaid: instant,
+    /** Present when the team contact schedule governs this row. All dates are instants. */
+    contact: z.object({
+        since: isoTimestamp, group: z.enum(["new", "active", "rare"]), days: count, attempts: count,
+        interval: count, stage: z.enum(["waiting", "watch", "priority", "due", "backlog"]),
+    }).optional(),
+    /** A later verified personal send on a sibling page in this viewer's scope. */
+    otherContact: z.object({ at: isoTimestamp, author: z.string().nullable(), pageLabel: z.string() }).optional(),
     lastTip: instant, lastTaskAt: instant, lastQuestion: instant, recentReturn: z.boolean(),
     daily: z.array(count), // 14 MSK days, ending today, incoming conversation only.
     gaps: z.array(count), median: z.number().nullable(), payMedian: z.number().nullable(),
@@ -89,7 +120,10 @@ const row = z.object({
     signal: z.enum(["fade", "lost", "soon", "pay", "quiet", "start", "stable", "few", "archive", "never", "missing"]),
     important: z.boolean(), reviewAt: instant,
     lane, metrics, review: review.nullable(), lastByMe: instant, nextCheck: instant,
-    priority: count, shift: z.boolean(), needsAttention: z.boolean(),
+    priority: count, shift: z.boolean(), needsAttention: z.boolean(), reconnect: z.boolean(),
+    /** A fan's dated request or timing clue, never an agreement to buy. No message bodies. */
+    reminder: z.object({ kind: z.enum(["request", "payday", "weekend"]), at: isoTimestamp, due: isoTimestamp }).nullable(),
+    teamDate: teamDate.nullable().optional(),
     dispatch: z.enum(["none", "pending", "record", "sent", "post"]), dispatchedAt: instant, dispatchedBy: z.string().nullable(),
     fundraiser: z.object({
         at: isoTimestamp, by: z.string().nullable(), afterDialogue: z.boolean(), similarTask: z.boolean(),
@@ -100,13 +134,13 @@ const row = z.object({
     topic: z.enum(["travel", "plans", "work", "hobby", "pet", "food", "project"]).nullable(), topicAt: instant,
     // A suggested angle tied to the fan's utterance at topicAt. No DM excerpts on the roster.
     cue: z.enum(["dogOutside", "newPet", "shortTrip", "longDrive", "officeParty", "workload",
-        "movieTitle", "exam", "concert", "newHome"]).nullable(),
+        "movieTitle", "exam", "concert", "newHome", "game", "holidayPlans", "language", "holidayMeal"]).nullable(),
     reason: z.enum(["access", "history", "boundary", "unknown", "queued", "dispatch", "hold", "order", "chargeback",
         "elsewhere", "repeat", "question", "paid", "tip", "waiting", "rhythm", "recent", "low", "inactive", "review", "early",
         "approval", "complaint", "consent", "promise", "attachment", "budget", "space", "closed", "reaction",
         "confirmedTip", "oldTurn", "reader", "complete", "stale", "noTopic", "ourOffer", "support", "confirmed", "post", "renewal", "sparse", "later",
         "topic", "returning", "paused", "contribution", "withdrawn", "social", "newTurn", "fundraiser",
-        "budgetTopic", "followUp", "checkIn", "fanPromise"]),
+        "budgetTopic", "followUp", "checkIn", "fanPromise", "reminder", "afterSupport", "missedReply", "revisit", "teamDate"]),
 });
 export const fanPulseListSchema = z.object({
     page, ...standings, rows: z.array(row), calibration: calibration.nullable(),
@@ -118,10 +152,18 @@ export const fanPulseListSchema = z.object({
     counts: queueCounts.optional(), queue: queueName.optional(), matched: count.optional(), next: z.string().nullable().optional(),
     ...z.object(everyone).partial().shape,
 });
+const message = z.object({
+    id: z.string(), at: isoTimestamp, kind: z.enum(["fan", "us", "tip", "mass", "fundraiser", "deleted", "pending"]),
+    sender: z.string().nullable(), text: z.string(), media: count, priceMills: mills.nullable(),
+});
 export const fanPulseHistorySchema = z.object({
     member: intId, before: z.string().nullable(), asOf: isoTimestamp,
-    messages: z.array(z.object({
-        id: z.string(), at: isoTimestamp, kind: z.enum(["fan", "us", "tip", "mass", "fundraiser", "deleted", "pending"]),
-        sender: z.string().nullable(), text: z.string(), media: count, priceMills: mills.nullable(),
-    })),
+    messages: z.array(message),
 });
+/** One displayed group, separate from the text-free list and counters. */
+export const FAN_PULSE_PREVIEW_BATCH = 60;
+export const fanPulsePreviewsQuerySchema = z.object({
+    members: z.string().regex(new RegExp("^[1-9]\\d{0,14}(?:,[1-9]\\d{0,14}){0," + (FAN_PULSE_PREVIEW_BATCH - 1) + "}$")),
+});
+const preview = message.omit({ id: true, priceMills: true }).extend({ member: intId, conversation: z.string() });
+export const fanPulsePreviewsSchema = z.object({ messages: z.array(preview).max(FAN_PULSE_PREVIEW_BATCH) });
