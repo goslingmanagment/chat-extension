@@ -1,7 +1,7 @@
 /**
  * A shift's numbers as everything shows them: «Смены», «Мои смены», the person's card, «Разбор смены». How they are counted
- * from the messages is apps/runtime shift-count.ts; what follows from a counted shift is here, one rule for the old reads,
- * the rows and the screens. Pure.
+ * from the messages is apps/runtime shift-count.ts; what follows from a counted shift is here, one rule for the
+ * server, the rows and the screens. Pure.
  */
 const HOUR_SECONDS = 3600;
 const PACE_BUCKET_MINUTES = 10;
@@ -38,7 +38,7 @@ export function shiftPaceBuckets(start, end, messageTimes) {
     return values;
 }
 function hasPace(row) {
-    return row.paceMessages !== undefined && row.paceMinutes !== undefined;
+    return row?.paceMessages !== undefined && row.paceMinutes !== undefined;
 }
 /**
  * The numbers of several pages' parts of one shift together: sums, every price and reply, each fan once. A shift's
@@ -102,6 +102,18 @@ export function qualityOfRow(row) {
         replies: replyDelays.length, replyMedianSeconds: replyMedianSeconds(replyDelays), waitingAtEnd, textMessages, aiUnedited,
     });
 }
+/** Across shifts, add elapsed minutes and sends before dividing. A partial period has no pace. */
+export function shiftPaceTotals(rows) {
+    let paceMessages = 0;
+    let paceMinutes = 0;
+    for (const row of rows) {
+        if (!hasPace(row))
+            return {};
+        paceMessages += row.paceMessages;
+        paceMinutes += row.paceMinutes;
+    }
+    return { paceMessages, paceMinutes };
+}
 /**
  * The numbers of one or more shifts together: a fan written to in several counts once; `waitingAtEnd` of several is
  * their average; the median reply is the review's, to the second. Pure.
@@ -120,7 +132,7 @@ export function numbersOf(shifts) {
         fansWritten: new Set(rows.flatMap((row) => row.writtenFans)).size,
         fansPaid: new Set(rows.flatMap((row) => row.paidFans)).size,
         messages,
-        ...(rows.every(hasPace) ? { paceMessages: sum((row) => row.paceMessages), paceMinutes: sum((row) => row.paceMinutes) } : {}),
+        ...shiftPaceTotals(rows),
         ...(rows.length === 1 && rows[0]?.paceSeries ? { paceSeries: rows[0].paceSeries } : {}),
         ppvSent,
         ppvBought: sum((row) => row.ppvBought),
@@ -155,10 +167,11 @@ export function shiftQualityOf(numbers) {
         aiUneditedShare: numbers.textMessages === 0 ? null : numbers.aiUnedited / numbers.textMessages,
     };
 }
-/** A shift's numbers by the review's rules and its replies, from its counted row. Pure. */
+/** A shift's quality, pace and replies, without the full timeline. Pure. */
 export function shownNumbersOf(row, workedMinutes) {
     const numbers = numbersOf([{ workedMinutes, row }]);
-    return { ...shiftQualityOf(numbers), messages: numbers.messages, replies: numbers.replies, repliesWithinHour: numbers.repliesWithinHour };
+    const { messages, paceMessages, paceMinutes, replies, repliesWithinHour } = numbers;
+    return { ...shiftQualityOf(numbers), messages, paceMessages, paceMinutes, replies, repliesWithinHour };
 }
 export function averageShiftQuality(shifts) {
     const mean = (values) => (values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length);

@@ -55,7 +55,7 @@ import {
   type VmView,
 } from '@cg/contracts/vm';
 
-import { createBatch, type BatchPreviewPort, type OutreachCardRow } from '../boards/batch';
+import { createBatch, type BatchPreviewPort, type OutreachCardRow, type QueueSend } from '../boards/batch';
 import { type PageContextPort, type PageContextState, flagFailure, pageFlag } from '../boards/context';
 import { fanHandle, parseFanHandle } from '../boards/handles';
 import { boardOpenRefusal, issueCause, type ChatNavigator } from '../boards/navigate';
@@ -64,6 +64,7 @@ import { type PreviewDirectory, type PreviewTargetInfo, type Surfaces } from '..
 import { ViewCell, done, refused, type SurfaceController } from '../boards/surface';
 import { dataView, errorOf, failureView, loadingView, localError, msg, stamp } from '../boards/views';
 import { fillTemplate, type OnlineOwnChannel, type OnlineSendAnswer } from '../online/controller';
+import { assignmentCheck, assignmentView, renewAssignment, type Assignment } from './assignment';
 
 /** The list is read again this often while the window is open and the tab is on screen; the portion's lease is renewed with it. */
 export const QUEUES_POLL_MS = 60_000;
@@ -150,6 +151,7 @@ interface TextOp {
 
 /** A fan of this pass: what the person did and what went. */
 interface PassFan {
+  assignment?: Assignment;
   /** The person skipped the fan, and the hub took it: why (never undone here). */
   skipped: QueueSkipReason | null;
   /** «Ответили»: skip just this answer in this pass. A later message is a new turn. */
@@ -280,7 +282,7 @@ function answeredItem(answer: FanQueueAnswered, known: FanQueueItem | undefined)
   };
   // He was there when he answered: his last activity is that, unless the hub saw him later.
   const seenAt = base.seenAt !== null && (timeOf(base.seenAt) ?? 0) > (timeOf(answer.answeredAt) ?? 0) ? base.seenAt : answer.answeredAt;
-  return { ...base, itemId: answer.itemId, queueId: answer.queueId, reason: 'waiting', reasonAt: answer.answeredAt, act: 'reply', seenAt, lastFanMessageAt: answer.answeredAt, lastPageMessageAt: answer.sentAt, conversationRef: answer.conversationRef ?? base.conversationRef };
+  return { ...base, check: undefined, text: null, why: null, templateId: null, itemId: answer.itemId, queueId: answer.queueId, reason: 'waiting', reasonAt: answer.answeredAt, act: 'reply', seenAt, lastFanMessageAt: answer.answeredAt, lastPageMessageAt: answer.sentAt, conversationRef: answer.conversationRef ?? base.conversationRef };
 }
 
 export function createQueuesController(deps: QueuesControllerDeps): QueuesController {
@@ -370,6 +372,16 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
   const itemOf = (fanRef: string): FanQueueItem | undefined => known.get(fanRef)?.item;
   const queueOf = (queueId: number | null): FanQueueSummary | null => (queueId === null ? null : (list?.queues.find((queue) => queue.queueId === queueId) ?? null));
 
+  const gate = (item: FanQueueItem) => assignmentView(item, queueOf(item.queueId), pass.get(item.fanRef)?.assignment, clock.now());
+
+  function canUse(item: FanQueueItem): boolean {
+    const entry = known.get(item.fanRef);
+    if (!entry || entry.item.itemId !== item.itemId) return false;
+    if (entry.answered) return entry.item === item && answeredNow(item.fanRef);
+    const fan = pass.get(item.fanRef);
+    return chosen === item.queueId && fan?.assignment?.phase === 'ready' && !fan.skipping && fan.skipped === null && gate(item).hold === null;
+  }
+
   const batch = createBatch({
     clock,
     // Each Reply, Hi or Ping is its own click: it starts at once (the click's token lives seconds).
@@ -378,12 +390,15 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       const fanRef = fanOf(handle);
       const item = fanRef === null ? undefined : itemOf(fanRef);
       const port = batchPort;
-      if (port === null || fanRef === null || item === undefined) return { s: 'failed', code: 'CG-CONTEXT-CHANGED' };
+      if (port === null || fanRef === null || item === undefined || !canUse(item)) return { s: 'failed', code: 'CG-CONTEXT-CHANGED' };
       const how = howOf(fanRef, item);
       if (how.feature === null) return { s: 'failed', code: 'CG-FEATURE-DISABLED' };
       const fan = passOf(fanRef);
+      const current = fan.assignment;
+      const proof = current?.evidence;
       fan.aiKey = keyOf(how);
       const outcome = await port.batchStart('queue', handle, how.feature);
+      if (current !== fan.assignment || proof !== current?.evidence || !canUse(item)) return { s: 'failed', code: 'CG-CONTEXT-CHANGED' };
       if (outcome.s === 'busy') return { s: 'failed', code: 'CG-OP-TAB-LIMIT' };
       if (outcome.s === 'ready' && own === null) {
         const row = port.outreachRow?.(handle) ?? null;
@@ -526,6 +541,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
   function factsOf(fanRef: string, item: FanQueueItem): Facts {
     const handle = handleOf(fanRef);
     const fan = pass.get(fanRef);
+    if (known.get(fanRef)?.answered === null && gate(item).hold !== null) return NONE;
     // It went from the chat: nothing of it is the card's (the conversation shows it).
     if (fan !== undefined && fan.chatAt !== null && !answeredNow(fanRef)) return { ...NONE, state: 'sent', sentAt: iso(fan.chatAt) };
     const how = howOf(fanRef, item);
@@ -630,7 +646,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     const replied = answer !== null && waiting && !skipped ? { at: answer.answeredAt, text: answer.answerText } : null;
     // Keep an unsent draft for «Вернуть» without showing its actions or status on the skipped answer.
     const facts = answer !== null && skipped ? NONE : factsOf(fanRef, item);
-    const done = skipped || (!waiting && (WENT.includes(facts.state) || MOVING.includes(facts.state)));
+    const done = skipped || (!waiting && (WENT.includes(facts.state) || MOVING.includes(facts.state) || fan?.assignment?.phase === 'rejected'));
     return { fanRef, item, fan, facts, reason: reasonOf(fanRef, item), done, name: nameOf(item), answer, replied, skipped };
   }
 
@@ -706,6 +722,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
 
   function cardOf(entry: Entry, entries: { readonly answered: Entry[]; readonly portion: Entry[] }): OnlineCardVM {
     const { item, fan, facts, answer, skipped } = entry;
+    const check = answer === null ? gate(item) : undefined;
     const how = howOf(entry.fanRef, item);
     const nextRef = nextTodo(entry.fanRef, entries);
     const next = nextRef === null ? null : (all(entries).find((other) => other.fanRef === nextRef) ?? null);
@@ -717,7 +734,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     const ownQueue = item.act === 'own';
     const offered = (choice: OnlineChoice): boolean => (choice === 'template' ? hasTemplates && !ownQueue : choice === 'hi' ? !ownQueue || item.messageCount === 0 : true);
     const choices =
-      batchPort === null || went || skipped
+      batchPort === null || went || skipped || check?.hold
         ? []
         : ONLINE_CHOICES.filter(offered).map((choice) => ({ act: choice, suggested: choice === advice, current: choice === fan?.chosen && facts.state !== 'idle' }));
     const group = how.template?.group ?? null;
@@ -769,7 +786,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       dismiss: 'dismiss',
       noChat,
       next: next === null ? null : { handle: handleOf(next.fanRef), name: next.name },
-      queue: { answeredAt: answer?.answeredAt ?? null, skipped: answer === null ? fan?.skipped ?? null : null, ownText: item.act === 'template_q' },
+      queue: { answeredAt: answer?.answeredAt ?? null, skipped: answer === null ? fan?.skipped ?? null : null, ownText: item.act === 'template_q', ...(check ? { check } : {}) },
     };
   }
 
@@ -801,12 +818,15 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
 
   function lineOf(queue: FanQueueSummary | null): QueueLineVM | null {
     if (queue === null) return null;
-    return { goal: queue.goal, rule: queue.ruleText, how: howOfQueue(queue), people: queue.distribution === 'people', requestedBy: queue.requestedBy };
+    return { goal: queue.goal, rule: queue.ruleText, how: howOfQueue(queue), people: queue.distribution === 'people', requestedBy: queue.requestedBy,
+      endsAt: queue.endsAt ?? null, pastDeadline: queue.pastDeadline ?? 0, uncertain: queue.uncertain ?? 0,
+      pendingReceipts: queue.pendingReceipts ?? [] };
   }
 
   /** The fans of the portion whose template would go by «Отправить всем» now. */
   function batchable(entries: { readonly portion: Entry[] }): Entry[] {
-    return entries.portion.filter((entry) => !entry.done && entry.fan?.skipping !== true && (entry.fan?.chosen ?? 'template') === 'template' && templatesOf(groupFor(entry.item)).length > 0);
+    return entries.portion.filter((entry) => !entry.done && entry.item.check?.condition === null && canUse(entry.item)
+      && (entry.fan?.chosen ?? 'template') === 'template' && templatesOf(groupFor(entry.item)).length > 0);
   }
 
   function batchOf(queue: FanQueueSummary | null, entries: { readonly portion: Entry[] }): QueueBatchVM | null {
@@ -864,7 +884,9 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       goal: queue.goal,
       left,
       today: queue.today.mine,
-      here: entry === undefined ? null : { handle: handleOf(entry.fanRef), name: entry.name, why: entry.item.why, state: stateOf(entry), answeredAt: entry.answer?.answeredAt ?? null },
+      here: entry === undefined ? null : { handle: handleOf(entry.fanRef), name: entry.name,
+        why: entry.answer === null && !entry.item.check?.chatCounts ? i18n.t('queues.check.chat') : entry.item.why,
+        state: stateOf(entry), answeredAt: entry.answer?.answeredAt ?? null, laterCloses: gate(entry.item).laterCloses },
       gone: here === null ? null : (gone.get(here) ?? null),
       next: next === undefined ? null : { handle: handleOf(next.fanRef), name: next.name, answered: next.answer !== null },
       end: nobodyLeft && left === 0 ? { written: tally.sent, skipped: tally.skipped, more: queue.pending > 0 } : null,
@@ -919,7 +941,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     sayStrip();
   }
 
-  /** What went from here is told to the hub once (`queues.done`, never repeated); once the open card's text went the next card opens. */
+  /** Card progress only. A site's receipt, independent of the displayed card, updates Hub. */
   function followSends(): void {
     const open = openFan();
     for (const [fanRef, fan] of pass) {
@@ -927,17 +949,15 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       const item = itemOf(fanRef);
       if (item === undefined) continue;
       const facts = factsOf(fanRef, item);
-      const went = facts.state === 'sent' || facts.state === 'accepted' || facts.state === 'uncertain';
+      // Native acceptance is still in flight. Only the receipt proves a send.
+      const went = facts.state === 'sent' || facts.state === 'uncertain';
       if (!went) continue;
       if (fan.sent === null || fan.sent.at < fan.clickedAt) {
         const how = howOf(fanRef, item);
         const act = fan.clickAct ?? { act: how.act, templateId: how.template?.id ?? null };
         fan.sent = { text: facts.version ?? '', act: act.act, templateId: act.templateId, at: timeOf(facts.sentAt) ?? clock.now(), opId: own === null ? (batchPort?.outreachRow?.(handleOf(fanRef))?.opId ?? null) : null };
       }
-      if (!fan.reported) {
-        fan.reported = true;
-        report(pageId(), fanRef, item, fan.sent, facts.state === 'uncertain');
-      }
+      if (!fan.assignment) fan.reported = true;
       if (!fan.advanced) {
         fan.advanced = true;
         if (fanRef === open && facts.state !== 'uncertain' && run?.running !== true) scheduleAdvance(fanRef);
@@ -945,27 +965,51 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     }
   }
 
-  /**
-   * The hub's record of a send, for the page it went from: once, never repeated. A Reply to a fan who answered goes
-   * on record by the hub's archive alone: his queue's fan was reported when the first message went.
-   */
-  function report(id: number | null, fanRef: string, item: FanQueueItem, sent: NonNullable<PassFan['sent']>, uncertain: boolean): void {
-    if (id === null || known.get(fanRef)?.answered !== null) return;
-    const act: FanQueueSentAct = sent.act === 'reply' || sent.act === 'hi' || sent.act === 'ping' || sent.act === 'template' ? sent.act : 'own';
-    tally = { ...tally, sent: tally.sent + 1 };
-    void rpc
-      .request('queues.done', {
-        pageId: id,
-        itemId: item.itemId,
-        outcome: 'sent',
-        act,
-        ...(sent.templateId === null || act !== 'template' ? {} : { templateId: sent.templateId }),
-        ...(uncertain ? { uncertain: true } : {}),
-      })
-      .then((answer) => {
-        if (answer.ok) dayFrom(item.queueId, answer.payload.today);
-      })
-      .catch(() => undefined);
+  /** Bind this click to its original assignment, even after switching queues.
+   * Replies to past sends have no assignment and need no queue receipt. */
+  function taskSend(fan: PassFan, item: FanQueueItem, inBatch: boolean, text: string): QueueSend {
+    const id = pageId();
+    const atEpoch = epoch;
+    const current = fan.assignment;
+    const how = fan.clickAct;
+    const act: FanQueueSentAct = how?.act === 'reply' || how?.act === 'hi' || how?.act === 'ping' || how?.act === 'template' ? how.act : 'own';
+    let started = false;
+    let outcome: 'sent' | 'uncertain' | 'rejected' | null = null;
+    return {
+      async reserve(words) {
+        if (started || fan.assignment !== current || words.trim() !== text.trim()) return false;
+        started = await reserve(item, fan, inBatch);
+        return started;
+      },
+      finish(result, platformMessageId) {
+        const attempt = current?.attempt;
+        if (!started || !attempt || id === null || atEpoch !== epoch || id !== pageId()) return;
+        if (outcome !== null && !(outcome === 'uncertain' && result === 'sent')) return;
+        outcome = result;
+        if (fan.assignment === current) fan.reported = true;
+        if (result === 'rejected') current.phase = 'rejected';
+        const ask = result === 'rejected' ? { outcome: 'rejected' as const } : {
+          outcome: 'sent' as const, act,
+          ...(act === 'template' && how?.templateId ? { templateId: how.templateId } : {}),
+          ...(result === 'uncertain' ? { uncertain: true } : platformMessageId ? { platformMessageId } : {}),
+        };
+        void rpc.request('queues.done', { pageId: id, itemId: item.itemId, attempt, ...ask })
+          .catch(() => null)
+          .then((answer) => {
+            if (disposed || atEpoch !== epoch || id !== pageId() || outcome !== result) return;
+            if (answer?.ok && answer.payload.itemId === item.itemId && (result !== 'sent' || answer.payload.state === 'sent')) {
+              if (result === 'sent' && chosen === item.queueId && pass.get(item.fanRef) === fan && fan.assignment === current) {
+                tally = { ...tally, sent: tally.sent + 1 };
+                current.phase = 'reserved';
+              }
+              dayFrom(item.queueId, answer.payload.today);
+            } else {
+              current.phase = 'unknown';
+              changed(true);
+            }
+          });
+      },
+    };
   }
 
   /** The hub's word on the day after a report: the chip and the foot follow without a new read. */
@@ -1039,6 +1083,18 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       // He waits for an answer again: Reply is advised (written by a click on his card), the old text is history.
       const fan = pass.get(answer.fanRef);
       const answeredAt = timeOf(answer.answeredAt) ?? 0;
+      // A reply to a past queue message is a new, ordinary conversation.
+      // It must never inherit an unsent assignment, text or proof.
+      if (fan?.assignment) {
+        delete fan.assignment;
+        fan.chosen = null;
+        fan.edit = null;
+        fan.template = null;
+        fan.textOp = null;
+        fan.aiKey = null;
+        fan.skipped = null;
+        batch.drop([handleOf(answer.fanRef)]);
+      }
       if (fan !== undefined && fan.sent !== null && fan.sent.at < answeredAt && ((fan.clickedAt !== null && fan.clickedAt < answeredAt) || (fan.chatAt !== null && fan.chatAt < answeredAt))) {
         fan.chatAt = null;
         fan.chosen = null;
@@ -1063,7 +1119,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     const atEpoch = epoch;
     taking = true;
     changed(true);
-    const answer = await rpc.request('queues.take', { pageId: binding.pageId, queueId, count, more }).catch(() => null);
+    const answer = await rpc.request('queues.take', { pageId: binding.pageId, queueId, count, more, checked: true }).catch(() => null);
     taking = false;
     if (disposed || atEpoch !== epoch || chosen !== queueId) return;
     if (answer === null) takeError = { code: 'CG-RUNTIME-UNREACHABLE' };
@@ -1105,21 +1161,74 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       });
     }
     for (const item of next.items) {
+      const previousText = seen.get(item.fanRef)?.text;
       seen.set(item.fanRef, item);
       if ((known.get(item.fanRef)?.answered ?? null) === null) known.set(item.fanRef, { item, answered: null });
       if (!order.includes(item.fanRef)) order.push(item.fanRef);
+      if (known.get(item.fanRef)?.answered !== null) continue;
       const fan = passOf(item.fanRef);
-      // A template queue's text stands at once: nothing is written, the guide's (or the asker's) words are there.
-      if (fan.chosen === null && fan.clickedAt === null && (item.act === 'template_a' || item.act === 'template_b' || item.act === 'template_q') && templatesOf(groupFor(item)).length > 0) fan.chosen = 'template';
-      // The asker wrote this fan's message (a list with texts): it stands at once in the message box, as it was written,
-      // to edit or send. Once it went (or the fan was written to from the chat), it never comes back by itself.
-      const written = typeof item.text === 'string' && item.text.trim().length > 0 ? item.text.slice(0, QUEUES_TEXT_MAX) : null;
-      if (written !== null && fan.chosen === null && fan.clickedAt === null && fan.sent === null && fan.chatAt === null) {
-        fan.chosen = 'own';
-        if (fan.edit === null) fan.edit = written;
+      const old = fan.assignment;
+      fan.assignment = renewAssignment(item, old);
+      if (old && old !== fan.assignment) {
+        const previous = old.itemId === item.itemId;
+        if (!previous || fan.chosen !== 'own' || fan.edit === previousText) fan.edit = null;
+        fan.chosen = fan.edit ? 'own' : null;
+        fan.textOp = null;
+        fan.template = null;
+        fan.aiKey = null;
+        fan.own = null;
+        fan.ownText = null;
+        fan.clickedAt = null;
+        fan.sent = null;
+        fan.chatAt = null;
+        fan.skipped = null;
+        fan.group = null;
+        batch.drop([handleOf(item.fanRef)]);
       }
+      prepareAssignment(item, fan);
     }
     if (list !== null) list = { ...list, queues: list.queues.map((queue) => (queue.queueId === next.queueId ? { ...queue, today: next.today, pending: next.pending, leasedToMe: next.items.length } : queue)) };
+  }
+
+  function prepareAssignment(item: FanQueueItem, fan: PassFan): void {
+    if (!canUse(item) || fan.chosen !== null || fan.clickedAt !== null || fan.sent !== null || fan.chatAt !== null) return;
+    if (typeof item.text === 'string' && item.text.trim()) {
+      fan.chosen = 'own';
+      fan.edit ??= item.text.slice(0, QUEUES_TEXT_MAX);
+    } else if (item.act.startsWith('template_') && templatesOf(groupFor(item)).length > 0) {
+      fan.chosen = 'template';
+    }
+  }
+
+  function review(action: Extract<UiAction, { type: 'CheckQueue' }>): ActionReceipt {
+    const fanRef = fanOf(action.targetHandle);
+    const item = fanRef ? itemOf(fanRef) : undefined;
+    const fan = fanRef ? pass.get(fanRef) : undefined;
+    const current = fan?.assignment;
+    if (!item || !fan || !current || current.version !== action.version || fanRef !== openFan() || !item.check) {
+      return refused(action.type, localError('CG-CONTEXT-CHANGED', i18n));
+    }
+    const hold = gate(item).hold;
+    if (hold === 'changed' && !action.evidence) {
+      current.phase = 'ready';
+    } else if (hold === null && current.phase === 'ready' && current.evidence && !action.evidence && fan.clickedAt === null) {
+      delete current.evidence;
+      // Re-selecting a request invalidates an AI answer tied to the old one.
+      if (fan.chosen !== 'own') fan.chosen = null;
+      fan.textOp = null;
+      fan.aiKey = null;
+      batch.drop([action.targetHandle]);
+      batchPort?.clearDraft?.(action.targetHandle);
+    } else if (hold === 'pick' && current.phase === 'ready' && item.check.condition === 'on_request'
+      && action.evidence && item.check.evidence.some((line) => line.ref === action.evidence && line.text.trim())) {
+      current.evidence = action.evidence;
+    } else {
+      return refused(action.type, localError('CG-CONTEXT-CHANGED', i18n));
+    }
+    prepareAssignment(item, fan);
+    void ensureManual(item.fanRef);
+    changed();
+    return done(action.type);
   }
 
   /**
@@ -1133,7 +1242,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     const inHand = entriesOf().portion.filter((entry) => !entry.done).length;
     if (inHand === 0) return;
     const lapsed = renewedAt !== null && clock.now() - renewedAt > LEASE_LAPSES_MS;
-    const answer = await rpc.request('queues.take', { pageId: binding.pageId, queueId, count: lapsed ? Math.min(QUEUES_PORTION, inHand) : 0, more: true }).catch(() => null);
+    const answer = await rpc.request('queues.take', { pageId: binding.pageId, queueId, count: lapsed ? Math.min(QUEUES_PORTION, inHand) : 0, more: true, checked: true }).catch(() => null);
     if (disposed || chosen !== queueId || answer === null || !answer.ok) return;
     portionFrom(answer.payload, false);
     changed();
@@ -1154,7 +1263,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
   async function ensureManual(fanRef: string): Promise<void> {
     const item = itemOf(fanRef);
     const port = batchPort;
-    if (own !== null || item === undefined || port?.onlineText === undefined) {
+    if (own !== null || item === undefined || !canUse(item) || port?.onlineText === undefined) {
       changed();
       return;
     }
@@ -1204,9 +1313,13 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     if (item === undefined) return null;
     const platform = context.current().binding?.platform ?? null;
     const conversation = platform !== null && !CHAT_IS_FAN[platform] ? (item.conversationRef ?? pass.get(fanRef)?.group ?? null) : null;
+    const fanQueue = known.get(fanRef)?.answered === null
+      ? canUse(item) ? assignmentCheck(item, pass.get(fanRef)?.assignment) : undefined
+      : null;
     return {
       handle,
       source: 'queue',
+      ...(fanQueue === undefined ? {} : { fanQueue }),
       pageId: id,
       fanRef,
       ...(conversation === null ? {} : { conversationRef: conversation }),
@@ -1337,9 +1450,18 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     if (disposed) return;
     const entry = known.get(fanRef);
     if (entry === undefined) return;
+    if (entry.answered === null && !entry.item.check?.chatCounts) {
+      // The person can keep talking with this fan. That cannot complete
+      // this specific task or leave a stale draft ready to send.
+      const current = pass.get(fanRef)?.assignment;
+      if (current?.phase === 'ready') current.phase = 'refresh';
+      changed(true);
+      return;
+    }
     const fan = passOf(fanRef);
     const now = clock.now();
-    if (fan.skipped !== null || (fan.clickedAt !== null && now - fan.clickedAt < CARD_SEND_MS)) return;
+    if (fan.skipped !== null || fan.assignment?.attempt || fan.assignment?.phase === 'checking'
+      || (fan.clickedAt !== null && now - fan.clickedAt < CARD_SEND_MS)) return;
     const first = fan.chatAt === null && entry.answered === null;
     fan.chatAt = now;
     fan.sent = { text: '', act: 'own', templateId: null, at: now, opId: null };
@@ -1433,9 +1555,62 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     return done(type);
   }
 
-  async function send(type: UiActionType, fanRef: string, anyway: boolean): Promise<ActionReceipt> {
+  function rejectReserved(id: number | null, item: FanQueueItem, fan: PassFan): void {
+    const current = fan.assignment;
+    if (!current?.attempt || current.itemId !== item.itemId || fan.reported || id === null) return;
+    fan.reported = true;
+    current.phase = 'rejected';
+    void rpc.request('queues.done', { pageId: id, itemId: item.itemId, outcome: 'rejected', attempt: current.attempt })
+      .catch(() => null).then((answer) => {
+        if (!answer?.ok && !disposed && fan.assignment === current) {
+          current.phase = 'unknown';
+          changed(true);
+        }
+      });
+  }
+
+  /** Final step before the site's own send on either platform. No retry.
+   * Each fan of a batch goes through the same gate as a handwritten message. */
+  async function reserve(item: FanQueueItem, fan: PassFan, inBatch: boolean): Promise<boolean> {
+    const id = pageId();
+    if (id === null || disposed || !surfaces.current().queues || pass.get(item.fanRef) !== fan || !canUse(item)) return false;
+    if (known.get(item.fanRef)?.answered) return !inBatch;
+    const current = fan.assignment;
+    const check = assignmentCheck(item, current);
+    if (!current || !check || (inBatch && (item.check?.condition !== null || !run?.running))) return false;
+    const atEpoch = epoch;
+    const how = fan.clickAct;
+    const act: FanQueueSentAct = how?.act === 'reply' || how?.act === 'hi' || how?.act === 'ping' || how?.act === 'template' ? how.act : 'own';
+    current.phase = 'checking';
+    changed(true);
+    const answer = await rpc.request('queues.done', {
+      pageId: id, itemId: item.itemId, outcome: 'begin', check, act,
+      ...(inBatch ? { batch: true } : {}),
+      ...(act === 'template' && how?.templateId ? { templateId: how.templateId } : {}),
+    }).catch(() => null);
+    if (!answer?.ok || answer.payload.itemId !== item.itemId || answer.payload.state !== 'reserved' || !answer.payload.attempt) {
+      // A refused check needs fresh facts. A lost response might have
+      // consumed the lease: never repeat the click or report success.
+      const status = answer && !answer.ok ? answer.error.httpStatus : undefined;
+      current.phase = status && status >= 400 && status < 500 ? 'refresh' : 'unknown';
+      fan.clickedAt = null;
+      changed(true);
+      return false;
+    }
+    current.phase = 'reserved';
+    current.attempt = answer.payload.attempt;
+    if (disposed || epoch !== atEpoch || !surfaces.current().queues || id !== pageId() || chosen !== item.queueId || fan.assignment !== current
+      || itemOf(item.fanRef)?.check?.version !== check.version || (inBatch && !run?.running)) {
+      if (!disposed && epoch === atEpoch && id === pageId() && fan.assignment === current) rejectReserved(id, item, fan);
+      return false;
+    }
+    return true;
+  }
+
+  async function send(type: UiActionType, fanRef: string, anyway: boolean, inBatch = false): Promise<ActionReceipt> {
     const item = itemOf(fanRef);
     if (item === undefined) return refused(type, localError('CG-GATE-FAN-UNKNOWN', i18n));
+    if (!canUse(item)) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     const facts = factsOf(fanRef, item);
     if (facts.state !== 'ready' && facts.state !== 'failed') return refused(type, localError(facts.state === 'sending' || facts.state === 'accepted' ? 'CG-SEND-BUSY' : 'CG-SEND-PART', i18n));
     if (facts.send === null || !facts.send.can) return refused(type, localError(facts.send?.paused === true ? 'CG-SEND-BUSY' : 'CG-SEND-PART', i18n));
@@ -1448,16 +1623,19 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       fan.clickAct = { act: how.act, templateId: how.template?.id ?? null };
       fan.advanced = false;
       fan.reported = false;
-      const receipt = await port.outreachSend(type, handleOf(fanRef), anyway || facts.send.kind === 'anyway');
+      const task = taskSend(fan, item, inBatch, facts.version ?? '');
+      const receipt = await port.outreachSend(type, handleOf(fanRef), anyway || facts.send.kind === 'anyway', task);
+      if (!receipt.ok && !fan.assignment?.attempt) fan.clickedAt = null;
       changed();
       return receipt;
     }
-    return sendOwn(type, fanRef, item, fan, facts);
+    return sendOwn(type, fanRef, item, fan, facts, inBatch);
   }
 
   async function sendWords(type: UiActionType, fanRef: string, words: string): Promise<ActionReceipt> {
     const item = itemOf(fanRef);
     if (item === undefined) return refused(type, localError('CG-GATE-FAN-UNKNOWN', i18n));
+    if (!canUse(item)) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     const text = words.trim().slice(0, QUEUES_TEXT_MAX);
     if (text.length === 0) return refused(type, localError('CG-SEND-PART', i18n));
     const fan = passOf(fanRef);
@@ -1474,12 +1652,12 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     if (own === null) await ensureManual(fanRef);
     changed();
     const now = itemOf(fanRef);
-    if (disposed || now === undefined) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
+    if (disposed || !now || now.itemId !== item.itemId || now.check?.version !== item.check?.version || !canUse(item)) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     if (factsOf(fanRef, now).send?.kind === 'anyway') return done(type, 'started');
     return send(type, fanRef, false);
   }
 
-  async function sendOwn(type: UiActionType, fanRef: string, item: FanQueueItem, fan: PassFan, facts: Facts): Promise<ActionReceipt> {
+  async function sendOwn(type: UiActionType, fanRef: string, item: FanQueueItem, fan: PassFan, facts: Facts, inBatch: boolean): Promise<ActionReceipt> {
     const binding = context.current().binding;
     const channel = own;
     if (binding === null || channel === null) return refused(type, localError('CG-BINDING-MISSING', i18n));
@@ -1495,10 +1673,11 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     fan.reported = false;
     const sentNow = { text: body, act: how.act, templateId: how.template?.id ?? null, opId: null };
     fan.clickAct = { act: how.act, templateId: sentNow.templateId };
-    const pageAt = binding.pageId;
+    const task = taskSend(fan, item, inBatch, body);
     pace();
     changed();
-    const end = (state: OwnSend['state'], code: string | null): ActionReceipt => {
+    const end = (state: OwnSend['state'], code: string | null, messageId?: string): ActionReceipt => {
+      task.finish(state === 'failed' ? 'rejected' : state === 'sent' ? 'sent' : 'uncertain', messageId);
       if (fan.own === sending) {
         sending.state = state;
         sending.code = code;
@@ -1506,10 +1685,6 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
         if (state !== 'failed') {
           const sent = { ...sentNow, at: sending.at };
           fan.sent = sent;
-          if (!fan.reported) {
-            fan.reported = true;
-            report(pageAt, fanRef, item, sent, state === 'uncertain');
-          }
         }
         changed();
       }
@@ -1517,18 +1692,25 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     };
     const cause = await issueCause(rpc, 'send', 'preview');
     if (!cause.ok) return end('failed', cause.code);
+    // Fansly can create a new chat on an active lookup. It is the first
+    // site write of this attempt, so the task must be reserved already.
+    const atEpoch = epoch;
+    if (!await task.reserve(body)) return end('failed', 'CG-CONTEXT-CHANGED');
     const group = item.conversationRef ?? fan.group ?? (await channel.group(binding.platformAccountId, { fanRef, username: item.username, displayName: item.displayName }, true).catch(() => null));
     if (group === null) return end('failed', 'CG-HOST-CHAT-NOT-FOUND');
+    if (disposed || epoch !== atEpoch || pageId() !== binding.pageId || !surfaces.current().queues || fan.own !== sending
+      || itemOf(fanRef)?.itemId !== item.itemId || (inBatch && !run?.running)) return end('failed', 'CG-CONTEXT-CHANGED');
     fan.group = group;
     const composedWith: SendAttributionComposedWith = fan.edit !== null || how.template !== null ? 'hand' : how.feature ?? 'hand';
     const answer = await channel.send({ hostAccountId: binding.platformAccountId, fanRef, groupId: group, text: body, cause: cause.cause, composedWith }).catch((): OnlineSendAnswer => ({ ok: false, code: 'CG-SEND-UNCERTAIN' }));
-    if (answer.ok) return end('sent', null);
+    if (answer.ok) return end('sent', null, answer.messageId);
     return end(answer.code === 'CG-SEND-UNCERTAIN' ? 'uncertain' : 'failed', answer.code);
   }
 
   function rewrite(type: UiActionType, fanRef: string, act: OnlineChoice | undefined): ActionReceipt {
     const item = itemOf(fanRef);
     if (item === undefined || batchPort === null) return refused(type, localError('CG-DATA-NOT-READY', i18n));
+    if (!canUse(item)) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     const fan = passOf(fanRef);
     const before = factsOf(fanRef, item);
     if (MOVING.includes(before.state) || before.state === 'writing') return refused(type, localError('CG-SEND-BUSY', i18n));
@@ -1557,6 +1739,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
   function edit(type: UiActionType, fanRef: string, words: string | null): ActionReceipt {
     const item = itemOf(fanRef);
     if (item === undefined) return refused(type, localError('CG-GATE-FAN-UNKNOWN', i18n));
+    if (!canUse(item)) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     const facts = factsOf(fanRef, item);
     if (!facts.editable) return refused(type, localError('CG-SEND-PART', i18n));
     const text = words === null ? null : words.slice(0, QUEUES_TEXT_MAX);
@@ -1591,10 +1774,12 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
     if (id === null || item === undefined || known.get(fanRef)?.answered !== null) return refused(type, localError('CG-GATE-FAN-UNKNOWN', i18n));
     const fan = passOf(fanRef);
     if (MOVING.includes(factsOf(fanRef, item).state) || fan.skipping || fan.skipped !== null) return refused(type, localError('CG-SEND-BUSY', i18n));
+    const check = assignmentCheck(item, fan.assignment);
+    if (!check || fan.assignment?.attempt || fan.assignment?.phase === 'checking' || fan.assignment?.phase === 'unknown') return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     fan.skipping = true;
     if (openFan() === fanRef) advance(fanRef);
     changed();
-    const answer = await rpc.request('queues.done', { pageId: id, itemId: item.itemId, outcome: 'skipped', skipReason: reason }).catch(() => null);
+    const answer = await rpc.request('queues.done', { pageId: id, itemId: item.itemId, outcome: 'skipped', skipReason: reason, check }).catch(() => null);
     fan.skipping = false;
     if (answer !== null && answer.ok) {
       fan.skipped = reason;
@@ -1735,7 +1920,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       if (!mine.running || disposed) break;
       sentAt.push(clock.now());
       nextAt = clock.now() + BATCH_LIMITS.sendGapMs;
-      const receipt = await send('SendOnline', fanRef, false).catch((): null => null);
+      const receipt = await send('SendOnline', fanRef, false, true).catch((): null => null);
       mine.done += 1;
       changed();
       // No token is left of the click: the run is over, the rest wait for a click.
@@ -1794,6 +1979,7 @@ export function createQueuesController(deps: QueuesControllerDeps): QueuesContro
       return fanRef === null ? null : openChat(action.type, fanRef, to.newTab === true);
     }
     if (action.type === 'SetQueues') return Promise.resolve(setQueues(action));
+    if (action.type === 'CheckQueue') return Promise.resolve(review(action));
     if (action.type === 'SendBatch' && action.list === 'queue') return Promise.resolve(sendAll(action.type));
     if (action.type === 'StopBatchSend' && action.list === 'queue') return Promise.resolve(stopAll(action.type));
     if (action.type === 'SkipQueue') {

@@ -194,8 +194,8 @@ export declare const publicationRouteSchemas: {
                     albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                         step: import("zod").ZodNullable<import("zod").ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -482,8 +482,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -706,8 +706,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -1041,8 +1041,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -1276,8 +1276,8 @@ export declare const publicationRouteSchemas: {
                         albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                             step: import("zod").ZodNullable<import("zod").ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -1502,8 +1502,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -1737,8 +1737,8 @@ export declare const publicationRouteSchemas: {
                     albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                         step: import("zod").ZodNullable<import("zod").ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -1914,8 +1914,8 @@ export declare const publicationRouteSchemas: {
                     albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                         step: import("zod").ZodNullable<import("zod").ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -2151,8 +2151,8 @@ export declare const publicationRouteSchemas: {
                         albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                             step: import("zod").ZodNullable<import("zod").ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -2389,8 +2389,8 @@ export declare const publicationRouteSchemas: {
                         albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                             step: import("zod").ZodNullable<import("zod").ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -2627,8 +2627,8 @@ export declare const publicationRouteSchemas: {
                         albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                             step: import("zod").ZodNullable<import("zod").ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -2853,8 +2853,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -3412,8 +3412,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -3671,8 +3671,8 @@ export declare const publicationRouteSchemas: {
                     albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                         step: import("zod").ZodNullable<import("zod").ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -4038,8 +4038,8 @@ export declare const publicationRouteSchemas: {
                     albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                         step: import("zod").ZodNullable<import("zod").ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -4278,8 +4278,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -4528,8 +4528,8 @@ export declare const publicationRouteSchemas: {
                         albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                             step: import("zod").ZodNullable<import("zod").ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -4793,8 +4793,8 @@ export declare const publicationRouteSchemas: {
                     albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                         step: import("zod").ZodNullable<import("zod").ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -5071,8 +5071,8 @@ export declare const publicationRouteSchemas: {
                     albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                         step: import("zod").ZodNullable<import("zod").ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -6351,8 +6351,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -6645,8 +6645,8 @@ export declare const publicationRouteSchemas: {
                         albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                             step: import("zod").ZodNullable<import("zod").ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -6951,8 +6951,8 @@ export declare const publicationRouteSchemas: {
                 albumRun: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodObject<{
                     step: import("zod").ZodNullable<import("zod").ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";

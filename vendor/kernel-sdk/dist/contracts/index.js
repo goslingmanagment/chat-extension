@@ -68,6 +68,8 @@ export * from "./routes-agent";
 export * from "./routes-ai-accounts";
 export * from "./routes-ai-openers";
 export * from "./routes-ai-spend";
+// The avatars of fans and pages (0551), spread by routes.ts.
+export * from "./routes-avatars";
 // A chatter's statistics (the cabinet's «Статистика»), spread by routes.ts.
 export * from "./routes-chatter-stats";
 // The chat extension's routes (client bootstrap…), spread by routes.ts.

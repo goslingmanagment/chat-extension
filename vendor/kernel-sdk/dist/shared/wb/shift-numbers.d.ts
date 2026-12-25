@@ -1,7 +1,7 @@
 /**
  * A shift's numbers as everything shows them: «Смены», «Мои смены», the person's card, «Разбор смены». How they are counted
- * from the messages is apps/runtime shift-count.ts; what follows from a counted shift is here, one rule for the old reads,
- * the rows and the screens. Pure.
+ * from the messages is apps/runtime shift-count.ts; what follows from a counted shift is here, one rule for the
+ * server, the rows and the screens. Pure.
  */
 export declare function shiftReviewMedian(values: readonly number[]): number | null;
 /**
@@ -49,6 +49,7 @@ export interface ShiftNumbersRow {
     textMessages: number;
     aiUnedited: number;
 }
+export type PaceCounts = Pick<ShownShiftNumbers, "paceMessages" | "paceMinutes">;
 interface ShiftInput {
     workedMinutes: number;
     row: ShiftNumbersRow;
@@ -98,6 +99,8 @@ export interface ShownShiftNumbers {
     textMessages: number;
     aiUnedited: number;
 }
+/** Across shifts, add elapsed minutes and sends before dividing. A partial period has no pace. */
+export declare function shiftPaceTotals(rows: readonly (PaceCounts | null | undefined)[]): PaceCounts;
 /**
  * The numbers of one or more shifts together: a fan written to in several counts once; `waitingAtEnd` of several is
  * their average; the median reply is the review's, to the second. Pure.
@@ -131,12 +134,8 @@ export interface ChatterNumbersLike {
  */
 export declare function shiftQualityOf(numbers: ChatterNumbersLike): ShiftQuality;
 /** A shift's numbers beside its money («Смены»). */
-export interface ShiftNumbersShown extends ShiftQuality {
-    messages: number;
-    replies: number;
-    repliesWithinHour: number;
-}
-/** A shift's numbers by the review's rules and its replies, from its counted row. Pure. */
+export type ShiftNumbersShown = ShiftQuality & PaceCounts & Pick<ShownShiftNumbers, "messages" | "replies" | "repliesWithinHour">;
+/** A shift's quality, pace and replies, without the full timeline. Pure. */
 export declare function shownNumbersOf(row: ShiftNumbersRow, workedMinutes: number): ShiftNumbersShown;
 /** A period's quality: each number the plain average over its shifts that have one («…, в среднем за смену»). */
 export interface PeriodQuality {

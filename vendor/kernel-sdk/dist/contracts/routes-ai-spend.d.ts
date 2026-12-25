@@ -557,6 +557,13 @@ export declare const adminAiSpendResponseSchema: z.ZodObject<{
         }, z.core.$strip>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
+/** What the AI cost in the period by login; a login that is not here asked for nothing. */
+export declare const adminAiSpendLoginsResponseSchema: z.ZodObject<{
+    logins: z.ZodArray<z.ZodObject<{
+        userId: z.ZodNumber;
+        microUsd: z.ZodNumber;
+    }, z.core.$strip>>;
+}, z.core.$strip>;
 /**
  * The owner's personal daily AI limits: every living person, their limit and
  * what their AI cost in one Moscow day (today by default) over all pages. At
@@ -608,6 +615,7 @@ export declare const adminAiChatterLimitUpdateBodySchema: z.ZodObject<{
 }, z.core.$strict>;
 export type AdminAiSpendQuery = z.infer<typeof adminAiSpendQuerySchema>;
 export type AdminAiSpendResponse = z.infer<typeof adminAiSpendResponseSchema>;
+export type AdminAiSpendLoginsResponse = z.infer<typeof adminAiSpendLoginsResponseSchema>;
 export type AiSpendRow = z.infer<typeof aiSpendRowSchema>;
 export type AdminAiChatterLimitsQuery = z.infer<typeof adminAiChatterLimitsQuerySchema>;
 export type AdminAiChatterLimit = z.infer<typeof adminAiChatterLimitSchema>;
@@ -1051,6 +1059,46 @@ export declare const aiSpendRouteSchemas: {
                         microUsd: z.ZodNumber;
                         perDayMicroUsd: z.ZodNullable<z.ZodNumber>;
                     }, z.core.$strip>;
+                }, z.core.$strip>>;
+            }, z.core.$strip>;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+        };
+    };
+    readonly adminAiSpendLogins: {
+        readonly auth: {
+            readonly kind: "owner-session";
+        };
+        readonly tags: readonly ["admin"];
+        readonly summary: "AI spend of a period by login alone: the column of Workboard «Команда»";
+        readonly querystring: z.ZodObject<{
+            from: z.ZodString;
+            to: z.ZodString;
+        }, z.core.$strip>;
+        readonly response: {
+            readonly 200: z.ZodObject<{
+                logins: z.ZodArray<z.ZodObject<{
+                    userId: z.ZodNumber;
+                    microUsd: z.ZodNumber;
                 }, z.core.$strip>>;
             }, z.core.$strip>;
             readonly 400: z.ZodObject<{

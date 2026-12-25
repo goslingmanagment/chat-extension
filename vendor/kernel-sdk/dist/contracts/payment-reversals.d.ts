@@ -42,8 +42,8 @@ export declare const paymentReversalAckResponseSchema: z.ZodObject<{
         key: z.ZodString;
         transition: z.ZodEnum<{
             closed: "closed";
-            unchanged: "unchanged";
             absent: "absent";
+            unchanged: "unchanged";
         }>;
     }, z.core.$strip>;
 }, z.core.$strip>;

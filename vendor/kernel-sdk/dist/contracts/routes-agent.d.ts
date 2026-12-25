@@ -3934,9 +3934,9 @@ export declare const agentResolveHintEnum: z.ZodEnum<{
     auto: "auto";
     username: "username";
     url: "url";
+    alias: "alias";
     displayName: "displayName";
     platformUserId: "platformUserId";
-    alias: "alias";
 }>;
 export declare const agentResolveBodySchema: z.ZodObject<{
     platform: z.ZodOptional<z.ZodEnum<{
@@ -3950,9 +3950,9 @@ export declare const agentResolveBodySchema: z.ZodObject<{
             auto: "auto";
             username: "username";
             url: "url";
+            alias: "alias";
             displayName: "displayName";
             platformUserId: "platformUserId";
-            alias: "alias";
         }>>;
     }, z.core.$strict>>;
     includeAliases: z.ZodDefault<z.ZodBoolean>;
@@ -4106,9 +4106,9 @@ export declare const agentResolveCandidateSchema: z.ZodObject<{
     displayName: z.ZodNullable<z.ZodString>;
     matchKind: z.ZodEnum<{
         username: "username";
+        alias: "alias";
         displayName: "displayName";
         platformUserId: "platformUserId";
-        alias: "alias";
     }>;
     matchedValue: z.ZodString;
     confidence: z.ZodEnum<{
@@ -4381,9 +4381,9 @@ export declare const agentResolveResponseSchema: z.ZodObject<{
             displayName: z.ZodNullable<z.ZodString>;
             matchKind: z.ZodEnum<{
                 username: "username";
+                alias: "alias";
                 displayName: "displayName";
                 platformUserId: "platformUserId";
-                alias: "alias";
             }>;
             matchedValue: z.ZodString;
             confidence: z.ZodEnum<{
@@ -5525,9 +5525,9 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
         aliases: z.ZodArray<z.ZodObject<{
             kind: z.ZodEnum<{
                 username: "username";
+                alias: "alias";
                 displayName: "displayName";
                 platformUserId: "platformUserId";
-                alias: "alias";
             }>;
             value: z.ZodString;
             firstSeenAt: z.ZodNullable<z.ZodString>;
@@ -7196,8 +7196,8 @@ export declare const agentPersonResponseSchema: z.ZodObject<{
 }, z.core.$strict>;
 export declare const agentTimelineLaneEnum: z.ZodEnum<{
     presence: "presence";
-    money: "money";
     messages: "messages";
+    money: "money";
     subscriptions: "subscriptions";
     follows: "follows";
     post_tips: "post_tips";
@@ -7360,8 +7360,8 @@ export declare const agentPersonTimelineQuerySchema: z.ZodObject<{
     to: z.ZodOptional<z.ZodString>;
     lanes: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
         presence: "presence";
-        money: "money";
         messages: "messages";
+        money: "money";
         subscriptions: "subscriptions";
         follows: "follows";
         post_tips: "post_tips";
@@ -7377,8 +7377,8 @@ export declare const agentPersonTimelineQuerySchema: z.ZodObject<{
 export declare const agentTimelineItemSchema: z.ZodObject<{
     lane: z.ZodEnum<{
         presence: "presence";
-        money: "money";
         messages: "messages";
+        money: "money";
         subscriptions: "subscriptions";
         follows: "follows";
         post_tips: "post_tips";
@@ -7686,16 +7686,16 @@ export declare const agentPersonTimelineResponseSchema: z.ZodObject<{
     }, z.core.$strict>;
     lanesRequested: z.ZodArray<z.ZodEnum<{
         presence: "presence";
-        money: "money";
         messages: "messages";
+        money: "money";
         subscriptions: "subscriptions";
         follows: "follows";
         post_tips: "post_tips";
     }>>;
     lanesServed: z.ZodArray<z.ZodEnum<{
         presence: "presence";
-        money: "money";
         messages: "messages";
+        money: "money";
         subscriptions: "subscriptions";
         follows: "follows";
         post_tips: "post_tips";
@@ -7703,8 +7703,8 @@ export declare const agentPersonTimelineResponseSchema: z.ZodObject<{
     items: z.ZodArray<z.ZodObject<{
         lane: z.ZodEnum<{
             presence: "presence";
-            money: "money";
             messages: "messages";
+            money: "money";
             subscriptions: "subscriptions";
             follows: "follows";
             post_tips: "post_tips";
@@ -27423,6 +27423,7 @@ export declare const agentSyncResourceKeyEnum: z.ZodEnum<{
     "media-download.fetch": "media-download.fetch";
     "media-look.fetch": "media-look.fetch";
     "media-look.resolve": "media-look.resolve";
+    "avatar.fetch": "avatar.fetch";
     "repair.ws-gap": "repair.ws-gap";
     "probe.manual": "probe.manual";
     "probe.excluded-chat": "probe.excluded-chat";
@@ -28959,6 +28960,7 @@ export declare const agentSyncWhyQuerySchema: z.ZodObject<{
         "media-download.fetch": "media-download.fetch";
         "media-look.fetch": "media-look.fetch";
         "media-look.resolve": "media-look.resolve";
+        "avatar.fetch": "avatar.fetch";
         "repair.ws-gap": "repair.ws-gap";
         "probe.manual": "probe.manual";
         "probe.excluded-chat": "probe.excluded-chat";
@@ -31938,9 +31940,9 @@ export declare const agentRouteSchemas: {
                     auto: "auto";
                     username: "username";
                     url: "url";
+                    alias: "alias";
                     displayName: "displayName";
                     platformUserId: "platformUserId";
-                    alias: "alias";
                 }>>;
             }, z.core.$strict>>;
             includeAliases: z.ZodDefault<z.ZodBoolean>;
@@ -32102,9 +32104,9 @@ export declare const agentRouteSchemas: {
                         displayName: z.ZodNullable<z.ZodString>;
                         matchKind: z.ZodEnum<{
                             username: "username";
+                            alias: "alias";
                             displayName: "displayName";
                             platformUserId: "platformUserId";
-                            alias: "alias";
                         }>;
                         matchedValue: z.ZodString;
                         confidence: z.ZodEnum<{
@@ -33298,9 +33300,9 @@ export declare const agentRouteSchemas: {
                     aliases: z.ZodArray<z.ZodObject<{
                         kind: z.ZodEnum<{
                             username: "username";
+                            alias: "alias";
                             displayName: "displayName";
                             platformUserId: "platformUserId";
-                            alias: "alias";
                         }>;
                         value: z.ZodString;
                         firstSeenAt: z.ZodNullable<z.ZodString>;
@@ -35158,8 +35160,8 @@ export declare const agentRouteSchemas: {
             to: z.ZodOptional<z.ZodString>;
             lanes: z.ZodPreprocess<z.ZodOptional<z.ZodArray<z.ZodEnum<{
                 presence: "presence";
-                money: "money";
                 messages: "messages";
+                money: "money";
                 subscriptions: "subscriptions";
                 follows: "follows";
                 post_tips: "post_tips";
@@ -35180,16 +35182,16 @@ export declare const agentRouteSchemas: {
                 }, z.core.$strict>;
                 lanesRequested: z.ZodArray<z.ZodEnum<{
                     presence: "presence";
-                    money: "money";
                     messages: "messages";
+                    money: "money";
                     subscriptions: "subscriptions";
                     follows: "follows";
                     post_tips: "post_tips";
                 }>>;
                 lanesServed: z.ZodArray<z.ZodEnum<{
                     presence: "presence";
-                    money: "money";
                     messages: "messages";
+                    money: "money";
                     subscriptions: "subscriptions";
                     follows: "follows";
                     post_tips: "post_tips";
@@ -35197,8 +35199,8 @@ export declare const agentRouteSchemas: {
                 items: z.ZodArray<z.ZodObject<{
                     lane: z.ZodEnum<{
                         presence: "presence";
-                        money: "money";
                         messages: "messages";
+                        money: "money";
                         subscriptions: "subscriptions";
                         follows: "follows";
                         post_tips: "post_tips";
@@ -54320,6 +54322,7 @@ export declare const agentRouteSchemas: {
                 "media-download.fetch": "media-download.fetch";
                 "media-look.fetch": "media-look.fetch";
                 "media-look.resolve": "media-look.resolve";
+                "avatar.fetch": "avatar.fetch";
                 "repair.ws-gap": "repair.ws-gap";
                 "probe.manual": "probe.manual";
                 "probe.excluded-chat": "probe.excluded-chat";

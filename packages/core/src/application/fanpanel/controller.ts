@@ -501,6 +501,13 @@ export function createFanPanelController(deps: FanPanelControllerDeps): FanPanel
       givingAsked = null;
       return changeMemory(action.type, `custom:${String(customId)}`, (pageId, fanRef) => rpc.request('fan.memory.give', { pageId, fanRef, code }));
     }
+    if (action.type === 'OpenWorkboardContact') {
+      const chat = openChat();
+      const card = chat === null ? null : cardOf(chat).memory.card;
+      if (chat === null || card?.contact === undefined || card.fanRef !== action.fanRef || chat.platformFanId !== action.fanRef) return Promise.resolve(done(action.type, 'noop'));
+      const next = '/workboard/reactivation?mode=contact&pulsePage=' + encodeURIComponent(card.pageLabel) + '&section=all&member=' + String(card.contact.member) + '&chat=1';
+      return rpc.request('workboard.open', { next }).then((answer) => (answer.ok ? done(action.type) : refused(action.type, errorOf(answer.error, i18n))));
+    }
     if (action.type === 'OpenWorkboardCustom') {
       return rpc.request('workboard.open', { next: workboardCustomPath(action.code) }).then((answer) => (answer.ok ? done(action.type) : refused(action.type, errorOf(answer.error, i18n))));
     }

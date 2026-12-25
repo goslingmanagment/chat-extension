@@ -128,6 +128,12 @@ export const FanCardSchema = z.object({
   known: z.boolean(),
   accounts: z.array(z.object({ ...FanCardAccountFields, linkedBy: z.nullable(z.string()) })),
   pages: z.array(FanCardPageSchema),
+  contact: z.optional(z.object({
+    member: HubIntIdSchema,
+    held: z.boolean(), mine: z.boolean(), holder: z.nullable(z.string()),
+    restriction: z.nullable(OpenTokenSchema),
+    remindOn: z.nullable(z.string()), teamDay: z.nullable(z.string()),
+  })),
   suggestions: z.array(z.object({ ...FanCardAccountFields, reason: z.string(), shared: z.string(), sharedOn: z.nullable(z.string()), pages: z.array(FanCardPageSchema) })),
   facts: z.array(FanCardFactSchema),
   /** Chat Memory week 4: the person's customs, the open first, ended ones for 30 days. Absent from an older hub. */

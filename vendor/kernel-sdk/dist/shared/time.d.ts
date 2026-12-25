@@ -95,6 +95,8 @@ export declare function resolveSpenderBusinessDateRangeForPlatform(platform: Pla
     toBusinessDateInclusive: string | null;
     bounds: PeriodBounds;
 };
+/** The Monday of the week a business date belongs to. */
+export declare function mondayOf(value: string): string;
 export declare function diffBusinessDays(fromBusinessDate: string, toBusinessDateInclusive: string): number;
 export declare function resolveAutoSpenderSeriesGranularity(fromBusinessDate: string, toBusinessDateInclusive: string): Exclude<SpenderSeriesGranularity, "auto">;
 export declare function nextBusinessDate(value: string): string;

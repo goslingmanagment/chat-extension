@@ -441,8 +441,8 @@ export declare const publicationAlbumAccountSchema: z.ZodObject<{
 export declare const publicationAlbumRunSchema: z.ZodObject<{
     step: z.ZodNullable<z.ZodEnum<{
         uploads: "uploads";
-        done: "done";
         read: "read";
+        done: "done";
         add: "add";
         album: "album";
         contents: "contents";
@@ -615,8 +615,8 @@ export declare const publicationSchema: z.ZodObject<{
     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         step: z.ZodNullable<z.ZodEnum<{
             uploads: "uploads";
-            done: "done";
             read: "read";
+            done: "done";
             add: "add";
             album: "album";
             contents: "contents";
@@ -832,8 +832,8 @@ export declare const publicationDetailSchema: z.ZodObject<{
     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         step: z.ZodNullable<z.ZodEnum<{
             uploads: "uploads";
-            done: "done";
             read: "read";
+            done: "done";
             add: "add";
             album: "album";
             contents: "contents";
@@ -1073,8 +1073,8 @@ export declare const personPublicationSchema: z.ZodObject<{
     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         step: z.ZodNullable<z.ZodEnum<{
             uploads: "uploads";
-            done: "done";
             read: "read";
+            done: "done";
             add: "add";
             album: "album";
             contents: "contents";
@@ -1260,8 +1260,8 @@ export declare const personPublicationListResponseSchema: z.ZodObject<{
         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
             step: z.ZodNullable<z.ZodEnum<{
                 uploads: "uploads";
-                done: "done";
                 read: "read";
+                done: "done";
                 add: "add";
                 album: "album";
                 contents: "contents";
@@ -1461,8 +1461,8 @@ export declare const personPublicationDetailSchema: z.ZodObject<{
     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         step: z.ZodNullable<z.ZodEnum<{
             uploads: "uploads";
-            done: "done";
             read: "read";
+            done: "done";
             add: "add";
             album: "album";
             contents: "contents";
@@ -1758,8 +1758,8 @@ export declare const publicationListResponseSchema: z.ZodObject<{
         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
             step: z.ZodNullable<z.ZodEnum<{
                 uploads: "uploads";
-                done: "done";
                 read: "read";
+                done: "done";
                 add: "add";
                 album: "album";
                 contents: "contents";
@@ -1949,8 +1949,8 @@ export declare const agentPublicationChangesResponseSchema: z.ZodObject<{
         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
             step: z.ZodNullable<z.ZodEnum<{
                 uploads: "uploads";
-                done: "done";
                 read: "read";
+                done: "done";
                 add: "add";
                 album: "album";
                 contents: "contents";
@@ -2145,8 +2145,8 @@ export declare const publicationApproveResponseSchema: z.ZodObject<{
             albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                 step: z.ZodNullable<z.ZodEnum<{
                     uploads: "uploads";
-                    done: "done";
                     read: "read";
+                    done: "done";
                     add: "add";
                     album: "album";
                     contents: "contents";
@@ -2334,8 +2334,8 @@ export declare const personPublicationApproveResponseSchema: z.ZodObject<{
             albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                 step: z.ZodNullable<z.ZodEnum<{
                     uploads: "uploads";
-                    done: "done";
                     read: "read";
+                    done: "done";
                     add: "add";
                     album: "album";
                     contents: "contents";
@@ -2527,8 +2527,8 @@ export declare const publicationResolveResponseSchema: z.ZodObject<{
         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
             step: z.ZodNullable<z.ZodEnum<{
                 uploads: "uploads";
-                done: "done";
                 read: "read";
+                done: "done";
                 add: "add";
                 album: "album";
                 contents: "contents";
@@ -2704,8 +2704,8 @@ export declare const publicationResolveResponseSchema: z.ZodObject<{
         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
             step: z.ZodNullable<z.ZodEnum<{
                 uploads: "uploads";
-                done: "done";
                 read: "read";
+                done: "done";
                 add: "add";
                 album: "album";
                 contents: "contents";
@@ -2959,8 +2959,8 @@ export declare const publicationWithdrawResultSchema: z.ZodObject<{
         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
             step: z.ZodNullable<z.ZodEnum<{
                 uploads: "uploads";
-                done: "done";
                 read: "read";
+                done: "done";
                 add: "add";
                 album: "album";
                 contents: "contents";
@@ -3150,8 +3150,8 @@ export declare const publicationWithdrawResponseSchema: z.ZodObject<{
             albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                 step: z.ZodNullable<z.ZodEnum<{
                     uploads: "uploads";
-                    done: "done";
                     read: "read";
+                    done: "done";
                     add: "add";
                     album: "album";
                     contents: "contents";
@@ -3342,8 +3342,8 @@ export declare const personPublicationWithdrawResponseSchema: z.ZodObject<{
             albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                 step: z.ZodNullable<z.ZodEnum<{
                     uploads: "uploads";
-                    done: "done";
                     read: "read";
+                    done: "done";
                     add: "add";
                     album: "album";
                     contents: "contents";
@@ -3679,8 +3679,8 @@ export declare const agentPostCommandResponseSchema: z.ZodObject<{
         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
             step: z.ZodNullable<z.ZodEnum<{
                 uploads: "uploads";
-                done: "done";
                 read: "read";
+                done: "done";
                 add: "add";
                 album: "album";
                 contents: "contents";

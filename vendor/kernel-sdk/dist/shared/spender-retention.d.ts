@@ -5,6 +5,7 @@ export declare const FAN_PULSE_QUEUES: readonly ["shift", "reconnect", "risk", "
 export declare function pulseAccessPending(row: {
     account: string;
     access?: {
+        issue?: string;
         signal: string | null;
     } | undefined;
 }): boolean;

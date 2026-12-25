@@ -64,6 +64,7 @@ function item(rank: number): FanQueueItem {
     lastPageMessageAt: null,
     subscription: { isSubscriber: false, startedAt: null, endsAt: null, autoRenew: null },
     itemId: 100 + rank,
+    check: { version: 'v1', condition: null, blockedBy: null, chatCounts: true, evidence: [] },
     queueId: 1,
     why: 'подписан 12 мар · ни разу не писал',
     leaseUntil: iso(NOW_MS + 30 * 60_000),
@@ -113,6 +114,9 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
   const sent: OnlineSendRequest[] = [];
   const sentAt: number[] = [];
   const done: unknown[] = [];
+  const starts: unknown[] = [];
+  const activeLookups: string[] = [];
+  let reservation: 'allow' | 'stale' | 'unknown' = 'allow';
   const released: unknown[] = [];
   const takes: unknown[] = [];
   let take: FanQueueTake = TAKE;
@@ -130,6 +134,12 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
         return Promise.resolve({ ok: true, payload: take });
       }
       if (type === 'queues.done') {
+        if (payload['outcome'] === 'begin') {
+          starts.push(payload);
+          if (reservation === 'unknown') return Promise.reject(new Error('lost'));
+          if (reservation === 'stale') return Promise.resolve({ ok: false, error: { code: 'CG-CONTEXT-CHANGED', httpStatus: 409 } });
+          return Promise.resolve({ ok: true, payload: { itemId: payload['itemId'], attempt: payload['itemId'], state: 'reserved' } });
+        }
         done.push(payload);
         return Promise.resolve({ ok: true, payload: { itemId: payload['itemId'], state: payload['outcome'], today: { mine: 12 + done.length, page: 61 + done.length }, serverNow: iso(clock.now()) } });
       }
@@ -161,7 +171,10 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
       strip = vm;
     },
     own: {
-      group: (_account, fan) => Promise.resolve(`81000000000000${fan.fanRef.slice(-4)}`),
+      group: (_account, fan, active) => {
+        if (active) activeLookups.push(fan.fanRef);
+        return Promise.resolve(`81000000000000${fan.fanRef.slice(-4)}`);
+      },
       send(request) {
         sent.push(request);
         sentAt.push(clock.now());
@@ -191,7 +204,8 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
     onRoute();
   };
   return {
-    clock, sent, sentAt, done, released, takes, queues, vm, handle, act, opened, route,
+    clock, sent, sentAt, done, starts, activeLookups, released, takes, queues, vm, handle, act, opened, route,
+    reserve(next: typeof reservation) { reservation = next; },
     strip: (): QueueWalkVM | null => strip,
     sentFromChat: (fanRef: string): void => onSent(fanRef),
     setAnswers(next: FanQueues['answered']): void {
@@ -204,6 +218,74 @@ function world(answer: (request: OnlineSendRequest) => OnlineSendAnswer = () => 
 }
 
 describe('[host:fansly] «Очереди»: what goes, to whom, and what the hub hears', () => {
+  it('keeps task drafts, handwritten messages and batches behind the same specific request, including after a renewal', async () => {
+    const w = world();
+    const incoming = { ref: 'req', at: iso(NOW_MS - 1000), text: 'Where is the link?' };
+    const card = (version: string): FanQueueItem => ({
+      ...item(0), text: 'Here it is', check: { version, chatCounts: false, condition: 'on_request', blockedBy: null, evidence: [incoming] },
+    });
+    const targetHandle = w.handle(FANS[0]);
+    const pick = (version: string, evidence?: string) => w.act({ type: 'CheckQueue', targetHandle, version, ...(evidence ? { evidence } : {}) });
+    const own = () => w.act({ type: 'SendOnline', targetHandle, own: 'my words' });
+    w.answerTakes({ ...TAKE, items: [card('v1')] });
+    await w.opened();
+    expect(w.takes[0]).toMatchObject({ checked: true });
+    expect(w.vm().card?.queue?.check).toMatchObject({ hold: 'pick', selected: null });
+    expect(w.vm().batch?.ready).toBe(0);
+    expect((await own()).ok).toBe(false);
+    expect((await w.act({ type: 'SendBatch', list: 'queue' })).ok).toBe(false);
+    expect((await pick('v1', 'another')).ok).toBe(false);
+    expect((await pick('v1', 'req')).ok).toBe(true);
+    expect(w.vm().card?.queue?.check).toMatchObject({ hold: null, selected: 'req' });
+    expect((await pick('v1')).ok).toBe(true);
+    expect((await own()).ok).toBe(false);
+    expect((await pick('v1', 'req')).ok).toBe(true);
+    w.sentFromChat(FANS[0]);
+    expect(w.vm().left).toBe(1);
+    expect(w.vm().day?.mine).toBe(12);
+    expect((await own()).ok).toBe(false);
+    w.answerTakes({ ...TAKE, items: [card('v2')] });
+    await w.act({ type: 'SetQueues', refresh: true });
+    expect(w.vm().card?.queue?.check).toMatchObject({ hold: 'changed', selected: null });
+    expect((await pick('v1', 'req')).ok).toBe(false);
+    expect((await pick('v2')).ok).toBe(true);
+    expect((await own()).ok).toBe(false);
+    expect(w.starts).toHaveLength(0);
+    expect((await pick('v2', 'req')).ok).toBe(true);
+    expect((await own()).ok).toBe(true);
+    expect(w.sent.map((one) => one.text)).toEqual(['my words']);
+    expect(w.starts).toEqual([expect.objectContaining({ check: { queueId: 1, itemId: 100, version: 'v2', evidence: 'req' } })]);
+  });
+
+  it.each(['stale', 'unknown'] as const)('blocks a typed send, a second click and a batch after a %s reservation response', async (outcome) => {
+    const w = world();
+    w.answerTakes({ ...TAKE, items: [{ ...item(0), conversationRef: null }] });
+    w.reserve(outcome);
+    await w.opened();
+    const targetHandle = w.handle(FANS[0]);
+    expect((await w.act({ type: 'SendOnline', targetHandle, own: 'hello' })).ok).toBe(false);
+    expect(w.vm().card?.queue?.check?.hold).toBe(outcome === 'stale' ? 'refresh' : 'unknown');
+    await w.clock.advance(5_000);
+    expect((await w.act({ type: 'SendOnline', targetHandle })).ok).toBe(false);
+    expect((await w.act({ type: 'SendBatch', list: 'queue' })).ok).toBe(false);
+    expect(w.starts).toHaveLength(1);
+    expect(w.activeLookups).toEqual([]);
+    expect(w.done).toEqual([]);
+    expect(w.sent).toEqual([]);
+  });
+
+  it('never sends with instructions or templates from a different queue revision', async () => {
+    const w = world();
+    const first = item(0);
+    w.answerTakes({ ...TAKE, items: [{ ...first, check: { ...first.check!, revision: 'newer' } }] });
+    await w.opened();
+    expect(w.vm().card?.queue?.check?.hold).toBe('refresh');
+    expect(w.vm().batch?.ready).toBe(0);
+    expect((await w.act({ type: 'SendOnline', targetHandle: w.handle(FANS[0]) })).ok).toBe(false);
+    expect(w.starts).toEqual([]);
+    expect(w.sent).toEqual([]);
+  });
+
   it('a list with the asker\'s own message: it stands in the box as written, goes as it is, once, and is the person\'s own', async () => {
     const message = "hey Mike 🙃 little christmas favor to ask\nyou're one of the first people I thought of\n\nI'd love to watch the bar move 👀";
     const w = world();
@@ -246,11 +328,13 @@ describe('[host:fansly] «Очереди»: what goes, to whom, and what the hub
     ]);
     expect((w.sentAt[1] ?? 0) - (w.sentAt[0] ?? 0)).toBeGreaterThanOrEqual(BATCH_LIMITS.sendGapMs);
     expect((w.sentAt[2] ?? 0) - (w.sentAt[1] ?? 0)).toBeGreaterThanOrEqual(BATCH_LIMITS.sendGapMs);
-    // Once each, with what went; the unknown outcome counts as sent, flagged.
+    // One reservation for each, and a separate receipt. Unknown never authorizes another attempt.
+    expect(w.starts).toHaveLength(3);
+    expect(w.starts[0]).toMatchObject({ batch: true, check: { itemId: 100, version: 'v1' } });
     expect(w.done).toEqual([
-      { pageId: PAGE_ID, itemId: 100, outcome: 'sent', act: 'template', templateId: 'B1' },
-      { pageId: PAGE_ID, itemId: 101, outcome: 'sent', act: 'template', templateId: 'B2', uncertain: true },
-      { pageId: PAGE_ID, itemId: 102, outcome: 'sent', act: 'template', templateId: 'B3' },
+      { pageId: PAGE_ID, itemId: 100, attempt: 100, platformMessageId: '700000000000000099', outcome: 'sent', act: 'template', templateId: 'B1' },
+      { pageId: PAGE_ID, itemId: 101, attempt: 101, outcome: 'sent', act: 'template', templateId: 'B2', uncertain: true },
+      { pageId: PAGE_ID, itemId: 102, attempt: 102, platformMessageId: '700000000000000099', outcome: 'sent', act: 'template', templateId: 'B3' },
     ]);
     expect(w.vm().batch?.running ?? null).toBeNull();
 
@@ -267,7 +351,7 @@ describe('[host:fansly] «Очереди»: what goes, to whom, and what the hub
     await w.opened();
     expect(w.vm().card?.handle).toBe(w.handle(FANS[0]));
     expect(await w.act({ type: 'SkipQueue', targetHandle: w.handle(FANS[0]), reason: 'not_fit' })).toMatchObject({ ok: true });
-    expect(w.done).toEqual([{ pageId: PAGE_ID, itemId: 100, outcome: 'skipped', skipReason: 'not_fit' }]);
+    expect(w.done).toEqual([{ pageId: PAGE_ID, itemId: 100, outcome: 'skipped', skipReason: 'not_fit', check: { itemId: 100, queueId: 1, version: 'v1' } }]);
     expect(w.vm().card?.handle).toBe(w.handle(FANS[1]));
     expect(w.vm().card?.queue?.skipped ?? null).toBeNull();
     expect((await w.act({ type: 'SkipQueue', targetHandle: w.handle(FANS[0]), reason: 'later' })).ok).toBe(false);
@@ -348,7 +432,7 @@ describe('[host:fansly] «Очереди»: what goes, to whom, and what the hub
     const before = w.takes.length;
     await w.clock.advance(QUEUES_SENT_READ_MS);
     await settle(12);
-    expect(w.takes.slice(before)).toEqual([{ pageId: PAGE_ID, queueId: 1, count: 0, more: true }]);
+    expect(w.takes.slice(before)).toEqual([{ pageId: PAGE_ID, queueId: 1, count: 0, more: true, checked: true }]);
 
     // A fan who is not of the queue: the strip stays, one line back to it.
     w.route('700000000000000999');
@@ -365,7 +449,7 @@ describe('[host:fansly] «Очереди»: what goes, to whom, and what the hub
     const held: FanQueues = { ...LIST, queues: LIST.queues.map((queue) => ({ ...queue, leasedToMe: 3 })) };
     w.queues.noticeList(held);
     await settle(12);
-    expect(w.takes).toEqual([{ pageId: PAGE_ID, queueId: 1, count: 0, more: true }]);
+    expect(w.takes).toEqual([{ pageId: PAGE_ID, queueId: 1, count: 0, more: true, checked: true }]);
     expect(w.strip()).toMatchObject({ kind: 'walk', left: 3 });
 
     await w.act({ type: 'SetQueues', walk: 'stop' });

@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { FAN_PULSE_QUEUES } from "../shared/index";
 import { intId, isoTimestamp, mills } from "./primitives";
+import { avatarKeySchema } from "./routes-avatars";
 const count = z.number().int().nonnegative();
 const instant = isoTimestamp.nullable();
 const page = z.object({
     pageLabel: z.string(), model: z.string(), account: z.string(), platform: z.enum(["fansly", "onlyfans"]),
+    /** The page's avatar: `/api/v1/avatars/<key>`. */
+    avatar: avatarKeySchema.optional(),
 });
 const lane = z.enum(["answer", "personal", "return", "check", "wait", "hold", "archive"]);
 export { FAN_PULSE_QUEUES };
@@ -87,16 +90,48 @@ const teamDate = z.strictObject({
 });
 export const fanPulseDateBodySchema = teamDate.extend({ conversation: z.string().min(1).max(128) });
 export const fanPulseDateResultSchema = z.object({ revision: count });
+/** A checked line of the archive. The stamp changes with its contents, not its place on the screen. */
+const source = z.strictObject({ ref: z.string().min(1).max(128), stamp: z.string().regex(/^[a-f0-9]{32}$/) });
+const memo = z.string().trim().min(1).max(200);
+const day = z.iso.date();
+export const contactBodySchema = z.strictObject({
+    conversation: z.string().min(1).max(128),
+    tail: z.string().regex(/^[a-f0-9]{16}$/),
+    revision: teamDate.shape.revision,
+    change: z.discriminatedUnion("slot", [
+        z.strictObject({ slot: z.literal("holder"), to: z.union([z.literal("me"), intId, z.null()]) }),
+        z.strictObject({ slot: z.literal("remind"), day: day.nullable() }),
+        z.strictObject({ slot: z.literal("seen"), basis: z.string().regex(/^[a-z0-9|._-]{1,512}$/i).nullable(), elapsedMs: count.max(3_600_000).optional() }),
+        z.strictObject({
+            slot: z.literal("boundary"),
+            rule: z.union([
+                z.strictObject({ condition: z.enum(["stop", "initiative"]), source, memo }),
+                z.strictObject({ condition: z.literal("pause"), day, memo }),
+            ]).nullable(),
+        }),
+        z.strictObject({
+            slot: z.enum(["topic", "nuance", "event", "promise"]),
+            // Clearing a correction restores the reading. With a source but no text this dismisses just that suggestion.
+            note: z.strictObject({ source, memo: memo.nullable(), day: day.nullable() }).nullable(),
+        }),
+    ]),
+});
 const row = z.object({
     member: intId, ref: z.string(), conversation: z.string().nullable(), name: z.string(), handle: z.string().nullable(), rank: intId.nullable(),
+    /** The team's name for the fan on this page only. */
+    alias: z.string().optional(),
+    /** Their avatar, `/api/v1/avatars/<key>`: only of an account this page sees. */
+    avatar: avatarKeySchema.optional(),
     grossMills: mills, version: z.string(), subscribed: z.boolean(), seenAt: instant, hasChat: z.boolean(), partial: z.boolean(),
+    /** Another one when a line at the chat's end came, changed or went, a broadcast too: `version` is what the decision goes by. */
+    tail: z.string().optional(),
     account: z.enum(["seen", "blocked", "deleted", "unchecked", "unknown", "legacy"]), checkedAt: instant,
     historyPaused: z.boolean().optional(),
     /** Timestamp only, of a fan line matching a possible stop request on this page. */
     stopAt: instant.optional(),
     /** Read-only evidence. An unanswered lookup has an attempt time, not an account verdict. */
     access: z.object({
-        issue: z.enum(["never", "omitted", "missing", "publicOnly", "notFound", "blocked", "deleted",
+        issue: z.enum(["never", "omitted", "pageUnavailable", "missing", "publicOnly", "notFound", "blocked", "deleted",
             "closed", "restricted", "permission", "noChat", "hidden", "unavailable"]),
         attemptedAt: instant, missingSince: instant, publicCheckedAt: instant,
         signal: z.enum(["message", "payment", "online", "permission"]).nullable(), signalAt: instant,
@@ -158,7 +193,14 @@ const message = z.object({
 });
 export const fanPulseHistorySchema = z.object({
     member: intId, before: z.string().nullable(), asOf: isoTimestamp,
-    messages: z.array(message),
+    messages: z.array(message.extend({
+        /** In the contact reader only, for a line a team note can refer to. */
+        source: source.optional(),
+        activity: z.enum(["auto", "task"]).optional(),
+        ref: z.string().optional(),
+        /** Present when the reader can see the captured body of a deleted line. Its kind stays "deleted". */
+        originalKind: message.shape.kind.exclude(["deleted", "pending"]).optional(),
+    })),
 });
 /** One displayed group, separate from the text-free list and counters. */
 export const FAN_PULSE_PREVIEW_BATCH = 60;

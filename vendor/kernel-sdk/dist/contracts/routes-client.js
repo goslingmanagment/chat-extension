@@ -207,6 +207,8 @@ export const CLIENT_HUB_CAPABILITY_NAMES = [
     "web-link-v1",
     // Workboard's «Кастомы» in the extension's frame (`/workboard/frame/customs`): the launcher's row is drawn only then.
     "customs-frame-v1",
+    // The one frame of all Workboard's screens over the site (`/workboard/frame/host`, protocol 3); without it, a frame each.
+    "workboard-host-frame-v1",
     // «Регистрация» on OnlyFans: `clientDeletedMessages` with `conversationRef` answers `registration`, the fan's
     // OnlyFans registration day (exact, or estimated from the account's number), on a page whose flag is on.
     "onlyfans-registration-v1",
@@ -2757,6 +2759,9 @@ export const clientFanCustomSchema = z.object({
      * person's to press now (the board's own rule: `customOrderAct` `given`).
      */
     orderState: z.string().optional(),
+    /** Review flags only. The order's notes and the reason for the hold stay on its own card. */
+    onHold: z.boolean().optional(),
+    hasIssue: z.boolean().optional(),
     deadlineOn: z.string().nullable().optional(),
     overdueDays: z.number().int().nullable().optional(),
     leader: z.object({ name: z.string().nullable(), product: z.string() }).nullable().optional(),
@@ -2767,6 +2772,13 @@ export const clientFanCardResponseSchema = z.object({
     fanRef: clientFanRefSchema,
     /** Hub holds this fan; false — nothing is known yet and the lists are empty. */
     known: z.boolean(),
+    /** Shared Workboard actions open the exact conversation. No private note or other page's detail. */
+    contact: z.object({
+        member: z.number().int().positive(),
+        held: z.boolean(), mine: z.boolean(), holder: z.string().nullable(),
+        restriction: z.enum(["stop", "initiative", "pause", "restricted"]).nullable(),
+        remindOn: z.iso.date().nullable(), teamDay: z.iso.date().nullable(),
+    }).optional(),
     /** The person's accounts, the asked one first. */
     accounts: z.array(clientFanCardAccountSchema.extend({
         /** Who said «Да» to this account; null for the asked one. */

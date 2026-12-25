@@ -9,6 +9,8 @@ import { z } from "zod";
  * a print of the database, or Workboard's rows) simply reads as «everything changed».
  *
  * **Menu** (`workboardNav`): what Workboard's frame needs to draw the menu, in one small read.
+ *
+ * **Speed** (`workboardSpeed`): how long the screens take as the person waits for them, told by the site's tabs.
  */
 /** What a screen is made of, as the live door names it (packages/shared, wb/topics.ts). */
 export declare const WORKBOARD_LIVE_TOPICS: readonly ["sales", "shifts", "sent", "pulse", "customs", "report", "matters", "people"];
@@ -30,11 +32,11 @@ export declare const workboardLiveResponseSchema: z.ZodObject<{
         sent: "sent";
         customs: "customs";
         people: "people";
+        matters: "matters";
         report: "report";
         pulse: "pulse";
         shifts: "shifts";
         sales: "sales";
-        matters: "matters";
     }>>;
     build: z.ZodString;
 }, z.core.$strip>;
@@ -52,6 +54,26 @@ export declare const workboardNavResponseSchema: z.ZodObject<{
     ofapiEnabled: z.ZodNullable<z.ZodBoolean>;
     hasOwnShifts: z.ZodBoolean;
 }, z.core.$strip>;
+/** Told at most once a minute and when the page is left. */
+export declare const workboardSpeedBodySchema: z.ZodObject<{
+    build: z.ZodNullable<z.ZodString>;
+    times: z.ZodArray<z.ZodObject<{
+        screen: z.ZodString;
+        view: z.ZodString;
+        kind: z.ZodEnum<{
+            open: "open";
+            move: "move";
+        }>;
+        ended: z.ZodDefault<z.ZodEnum<{
+            timeout: "timeout";
+            left: "left";
+            drawn: "drawn";
+        }>>;
+        ms: z.ZodNumber;
+        waitMs: z.ZodNumber;
+    }, z.core.$strip>>;
+}, z.core.$strip>;
+export type WorkboardSpeedBody = z.infer<typeof workboardSpeedBodySchema>;
 export type WorkboardLiveTopic = (typeof WORKBOARD_LIVE_TOPICS)[number];
 export type WorkboardLiveQuery = z.infer<typeof workboardLiveQuerySchema>;
 export type WorkboardLiveResponse = z.infer<typeof workboardLiveResponseSchema>;
@@ -116,11 +138,11 @@ export declare const workboardLiveRouteSchemas: {
                     sent: "sent";
                     customs: "customs";
                     people: "people";
+                    matters: "matters";
                     report: "report";
                     pulse: "pulse";
                     shifts: "shifts";
                     sales: "sales";
-                    matters: "matters";
                 }>>;
                 build: z.ZodString;
             }, z.core.$strip>;
@@ -180,11 +202,11 @@ export declare const workboardLiveRouteSchemas: {
                     sent: "sent";
                     customs: "customs";
                     people: "people";
+                    matters: "matters";
                     report: "report";
                     pulse: "pulse";
                     shifts: "shifts";
                     sales: "sales";
-                    matters: "matters";
                 }>>;
                 build: z.ZodString;
             }, z.core.$strip>;
@@ -211,6 +233,58 @@ export declare const workboardLiveRouteSchemas: {
                 ruleFrom: z.ZodNullable<z.ZodString>;
                 ofapiEnabled: z.ZodNullable<z.ZodBoolean>;
                 hasOwnShifts: z.ZodBoolean;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+        };
+    };
+    readonly workboardSpeed: {
+        readonly auth: {
+            readonly kind: "any-session";
+        };
+        readonly tags: readonly ["client"];
+        readonly summary: "How long Workboard's screens took in the caller's tab";
+        readonly description: string;
+        readonly body: z.ZodObject<{
+            build: z.ZodNullable<z.ZodString>;
+            times: z.ZodArray<z.ZodObject<{
+                screen: z.ZodString;
+                view: z.ZodString;
+                kind: z.ZodEnum<{
+                    open: "open";
+                    move: "move";
+                }>;
+                ended: z.ZodDefault<z.ZodEnum<{
+                    timeout: "timeout";
+                    left: "left";
+                    drawn: "drawn";
+                }>>;
+                ms: z.ZodNumber;
+                waitMs: z.ZodNumber;
+            }, z.core.$strip>>;
+        }, z.core.$strip>;
+        readonly response: {
+            readonly 200: z.ZodObject<{
+                ok: z.ZodLiteral<true>;
+            }, z.core.$strip>;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
             readonly 401: z.ZodObject<{
                 error: z.ZodString;

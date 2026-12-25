@@ -689,6 +689,8 @@ export declare const spenderListQuerySchema: z.ZodObject<{
         inactive: "inactive";
         needs_reactivation: "needs_reactivation";
     }>>;
+    awaitingReply: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
+    accountLookupMissed: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
 }, z.core.$strip>;
 export declare const spenderDetailQuerySchema: z.ZodObject<{
     scope: z.ZodEnum<{
@@ -1496,6 +1498,14 @@ export declare const subscriberListResponseSchema: z.ZodObject<{
     limit: z.ZodNumber;
     offset: z.ZodNumber;
     total: z.ZodNumber;
+    counts: z.ZodOptional<z.ZodObject<{
+        all: z.ZodNumber;
+        paid: z.ZodNumber;
+        free: z.ZodNumber;
+        expiring: z.ZodNumber;
+        started: z.ZodNumber;
+        notRenewing: z.ZodNumber;
+    }, z.core.$strip>>;
 }, z.core.$strip>;
 export declare const followerItemSchema: z.ZodObject<{
     platformUserId: z.ZodString;
@@ -1687,6 +1697,29 @@ export declare const pageFanDetailResponseSchema: z.ZodObject<{
         createdAt: z.ZodString;
         createdByUserId: z.ZodNullable<z.ZodNumber>;
     }, z.core.$strip>>;
+    conversationRef: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    accountLookupMissAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    lastTransaction: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+        canonicalType: z.ZodEnum<{
+            subscription: "subscription";
+            tip: "tip";
+            message_purchase: "message_purchase";
+            post_purchase: "post_purchase";
+            stream_tip: "stream_tip";
+            chargeback: "chargeback";
+            refund: "refund";
+            payout_reversal: "payout_reversal";
+            other: "other";
+        }>;
+        transactionState: z.ZodEnum<{
+            pending: "pending";
+            posted: "posted";
+            unknown: "unknown";
+        }>;
+        grossAmountMills: z.ZodNumber;
+        creatorNetAmountMills: z.ZodNumber;
+        occurredAt: z.ZodString;
+    }, z.core.$strip>>>;
     chargebackRisk: z.ZodOptional<z.ZodNullable<z.ZodObject<{
         count: z.ZodNumber;
         onThisPageCount: z.ZodNumber;
@@ -1887,10 +1920,41 @@ export declare const spenderListResponseSchema: z.ZodObject<{
             since: z.ZodNullable<z.ZodString>;
             checkedAt: z.ZodString;
         }, z.core.$strip>>>;
+        typeBreakdown: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            canonicalType: z.ZodEnum<{
+                subscription: "subscription";
+                tip: "tip";
+                message_purchase: "message_purchase";
+                post_purchase: "post_purchase";
+                stream_tip: "stream_tip";
+                chargeback: "chargeback";
+                refund: "refund";
+                payout_reversal: "payout_reversal";
+                other: "other";
+            }>;
+            grossAmountMills: z.ZodNumber;
+            creatorNetAmountMills: z.ZodNumber;
+            transactionCount: z.ZodNumber;
+        }, z.core.$strip>>>;
+        subscription: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+            status: z.ZodEnum<{
+                active: "active";
+                expired: "expired";
+                never: "never";
+            }>;
+            expiresAt: z.ZodNullable<z.ZodString>;
+            autoRenew: z.ZodNullable<z.ZodBoolean>;
+            autoRenewOffDetectedAt: z.ZodNullable<z.ZodString>;
+        }, z.core.$strip>>>;
+        pages: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            pageLabel: z.ZodString;
+            creatorNetAmountMills: z.ZodNumber;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>;
     limit: z.ZodNumber;
     offset: z.ZodNumber;
     total: z.ZodNumber;
+    payerTotal: z.ZodOptional<z.ZodNumber>;
 }, z.core.$strip>;
 export declare const pageSpenderAutoListsResponseSchema: z.ZodObject<{
     page: z.ZodObject<{
@@ -2414,9 +2478,9 @@ export declare const fansSearchItemSchema: z.ZodObject<{
     }, z.core.$strip>;
     matchKind: z.ZodEnum<{
         username: "username";
+        alias: "alias";
         displayName: "displayName";
         platformUserId: "platformUserId";
-        alias: "alias";
     }>;
     matchedValue: z.ZodNullable<z.ZodString>;
     pages: z.ZodArray<z.ZodObject<{
@@ -2477,9 +2541,9 @@ export declare const fansSearchResponseSchema: z.ZodObject<{
         }, z.core.$strip>;
         matchKind: z.ZodEnum<{
             username: "username";
+            alias: "alias";
             displayName: "displayName";
             platformUserId: "platformUserId";
-            alias: "alias";
         }>;
         matchedValue: z.ZodNullable<z.ZodString>;
         pages: z.ZodArray<z.ZodObject<{
@@ -3931,6 +3995,12 @@ export declare const aiFeatureStreamBodySchema: z.ZodObject<{
     messageCount: z.ZodOptional<z.ZodNumber>;
     draftText: z.ZodOptional<z.ZodString>;
     draftPurpose: z.ZodOptional<z.ZodLiteral<"outreach">>;
+    fanQueue: z.ZodOptional<z.ZodObject<{
+        queueId: z.ZodNumber;
+        itemId: z.ZodNumber;
+        version: z.ZodString;
+        evidence: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>>;
     isRegeneration: z.ZodOptional<z.ZodBoolean>;
     chatterQuestion: z.ZodOptional<z.ZodString>;
     coachHistory: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -10609,6 +10679,7 @@ export declare const pagePromoResponseSchema: z.ZodObject<{
         subscriptions: z.ZodNullable<z.ZodNumber>;
         grossMills: z.ZodNullable<z.ZodNumber>;
     }, z.core.$strip>>;
+    trackingReadThrough: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     automations: z.ZodArray<z.ZodObject<{
         automationRef: z.ZodString;
         triggerType: z.ZodNullable<z.ZodNumber>;
@@ -10670,6 +10741,18 @@ export declare const pageMassMessagesResponseSchema: z.ZodObject<{
         salesNetMills: z.ZodNullable<z.ZodNumber>;
         salesPendingMills: z.ZodNullable<z.ZodNumber>;
     }, z.core.$strip>>;
+    automations: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        automationRef: z.ZodString;
+        triggerType: z.ZodNullable<z.ZodNumber>;
+        tierName: z.ZodNullable<z.ZodString>;
+        delaySeconds: z.ZodNullable<z.ZodNumber>;
+        cooldownSeconds: z.ZodNullable<z.ZodNumber>;
+        delayMs: z.ZodNullable<z.ZodNumber>;
+        cooldownMs: z.ZodNullable<z.ZodNumber>;
+        messageText: z.ZodNullable<z.ZodString>;
+        attachmentCount: z.ZodNumber;
+        missingSince: z.ZodNullable<z.ZodString>;
+    }, z.core.$strip>>>;
 }, z.core.$strip>;
 export declare const pageSettingsResponseSchema: z.ZodObject<{
     page: z.ZodObject<{
@@ -11601,8 +11684,8 @@ export declare const personDoorRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -11844,8 +11927,8 @@ export declare const personDoorRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -12242,8 +12325,8 @@ export declare const personDoorRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -12477,8 +12560,8 @@ export declare const personDoorRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -12722,8 +12805,8 @@ export declare const personDoorRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -12958,8 +13041,8 @@ export declare const personDoorRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -13202,8 +13285,8 @@ export declare const personDoorRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -13379,8 +13462,8 @@ export declare const personDoorRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -14064,8 +14147,8 @@ export declare const personDoorRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -14312,8 +14395,8 @@ export declare const personDoorRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -14936,19 +15019,19 @@ export declare const personDoorRouteSchemas: {
                     }>;
                     createdAt: z.ZodString;
                     payments: z.ZodNumber;
-                    model: z.ZodNullable<z.ZodString>;
                     version: z.ZodNumber;
                     pageLabel: z.ZodNullable<z.ZodString>;
-                    platform: z.ZodNullable<z.ZodString>;
-                    modelSlug: z.ZodNullable<z.ZodString>;
                     code: z.ZodString;
-                    updatedAt: z.ZodString;
                     origin: z.ZodEnum<{
                         agent: "agent";
                         workboard: "workboard";
                         extension: "extension";
                         import: "import";
                     }>;
+                    updatedAt: z.ZodString;
+                    model: z.ZodNullable<z.ZodString>;
+                    platform: z.ZodNullable<z.ZodString>;
+                    modelSlug: z.ZodNullable<z.ZodString>;
                     overdueDays: z.ZodNullable<z.ZodNumber>;
                     leader: z.ZodNullable<z.ZodObject<{
                         name: z.ZodNullable<z.ZodString>;
@@ -15058,8 +15141,8 @@ export declare const personDoorRouteSchemas: {
                         }>;
                         userId: z.ZodNullable<z.ZodNumber>;
                         giver: z.ZodNullable<z.ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: z.ZodNullable<z.ZodObject<{
                             userId: z.ZodNumber;
@@ -15219,19 +15302,19 @@ export declare const personDoorRouteSchemas: {
                     }>;
                     createdAt: z.ZodString;
                     payments: z.ZodNumber;
-                    model: z.ZodNullable<z.ZodString>;
                     version: z.ZodNumber;
                     pageLabel: z.ZodNullable<z.ZodString>;
-                    platform: z.ZodNullable<z.ZodString>;
-                    modelSlug: z.ZodNullable<z.ZodString>;
                     code: z.ZodString;
-                    updatedAt: z.ZodString;
                     origin: z.ZodEnum<{
                         agent: "agent";
                         workboard: "workboard";
                         extension: "extension";
                         import: "import";
                     }>;
+                    updatedAt: z.ZodString;
+                    model: z.ZodNullable<z.ZodString>;
+                    platform: z.ZodNullable<z.ZodString>;
+                    modelSlug: z.ZodNullable<z.ZodString>;
                     overdueDays: z.ZodNullable<z.ZodNumber>;
                     leader: z.ZodNullable<z.ZodObject<{
                         name: z.ZodNullable<z.ZodString>;
@@ -15341,8 +15424,8 @@ export declare const personDoorRouteSchemas: {
                         }>;
                         userId: z.ZodNullable<z.ZodNumber>;
                         giver: z.ZodNullable<z.ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: z.ZodNullable<z.ZodObject<{
                             userId: z.ZodNumber;
@@ -15695,6 +15778,12 @@ declare const baseRouteSchemas: {
             messageCount: z.ZodOptional<z.ZodNumber>;
             draftText: z.ZodOptional<z.ZodString>;
             draftPurpose: z.ZodOptional<z.ZodLiteral<"outreach">>;
+            fanQueue: z.ZodOptional<z.ZodObject<{
+                queueId: z.ZodNumber;
+                itemId: z.ZodNumber;
+                version: z.ZodString;
+                evidence: z.ZodOptional<z.ZodString>;
+            }, z.core.$strict>>;
             isRegeneration: z.ZodOptional<z.ZodBoolean>;
             chatterQuestion: z.ZodOptional<z.ZodString>;
             coachHistory: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -19863,6 +19952,7 @@ declare const baseRouteSchemas: {
                     subscriptions: z.ZodNullable<z.ZodNumber>;
                     grossMills: z.ZodNullable<z.ZodNumber>;
                 }, z.core.$strip>>;
+                trackingReadThrough: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                 automations: z.ZodArray<z.ZodObject<{
                     automationRef: z.ZodString;
                     triggerType: z.ZodNullable<z.ZodNumber>;
@@ -19956,6 +20046,18 @@ declare const baseRouteSchemas: {
                     salesNetMills: z.ZodNullable<z.ZodNumber>;
                     salesPendingMills: z.ZodNullable<z.ZodNumber>;
                 }, z.core.$strip>>;
+                automations: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    automationRef: z.ZodString;
+                    triggerType: z.ZodNullable<z.ZodNumber>;
+                    tierName: z.ZodNullable<z.ZodString>;
+                    delaySeconds: z.ZodNullable<z.ZodNumber>;
+                    cooldownSeconds: z.ZodNullable<z.ZodNumber>;
+                    delayMs: z.ZodNullable<z.ZodNumber>;
+                    cooldownMs: z.ZodNullable<z.ZodNumber>;
+                    messageText: z.ZodNullable<z.ZodString>;
+                    attachmentCount: z.ZodNumber;
+                    missingSince: z.ZodNullable<z.ZodString>;
+                }, z.core.$strip>>>;
             }, z.core.$strip>;
             readonly 400: z.ZodObject<{
                 error: z.ZodString;
@@ -21904,6 +22006,7 @@ declare const baseRouteSchemas: {
                 }, z.core.$strip>;
                 previousAt: z.ZodNullable<z.ZodString>;
                 nextAt: z.ZodNullable<z.ZodString>;
+                nextOngoing: z.ZodOptional<z.ZodBoolean>;
                 activity: z.ZodArray<z.ZodObject<{
                     at: z.ZodString;
                     input: z.ZodBoolean;
@@ -21953,8 +22056,8 @@ declare const baseRouteSchemas: {
                             part: z.ZodOptional<z.ZodNumber>;
                             edited: z.ZodNullable<z.ZodBoolean>;
                             origin: z.ZodNullable<z.ZodEnum<{
-                                fix: "fix";
                                 own: "own";
+                                fix: "fix";
                                 ai: "ai";
                             }>>;
                             aiShare: z.ZodNullable<z.ZodNumber>;
@@ -22006,9 +22109,9 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        own: "own";
                         post_tip: "post_tip";
                         campaign: "campaign";
-                        own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
@@ -22058,9 +22161,9 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        own: "own";
                         post_tip: "post_tip";
                         campaign: "campaign";
-                        own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
@@ -22110,9 +22213,9 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        own: "own";
                         post_tip: "post_tip";
                         campaign: "campaign";
-                        own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
@@ -22162,9 +22265,9 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        own: "own";
                         post_tip: "post_tip";
                         campaign: "campaign";
-                        own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
@@ -22363,10 +22466,6 @@ declare const baseRouteSchemas: {
                     salesNetMills: z.ZodNumber;
                 }, z.core.$strip>;
                 deleted: z.ZodNumber;
-                activity: z.ZodArray<z.ZodObject<{
-                    at: z.ZodString;
-                    input: z.ZodBoolean;
-                }, z.core.$strip>>;
                 waits: z.ZodArray<z.ZodObject<{
                     chat: z.ZodString;
                     since: z.ZodString;
@@ -22378,6 +22477,11 @@ declare const baseRouteSchemas: {
                         me: "me";
                     }>>;
                     pending: z.ZodOptional<z.ZodBoolean>;
+                }, z.core.$strip>>;
+                ruleFrom: z.ZodOptional<z.ZodString>;
+                activity: z.ZodArray<z.ZodObject<{
+                    at: z.ZodString;
+                    input: z.ZodBoolean;
                 }, z.core.$strip>>;
                 sales: z.ZodArray<z.ZodObject<{
                     saleRef: z.ZodString;
@@ -22409,9 +22513,9 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        own: "own";
                         post_tip: "post_tip";
                         campaign: "campaign";
-                        own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
@@ -22431,11 +22535,11 @@ declare const baseRouteSchemas: {
                         text: z.ZodString;
                     }, z.core.$strip>>;
                 }, z.core.$strip>>;
-                ruleFrom: z.ZodOptional<z.ZodString>;
                 serverNow: z.ZodString;
                 nextAt: z.ZodNullable<z.ZodString>;
                 unarchived: z.ZodNumber;
                 previousAt: z.ZodNullable<z.ZodString>;
+                nextOngoing: z.ZodOptional<z.ZodBoolean>;
                 beforeSales: z.ZodArray<z.ZodObject<{
                     saleRef: z.ZodString;
                     at: z.ZodString;
@@ -22466,9 +22570,9 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        own: "own";
                         post_tip: "post_tip";
                         campaign: "campaign";
-                        own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
@@ -22518,9 +22622,9 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        own: "own";
                         post_tip: "post_tip";
                         campaign: "campaign";
-                        own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
@@ -22570,9 +22674,9 @@ declare const baseRouteSchemas: {
                         messages: z.ZodNumber;
                     }, z.core.$strip>>;
                     origin: z.ZodEnum<{
+                        own: "own";
                         post_tip: "post_tip";
                         campaign: "campaign";
-                        own: "own";
                         colleague_ppv: "colleague_ppv";
                         no_author_ppv: "no_author_ppv";
                         other_wrote: "other_wrote";
@@ -22762,8 +22866,8 @@ declare const baseRouteSchemas: {
                             part: z.ZodOptional<z.ZodNumber>;
                             edited: z.ZodNullable<z.ZodBoolean>;
                             origin: z.ZodNullable<z.ZodEnum<{
-                                fix: "fix";
                                 own: "own";
+                                fix: "fix";
                                 ai: "ai";
                             }>>;
                             aiShare: z.ZodNullable<z.ZodNumber>;
@@ -23650,6 +23754,46 @@ declare const baseRouteSchemas: {
                         microUsd: z.ZodNumber;
                         perDayMicroUsd: z.ZodNullable<z.ZodNumber>;
                     }, z.core.$strip>;
+                }, z.core.$strip>>;
+            }, z.core.$strip>;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+        };
+    };
+    readonly adminAiSpendLogins: {
+        readonly auth: {
+            readonly kind: "owner-session";
+        };
+        readonly tags: readonly ["admin"];
+        readonly summary: "AI spend of a period by login alone: the column of Workboard «Команда»";
+        readonly querystring: z.ZodObject<{
+            from: z.ZodString;
+            to: z.ZodString;
+        }, z.core.$strip>;
+        readonly response: {
+            readonly 200: z.ZodObject<{
+                logins: z.ZodArray<z.ZodObject<{
+                    userId: z.ZodNumber;
+                    microUsd: z.ZodNumber;
                 }, z.core.$strip>>;
             }, z.core.$strip>;
             readonly 400: z.ZodObject<{
@@ -28078,6 +28222,14 @@ declare const baseRouteSchemas: {
                 limit: z.ZodNumber;
                 offset: z.ZodNumber;
                 total: z.ZodNumber;
+                counts: z.ZodOptional<z.ZodObject<{
+                    all: z.ZodNumber;
+                    paid: z.ZodNumber;
+                    free: z.ZodNumber;
+                    expiring: z.ZodNumber;
+                    started: z.ZodNumber;
+                    notRenewing: z.ZodNumber;
+                }, z.core.$strip>>;
             }, z.core.$strip>;
             readonly 401: z.ZodObject<{
                 error: z.ZodString;
@@ -28577,6 +28729,29 @@ declare const baseRouteSchemas: {
                     createdAt: z.ZodString;
                     createdByUserId: z.ZodNullable<z.ZodNumber>;
                 }, z.core.$strip>>;
+                conversationRef: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                accountLookupMissAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                lastTransaction: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                    canonicalType: z.ZodEnum<{
+                        subscription: "subscription";
+                        tip: "tip";
+                        message_purchase: "message_purchase";
+                        post_purchase: "post_purchase";
+                        stream_tip: "stream_tip";
+                        chargeback: "chargeback";
+                        refund: "refund";
+                        payout_reversal: "payout_reversal";
+                        other: "other";
+                    }>;
+                    transactionState: z.ZodEnum<{
+                        pending: "pending";
+                        posted: "posted";
+                        unknown: "unknown";
+                    }>;
+                    grossAmountMills: z.ZodNumber;
+                    creatorNetAmountMills: z.ZodNumber;
+                    occurredAt: z.ZodString;
+                }, z.core.$strip>>>;
                 chargebackRisk: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     count: z.ZodNumber;
                     onThisPageCount: z.ZodNumber;
@@ -28628,6 +28803,20 @@ declare const baseRouteSchemas: {
                 pageLabel: z.ZodString;
                 fanRef: z.ZodString;
                 known: z.ZodBoolean;
+                contact: z.ZodOptional<z.ZodObject<{
+                    member: z.ZodNumber;
+                    held: z.ZodBoolean;
+                    mine: z.ZodBoolean;
+                    holder: z.ZodNullable<z.ZodString>;
+                    restriction: z.ZodNullable<z.ZodEnum<{
+                        pause: "pause";
+                        restricted: "restricted";
+                        stop: "stop";
+                        initiative: "initiative";
+                    }>>;
+                    remindOn: z.ZodNullable<z.ZodISODate>;
+                    teamDay: z.ZodNullable<z.ZodISODate>;
+                }, z.core.$strip>>;
                 accounts: z.ZodArray<z.ZodObject<{
                     platform: z.ZodString;
                     fanRef: z.ZodString;
@@ -28695,6 +28884,8 @@ declare const baseRouteSchemas: {
                 }, z.core.$strip>>;
                 customs: z.ZodArray<z.ZodObject<{
                     orderState: z.ZodOptional<z.ZodString>;
+                    onHold: z.ZodOptional<z.ZodBoolean>;
+                    hasIssue: z.ZodOptional<z.ZodBoolean>;
                     deadlineOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     overdueDays: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                     leader: z.ZodOptional<z.ZodNullable<z.ZodObject<{
@@ -29109,6 +29300,8 @@ declare const baseRouteSchemas: {
                 inactive: "inactive";
                 needs_reactivation: "needs_reactivation";
             }>>;
+            awaitingReply: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
+            accountLookupMissed: z.ZodOptional<z.ZodPreprocess<z.ZodBoolean, unknown>>;
         }, z.core.$strip>;
         readonly response: {
             readonly 200: z.ZodObject<{
@@ -29249,10 +29442,41 @@ declare const baseRouteSchemas: {
                         since: z.ZodNullable<z.ZodString>;
                         checkedAt: z.ZodString;
                     }, z.core.$strip>>>;
+                    typeBreakdown: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        canonicalType: z.ZodEnum<{
+                            subscription: "subscription";
+                            tip: "tip";
+                            message_purchase: "message_purchase";
+                            post_purchase: "post_purchase";
+                            stream_tip: "stream_tip";
+                            chargeback: "chargeback";
+                            refund: "refund";
+                            payout_reversal: "payout_reversal";
+                            other: "other";
+                        }>;
+                        grossAmountMills: z.ZodNumber;
+                        creatorNetAmountMills: z.ZodNumber;
+                        transactionCount: z.ZodNumber;
+                    }, z.core.$strip>>>;
+                    subscription: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                        status: z.ZodEnum<{
+                            active: "active";
+                            expired: "expired";
+                            never: "never";
+                        }>;
+                        expiresAt: z.ZodNullable<z.ZodString>;
+                        autoRenew: z.ZodNullable<z.ZodBoolean>;
+                        autoRenewOffDetectedAt: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strip>>>;
+                    pages: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        pageLabel: z.ZodString;
+                        creatorNetAmountMills: z.ZodNumber;
+                    }, z.core.$strip>>>;
                 }, z.core.$strip>>;
                 limit: z.ZodNumber;
                 offset: z.ZodNumber;
                 total: z.ZodNumber;
+                payerTotal: z.ZodOptional<z.ZodNumber>;
             }, z.core.$strip>;
             readonly 400: z.ZodObject<{
                 error: z.ZodString;
@@ -29876,9 +30100,9 @@ declare const baseRouteSchemas: {
                     }, z.core.$strip>;
                     matchKind: z.ZodEnum<{
                         username: "username";
+                        alias: "alias";
                         displayName: "displayName";
                         platformUserId: "platformUserId";
-                        alias: "alias";
                     }>;
                     matchedValue: z.ZodNullable<z.ZodString>;
                     pages: z.ZodArray<z.ZodObject<{
@@ -34591,14 +34815,14 @@ declare const baseRouteSchemas: {
                             pending: "pending";
                             upcoming: "upcoming";
                             missed: "missed";
+                            learning: "learning";
+                            no_schedule: "no_schedule";
                             behind: "behind";
                             on_pace: "on_pace";
                             starting: "starting";
                             reached: "reached";
                             stretch: "stretch";
                             leave: "leave";
-                            no_schedule: "no_schedule";
-                            learning: "learning";
                         }>;
                     }, z.core.$strip>>;
                 }, z.core.$strip>>;
@@ -34678,12 +34902,14 @@ declare const baseRouteSchemas: {
                             stored: "stored";
                         }>;
                         value: z.ZodNullable<z.ZodObject<{
+                            replies: z.ZodNumber;
+                            repliesWithinHour: z.ZodNumber;
+                            paceMessages: z.ZodOptional<z.ZodNumber>;
+                            paceMinutes: z.ZodOptional<z.ZodNumber>;
                             replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
                             unansweredAtEnd: z.ZodNumber;
                             aiUneditedShare: z.ZodNullable<z.ZodNumber>;
                             messages: z.ZodNumber;
-                            replies: z.ZodNumber;
-                            repliesWithinHour: z.ZodNumber;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
                 }, z.core.$strip>>;
@@ -34867,12 +35093,14 @@ declare const baseRouteSchemas: {
                             stored: "stored";
                         }>;
                         value: z.ZodNullable<z.ZodObject<{
+                            replies: z.ZodNumber;
+                            repliesWithinHour: z.ZodNumber;
+                            paceMessages: z.ZodOptional<z.ZodNumber>;
+                            paceMinutes: z.ZodOptional<z.ZodNumber>;
                             replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
                             unansweredAtEnd: z.ZodNumber;
                             aiUneditedShare: z.ZodNullable<z.ZodNumber>;
                             messages: z.ZodNumber;
-                            replies: z.ZodNumber;
-                            repliesWithinHour: z.ZodNumber;
                         }, z.core.$strip>>;
                     }, z.core.$strip>;
                     saleList: z.ZodArray<z.ZodObject<{
@@ -35020,13 +35248,9 @@ declare const baseRouteSchemas: {
                             replies: z.ZodNumber;
                             repliesWithinHour: z.ZodNumber;
                         }, z.core.$strip>>;
+                        paceMessages: z.ZodOptional<z.ZodNumber>;
+                        paceMinutes: z.ZodOptional<z.ZodNumber>;
                     }, z.core.$strip>;
-                    ai: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
-                        status: z.ZodLiteral<"ready">;
-                        microUsd: z.ZodNullable<z.ZodNumber>;
-                    }, z.core.$strip>, z.ZodObject<{
-                        status: z.ZodLiteral<"unavailable">;
-                    }, z.core.$strip>], "status">>;
                 }, z.core.$strip>>;
             }, z.core.$strip>;
         };
@@ -35802,6 +36026,11 @@ declare const baseRouteSchemas: {
             }, z.core.$strict>>;
             fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 ref: z.ZodString;
+                condition: z.ZodOptional<z.ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 why: z.ZodOptional<z.ZodString>;
                 text: z.ZodOptional<z.ZodString>;
             }, z.core.$strict>>>;
@@ -35965,6 +36194,11 @@ declare const baseRouteSchemas: {
             }, z.core.$strict>>;
             fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 ref: z.ZodString;
+                condition: z.ZodOptional<z.ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 why: z.ZodOptional<z.ZodString>;
                 text: z.ZodOptional<z.ZodString>;
             }, z.core.$strict>>>;
@@ -35972,11 +36206,16 @@ declare const baseRouteSchemas: {
                 action: z.ZodEnum<{
                     ping: "ping";
                     auto: "auto";
+                    own: "own";
                     reply: "reply";
                     hi: "hi";
-                    own: "own";
                     template: "template";
                 }>;
+                condition: z.ZodOptional<z.ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 sendMode: z.ZodDefault<z.ZodEnum<{
                     one: "one";
                     batch: "batch";
@@ -36065,6 +36304,7 @@ declare const baseRouteSchemas: {
                 ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
                 scenario: z.ZodObject<{
                     action: z.ZodString;
+                    condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     sendMode: z.ZodString;
                     templates: z.ZodNullable<z.ZodString>;
                     texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -36087,6 +36327,9 @@ declare const baseRouteSchemas: {
                     sent: z.ZodNumber;
                     skipped: z.ZodNumber;
                     dropped: z.ZodNumber;
+                    uncertain: z.ZodNumber;
+                    pastDeadline: z.ZodNumber;
+                    inactiveLeases: z.ZodNumber;
                 }, z.core.$strip>;
                 today: z.ZodObject<{
                     sent: z.ZodNumber;
@@ -36178,6 +36421,7 @@ declare const baseRouteSchemas: {
                     ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
                     scenario: z.ZodObject<{
                         action: z.ZodString;
+                        condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         sendMode: z.ZodString;
                         templates: z.ZodNullable<z.ZodString>;
                         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -36200,6 +36444,9 @@ declare const baseRouteSchemas: {
                         sent: z.ZodNumber;
                         skipped: z.ZodNumber;
                         dropped: z.ZodNumber;
+                        uncertain: z.ZodNumber;
+                        pastDeadline: z.ZodNumber;
+                        inactiveLeases: z.ZodNumber;
                     }, z.core.$strip>;
                     today: z.ZodObject<{
                         sent: z.ZodNumber;
@@ -36288,6 +36535,7 @@ declare const baseRouteSchemas: {
                 ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
                 scenario: z.ZodObject<{
                     action: z.ZodString;
+                    condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     sendMode: z.ZodString;
                     templates: z.ZodNullable<z.ZodString>;
                     texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -36310,6 +36558,9 @@ declare const baseRouteSchemas: {
                     sent: z.ZodNumber;
                     skipped: z.ZodNumber;
                     dropped: z.ZodNumber;
+                    uncertain: z.ZodNumber;
+                    pastDeadline: z.ZodNumber;
+                    inactiveLeases: z.ZodNumber;
                 }, z.core.$strip>;
                 today: z.ZodObject<{
                     sent: z.ZodNumber;
@@ -36375,11 +36626,16 @@ declare const baseRouteSchemas: {
                 action: z.ZodEnum<{
                     ping: "ping";
                     auto: "auto";
+                    own: "own";
                     reply: "reply";
                     hi: "hi";
-                    own: "own";
                     template: "template";
                 }>;
+                condition: z.ZodOptional<z.ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 sendMode: z.ZodDefault<z.ZodEnum<{
                     one: "one";
                     batch: "batch";
@@ -36464,6 +36720,7 @@ declare const baseRouteSchemas: {
                 ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
                 scenario: z.ZodObject<{
                     action: z.ZodString;
+                    condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     sendMode: z.ZodString;
                     templates: z.ZodNullable<z.ZodString>;
                     texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -36486,6 +36743,9 @@ declare const baseRouteSchemas: {
                     sent: z.ZodNumber;
                     skipped: z.ZodNumber;
                     dropped: z.ZodNumber;
+                    uncertain: z.ZodNumber;
+                    pastDeadline: z.ZodNumber;
+                    inactiveLeases: z.ZodNumber;
                 }, z.core.$strip>;
                 today: z.ZodObject<{
                     sent: z.ZodNumber;
@@ -36578,6 +36838,11 @@ declare const baseRouteSchemas: {
             }, z.core.$strict>>;
             fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 ref: z.ZodString;
+                condition: z.ZodOptional<z.ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 why: z.ZodOptional<z.ZodString>;
                 text: z.ZodOptional<z.ZodString>;
             }, z.core.$strict>>>;
@@ -36653,6 +36918,7 @@ declare const baseRouteSchemas: {
                     ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
                     scenario: z.ZodObject<{
                         action: z.ZodString;
+                        condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         sendMode: z.ZodString;
                         templates: z.ZodNullable<z.ZodString>;
                         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -36675,6 +36941,9 @@ declare const baseRouteSchemas: {
                         sent: z.ZodNumber;
                         skipped: z.ZodNumber;
                         dropped: z.ZodNumber;
+                        uncertain: z.ZodNumber;
+                        pastDeadline: z.ZodNumber;
+                        inactiveLeases: z.ZodNumber;
                     }, z.core.$strip>;
                     today: z.ZodObject<{
                         sent: z.ZodNumber;
@@ -36740,6 +37009,15 @@ declare const baseRouteSchemas: {
                 pageLabel: z.ZodString;
                 queues: z.ZodArray<z.ZodObject<{
                     queueId: z.ZodNumber;
+                    revision: z.ZodOptional<z.ZodString>;
+                    endsAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    pastDeadline: z.ZodOptional<z.ZodNumber>;
+                    uncertain: z.ZodOptional<z.ZodNumber>;
+                    pendingReceipts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        fanRef: z.ZodString;
+                        username: z.ZodNullable<z.ZodString>;
+                        at: z.ZodString;
+                    }, z.core.$strip>>>;
                     name: z.ZodString;
                     goal: z.ZodNullable<z.ZodString>;
                     kind: z.ZodString;
@@ -36748,6 +37026,7 @@ declare const baseRouteSchemas: {
                     mineOnly: z.ZodBoolean;
                     scenario: z.ZodObject<{
                         action: z.ZodString;
+                        condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         sendMode: z.ZodString;
                         templates: z.ZodNullable<z.ZodString>;
                         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -36805,6 +37084,7 @@ declare const baseRouteSchemas: {
             queueId: z.ZodCoercedNumber<unknown>;
         }, z.core.$strip>;
         readonly body: z.ZodObject<{
+            checked: z.ZodOptional<z.ZodLiteral<true>>;
             count: z.ZodDefault<z.ZodNumber>;
             more: z.ZodDefault<z.ZodBoolean>;
         }, z.core.$strict>;
@@ -36884,6 +37164,18 @@ declare const baseRouteSchemas: {
                     }, z.core.$strip>>>;
                     itemId: z.ZodNumber;
                     queueId: z.ZodNumber;
+                    check: z.ZodObject<{
+                        version: z.ZodString;
+                        revision: z.ZodString;
+                        condition: z.ZodNullable<z.ZodString>;
+                        blockedBy: z.ZodNullable<z.ZodString>;
+                        chatCounts: z.ZodBoolean;
+                        evidence: z.ZodArray<z.ZodObject<{
+                            ref: z.ZodString;
+                            at: z.ZodString;
+                            text: z.ZodString;
+                        }, z.core.$strip>>;
+                    }, z.core.$strip>;
                     why: z.ZodNullable<z.ZodString>;
                     text: z.ZodNullable<z.ZodString>;
                     leaseUntil: z.ZodString;
@@ -36921,7 +37213,7 @@ declare const baseRouteSchemas: {
             readonly scope: "page";
         };
         readonly tags: readonly ["client"];
-        readonly summary: "Report a fan of the caller's portion: sent (with what) or skipped (why); journaled first";
+        readonly summary: "Reserve one send from a current assignment, report its outcome or skip the fan. Journaled first";
         readonly description: string;
         readonly params: z.ZodObject<{
             pageLabel: z.ZodString;
@@ -36930,13 +37222,24 @@ declare const baseRouteSchemas: {
         readonly body: z.ZodObject<{
             outcome: z.ZodEnum<{
                 sent: "sent";
+                rejected: "rejected";
                 skipped: "skipped";
+                begin: "begin";
             }>;
+            check: z.ZodOptional<z.ZodObject<{
+                queueId: z.ZodNumber;
+                itemId: z.ZodNumber;
+                version: z.ZodString;
+                evidence: z.ZodOptional<z.ZodString>;
+            }, z.core.$strict>>;
+            attempt: z.ZodOptional<z.ZodNumber>;
+            platformMessageId: z.ZodOptional<z.ZodString>;
+            batch: z.ZodOptional<z.ZodBoolean>;
             act: z.ZodOptional<z.ZodEnum<{
                 ping: "ping";
+                own: "own";
                 reply: "reply";
                 hi: "hi";
-                own: "own";
                 template: "template";
             }>>;
             templateId: z.ZodOptional<z.ZodString>;
@@ -36986,6 +37289,7 @@ declare const baseRouteSchemas: {
             }, z.core.$strip>;
             readonly 200: z.ZodObject<{
                 itemId: z.ZodNumber;
+                attempt: z.ZodOptional<z.ZodNumber>;
                 state: z.ZodString;
                 today: z.ZodObject<{
                     mine: z.ZodNumber;
@@ -37045,6 +37349,47 @@ declare const baseRouteSchemas: {
             }, z.core.$strip>;
             readonly 200: z.ZodObject<{
                 released: z.ZodNumber;
+            }, z.core.$strip>;
+        };
+    };
+    readonly avatar: {
+        readonly auth: {
+            readonly kind: "any-session";
+        };
+        readonly tags: readonly ["pages"];
+        readonly summary: "Binary image/webp — the avatar of a fan or of a page (at most 128 px) by its key, for whoever reads the page; a key never changes its picture";
+        readonly params: z.ZodObject<{
+            key: z.ZodString;
+        }, z.core.$strip>;
+        readonly response: {
+            readonly 200: z.ZodString;
+            readonly 400: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 401: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 403: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
+            }, z.core.$strip>;
+            readonly 404: z.ZodObject<{
+                error: z.ZodString;
+                message: z.ZodString;
+                statusCode: z.ZodNumber;
+                reason: z.ZodOptional<z.ZodString>;
+                statusUrl: z.ZodOptional<z.ZodString>;
             }, z.core.$strip>;
         };
     };
@@ -37484,8 +37829,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -37772,8 +38117,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -37996,8 +38341,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -38331,8 +38676,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -38566,8 +38911,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -38792,8 +39137,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -39027,8 +39372,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -39204,8 +39549,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -39441,8 +39786,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -39679,8 +40024,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -39917,8 +40262,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -40143,8 +40488,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -40702,8 +41047,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -40961,8 +41306,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -41328,8 +41673,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -41568,8 +41913,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -41818,8 +42163,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -42083,8 +42428,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -42361,8 +42706,8 @@ declare const baseRouteSchemas: {
                     albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                         step: z.ZodNullable<z.ZodEnum<{
                             uploads: "uploads";
-                            done: "done";
                             read: "read";
+                            done: "done";
                             add: "add";
                             album: "album";
                             contents: "contents";
@@ -43641,8 +43986,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -43935,8 +44280,8 @@ declare const baseRouteSchemas: {
                         albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                             step: z.ZodNullable<z.ZodEnum<{
                                 uploads: "uploads";
-                                done: "done";
                                 read: "read";
+                                done: "done";
                                 add: "add";
                                 album: "album";
                                 contents: "contents";
@@ -44241,8 +44586,8 @@ declare const baseRouteSchemas: {
                 albumRun: z.ZodOptional<z.ZodNullable<z.ZodObject<{
                     step: z.ZodNullable<z.ZodEnum<{
                         uploads: "uploads";
-                        done: "done";
                         read: "read";
+                        done: "done";
                         add: "add";
                         album: "album";
                         contents: "contents";
@@ -44358,14 +44703,14 @@ declare const baseRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -44547,14 +44892,14 @@ declare const baseRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -44625,14 +44970,14 @@ declare const baseRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -44702,14 +45047,14 @@ declare const baseRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -44978,14 +45323,14 @@ declare const baseRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -45677,14 +46022,14 @@ declare const baseRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -45755,14 +46100,14 @@ declare const baseRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -45832,14 +46177,14 @@ declare const baseRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -47855,8 +48200,8 @@ declare const baseRouteSchemas: {
                 inventory: z.ZodObject<{
                     state: z.ZodEnum<{
                         complete: "complete";
-                        never: "never";
                         partial: "partial";
+                        never: "never";
                     }>;
                     completedAt: z.ZodNullable<z.ZodString>;
                     jobId: z.ZodNullable<z.ZodString>;
@@ -48763,9 +49108,9 @@ declare const baseRouteSchemas: {
                     durationUnit: z.ZodLiteral<"vendor_unspecified">;
                     availability: z.ZodEnum<{
                         complete: "complete";
+                        partial: "partial";
                         missing: "missing";
                         unavailable: "unavailable";
-                        partial: "partial";
                         ineligible: "ineligible";
                     }>;
                     observedAt: z.ZodNullable<z.ZodString>;
@@ -49339,9 +49684,9 @@ declare const baseRouteSchemas: {
                         period: z.ZodOptional<z.ZodEnum<{
                             cohort: "cohort";
                             daily: "daily";
+                            row: "row";
                             summary: "summary";
                             monthly: "monthly";
-                            row: "row";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -49565,9 +49910,9 @@ declare const baseRouteSchemas: {
                         period: z.ZodOptional<z.ZodEnum<{
                             cohort: "cohort";
                             daily: "daily";
+                            row: "row";
                             summary: "summary";
                             monthly: "monthly";
-                            row: "row";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -50160,9 +50505,9 @@ declare const baseRouteSchemas: {
                         period: z.ZodOptional<z.ZodEnum<{
                             cohort: "cohort";
                             daily: "daily";
+                            row: "row";
                             summary: "summary";
                             monthly: "monthly";
-                            row: "row";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;

@@ -220,9 +220,20 @@ export interface OnlineCardVM {
   readonly queue?: {
     readonly answeredAt: IsoTimestamp | null;
     readonly skipped: QueueSkipReason | null;
+    readonly check?: QueueCheckVM;
     /** The asker's own message stands for this fan: the strip's chip says so, it is no template of the guide. */
     readonly ownText: boolean;
   };
+}
+
+/** Only this assignment is held. A conversation opened separately remains independent. */
+export interface QueueCheckVM {
+  readonly version: string;
+  readonly condition: 'on_return' | 'on_request' | null;
+  readonly hold: 'waiting' | 'pick' | 'initiative' | 'stop' | 'pause' | 'instruction' | 'changed' | 'refresh' | 'checking' | 'unknown' | 'rejected' | null;
+  readonly selected: string | null;
+  readonly evidence: readonly { readonly ref: string; readonly at: IsoTimestamp; readonly text: string }[];
+  readonly laterCloses: boolean;
 }
 
 export interface OnlineGroupVM {

@@ -104,6 +104,15 @@ export function customsModel(card: FanCard, busy: ReadonlySet<string>, forms: bo
   return { items: ordered.map(custom), record: offered ? { record: { type: 'RecordFanCustom', fanRef: card.fanRef }, ask: { type: 'AskAboutFan', fanRef: card.fanRef } } : null };
 }
 
+function contactModel(card: FanCard, contact: NonNullable<FanCard['contact']>): NonNullable<FanMemoryVM['contact']> {
+  const who: Msg = !contact.held ? { key: 'fanPanel.contact.free' } : contact.mine ? { key: 'fanPanel.contact.mine' } :
+    contact.holder === null ? { key: 'fanPanel.contact.team' } : { key: 'fanPanel.contact.held', params: { name: contact.holder } };
+  const restriction = contact.restriction;
+  const rule: Msg | null = restriction === null ? null : restriction === 'stop' ? { key: 'fanPanel.contact.stop' } :
+    restriction === 'initiative' ? { key: 'fanPanel.contact.initiative' } : restriction === 'pause' ? { key: 'fanPanel.contact.pause' } : { key: 'fanPanel.contact.restricted' };
+  return { who, rule, reminder: contact.remindOn, team: contact.teamDay, open: { type: 'OpenWorkboardContact', fanRef: card.fanRef } };
+}
+
 export function memoryModel({ card, busy, openOf, customs, forms, asking }: MemoryInput): Omit<FanMemoryVM, 'view' | 'error'> {
   const suggestions: FanMemorySuggestionVM[] = card.suggestions.map((suggestion) => {
     const key = `link:${suggestion.platform}:${suggestion.fanRef}`;
@@ -144,6 +153,7 @@ export function memoryModel({ card, busy, openOf, customs, forms, asking }: Memo
   }));
   return {
     fanRef: card.fanRef,
+    ...(card.contact === undefined ? {} : { contact: contactModel(card, card.contact) }),
     accounts: card.accounts.map((account) => ({ key: `${account.platform}:${account.fanRef}`, platform: account.platform, name: account.displayName, username: account.username, gone: account.gone, linkedBy: account.linkedBy })),
     pages: [...card.pages].sort((a, b) => b.spentMills - a.spentMills).map(memoryPage),
     suggestions,

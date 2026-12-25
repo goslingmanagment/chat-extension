@@ -527,6 +527,8 @@ export const UiActionSchema = z.discriminatedUnion('type', [
    * «Не предлагать» (the team's mark, as «Онлайн»'s). One report to the hub, never repeated; the next fan's card opens.
    */
   act('SkipQueue', { targetHandle: HandleSchema, reason: z.enum(QUEUE_SKIP_REASONS) }),
+  /** Confirm a refreshed version or pick the incoming request for this assignment. No send. */
+  act('CheckQueue', { targetHandle: HandleSchema, version: z.string(), evidence: z.optional(z.string()) }),
   /** The lease is taken on Generate; renewing and releasing are explicit (§8.5). */
   act('RenewClaim', { targetHandle: HandleSchema }),
   act('ReleaseClaim', { targetHandle: HandleSchema }),
@@ -555,6 +557,7 @@ export const UiActionSchema = z.discriminatedUnion('type', [
   act('ConfirmGiveFanCustom', { customId: z.int().check(z.gte(1)), code: z.string().check(z.regex(/^K-[1-9][0-9]{0,17}$/)) }),
   act('CancelGiveFanCustom', { customId: z.int().check(z.gte(1)) }),
   /** The order's card in Workboard, in a new tab by the one-time link. */
+  act('OpenWorkboardContact', { fanRef: NativeIdSchema }),
   act('OpenWorkboardCustom', { code: z.string().check(z.regex(/^K-[1-9][0-9]{0,17}$/)) }),
 
   // ── toasts ──

@@ -11,6 +11,8 @@ import { businessDate, errorResponseSchema } from "./primitives";
  * a print of the database, or Workboard's rows) simply reads as «everything changed».
  *
  * **Menu** (`workboardNav`): what Workboard's frame needs to draw the menu, in one small read.
+ *
+ * **Speed** (`workboardSpeed`): how long the screens take as the person waits for them, told by the site's tabs.
  */
 /** What a screen is made of, as the live door names it (packages/shared, wb/topics.ts). */
 export const WORKBOARD_LIVE_TOPICS = WB_TOPICS;
@@ -57,12 +59,38 @@ export const workboardNavResponseSchema = z.object({
     /** Whether the person (any login of theirs) has ever had a shift. */
     hasOwnShifts: z.boolean(),
 });
+const speedMs = z.number().int().min(0).max(60_000);
+/** Told at most once a minute and when the page is left. */
+export const workboardSpeedBodySchema = z.object({
+    /** The tab's own; null — the page came without its rows. */
+    build: z.string().min(1).max(40).nullable(),
+    times: z.array(z.object({
+        /** The route's pattern, `/shifts/:userId/:shiftStart`: no digit passes, so no address with an id in it does. */
+        screen: z.string().max(80).regex(/^\/[a-z:?*/_-]*$/i),
+        /**
+         * What of the screen its address named, in words: the period (`week`, `past week`, `30 d`, `range`) and whose «Сегодня»
+         * (`mine`, `team`). Never a date, a page or a person; empty — nothing.
+         */
+        view: z.string().max(30).regex(/^[a-z0-9 ]*$/),
+        /** `open` — from the beginning of the page's navigation; `move` — from the press that led here. */
+        kind: z.enum(["open", "move"]),
+        /**
+         * `drawn` — the window had no placeholder left; `left` — the person went to another screen, tab or page before that;
+         * `timeout` — it still had one after a minute. The tab of an older build tells of the drawn ones alone, and does not say so.
+         */
+        ended: z.enum(["drawn", "left", "timeout"]).default("drawn"),
+        /** Until it ended. */
+        ms: speedMs,
+        /** Of them, on the screen already drawn: what was still asked of Hub. */
+        waitMs: speedMs,
+    })).min(1).max(100),
+});
 const liveErrors = {
     400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema, 404: errorResponseSchema, 503: errorResponseSchema,
 };
 const LIVE = "Answered as soon as something the reader sees changed after `since`, or when `wait` seconds have passed. More than "
-    + "four waits of one session (or 200 in all) are answered at once. 404 while the switch `workboardLive` is off, 503 while the "
-    + "database does not say what changed: the caller goes back to asking on a timer. Read-only, database only.";
+    + "four waits of one session (or 200 in all) are answered at once. 503 while the database does not say what changed: the caller "
+    + "goes back to asking on a timer. Read-only, database only.";
 export const workboardLiveRouteSchemas = {
     workboardLive: {
         auth: { kind: "any-session" }, tags: ["client"],
@@ -84,5 +112,13 @@ export const workboardLiveRouteSchemas = {
         summary: "What Workboard's menu shows for the reader: their name, «Начало», «Обучение», «Ждут вас» and the rest, in one read",
         description: "Any session; read-only, database only. No money, no names but the reader's own.",
         response: { 200: workboardNavResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema },
+    },
+    workboardSpeed: {
+        auth: { kind: "any-session" }, tags: ["client"],
+        summary: "How long Workboard's screens took in the caller's tab",
+        description: "Told by the site's visible tabs, in batches. Route patterns and milliseconds only; whose they are is the session's. "
+            + "Kept 30 days, read by `cli workboard:speed`.",
+        body: workboardSpeedBodySchema,
+        response: { 200: z.object({ ok: z.literal(true) }), 400: errorResponseSchema, 401: errorResponseSchema, 403: errorResponseSchema },
     },
 };

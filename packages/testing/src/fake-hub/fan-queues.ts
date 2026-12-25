@@ -75,7 +75,7 @@ const THANKS = [
 /** «Санта лично»: the asker's own message for each fan, written for him, sent as it is (line breaks kept). */
 const SANTA = [
   "hey {who} 🙃 little christmas favor to ask 👉👈\nyou're one of the first people I thought of\n\nmy christmas wish is in my new post, with a little bar under it 🎅\n\ntip right on the bar so it counts, I'd love to watch it move 👀",
-  "{who}, remember the snow pics you sent me? 😏 I'm looking for a santa this year 🎅\n\nit's all in my new post. tip on the bar under it so it counts 💕",
+  "here you go {who} ☃️ https://example.com/holiday-post",
 ] as const;
 
 /** What a scenario says of a page's queues: the prototype's set over the board fans, or none. */
@@ -100,7 +100,8 @@ interface QueueFan {
   readonly text: string | null;
   readonly followedAt: number | null;
   readonly mass: { readonly count: number; readonly lastAt: number | null };
-  state: 'pending' | 'leased' | 'sent' | 'skipped';
+  state: 'pending' | 'leased' | 'reserved' | 'uncertain' | 'sent' | 'skipped';
+  evidence?: { ref: string; at: string; text: string };
   leasedTo: number | null;
   leaseUntil: number | null;
   doneBy: number | null;
@@ -142,7 +143,7 @@ const dayMonth = (at: number): string => {
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()] ?? ''}`;
 };
 const dollars = (mills: number): string => `$${Math.round(mills / 1000).toLocaleString('en-US')}`;
-const scenario = (action: string, sendMode: 'one' | 'batch', templates: 'a' | 'b' | null = null, texts: readonly string[] | null = null): FanQueueScenario => ({ action, sendMode, templates, texts: texts === null ? null : [...texts], hint: null });
+const scenario = (action: string, sendMode: 'one' | 'batch', templates: 'a' | 'b' | null = null, texts: readonly string[] | null = null): FanQueueScenario => ({ action, sendMode, templates, texts: texts === null ? null : [...texts], hint: null, chatterDecides: false, condition: null });
 
 /** What a fan of the queue is written with (hub fan-queue-rules.ts `fanQueueItemAct`): the scenario's act, a guide's text turn by rank. */
 export function fanQueueActOf(queue: { readonly scenario: FanQueueScenario }, facts: OnlineFacts, rank: number): { readonly act: string; readonly templateId: string | null } {
@@ -287,12 +288,18 @@ export class FanQueuesModel {
     const mineFans = mine.map((facts, index) => this.item(index, { ...facts, seenAt: now - (25 + 20 * index) * MINUTE }, { why: `спендер ${dollars(Math.max(facts.lifetimeGrossMills, 100_000))} · на эту смену` }));
     // Christmas: the asker wrote each fan his own message; it stands in the box as written.
     const santaFans = pick(BOARD_AT.santa).map((facts, index) => this.item(index, { ...facts, seenAt: now - (2 + index) * HOUR }, {
-      why: `кит ${dollars(Math.max(facts.lifetimeGrossMills, 600_000))} · рассылка про сбор не ушла`,
+      why: index === 1 ? 'Отправить ссылку, только если сам попросит' : `кит ${dollars(Math.max(facts.lifetimeGrossMills, 600_000))} · рассылка про сбор не ушла`,
       text: (SANTA[index % SANTA.length] ?? SANTA[0]).replace('{who}', greetingNameOf(facts.displayName, facts.username) ?? 'you'),
     }));
     // A month with the page: the asker's own words, one by one.
     const thanksFans = pick(BOARD_AT.thanks).map((facts, index) => this.item(index, { ...facts, seenAt: now - (5 + 3 * index) * HOUR }, { why: `подписан месяц назад · платил ${dollars(Math.max(facts.lifetimeGrossMills, 10_000))}` }));
 
+    const specific = santaFans[1];
+    if (specific) {
+      const request = { ref: 'message', at: iso(now - 5 * MINUTE), text: 'Can you send me the link to your holiday post?' };
+      specific.evidence = request;
+      world.conversation(specific.facts.conversationRef ?? specific.facts.fanRef, [{ sender: 'fan', text: request.text, at: Date.parse(request.at) }]);
+    }
     return [
       {
         queueId: 1,
@@ -455,6 +462,11 @@ export class FanQueuesModel {
     this.expire(queue, now);
     return {
       queueId: queue.queueId,
+      revision: 'stand',
+      ...(queue.queueId === 3 ? {
+        endsAt: iso(now + DAY), pastDeadline: 2, uncertain: 1,
+        pendingReceipts: [{ fanRef: '710000123', username: 'winter_walk', at: iso(now - 3 * HOUR) }],
+      } : {}),
       name: queue.name,
       goal: queue.goal,
       kind: queue.kind,
@@ -515,6 +527,8 @@ export class FanQueuesModel {
     const { act, templateId } = fanQueueActOf(queue, facts, fan.rank);
     return {
       itemId: fan.itemId,
+      check: { version: String(fan.itemId), revision: 'stand', condition: fan.evidence ? 'on_request' : null, blockedBy: null,
+        evidence: fan.evidence ? [fan.evidence] : [], chatCounts: fan.text === null },
       queueId: queue.queueId,
       why: fan.why,
       text: fan.text,
@@ -555,6 +569,7 @@ export class FanQueuesModel {
   take(page: FakePage, userId: number, request: FanQueueTakeRequest, now: number): Read<FanQueueTake> {
     const queue = this.queuesOf(page, userId, now).find((one) => one.queueId === request.queueId);
     if (queue === undefined) return { ok: false, refusal: { error: 'not_found' } };
+    if (!request.checked) return { ok: true, body: { queueId: queue.queueId, items: [], stopped: 'update_required', today: this.today(queue, userId), pending: 0, dropped: 0, left: [], results: { sent: 0, answered: 0, spentMills: 0 }, serverNow: iso(now) } };
     this.expire(queue, now);
     const until = now + FAN_QUEUE_LEASE_MS;
     const mine = queue.fans.filter((fan) => fan.state === 'leased' && fan.leasedTo === userId);
@@ -604,7 +619,7 @@ export class FanQueuesModel {
   sentFromChat(page: FakePage, userId: number, fanRef: string, composedWith: string | undefined, now: number): void {
     for (const queue of this.pages.get(page.pageLabel) ?? []) {
       const fan = queue.fans.find((one) => one.facts.fanRef === fanRef && (one.state === 'pending' || (one.state === 'leased' && one.leasedTo === userId)));
-      if (fan === undefined) continue;
+      if (fan === undefined || fan.evidence || fan.text !== null) continue;
       if (queue.distribution === 'people' && !queue.people.includes(userId)) continue;
       fan.state = 'sent';
       fan.leasedTo = null;
@@ -623,8 +638,26 @@ export class FanQueuesModel {
       this.expire(queue, now);
       const fan = queue.fans.find((one) => one.itemId === request.itemId);
       if (fan === undefined) continue;
-      if (fan.state !== 'leased' || fan.leasedTo !== userId) return { ok: false, refusal: { error: 'conflict', reason: 'fan_queue_item_not_leased' } };
-      fan.state = request.outcome === 'sent' ? 'sent' : 'skipped';
+      const late = fan.state === 'uncertain' && request.outcome === 'sent' && !request.uncertain;
+      const reserved = (fan.state === 'reserved' || late) && fan.doneBy === userId && request.attempt === fan.itemId;
+      const held = fan.state === 'leased' && fan.leasedTo === userId && request.check?.version === String(fan.itemId)
+        && request.check.itemId === fan.itemId && request.check.queueId === queue.queueId;
+      const conflict = { ok: false as const, refusal: { error: 'conflict' as const, reason: 'fan_queue_item_not_leased' } };
+      if (request.outcome === 'begin') {
+        if (!held || (fan.evidence && (request.batch || request.check?.evidence !== fan.evidence.ref))) return conflict;
+        fan.state = 'reserved';
+        fan.leasedTo = null;
+        fan.leaseUntil = null;
+        fan.doneBy = userId;
+        return { ok: true, body: { itemId: fan.itemId, state: 'reserved', attempt: fan.itemId, today: this.today(queue, userId), serverNow: iso(now) } };
+      }
+      if (request.outcome === 'rejected') {
+        if (!reserved) return conflict;
+        fan.state = 'skipped';
+        return { ok: true, body: { itemId: fan.itemId, state: fan.state, today: this.today(queue, userId), serverNow: iso(now) } };
+      }
+      if (request.outcome === 'sent' ? !reserved : !held) return conflict;
+      fan.state = request.outcome === 'sent' ? (request.uncertain ? 'uncertain' : 'sent') : 'skipped';
       fan.leasedTo = null;
       fan.leaseUntil = null;
       fan.doneBy = userId;

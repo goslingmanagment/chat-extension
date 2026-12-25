@@ -111,6 +111,10 @@ export declare const kernelOperations: {
         readonly method: "GET";
         readonly path: "/api/v1/admin/ai/spend";
     };
+    readonly adminAiSpendLogins: {
+        readonly method: "GET";
+        readonly path: "/api/v1/admin/ai/spend/logins";
+    };
     readonly adminAssignPage: {
         readonly method: "POST";
         readonly path: "/api/v1/admin/users/by-id/:userId/pages";
@@ -1223,6 +1227,10 @@ export declare const kernelOperations: {
         readonly method: "POST";
         readonly path: "/api/v1/auth/web-link";
     };
+    readonly avatar: {
+        readonly method: "GET";
+        readonly path: "/api/v1/avatars/:key";
+    };
     readonly chatspaceBrowserScreen: {
         readonly method: "GET";
         readonly path: "/api/v1/chatspace-browser/screen/*";
@@ -1514,6 +1522,14 @@ export declare const kernelOperations: {
     readonly diagVpnProbe: {
         readonly method: "POST";
         readonly path: "/api/v1/diag/vpn-probe";
+    };
+    readonly fanContact: {
+        readonly method: "PUT";
+        readonly path: "/api/v1/fan-pulse/:pageLabel/members/:member/contact";
+    };
+    readonly fanContactHands: {
+        readonly method: "GET";
+        readonly path: "/api/v1/fan-pulse/:pageLabel/hands";
     };
     readonly fanPages: {
         readonly method: "GET";
@@ -2642,6 +2658,10 @@ export declare const kernelOperations: {
     readonly workboardRows: {
         readonly method: "GET";
         readonly path: "/api/v1/workboard/rows";
+    };
+    readonly workboardSpeed: {
+        readonly method: "POST";
+        readonly path: "/api/v1/workboard/speed";
     };
     readonly workboardStream: {
         readonly method: "GET";

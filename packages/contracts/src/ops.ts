@@ -6,6 +6,7 @@
 import * as z from 'zod/mini';
 
 import { CgErrorWireSchema } from './errors';
+import { FanQueueCheckSchema } from './queue-check';
 import { FeatureIdSchema, SurfaceSchema, ToneSchema, freshTextSurface, isFreshTextFeature, type FeatureId, type SiteOpId, type Surface, type Tone } from './features';
 import { HiFanAccountSchema, HiFanAvatarUrlSchema, StartProofV1Schema, hasHiStartFields, hasOnlyPersonalCount, hiStartProofMatches } from './hi-start-proof';
 import { DraftMediaSchema, LiveImagesSchema, LiveTextMessageSchema, LiveTextTailSchema, OPEN_CHAT_PRICE_MAX, type ChatWindow, type HostPort, type LiveImage, type LiveTextTail } from './host';
@@ -387,6 +388,7 @@ export const StartOpSchema = z
      * `draftPurpose: 'outreach'`, sent to a hub that lists `outreach-fix-v1`). Fix only.
      */
     draftPurpose: z.optional(z.literal('outreach')),
+    fanQueue: z.optional(FanQueueCheckSchema),
     /**
      * 1.20.0 (decision X47): the fan as the starting surface already names them (the site's header or memory, the
      * hub's page alias of a board row) — for the refusal list, the toasts and the pages' «Идут сейчас». Display only:

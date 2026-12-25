@@ -500,6 +500,13 @@ export interface OutreachCardRow {
   readonly archiveAt: string | null;
 }
 
+/** A queue card has one reservation and one native attempt. Even if the
+ * card closes, only a late matching proof may turn uncertainty into sent. */
+export interface QueueSend {
+  reserve(text: string): Promise<boolean>;
+  finish(outcome: 'sent' | 'uncertain' | 'rejected', platformMessageId?: string): void;
+}
+
 /** What a list's batch asks of the preview (its controller, bound late: the preview is made after the lists). */
 export interface BatchPreviewPort {
   /** `outreach` — «Рассылка»: a Fix of the common text made personal for the fan (the card's draft stays as it is). */
@@ -522,7 +529,7 @@ export interface BatchPreviewPort {
   /** The fan's version on their card; null — no version there. */
   outreachRow?(handle: string): OutreachCardRow | null;
   /** The card's own send of the fan's version (X8) with the fan's media, by this click; `anyway` passes the card's warning. */
-  outreachSend?(type: UiActionType, handle: string, anyway: boolean): Promise<ActionReceipt>;
+  outreachSend?(type: UiActionType, handle: string, anyway: boolean, queue?: QueueSend): Promise<ActionReceipt>;
   /** The person's words for the fan's version (null — Fix's again); false — the version cannot change now. */
   outreachEdit?(handle: string, text: string | null): boolean;
   /**

@@ -44,6 +44,17 @@ ${/* The chosen queue: its goal and who is in it on the left, how it writes and 
 .qu-line__who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qu-line__r { flex: none; display: flex; flex-direction: column; gap: 2px; align-items: flex-end; text-align: right; white-space: nowrap; }
 .qu-line__r > :first-child { color: var(--cg-ink-2); }
+.qu-line__r b, .qu-check__head b { color: var(--cg-clay); font-weight: 600; }
+.qu-receipts summary { cursor: pointer; }
+.qu-receipts > div { max-height: 100px; max-width: 290px; overflow-y: auto; white-space: normal; color: var(--cg-ink-2); overflow-wrap: anywhere; }
+.qu-check { flex: none; display: grid; min-width: 0; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--cg-rule); font-size: var(--cg-text-sm); line-height: 1.4; }
+.qu-check__head { display: flex; align-items: center; gap: 10px; }
+.qu-check__head b { flex: 1; }
+.qu-check__lines { max-height: 150px; overflow-y: auto; display: grid; gap: 4px; }
+.qu-check__lines button { text-align: left; border: 1px solid var(--cg-rule); border-radius: 6px; padding: 7px 10px; background: transparent; color: var(--cg-ink-2); font: inherit; overflow-wrap: anywhere; cursor: pointer; }
+.qu-check__lines button:hover, .qu-check__lines button:focus-visible { border-color: var(--cg-clay); }
+.qu-check__lines span { color: var(--cg-ink-muted); margin-right: 5px; }
+.qu-check__chosen { color: var(--cg-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 ${/* The list and its foot. */ ''}
 .qu .cg-ow__group > span { color: var(--cg-ink-muted); }

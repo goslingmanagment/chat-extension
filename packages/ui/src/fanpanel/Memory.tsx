@@ -175,12 +175,24 @@ function Customs({ customs }: { readonly customs: FanMemoryCustomsVM }): JSX.Ele
 export function MemoryTab({ memory }: { readonly memory: FanMemoryVM }): JSX.Element {
   const i18n = useI18n();
   const dispatch = useDispatch();
+  const contact = memory.contact;
+  const day = (value: string): string => i18n.formatTimeIn?.(Date.parse(value + 'T12:00:00+03:00'), 'Europe/Moscow', 'date') ?? value;
   if (memory.view.s !== 'ready' && memory.view.s !== 'partial') return <ViewState view={memory.view} />;
   return (
     <div class="cg-mem" data-cg-memory="1">
       {memory.error === null ? null : (
         <div class="cg-fp__sec">
           <ErrorCard error={memory.error} tone="failure" />
+        </div>
+      )}
+      {contact === undefined ? null : (
+        <div class="cg-fp__sec" data-cg-contact="1">
+          <div class="cg-fp__cap">{i18n.t('fanPanel.contact.title')}</div>
+          {contact.rule === null ? null : <b class="cg-mem__not">{i18n.text(contact.rule)}</b>}
+          <div class="cg-mem__line">{i18n.text(contact.who)}</div>
+          {contact.team === null ? null : <div class="cg-mem__line">{i18n.t('fanPanel.contact.due', { day: day(contact.team) })}</div>}
+          {contact.reminder === null ? null : <div class="cg-mem__line">{i18n.t('fanPanel.contact.reminder', { day: day(contact.reminder) })}</div>}
+          <div class="cg-fp__acts"><Button label={i18n.t('fanPanel.contact.open')} variant="line" onClick={() => void dispatch(contact.open)} /></div>
         </div>
       )}
       {memory.pages.length === 0 ? null : (

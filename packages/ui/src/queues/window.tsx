@@ -121,6 +121,18 @@ function Line({ vm }: { readonly vm: QueuesWindowVM }): JSX.Element | null {
       </div>
       <div class="qu-line__r">
         <div>{howText(i18n, line.how)}</div>
+        {line.endsAt ? <div>{i18n.t('queues.check.endsAt', { when: i18n.formatTime(line.endsAt, 'datetime') })}</div> : null}
+        {line.pastDeadline > 0 ? <b>{i18n.t('queues.check.pastDeadline', { n: line.pastDeadline })}</b> : null}
+        {line.pendingReceipts.length > 0 ? (
+          <details class="qu-receipts" key={vm.chips.find((chip) => chip.selected)?.queueId}>
+            <summary><b>{i18n.t('queues.check.uncertain', { n: line.uncertain })}</b></summary>
+            <div>
+              {line.pendingReceipts.map((one) => (
+                <div key={one.fanRef} title={one.fanRef}>{one.username ? `@${one.username}` : one.fanRef} · {i18n.formatTime(one.at, 'datetime')}</div>
+              ))}
+            </div>
+          </details>
+        ) : line.uncertain > 0 ? <b>{i18n.t('queues.check.uncertain', { n: line.uncertain })}</b> : null}
         <div>
           {whom} · {i18n.t('queues.line.by', { name: line.requestedBy })}
         </div>

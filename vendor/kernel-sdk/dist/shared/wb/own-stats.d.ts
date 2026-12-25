@@ -1,4 +1,5 @@
-import { type CountedSale, type RuleFrom, type ShownSaleKind } from "./sale-credit";
+import type { PeopleLogins } from "./people-logins";
+import { type CountedSale, type CreditedHome, type RuleFrom, type ShownSaleKind } from "./sale-credit";
 import { type ComputedWork } from "./work";
 /** The window's money of a person, by page and fan (`periodMoneyOf`). */
 export interface PeriodMoney {
@@ -68,14 +69,39 @@ export declare function ownShiftDay(rule: RuleFrom | null, shift: ComputedWork, 
  * Whether a person's own window `[from, to)` holds a piece of work, as `accountShifts` lists it: one the rule counts
  * (`ruledWork`) by its report day (a shift's `shiftReportDay`, a look-in's day), one of the window's days, begun before
  * `to`; any other by its middle. The ONE choice of a person's own shifts: `computeChatterStats` (with the window before)
- * and `accountShiftNumbers` (account-shift-numbers.ts). Pure.
+ * and `accountShiftNumbers`. Pure.
  */
 export declare function ownWindowHolds(rule: RuleFrom | null, work: ComputedWork, window: {
     from: Date;
     to: Date;
 }): boolean;
 /**
- * The person's own shares with no work to hold them (`ruledCreditsOf`), by their report day: of the window's days
+ * What the rule credits one person (`homeCredit`): each of their ruled works (by any of `userIds`, their logins), the
+ * shares of the sales' homes that land there, each with its share of the net; and their shares with no work to hold them
+ * (`ownMoneyShares`), on the sale's day. `works` — every work of the read of each of their logins. Oldest first. Pure.
+ */
+export declare function ownCreditsOf<Sale extends CountedSale>(input: {
+    rule: RuleFrom;
+    userId: number;
+    userIds: ReadonlySet<number>;
+    works: ReadonlyArray<{
+        userId: number;
+        work: ComputedWork;
+    }>;
+    sales: ReadonlyArray<{
+        sale: Sale;
+        home: CreditedHome;
+    }>;
+    logins: PeopleLogins;
+}): {
+    credits: Map<ComputedWork, Sale[]>;
+    withoutShift: Array<{
+        day: string;
+        sale: Sale;
+    }>;
+};
+/**
+ * The person's own shares with no work to hold them (`ownCreditsOf`), by their report day: of the window's days
  * (`firstDay`…`lastDay`) — `now`, of the days before it from `previousFirstDay` — `before`. A share of a night sale after
  * midnight that a report of the day before counts is that day's, though the sale is of the next one; a share a report of
  * a day after the window counts is that window's. `previousTo` — of the days before, only a sale before it (the window

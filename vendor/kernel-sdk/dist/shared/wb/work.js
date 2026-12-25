@@ -1,7 +1,7 @@
 import { moscowDayOfMs } from "../time";
 /**
  * A piece of a person's work as everything reads it. What a piece is, is found from the minutes and messages (apps/runtime
- * chatter-work.ts); here is what follows for a moment and for some of the pages, one rule for the old reads, the rows and
+ * chatter-work.ts); here is what follows for a moment and for some of the pages, one rule for the server, the rows and
  * the screens.
  */
 const MINUTE_MS = 60_000;
@@ -96,7 +96,7 @@ export function workOfDoc(doc, now) {
 }
 /**
  * The piece of a row at a moment, on these pages (null — on every one): cut to them first, and an owner's sales taken out
- * after, as the old reads do. Null — nothing of it there. Pure.
+ * after, as the server's own reads do. Null — nothing of it there. Pure.
  */
 export function workOfRow(row, now, pages) {
     const labels = new Set(row.x.pages.filter((page) => pages === null || pages.has(page.id)).map((page) => page.label));

@@ -76,7 +76,7 @@ import { type PageContextPort, type PageContextState, flagFailure, pageFlag, pag
 import { fanHandle, parseFanHandle, parsePartHandle } from '../boards/handles';
 import { flagReasonVm } from '../flag-reason';
 import { boardOpenRefusal, issueCause, type BoardSwitch, type ChatNavigator } from '../boards/navigate';
-import { noteBatchOp, type BatchOutcome, type BatchPreviewPort, type BatchSendState, type OutreachCardRow } from '../boards/batch';
+import { noteBatchOp, type BatchOutcome, type BatchPreviewPort, type BatchSendState, type OutreachCardRow, type QueueSend } from '../boards/batch';
 import { type BoardsClock, type BoardsNotifier, type ClipboardWriter, type DraftStorePort, type IdSource, type PreviewSendClick, type PreviewSender, type TabRpc } from '../boards/ports';
 import { type GreetingDesk, type PreviewDirectory, type PreviewTargetInfo, type Surfaces } from '../boards/shared';
 import { ViewCell, done, refused, type SurfaceController } from '../boards/surface';
@@ -367,7 +367,7 @@ export interface PreviewController extends SurfaceController<'preview'> {
   /** The fan's version on their card: its text, how its «Отправить» stands, its media; null — no version there. */
   outreachRow(handle: TargetHandle): OutreachCardRow | null;
   /** The card's own send of the fan's version (X8) with the fan's media, by this click. */
-  outreachSend(type: UiActionType, handle: TargetHandle, anyway: boolean): Promise<ActionReceipt>;
+  outreachSend(type: UiActionType, handle: TargetHandle, anyway: boolean, queue?: QueueSend): Promise<ActionReceipt>;
   /** The person's words for the fan's version (null — Fix's again); false — it cannot change now. */
   outreachEdit(handle: TargetHandle, text: string | null): boolean;
   /** 1.72.0: «Рассылка»'s version the hub keeps goes into the fan's card as its result (outreachAdopt below). */
@@ -393,6 +393,7 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
   const tracks = new Map<string, OpTrack>();
   const currentOp = new Map<TargetHandle, string>();
   const attemptOwner = new Map<string, { readonly opId: string; readonly key: string }>();
+  const queueAttempts = new Map<string, QueueSend>();
   /** Views of attempts whose id the click has not learned yet. */
   const unclaimed = new Map<string, SendAttemptView>();
   /**
@@ -527,6 +528,14 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
 
   const ownerKey = (source: PreviewSource, pageId: number, fanRef: string): string | null => {
     const session = context.current().session;
+    if (source === 'queue') {
+      // A Fix, edit or clear in a queue must never read or replace a
+      // personal draft. A different task, version or request has its own.
+      const check = deps.directories.queue?.resolve(fanHandle('queue', pageId, fanRef))?.fanQueue;
+      if (!session || check === undefined) return null;
+      const key = draftKey({ hubOrigin: session.hubOrigin, userId: session.userId, pageId, list: 'queue', fanRef });
+      return `${key}|${digestHex(JSON.stringify(check))}`;
+    }
     // The cards of «Рассылка» and «Онлайн» keep no draft of their own: the fan's Spenders draft is the one a Fix of theirs would read.
     return session === null ? null : draftKey({ hubOrigin: session.hubOrigin, userId: session.userId, pageId, list: source === 'outreach' || onlineLike(source) ? 'spenders' : (source as 'spenders' | 'newcomers' | 'palette'), fanRef });
   };
@@ -1466,8 +1475,21 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
     touchDesk(track);
   }
 
+  // A card may be gone or have a different fan by the time the site
+  // responds. Never derive its outcome from the currently displayed card.
+  function queueReceipt(view: SendAttemptView): void {
+    const task = queueAttempts.get(view.attemptId);
+    if (!task) return;
+    if (view.state === 'uncertain') task.finish('uncertain');
+    else if (view.state === 'sentObserved' || view.state === 'held' || view.state === 'notEnqueued' || view.state === 'rejected') {
+      queueAttempts.delete(view.attemptId);
+      task.finish(view.state === 'sentObserved' ? 'sent' : 'rejected', view.platformMessageId);
+    }
+  }
+
   /** A state of an attempt, from the click's answer, the driver or the background. */
   function onAttemptView(view: SendAttemptView): void {
+    queueReceipt(view);
     const owner = attemptOwner.get(view.attemptId);
     if (owner === undefined) {
       // An attempt this tab knows only from the journal's list (another result's, or its own before a reload) moves on.
@@ -1871,6 +1893,8 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
    * card's list asked for it («Рассылка», «Онлайн»): their cards start nothing of their own.
    */
   async function generate(type: UiActionType, state: TargetState, feature: FeatureId, options: UserOptions, regenerateOf: OpTrack | null, outreach: { readonly draft: string } | null = null, windowed = outreach !== null): Promise<ActionReceipt> {
+    const fanQueue = state.source === 'queue' ? deps.directories.queue?.resolve(state.handle)?.fanQueue : undefined;
+    if (state.source === 'queue' && fanQueue === undefined) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     // §6.7.8: a part with an unknown outcome holds the fan even when this tab does not remember it (a reload) or never
     // made it (another tab). So every Generate asks the background's journal for the fan's sends first — one local read —
     // and nothing is generated for a fan whose sends it did not tell.
@@ -1886,7 +1910,7 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
     const current = existing === undefined ? null : (tracks.get(existing) ?? null);
     if (current !== null && !isTerminalOpState(current.mirror.state)) {
       // A click while this chat generates shows what is running; nothing new starts (§7).
-      if (current.feature === feature) {
+      if (current.feature === feature && state.source !== 'queue') {
         current.hidden = false;
         changedFor(state.handle);
         return done(type, 'noop', { opId: current.opId });
@@ -1933,6 +1957,9 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
     const tone = feature === 'reply' ? (regenerateOf !== null ? regenerateOf.toneUsed : options.tone !== undefined ? options.tone : state.tone) : null;
     // A window's text is one message, never split: one click sends it whole.
     const split = windowed ? false : regenerateOf !== null ? regenerateOf.splitRequested : (options.split ?? settings.generation.split);
+    if (state.source === 'queue' && JSON.stringify(deps.directories.queue?.resolve(state.handle)?.fanQueue) !== JSON.stringify(fanQueue)) {
+      return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
+    }
     const start: StartOp = {
       feature,
       surface: surfaceOf(state.source),
@@ -1945,6 +1972,7 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
       window: options.window ?? messageWindowFor(feature, settings.generation.windows, bootstrap.limits.deepMax),
       ...(feature === 'fix' ? { draft: { text: source, revision: draftRevision(state), digest: digestHex(source) } } : {}),
       ...(feature === 'fix' && outreach !== null ? { draftPurpose: 'outreach' as const } : {}),
+      ...(fanQueue ? { fanQueue } : {}),
       ...(feature === 'hi' ? { variantCount: state.source === 'newcomers' || onlineLike(state.source) ? (1 as const) : (options.variants ?? 3) } : {}),
       ...(checkpoint === null ? {} : { checkpoint }),
       ...(regenerateOf === null ? {} : { regenerateOf: regenerateOf.opId, force: true }),
@@ -2286,7 +2314,9 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
    * `anyway` — «Отправить всё равно» on a freshness warning (2026-10-20 audit, rows 3–4). `textOnly` — a surface that shows
    * only the text (the reminder's toast): the chat's picks stay in the picker and go with nothing.
    */
-  async function sendPart(type: UiActionType, track: OpTrack, variant: number, index: number, anyway = false, textOnly = false): Promise<ActionReceipt> {
+  async function sendPart(type: UiActionType, track: OpTrack, variant: number, index: number, anyway = false, textOnly = false, queue?: QueueSend): Promise<ActionReceipt> {
+    // Generic part, retry and batch actions cannot bypass a queue's checks.
+    if ((track.source === 'queue') !== (queue !== undefined)) return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     if (type === 'SendNewcomerGreeting' && newcomerGreeted(track)) return refused(type, localError('CG-SEND-PART', i18n));
     const sender = deps.sender;
     const view = track.mirror.done;
@@ -2306,7 +2336,7 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
       if (!anyway) return refused(type, localError('CG-SEND-BUSY', i18n));
       track.talkAccepted = true;
       changed();
-      return sendPart(type, track, variant, index, false, textOnly);
+      return sendPart(type, track, variant, index, false, textOnly, queue);
     }
     if (!clickable(rows.send, rows.order, anyway)) {
       const code: CgCode = rows.order !== null ? 'CG-SEND-BUSY' : rows.send.s === 'unavailable' || rows.send.s === 'rejected' ? rows.send.code : rows.send.s === 'held-stale' ? 'CG-SEND-STALE' : rows.send.s === 'unverified' ? 'CG-SEND-FRESHNESS' : rows.send?.s === 'uncertain' ? 'CG-SEND-UNCERTAIN' : 'CG-SEND-BUSY';
@@ -2366,10 +2396,19 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
       isAiGenerated: pageFlag(context.current(), 'previewSendMarkAiGenerated') && track.manual === null && text === original,
       ...(attached.kind === 'media' ? { media: attached.media } : {}),
     };
+    if (queue && !(await queue.reserve(text))) {
+      settle();
+      unpace(until);
+      if (taken !== null) media.restore(chat, taken);
+      reportProgress(track);
+      changed();
+      return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
+    }
     let answered: SendAttemptView;
     try {
       answered = await sender.send(click);
     } catch {
+      queue?.finish('uncertain');
       settle();
       unpace(until);
       if (taken !== null) media.restore(chat, taken);
@@ -2383,6 +2422,10 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
     const early = unclaimed.get(answered.attemptId);
     unclaimed.delete(answered.attemptId);
     const latest = early !== undefined && attemptReachable(answered.state, early.state) ? early : answered;
+    if (queue) {
+      queueAttempts.set(latest.attemptId, queue);
+      queueReceipt(latest);
+    }
     // «Отправить ещё раз» of a part whose outcome is unknown, stopped before ChatSpace's queue (a busy queue, a page
     // condition, including custody_held inside the first ticket): only this new click was refused. Keep the original
     // attempt and its late receipt listener; the refusal says nothing about whether that first text reached the fan.
@@ -2456,6 +2499,7 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
   }
 
   async function openAndInsert(type: UiActionType, track: OpTrack, variant: number, index: number): Promise<ActionReceipt> {
+    if (track.source === 'queue') return refused(type, localError('CG-CONTEXT-CHANGED', i18n));
     // The part as the card shows it: the person's edit goes instead of the AI's text (2026-10-22, as «Отправить» does).
     const edited = track.edits.get(partKey(variant, index))?.text;
     const own = edited !== undefined || track.manual !== null;
@@ -3068,6 +3112,7 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
         docked.clear();
         currentOp.clear();
         attemptOwner.clear();
+        queueAttempts.clear();
         manualInserts.clear();
         unclaimed.clear();
         listed.clear();
@@ -3217,7 +3262,7 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
     },
     outreachMedia: () => (outreachOn ? outreachMediaOf(outreachMedia) : null),
     outreachRow,
-    outreachSend(type, handle, anyway) {
+    outreachSend(type, handle, anyway, queue) {
       // The card's own send of the fan's version, with the fan's media (the outreach's, unless the person picked the fan's own);
       // «Онлайн»'s text with what the person picked for the fan, if anything.
       const online = onlineLike(parseFanHandle(handle)?.source);
@@ -3225,8 +3270,9 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
       const next = rowPart(handle);
       if (next === null) return Promise.resolve(refused(type, localError('CG-SEND-PART', i18n)));
       // Only «Рассылка»'s fans take its media: «Онлайн»'s text goes with what its card shows (the fan's own picks), nothing else.
+      if ((next.track.source === 'queue') !== (parseFanHandle(handle)?.source === 'queue')) return Promise.resolve(refused(type, localError('CG-CONTEXT-CHANGED', i18n)));
       if (next.track.source === 'outreach') adoptOutreach(next.track.target.chat);
-      return deps.previewSend === false ? Promise.resolve(refused(type, localError('CG-FEATURE-DISABLED', i18n))) : sendPart(type, next.track, 0, next.index, anyway);
+      return deps.previewSend === false ? Promise.resolve(refused(type, localError('CG-FEATURE-DISABLED', i18n))) : sendPart(type, next.track, 0, next.index, anyway, false, queue);
     },
     outreachEdit(handle, text) {
       const track = tracks.get(currentOp.get(handle) ?? '');
@@ -3291,6 +3337,7 @@ export function createPreviewController(deps: PreviewControllerDeps): PreviewCon
     },
     dispose() {
       disposed = true;
+      queueAttempts.clear();
       dockListeners.clear();
       batchListeners.clear();
       for (const settle of [...batchWaiters.values()]) settle({ s: 'failed', code: 'CG-CONTEXT-CHANGED' });

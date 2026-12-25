@@ -9,10 +9,10 @@ import { QUEUE_SKIP_REASONS, type QueueSkipReason, type TargetHandle } from '@cg
 
 import { Button, Icon, Menu, MenuAnchor, menuTriggerKeys, useDispatch, useI18n } from '../kit';
 
-export function QueueSkip({ handle, answeredAt, skipped = false, busy = null }: { readonly handle: TargetHandle; readonly answeredAt: IsoTimestamp | null; readonly skipped?: boolean; readonly busy?: string | null }): JSX.Element {
+export function QueueSkip({ handle, answeredAt, skipped = false, busy = null, laterCloses = false }: { readonly handle: TargetHandle; readonly answeredAt: IsoTimestamp | null; readonly skipped?: boolean; readonly busy?: string | null; readonly laterCloses?: boolean }): JSX.Element {
   const i18n = useI18n();
   const dispatch = useDispatch();
-  if (answeredAt === null) return <PortionSkip handle={handle} busy={busy} />;
+  if (answeredAt === null) return <PortionSkip handle={handle} busy={busy} laterCloses={laterCloses} />;
   return (
     <Button
       label={i18n.t(skipped ? 'online.card.back' : 'queues.skip')}
@@ -25,7 +25,7 @@ export function QueueSkip({ handle, answeredAt, skipped = false, busy = null }: 
   );
 }
 
-function PortionSkip({ handle, busy }: { readonly handle: TargetHandle; readonly busy: string | null }): JSX.Element {
+function PortionSkip({ handle, busy, laterCloses }: { readonly handle: TargetHandle; readonly busy: string | null; readonly laterCloses: boolean }): JSX.Element {
   const i18n = useI18n();
   const dispatch = useDispatch();
   const [open, setOpen] = useState(false);
@@ -50,7 +50,9 @@ function PortionSkip({ handle, busy }: { readonly handle: TargetHandle; readonly
         open={open}
         kind="action"
         label={i18n.t('queues.skip')}
-        items={QUEUE_SKIP_REASONS.map((reason) => ({ id: reason, label: i18n.t(`queues.skip.${reason}`), note: i18n.t(`queues.skip.hint.${reason}`) }))}
+        items={QUEUE_SKIP_REASONS.map((reason) => reason === 'later' && laterCloses
+          ? { id: reason, label: i18n.t('queues.check.laterCloses'), note: i18n.t('queues.check.laterHint') }
+          : { id: reason, label: i18n.t(`queues.skip.${reason}`), note: i18n.t(`queues.skip.hint.${reason}`) })}
         align="end"
         placement="top"
         onSelect={(id) => {

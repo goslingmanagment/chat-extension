@@ -170,6 +170,10 @@ export const adminAiSpendResponseSchema = z.object({
     shifts: aiSpendShiftsSchema,
     settingChanges: z.array(aiSpendSettingChangeSchema),
 });
+/** What the AI cost in the period by login; a login that is not here asked for nothing. */
+export const adminAiSpendLoginsResponseSchema = z.object({
+    logins: z.array(z.object({ userId: intId, microUsd })),
+});
 /**
  * The owner's personal daily AI limits: every living person, their limit and
  * what their AI cost in one Moscow day (today by default) over all pages. At
@@ -224,6 +228,18 @@ export const aiSpendRouteSchemas = {
         querystring: adminAiSpendQuerySchema,
         response: {
             200: adminAiSpendResponseSchema,
+            400: errorResponseSchema,
+            401: errorResponseSchema,
+            403: errorResponseSchema,
+        },
+    },
+    adminAiSpendLogins: {
+        auth: { kind: "owner-session" },
+        tags: ["admin"],
+        summary: "AI spend of a period by login alone: the column of Workboard «Команда»",
+        querystring: adminAiSpendQuerySchema,
+        response: {
+            200: adminAiSpendLoginsResponseSchema,
             400: errorResponseSchema,
             401: errorResponseSchema,
             403: errorResponseSchema,

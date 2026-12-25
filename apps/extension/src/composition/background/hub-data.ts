@@ -166,7 +166,8 @@ export function hubDataHandlers(deps: HubDataDeps): HubDataHandlers {
     // never repeated (a take leases fans; a report is journaled); the portion given back. Nothing is sent to a fan here.
     'queues.list': (request, sender) => onPage(request.pageId, sender, (page) => deps.hub().fanQueues({ pageLabel: page.pageLabel })),
     'queues.take': (request, sender) =>
-      onPage(request.pageId, sender, (page) => deps.hub().fanQueueTake({ pageLabel: page.pageLabel, queueId: request.queueId, count: request.count, more: request.more })),
+      // Older open tabs never assert checked. Upgrading the background alone must not grant them assignments.
+      onPage(request.pageId, sender, (page) => deps.hub().fanQueueTake({ pageLabel: page.pageLabel, queueId: request.queueId, count: request.count, more: request.more, ...(request.checked ? { checked: true } : {}) })),
     'queues.done': (request, sender) =>
       onPage(request.pageId, sender, (page) => {
         const { pageId: _pageId, ...done } = request;

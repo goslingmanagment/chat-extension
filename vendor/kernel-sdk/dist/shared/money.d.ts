@@ -86,6 +86,20 @@ export declare function millsToDollarsNumber(value: MillsLike): number;
 export declare function millsToRoundedDollars(value: MillsLike): number;
 /** A whole percent of an amount, rounded half away from zero (a chatter's part of a shared sale). */
 export declare function millsPercentOf(value: MillsLike, percent: number): Mills;
+/**
+ * An amount split between people by whole percents, the largest remainder (Hamilton) in mills: each part is cut to whole
+ * mills, the mills left over go one each to the largest remainders (a tie to the lower login), the amount's sign kept. In
+ * the order given; the parts sum to the amount exactly, each within a mill of its exact part. Percents that do not sum to
+ * 100 (an old decision) split in proportion to their sum; all of them zero, nobody gets anything.
+ */
+export declare function millsSplitBy(value: MillsLike, shares: ReadonlyArray<{
+    userId: number;
+    percent: number;
+}>): Array<{
+    userId: number;
+    percent: number;
+    mills: Mills;
+}>;
 /** An amount rounded half away from zero to whole cents or whole dollars (a payout-sheet cell). */
 export declare function millsRoundedTo(value: MillsLike, unit: "cent" | "dollar"): Mills;
 /** An amount divided by a positive whole count (income per paying fan, average check), rounded half away from zero. */

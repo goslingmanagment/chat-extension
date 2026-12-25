@@ -1209,8 +1209,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    confirmed: "confirmed";
                     partial: "partial";
+                    confirmed: "confirmed";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";
@@ -1866,8 +1866,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    confirmed: "confirmed";
                     partial: "partial";
+                    confirmed: "confirmed";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";
@@ -2523,8 +2523,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    confirmed: "confirmed";
                     partial: "partial";
+                    confirmed: "confirmed";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";
@@ -3179,8 +3179,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    confirmed: "confirmed";
                     partial: "partial";
+                    confirmed: "confirmed";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";
@@ -3836,8 +3836,8 @@ export declare const ofapiActionRouteSchemas: {
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         rejected: "rejected";
-                        confirmed: "confirmed";
                         partial: "partial";
+                        confirmed: "confirmed";
                         dispatching: "dispatching";
                         prepared: "prepared";
                         indeterminate: "indeterminate";
@@ -4494,8 +4494,8 @@ export declare const ofapiActionRouteSchemas: {
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     rejected: "rejected";
-                    confirmed: "confirmed";
                     partial: "partial";
+                    confirmed: "confirmed";
                     dispatching: "dispatching";
                     prepared: "prepared";
                     indeterminate: "indeterminate";

@@ -14,8 +14,6 @@
  * nobody else's report reaches a browser. Read from the ledger with Hub's payouts key (GET only); nothing is written.
  */
 import { z } from "zod";
-/** The sales a note lists at most (`unreported.sales`); its `count` and `mills` are of all of them. */
-export declare const SHIFT_REPORT_NOTE_SALES_MAX = 12;
 /** The window of «Смены» and «Мои смены» (`teamShiftSales`, `accountChatterStats`): the same days, the same shifts. */
 export declare const shiftReportNotesQuerySchema: z.ZodObject<{
     days: z.ZodDefault<z.ZodCoercedNumber<unknown>>;

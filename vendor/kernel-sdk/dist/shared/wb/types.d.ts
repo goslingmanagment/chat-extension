@@ -18,7 +18,7 @@ export declare const WB_KIND_LANES: {
     readonly shiftLive: "work";
     readonly dayPage: "work";
     readonly report: "work";
-    readonly reportNote: "work";
+    readonly reportCard: "work";
     readonly custom: "work";
     readonly customBoard: "work";
     readonly customDetail: "work";
@@ -46,9 +46,14 @@ export declare const WB_KIND_LANES: {
     readonly sourceTexts: "chat";
 };
 export type WbKindName = keyof typeof WB_KIND_LANES;
-/** The live setting `workboardRows`: how far the rows have come. */
-export declare const WORKBOARD_ROWS_MODES: readonly ["off", "shadow", "serve:owner", "serve"];
-export type WorkboardRowsMode = (typeof WORKBOARD_ROWS_MODES)[number];
+/**
+ * The kinds no tab holds from the start: a screen names the row it needs. One is opened at a time (a report is up to a hundred
+ * kilobytes, an order's whole story ten), there are thousands of them (`pulse`), or other rows are made of them and no screen
+ * shows them (`sourceTexts`, `burst`). Nor does a tab keep them for the next visit, so what is told of the time between two
+ * visits (`rows?since=`) leaves them out. How much a tab holds of every other kind: apps/runtime/src/workboard/depths.ts.
+ */
+export declare const WB_ASKED_KINDS: readonly ["report", "customDetail", "pulse", "sourceFan", "sourceSync", "sourceTexts", "burst"];
+export type WbHeldKind = Exclude<WbKindName, (typeof WB_ASKED_KINDS)[number]>;
 /** Who sees a row, written in the row itself: any one match is enough (`visible`, audience.ts). */
 export interface WbAudience {
     all?: true;
@@ -89,6 +94,8 @@ export interface WbViewer {
     reportUsers: ReadonlySet<number>;
     /** The pages of the teams they lead. */
     ledPages: ReadonlySet<number>;
+    /** Whose card they open whatever the period: everybody of the teams they read, and themselves. Empty — «Команда» is not open to them; the owner opens every one. */
+    cardLogins: ReadonlySet<number>;
     /** Null — every traffic source. */
     sourceBindings: ReadonlySet<number> | null;
     /** The team their own numbers stand beside: its pages and the logins of whoever works them. Empty — they are in none. */
@@ -170,12 +177,15 @@ export type WbEvent =
     now: string;
     dirtyMs: Record<WbLane, number>;
 }
-/** Rows to forget at once. `all` — the sign-in is no more. */
+/** Something is taken from the reader: forget the rows at once. `all` — the sign-in is no more. */
  | {
     t: "revoke";
     what: "all" | WbRevoked;
 }
-/** Ask for the rows anew and put them in place of these; then the stream from their cursor. */
+/**
+ * Ask for the rows anew and put them in place of these; then the stream from their cursor. `rights` without a `revoke` — they
+ * have more now, or were away and Hub does not know what they had: the answer's `viewer` says whether that is less.
+ */
  | {
     t: "resync";
     why: WbResyncWhy;
@@ -191,7 +201,7 @@ export type WbEvent =
     t: "bye";
     retryMs: number;
 };
-/** What a reader has lost: `WbRowSet.drop`. */
+/** What a reader has lost. A tab forgets every row it has: one of several pages is named by none of them. */
 export type WbRevoked = {
     pages: number[];
 } | {

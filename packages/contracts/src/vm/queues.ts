@@ -51,6 +51,10 @@ export interface QueueHowVM {
 
 /** The chosen queue under the chips: its goal, who is in it (the hub's words), how it writes, who asked. */
 export interface QueueLineVM {
+  readonly endsAt: IsoTimestamp | null;
+  readonly pastDeadline: number;
+  readonly uncertain: number;
+  readonly pendingReceipts: readonly { readonly fanRef: string; readonly username: string | null; readonly at: IsoTimestamp }[];
   readonly goal: string | null;
   readonly rule: readonly string[] | null;
   readonly how: QueueHowVM;
@@ -114,6 +118,7 @@ export interface QueueWalkVM {
     readonly state: 'todo' | 'written' | 'skipped' | 'answered';
     /** A reversible skip of this answer only. Null for a portion with the usual menu of reasons. */
     readonly answeredAt: IsoTimestamp | null;
+    readonly laterCloses?: boolean;
   } | null;
   /** The open chat's fan left the portion since it was taken. */
   readonly gone: QueueGoneVM | null;

@@ -19,6 +19,8 @@ import {
   isActiveOpState,
   isTerminalOpState,
   readFrame,
+  requestIdentityOf,
+  requestKeyOf,
   retryDecision,
   startPrecondition,
   type ActiveOpEntry,
@@ -183,6 +185,20 @@ describe('[AI-134] windows and the default request (§8.4)', () => {
       isRegeneration: false,
     });
     expect(built.request.body.replyMode).toBeUndefined();
+  });
+
+  it('keeps task generations separate from personal ones and invalidates a cached answer on a different request', () => {
+    const fanQueue = { itemId: 1, queueId: 2, version: 'v1', evidence: 'one' };
+    const plain = startOf({ feature: 'reply' });
+    const task = { ...plain, fanQueue };
+    const key = (start: typeof plain) => requestKeyOf(requestIdentityOf({ session, start, persona, archiveHead: null }));
+    expect(key(plain)).not.toBe(key(task));
+    expect(key(task)).not.toBe(key({ ...task, fanQueue: { ...fanQueue, evidence: 'two' } }));
+    expect(key(task)).not.toBe(key({ ...task, fanQueue: { ...fanQueue, version: 'v2' } }));
+    const reply = buildStreamRequest(task, ctx);
+    expect(reply.ok && reply.request.body).toMatchObject({ fanQueue });
+    const normal = buildStreamRequest(plain, ctx);
+    expect(normal.ok && 'fanQueue' in normal.request.body).toBe(false);
   });
 
   it('«Рассылка»: a Fix of the mass message carries draftPurpose to a hub that lists outreach-fix-v1, and only a Fix', () => {

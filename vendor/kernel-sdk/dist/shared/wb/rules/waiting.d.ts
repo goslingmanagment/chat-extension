@@ -1,6 +1,6 @@
 import { type WaitingGroupId, type WaitingProductId, type WaitingTone } from "../../waiting-groups";
 /**
- * «Ждут вас» counted: the one rule of the old read (services/matters.ts) and of Workboard's rows. What a matter's kind means —
+ * «Ждут вас» counted: the one rule of the console's list (services/matters.ts) and of Workboard's rows. What a matter's kind means —
  * its group, its tone — is waiting-groups.ts.
  */
 /** Whom a matter waits for: a login, or whoever holds a role. */
@@ -87,10 +87,12 @@ export declare function buildWaitingGroups(input: {
     list?: string;
 }): WaitingGroupLine[];
 /**
- * The groups by product (Hub · Workboard · ContentOps): the Home's tiles and Workboard's number. A product's count is
- * its groups' sum, so the products sum to `total`; its oldest is the matter waiting longest since its reason began.
+ * The same groups by product (Hub · Workboard · ContentOps): the Home's tiles and Workboard's number. A matter is of the
+ * product its kind is decided in (`waitingProductOf`), as the lists cut it, not of its group's: «Кастомы» holds both sides
+ * of an order, and its shooting is ContentOps'. The products sum to `total`; the oldest of each is the matter waiting
+ * longest since its reason began.
  */
-export declare function buildWaitingProducts(groups: readonly WaitingGroupLine[], matters: readonly WaitingMatter[], now: Date): WaitingProductLine[];
+export declare function buildWaitingProducts(input: Parameters<typeof buildWaitingGroups>[0], now: Date): WaitingProductLine[];
 /**
  * The whole answer, of what waits for the reader themself, the longest waiting first. `customOrders` — the orders paid and
  * not given that are the reader's line; undefined — they have no such line, null — it could not be read.

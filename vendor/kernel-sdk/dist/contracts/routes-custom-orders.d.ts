@@ -156,21 +156,21 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         since: import("zod").ZodString;
                     }, import("zod/v4/core").$strip>>;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
-                    platform: import("zod").ZodNullable<import("zod").ZodString>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
-                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     code: import("zod").ZodString;
-                    updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
                         workboard: "workboard";
                         extension: "extension";
                         import: "import";
                     }>;
+                    updatedAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    platform: import("zod").ZodNullable<import("zod").ZodString>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
                         name: import("zod").ZodNullable<import("zod").ZodString>;
@@ -212,8 +212,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;
@@ -462,21 +462,21 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         since: import("zod").ZodString;
                     }, import("zod/v4/core").$strip>>;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
-                    platform: import("zod").ZodNullable<import("zod").ZodString>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
-                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     code: import("zod").ZodString;
-                    updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
                         workboard: "workboard";
                         extension: "extension";
                         import: "import";
                     }>;
+                    updatedAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    platform: import("zod").ZodNullable<import("zod").ZodString>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
                         name: import("zod").ZodNullable<import("zod").ZodString>;
@@ -518,8 +518,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;
@@ -658,21 +658,21 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         since: import("zod").ZodString;
                     }, import("zod/v4/core").$strip>>;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     reason: import("zod").ZodNullable<import("zod").ZodString>;
                     pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
-                    platform: import("zod").ZodNullable<import("zod").ZodString>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
-                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     code: import("zod").ZodString;
-                    updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
                         workboard: "workboard";
                         extension: "extension";
                         import: "import";
                     }>;
+                    updatedAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    platform: import("zod").ZodNullable<import("zod").ZodString>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
+                    priceMills: import("zod").ZodNullable<import("zod").ZodNumber>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
                         name: import("zod").ZodNullable<import("zod").ZodString>;
@@ -714,8 +714,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;
@@ -1208,8 +1208,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;
@@ -1238,6 +1238,7 @@ export declare const customOrderRouteSchemas: {
                 }, import("zod/v4/core").$strip>;
                 cardText: import("zod").ZodString;
                 sourceText: import("zod").ZodNullable<import("zod").ZodString>;
+                conversationRef: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                 messages: import("zod").ZodArray<import("zod").ZodObject<{
                     telegramRef: import("zod").ZodNullable<import("zod").ZodString>;
                     eventRef: import("zod").ZodNullable<import("zod").ZodString>;
@@ -1632,8 +1633,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;
@@ -1662,6 +1663,7 @@ export declare const customOrderRouteSchemas: {
                 }, import("zod/v4/core").$strip>;
                 cardText: import("zod").ZodString;
                 sourceText: import("zod").ZodNullable<import("zod").ZodString>;
+                conversationRef: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                 messages: import("zod").ZodArray<import("zod").ZodObject<{
                     telegramRef: import("zod").ZodNullable<import("zod").ZodString>;
                     eventRef: import("zod").ZodNullable<import("zod").ZodString>;
@@ -2191,8 +2193,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;
@@ -2221,6 +2223,7 @@ export declare const customOrderRouteSchemas: {
                 }, import("zod/v4/core").$strip>;
                 cardText: import("zod").ZodString;
                 sourceText: import("zod").ZodNullable<import("zod").ZodString>;
+                conversationRef: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                 messages: import("zod").ZodArray<import("zod").ZodObject<{
                     telegramRef: import("zod").ZodNullable<import("zod").ZodString>;
                     eventRef: import("zod").ZodNullable<import("zod").ZodString>;
@@ -2540,19 +2543,19 @@ export declare const customOrderRouteSchemas: {
                     }>;
                     createdAt: import("zod").ZodString;
                     payments: import("zod").ZodNumber;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
-                    platform: import("zod").ZodNullable<import("zod").ZodString>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     code: import("zod").ZodString;
-                    updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
                         workboard: "workboard";
                         extension: "extension";
                         import: "import";
                     }>;
+                    updatedAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    platform: import("zod").ZodNullable<import("zod").ZodString>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
                         name: import("zod").ZodNullable<import("zod").ZodString>;
@@ -2662,8 +2665,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;
@@ -2859,19 +2862,19 @@ export declare const customOrderRouteSchemas: {
                     }>;
                     createdAt: import("zod").ZodString;
                     payments: import("zod").ZodNumber;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
-                    platform: import("zod").ZodNullable<import("zod").ZodString>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     code: import("zod").ZodString;
-                    updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
                         workboard: "workboard";
                         extension: "extension";
                         import: "import";
                     }>;
+                    updatedAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    platform: import("zod").ZodNullable<import("zod").ZodString>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
                         name: import("zod").ZodNullable<import("zod").ZodString>;
@@ -2981,8 +2984,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;
@@ -3445,19 +3448,19 @@ export declare const customOrderRouteSchemas: {
                     }>;
                     createdAt: import("zod").ZodString;
                     payments: import("zod").ZodNumber;
-                    model: import("zod").ZodNullable<import("zod").ZodString>;
                     version: import("zod").ZodNumber;
                     pageLabel: import("zod").ZodNullable<import("zod").ZodString>;
-                    platform: import("zod").ZodNullable<import("zod").ZodString>;
-                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     code: import("zod").ZodString;
-                    updatedAt: import("zod").ZodString;
                     origin: import("zod").ZodEnum<{
                         agent: "agent";
                         workboard: "workboard";
                         extension: "extension";
                         import: "import";
                     }>;
+                    updatedAt: import("zod").ZodString;
+                    model: import("zod").ZodNullable<import("zod").ZodString>;
+                    platform: import("zod").ZodNullable<import("zod").ZodString>;
+                    modelSlug: import("zod").ZodNullable<import("zod").ZodString>;
                     overdueDays: import("zod").ZodNullable<import("zod").ZodNumber>;
                     leader: import("zod").ZodNullable<import("zod").ZodObject<{
                         name: import("zod").ZodNullable<import("zod").ZodString>;
@@ -3567,8 +3570,8 @@ export declare const customOrderRouteSchemas: {
                         }>;
                         userId: import("zod").ZodNullable<import("zod").ZodNumber>;
                         giver: import("zod").ZodNullable<import("zod").ZodEnum<{
-                            taker: "taker";
                             lead: "lead";
+                            taker: "taker";
                         }>>;
                         onShift: import("zod").ZodNullable<import("zod").ZodObject<{
                             userId: import("zod").ZodNumber;

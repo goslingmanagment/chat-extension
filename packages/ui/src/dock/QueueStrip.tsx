@@ -112,7 +112,7 @@ function Walk({ vm }: { readonly vm: QueueWalkVM }): JSX.Element {
       <div class="cg-qs__acts">
         {here === null || vm.end !== null || went || here.state === 'skipped' ? null : <Button label={i18n.t('queues.strip.card')} variant="quiet" size="sm" class="cg-qs__card" tooltip={i18n.t('queues.strip.cardTooltip')} onClick={() => run({ type: 'SetQueues', open: true })} />}
         {here !== null && (here.state === 'todo' || here.state === 'answered' || (here.state === 'skipped' && here.answeredAt !== null)) ? (
-          <QueueSkip handle={here.handle} answeredAt={here.answeredAt} skipped={here.state === 'skipped'} />
+          <QueueSkip handle={here.handle} answeredAt={here.answeredAt} skipped={here.state === 'skipped'} laterCloses={here.laterCloses === true} />
         ) : null}
         {vm.next === null ? null : (
           <Button

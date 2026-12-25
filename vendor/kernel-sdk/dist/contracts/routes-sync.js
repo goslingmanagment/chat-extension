@@ -87,6 +87,7 @@ export const syncResourceFileEnum = z.enum([
     "stats",
     "media-download",
     "media-look",
+    "avatar",
     "repair",
     "probe",
 ]);
