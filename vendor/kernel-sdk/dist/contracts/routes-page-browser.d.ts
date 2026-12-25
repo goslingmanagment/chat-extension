@@ -5,14 +5,14 @@ export declare const pageBrowserLoginScreenSchema: z.ZodEnum<{
     unknown: "unknown";
     error: "error";
     success: "success";
-    login: "login";
     code: "code";
+    login: "login";
     landing: "landing";
 }>;
 export type PageBrowserLoginScreen = z.infer<typeof pageBrowserLoginScreenSchema>;
 export declare const pageBrowserLoginFieldSchema: z.ZodEnum<{
-    login: "login";
     code: "code";
+    login: "login";
     password: "password";
 }>;
 /** What the browser shows now. */
@@ -21,14 +21,14 @@ export declare const pageBrowserScreenSchema: z.ZodObject<{
         unknown: "unknown";
         error: "error";
         success: "success";
-        login: "login";
         code: "code";
+        login: "login";
         landing: "landing";
     }>;
     screenVersion: z.ZodString;
     fields: z.ZodArray<z.ZodEnum<{
-        login: "login";
         code: "code";
+        login: "login";
         password: "password";
     }>>;
     siteError: z.ZodNullable<z.ZodString>;
@@ -74,14 +74,14 @@ export declare const pageBrowserLoginResponseSchema: z.ZodObject<{
             unknown: "unknown";
             error: "error";
             success: "success";
-            login: "login";
             code: "code";
+            login: "login";
             landing: "landing";
         }>;
         screenVersion: z.ZodString;
         fields: z.ZodArray<z.ZodEnum<{
-            login: "login";
             code: "code";
+            login: "login";
             password: "password";
         }>>;
         siteError: z.ZodNullable<z.ZodString>;
@@ -108,14 +108,14 @@ export declare const pageBrowserLoginStepResponseSchema: z.ZodObject<{
             unknown: "unknown";
             error: "error";
             success: "success";
-            login: "login";
             code: "code";
+            login: "login";
             landing: "landing";
         }>;
         screenVersion: z.ZodString;
         fields: z.ZodArray<z.ZodEnum<{
-            login: "login";
             code: "code";
+            login: "login";
             password: "password";
         }>>;
         siteError: z.ZodNullable<z.ZodString>;
@@ -381,14 +381,14 @@ export declare const pageBrowserProfileResponseSchema: z.ZodObject<{
             unknown: "unknown";
             error: "error";
             success: "success";
-            login: "login";
             code: "code";
+            login: "login";
             landing: "landing";
         }>;
         screenVersion: z.ZodString;
         fields: z.ZodArray<z.ZodEnum<{
-            login: "login";
             code: "code";
+            login: "login";
             password: "password";
         }>>;
         siteError: z.ZodNullable<z.ZodString>;
@@ -761,14 +761,14 @@ export declare const pageBrowserRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -950,14 +950,14 @@ export declare const pageBrowserRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -1028,14 +1028,14 @@ export declare const pageBrowserRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -1105,14 +1105,14 @@ export declare const pageBrowserRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -1381,14 +1381,14 @@ export declare const pageBrowserRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -2080,14 +2080,14 @@ export declare const pageBrowserRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -2158,14 +2158,14 @@ export declare const pageBrowserRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;
@@ -2235,14 +2235,14 @@ export declare const pageBrowserRouteSchemas: {
                         unknown: "unknown";
                         error: "error";
                         success: "success";
-                        login: "login";
                         code: "code";
+                        login: "login";
                         landing: "landing";
                     }>;
                     screenVersion: z.ZodString;
                     fields: z.ZodArray<z.ZodEnum<{
-                        login: "login";
                         code: "code";
+                        login: "login";
                         password: "password";
                     }>>;
                     siteError: z.ZodNullable<z.ZodString>;

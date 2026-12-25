@@ -137,6 +137,7 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
         }, z.core.$strip>;
         previousAt: z.ZodNullable<z.ZodString>;
         nextAt: z.ZodNullable<z.ZodString>;
+        nextOngoing: z.ZodOptional<z.ZodBoolean>;
         activity: z.ZodArray<z.ZodObject<{
             at: z.ZodString;
             input: z.ZodBoolean;
@@ -186,8 +187,8 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                     part: z.ZodOptional<z.ZodNumber>;
                     edited: z.ZodNullable<z.ZodBoolean>;
                     origin: z.ZodNullable<z.ZodEnum<{
-                        fix: "fix";
                         own: "own";
+                        fix: "fix";
                         ai: "ai";
                     }>>;
                     aiShare: z.ZodNullable<z.ZodNumber>;
@@ -239,9 +240,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
             }, z.core.$strip>>;
             origin: z.ZodEnum<{
+                own: "own";
                 post_tip: "post_tip";
                 campaign: "campaign";
-                own: "own";
                 colleague_ppv: "colleague_ppv";
                 no_author_ppv: "no_author_ppv";
                 other_wrote: "other_wrote";
@@ -291,9 +292,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
             }, z.core.$strip>>;
             origin: z.ZodEnum<{
+                own: "own";
                 post_tip: "post_tip";
                 campaign: "campaign";
-                own: "own";
                 colleague_ppv: "colleague_ppv";
                 no_author_ppv: "no_author_ppv";
                 other_wrote: "other_wrote";
@@ -343,9 +344,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
             }, z.core.$strip>>;
             origin: z.ZodEnum<{
+                own: "own";
                 post_tip: "post_tip";
                 campaign: "campaign";
-                own: "own";
                 colleague_ppv: "colleague_ppv";
                 no_author_ppv: "no_author_ppv";
                 other_wrote: "other_wrote";
@@ -395,9 +396,9 @@ export declare const agentShiftReviewResponseSchema: z.ZodObject<{
                 messages: z.ZodNumber;
             }, z.core.$strip>>;
             origin: z.ZodEnum<{
+                own: "own";
                 post_tip: "post_tip";
                 campaign: "campaign";
-                own: "own";
                 colleague_ppv: "colleague_ppv";
                 no_author_ppv: "no_author_ppv";
                 other_wrote: "other_wrote";
@@ -817,6 +818,7 @@ export declare const agentDoorRouteSchemas: {
                     }, z.core.$strip>;
                     previousAt: z.ZodNullable<z.ZodString>;
                     nextAt: z.ZodNullable<z.ZodString>;
+                    nextOngoing: z.ZodOptional<z.ZodBoolean>;
                     activity: z.ZodArray<z.ZodObject<{
                         at: z.ZodString;
                         input: z.ZodBoolean;
@@ -866,8 +868,8 @@ export declare const agentDoorRouteSchemas: {
                                 part: z.ZodOptional<z.ZodNumber>;
                                 edited: z.ZodNullable<z.ZodBoolean>;
                                 origin: z.ZodNullable<z.ZodEnum<{
-                                    fix: "fix";
                                     own: "own";
+                                    fix: "fix";
                                     ai: "ai";
                                 }>>;
                                 aiShare: z.ZodNullable<z.ZodNumber>;
@@ -919,9 +921,9 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                         }, z.core.$strip>>;
                         origin: z.ZodEnum<{
+                            own: "own";
                             post_tip: "post_tip";
                             campaign: "campaign";
-                            own: "own";
                             colleague_ppv: "colleague_ppv";
                             no_author_ppv: "no_author_ppv";
                             other_wrote: "other_wrote";
@@ -971,9 +973,9 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                         }, z.core.$strip>>;
                         origin: z.ZodEnum<{
+                            own: "own";
                             post_tip: "post_tip";
                             campaign: "campaign";
-                            own: "own";
                             colleague_ppv: "colleague_ppv";
                             no_author_ppv: "no_author_ppv";
                             other_wrote: "other_wrote";
@@ -1023,9 +1025,9 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                         }, z.core.$strip>>;
                         origin: z.ZodEnum<{
+                            own: "own";
                             post_tip: "post_tip";
                             campaign: "campaign";
-                            own: "own";
                             colleague_ppv: "colleague_ppv";
                             no_author_ppv: "no_author_ppv";
                             other_wrote: "other_wrote";
@@ -1075,9 +1077,9 @@ export declare const agentDoorRouteSchemas: {
                             messages: z.ZodNumber;
                         }, z.core.$strip>>;
                         origin: z.ZodEnum<{
+                            own: "own";
                             post_tip: "post_tip";
                             campaign: "campaign";
-                            own: "own";
                             colleague_ppv: "colleague_ppv";
                             no_author_ppv: "no_author_ppv";
                             other_wrote: "other_wrote";

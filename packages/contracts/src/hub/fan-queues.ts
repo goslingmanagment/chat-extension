@@ -12,6 +12,8 @@
 import * as z from 'zod/mini';
 
 import { HubIntIdSchema } from '../primitives';
+import { FanQueueCheckSchema } from '../queue-check';
+export type { FanQueueCheck } from '../queue-check';
 import { OnlineItemSchema, OnlineTemplateSchema } from './online';
 import { PageLabelSchema } from './wire';
 
@@ -35,6 +37,8 @@ const Time = z.string();
 
 /** How the queue writes, as the hub answers it: open tokens. */
 export const FanQueueScenarioSchema = z.object({
+  chatterDecides: z.optional(z.boolean()),
+  condition: z.optional(z.nullable(z.string())),
   /** `auto` (as «Онлайн» picks), `hi`, `ping`, `reply`, `template`, `own`. */
   action: z.string(),
   /** `one` — a click per message; `batch` — «Отправить всем» over a portion (template queues). */
@@ -53,6 +57,11 @@ export type FanQueueToday = z.infer<typeof FanQueueTodaySchema>;
 
 export const FanQueueSummarySchema = z.object({
   queueId: z.number(),
+  revision: z.optional(z.string()),
+  endsAt: z.optional(z.nullable(Time)),
+  pastDeadline: z.optional(z.number()),
+  uncertain: z.optional(z.number()),
+  pendingReceipts: z.optional(z.array(z.object({ fanRef: z.string(), username: z.nullable(z.string()), at: Time }))),
   name: z.string(),
   goal: z.nullable(z.string()),
   /** `campaign`, `standing` (refills from its rule once a day). */
@@ -116,6 +125,7 @@ export type FanQueues = z.infer<typeof FanQueuesSchema>;
 
 export const FanQueueTakeRequestSchema = z.strictObject({
   pageLabel: PageLabelSchema,
+  checked: z.optional(z.literal(true)),
   queueId: HubIntIdSchema,
   /** Fans the portion should hold; 0 — only what the caller holds is renewed and re-checked, nobody new comes. */
   count: z.int().check(z.gte(0), z.lte(FAN_QUEUE_PORTION_MAX)),
@@ -128,6 +138,15 @@ export type FanQueueTakeRequest = z.infer<typeof FanQueueTakeRequestSchema>;
 export const FanQueueItemSchema = z.extend(OnlineItemSchema, {
   itemId: z.number(),
   queueId: z.number(),
+  /** Absent on a pre-reservation hub. Such a card may be read but cannot send. */
+  check: z.optional(z.object({
+    version: z.string(),
+    revision: z.optional(z.string()),
+    condition: z.nullable(z.string()),
+    blockedBy: z.nullable(z.string()),
+    chatCounts: z.boolean(),
+    evidence: z.array(z.object({ ref: z.string(), at: Time, text: z.string() })),
+  })),
   /** Why the fan is in the queue, as the asker or the hub put it. */
   why: z.nullable(z.string()),
   /** The asker's own message for this fan, to send as it is (line breaks kept); absent or null: none (an older hub). */
@@ -159,20 +178,25 @@ export const FanQueueTakeSchema = z.object({
 });
 export type FanQueueTake = z.infer<typeof FanQueueTakeSchema>;
 
-export const FanQueueItemDoneRequestSchema = z.strictObject({
-  pageLabel: PageLabelSchema,
+export const FanQueueItemReportFields = {
   itemId: HubIntIdSchema,
-  outcome: z.enum(['sent', 'skipped']),
+  outcome: z.enum(['begin', 'sent', 'rejected', 'skipped']),
+  check: z.optional(FanQueueCheckSchema),
+  attempt: z.optional(HubIntIdSchema),
+  platformMessageId: z.optional(z.string().check(z.minLength(1), z.maxLength(255))),
+  batch: z.optional(z.boolean()),
   act: z.optional(z.enum(FAN_QUEUE_SENT_ACTS)),
   templateId: z.optional(z.string().check(z.minLength(1), z.maxLength(32))),
   skipReason: z.optional(z.enum(FAN_QUEUE_SKIP_REASONS)),
-  /** The send's outcome is not known: it counts as sent and is never sent again. */
+  /** The send's outcome is unknown. It waits for verification and is never retried. */
   uncertain: z.optional(z.boolean()),
-});
+} as const;
+export const FanQueueItemDoneRequestSchema = z.strictObject({ pageLabel: PageLabelSchema, ...FanQueueItemReportFields });
 export type FanQueueItemDoneRequest = z.infer<typeof FanQueueItemDoneRequestSchema>;
 
 export const FanQueueItemDoneSchema = z.object({
   itemId: z.number(),
+  attempt: z.optional(HubIntIdSchema),
   /** Open token: the item's state after the report. */
   state: z.string(),
   today: FanQueueTodaySchema,

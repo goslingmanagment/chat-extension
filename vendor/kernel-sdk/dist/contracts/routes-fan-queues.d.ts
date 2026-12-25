@@ -78,6 +78,11 @@ export declare const fanQueueRouteSchemas: {
             }, import("zod/v4/core").$strict>>;
             fans: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
                 ref: import("zod").ZodString;
+                condition: import("zod").ZodOptional<import("zod").ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 why: import("zod").ZodOptional<import("zod").ZodString>;
                 text: import("zod").ZodOptional<import("zod").ZodString>;
             }, import("zod/v4/core").$strict>>>;
@@ -241,6 +246,11 @@ export declare const fanQueueRouteSchemas: {
             }, import("zod/v4/core").$strict>>;
             fans: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
                 ref: import("zod").ZodString;
+                condition: import("zod").ZodOptional<import("zod").ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 why: import("zod").ZodOptional<import("zod").ZodString>;
                 text: import("zod").ZodOptional<import("zod").ZodString>;
             }, import("zod/v4/core").$strict>>>;
@@ -248,11 +258,16 @@ export declare const fanQueueRouteSchemas: {
                 action: import("zod").ZodEnum<{
                     ping: "ping";
                     auto: "auto";
+                    own: "own";
                     reply: "reply";
                     hi: "hi";
-                    own: "own";
                     template: "template";
                 }>;
+                condition: import("zod").ZodOptional<import("zod").ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 sendMode: import("zod").ZodDefault<import("zod").ZodEnum<{
                     one: "one";
                     batch: "batch";
@@ -341,6 +356,7 @@ export declare const fanQueueRouteSchemas: {
                 ruleText: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                 scenario: import("zod").ZodObject<{
                     action: import("zod").ZodString;
+                    condition: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                     sendMode: import("zod").ZodString;
                     templates: import("zod").ZodNullable<import("zod").ZodString>;
                     texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
@@ -363,6 +379,9 @@ export declare const fanQueueRouteSchemas: {
                     sent: import("zod").ZodNumber;
                     skipped: import("zod").ZodNumber;
                     dropped: import("zod").ZodNumber;
+                    uncertain: import("zod").ZodNumber;
+                    pastDeadline: import("zod").ZodNumber;
+                    inactiveLeases: import("zod").ZodNumber;
                 }, import("zod/v4/core").$strip>;
                 today: import("zod").ZodObject<{
                     sent: import("zod").ZodNumber;
@@ -454,6 +473,7 @@ export declare const fanQueueRouteSchemas: {
                     ruleText: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                     scenario: import("zod").ZodObject<{
                         action: import("zod").ZodString;
+                        condition: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                         sendMode: import("zod").ZodString;
                         templates: import("zod").ZodNullable<import("zod").ZodString>;
                         texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
@@ -476,6 +496,9 @@ export declare const fanQueueRouteSchemas: {
                         sent: import("zod").ZodNumber;
                         skipped: import("zod").ZodNumber;
                         dropped: import("zod").ZodNumber;
+                        uncertain: import("zod").ZodNumber;
+                        pastDeadline: import("zod").ZodNumber;
+                        inactiveLeases: import("zod").ZodNumber;
                     }, import("zod/v4/core").$strip>;
                     today: import("zod").ZodObject<{
                         sent: import("zod").ZodNumber;
@@ -564,6 +587,7 @@ export declare const fanQueueRouteSchemas: {
                 ruleText: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                 scenario: import("zod").ZodObject<{
                     action: import("zod").ZodString;
+                    condition: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                     sendMode: import("zod").ZodString;
                     templates: import("zod").ZodNullable<import("zod").ZodString>;
                     texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
@@ -586,6 +610,9 @@ export declare const fanQueueRouteSchemas: {
                     sent: import("zod").ZodNumber;
                     skipped: import("zod").ZodNumber;
                     dropped: import("zod").ZodNumber;
+                    uncertain: import("zod").ZodNumber;
+                    pastDeadline: import("zod").ZodNumber;
+                    inactiveLeases: import("zod").ZodNumber;
                 }, import("zod/v4/core").$strip>;
                 today: import("zod").ZodObject<{
                     sent: import("zod").ZodNumber;
@@ -651,11 +678,16 @@ export declare const fanQueueRouteSchemas: {
                 action: import("zod").ZodEnum<{
                     ping: "ping";
                     auto: "auto";
+                    own: "own";
                     reply: "reply";
                     hi: "hi";
-                    own: "own";
                     template: "template";
                 }>;
+                condition: import("zod").ZodOptional<import("zod").ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 sendMode: import("zod").ZodDefault<import("zod").ZodEnum<{
                     one: "one";
                     batch: "batch";
@@ -740,6 +772,7 @@ export declare const fanQueueRouteSchemas: {
                 ruleText: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                 scenario: import("zod").ZodObject<{
                     action: import("zod").ZodString;
+                    condition: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                     sendMode: import("zod").ZodString;
                     templates: import("zod").ZodNullable<import("zod").ZodString>;
                     texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
@@ -762,6 +795,9 @@ export declare const fanQueueRouteSchemas: {
                     sent: import("zod").ZodNumber;
                     skipped: import("zod").ZodNumber;
                     dropped: import("zod").ZodNumber;
+                    uncertain: import("zod").ZodNumber;
+                    pastDeadline: import("zod").ZodNumber;
+                    inactiveLeases: import("zod").ZodNumber;
                 }, import("zod/v4/core").$strip>;
                 today: import("zod").ZodObject<{
                     sent: import("zod").ZodNumber;
@@ -854,6 +890,11 @@ export declare const fanQueueRouteSchemas: {
             }, import("zod/v4/core").$strict>>;
             fans: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
                 ref: import("zod").ZodString;
+                condition: import("zod").ZodOptional<import("zod").ZodEnum<{
+                    blocked: "blocked";
+                    on_return: "on_return";
+                    on_request: "on_request";
+                }>>;
                 why: import("zod").ZodOptional<import("zod").ZodString>;
                 text: import("zod").ZodOptional<import("zod").ZodString>;
             }, import("zod/v4/core").$strict>>>;
@@ -929,6 +970,7 @@ export declare const fanQueueRouteSchemas: {
                     ruleText: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
                     scenario: import("zod").ZodObject<{
                         action: import("zod").ZodString;
+                        condition: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                         sendMode: import("zod").ZodString;
                         templates: import("zod").ZodNullable<import("zod").ZodString>;
                         texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
@@ -951,6 +993,9 @@ export declare const fanQueueRouteSchemas: {
                         sent: import("zod").ZodNumber;
                         skipped: import("zod").ZodNumber;
                         dropped: import("zod").ZodNumber;
+                        uncertain: import("zod").ZodNumber;
+                        pastDeadline: import("zod").ZodNumber;
+                        inactiveLeases: import("zod").ZodNumber;
                     }, import("zod/v4/core").$strip>;
                     today: import("zod").ZodObject<{
                         sent: import("zod").ZodNumber;
@@ -1016,6 +1061,15 @@ export declare const fanQueueRouteSchemas: {
                 pageLabel: import("zod").ZodString;
                 queues: import("zod").ZodArray<import("zod").ZodObject<{
                     queueId: import("zod").ZodNumber;
+                    revision: import("zod").ZodOptional<import("zod").ZodString>;
+                    endsAt: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
+                    pastDeadline: import("zod").ZodOptional<import("zod").ZodNumber>;
+                    uncertain: import("zod").ZodOptional<import("zod").ZodNumber>;
+                    pendingReceipts: import("zod").ZodOptional<import("zod").ZodArray<import("zod").ZodObject<{
+                        fanRef: import("zod").ZodString;
+                        username: import("zod").ZodNullable<import("zod").ZodString>;
+                        at: import("zod").ZodString;
+                    }, import("zod/v4/core").$strip>>>;
                     name: import("zod").ZodString;
                     goal: import("zod").ZodNullable<import("zod").ZodString>;
                     kind: import("zod").ZodString;
@@ -1024,6 +1078,7 @@ export declare const fanQueueRouteSchemas: {
                     mineOnly: import("zod").ZodBoolean;
                     scenario: import("zod").ZodObject<{
                         action: import("zod").ZodString;
+                        condition: import("zod").ZodOptional<import("zod").ZodNullable<import("zod").ZodString>>;
                         sendMode: import("zod").ZodString;
                         templates: import("zod").ZodNullable<import("zod").ZodString>;
                         texts: import("zod").ZodNullable<import("zod").ZodArray<import("zod").ZodString>>;
@@ -1081,6 +1136,7 @@ export declare const fanQueueRouteSchemas: {
             queueId: import("zod").ZodCoercedNumber<unknown>;
         }, import("zod/v4/core").$strip>;
         readonly body: import("zod").ZodObject<{
+            checked: import("zod").ZodOptional<import("zod").ZodLiteral<true>>;
             count: import("zod").ZodDefault<import("zod").ZodNumber>;
             more: import("zod").ZodDefault<import("zod").ZodBoolean>;
         }, import("zod/v4/core").$strict>;
@@ -1160,6 +1216,18 @@ export declare const fanQueueRouteSchemas: {
                     }, import("zod/v4/core").$strip>>>;
                     itemId: import("zod").ZodNumber;
                     queueId: import("zod").ZodNumber;
+                    check: import("zod").ZodObject<{
+                        version: import("zod").ZodString;
+                        revision: import("zod").ZodString;
+                        condition: import("zod").ZodNullable<import("zod").ZodString>;
+                        blockedBy: import("zod").ZodNullable<import("zod").ZodString>;
+                        chatCounts: import("zod").ZodBoolean;
+                        evidence: import("zod").ZodArray<import("zod").ZodObject<{
+                            ref: import("zod").ZodString;
+                            at: import("zod").ZodString;
+                            text: import("zod").ZodString;
+                        }, import("zod/v4/core").$strip>>;
+                    }, import("zod/v4/core").$strip>;
                     why: import("zod").ZodNullable<import("zod").ZodString>;
                     text: import("zod").ZodNullable<import("zod").ZodString>;
                     leaseUntil: import("zod").ZodString;
@@ -1197,7 +1265,7 @@ export declare const fanQueueRouteSchemas: {
             readonly scope: "page";
         };
         readonly tags: readonly ["client"];
-        readonly summary: "Report a fan of the caller's portion: sent (with what) or skipped (why); journaled first";
+        readonly summary: "Reserve one send from a current assignment, report its outcome or skip the fan. Journaled first";
         readonly description: string;
         readonly params: import("zod").ZodObject<{
             pageLabel: import("zod").ZodString;
@@ -1206,13 +1274,24 @@ export declare const fanQueueRouteSchemas: {
         readonly body: import("zod").ZodObject<{
             outcome: import("zod").ZodEnum<{
                 sent: "sent";
+                rejected: "rejected";
                 skipped: "skipped";
+                begin: "begin";
             }>;
+            check: import("zod").ZodOptional<import("zod").ZodObject<{
+                queueId: import("zod").ZodNumber;
+                itemId: import("zod").ZodNumber;
+                version: import("zod").ZodString;
+                evidence: import("zod").ZodOptional<import("zod").ZodString>;
+            }, import("zod/v4/core").$strict>>;
+            attempt: import("zod").ZodOptional<import("zod").ZodNumber>;
+            platformMessageId: import("zod").ZodOptional<import("zod").ZodString>;
+            batch: import("zod").ZodOptional<import("zod").ZodBoolean>;
             act: import("zod").ZodOptional<import("zod").ZodEnum<{
                 ping: "ping";
+                own: "own";
                 reply: "reply";
                 hi: "hi";
-                own: "own";
                 template: "template";
             }>>;
             templateId: import("zod").ZodOptional<import("zod").ZodString>;
@@ -1262,6 +1341,7 @@ export declare const fanQueueRouteSchemas: {
             }, import("zod/v4/core").$strip>;
             readonly 200: import("zod").ZodObject<{
                 itemId: import("zod").ZodNumber;
+                attempt: import("zod").ZodOptional<import("zod").ZodNumber>;
                 state: import("zod").ZodString;
                 today: import("zod").ZodObject<{
                     mine: import("zod").ZodNumber;

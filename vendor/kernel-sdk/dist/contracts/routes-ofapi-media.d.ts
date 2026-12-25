@@ -430,8 +430,8 @@ export declare const ofapiMediaRouteSchemas: {
                 inventory: z.ZodObject<{
                     state: z.ZodEnum<{
                         complete: "complete";
-                        never: "never";
                         partial: "partial";
+                        never: "never";
                     }>;
                     completedAt: z.ZodNullable<z.ZodString>;
                     jobId: z.ZodNullable<z.ZodString>;

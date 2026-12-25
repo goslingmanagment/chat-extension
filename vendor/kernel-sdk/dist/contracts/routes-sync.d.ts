@@ -566,10 +566,10 @@ export declare const syncResourceFileEnum: z.ZodEnum<{
     notifications: "notifications";
     posts: "posts";
     followers: "followers";
+    avatar: "avatar";
     stats: "stats";
     transactions: "transactions";
     payouts: "payouts";
-    purchases: "purchases";
     catalog: "catalog";
     repair: "repair";
     probe: "probe";
@@ -579,6 +579,7 @@ export declare const syncResourceFileEnum: z.ZodEnum<{
     "dm-live": "dm-live";
     "top-spenders": "top-spenders";
     "fan-earnings": "fan-earnings";
+    purchases: "purchases";
     "fan-profiles": "fan-profiles";
     "post-replies": "post-replies";
     "media-stats": "media-stats";
@@ -900,6 +901,7 @@ export declare const syncPageWorkQuerySchema: z.ZodObject<{
         "media-download.fetch": "media-download.fetch";
         "media-look.fetch": "media-look.fetch";
         "media-look.resolve": "media-look.resolve";
+        "avatar.fetch": "avatar.fetch";
         "repair.ws-gap": "repair.ws-gap";
         "probe.manual": "probe.manual";
         "probe.excluded-chat": "probe.excluded-chat";
@@ -1061,10 +1063,10 @@ export declare const syncPageRefreshBodySchema: z.ZodObject<{
         notifications: "notifications";
         posts: "posts";
         followers: "followers";
+        avatar: "avatar";
         stats: "stats";
         transactions: "transactions";
         payouts: "payouts";
-        purchases: "purchases";
         catalog: "catalog";
         repair: "repair";
         probe: "probe";
@@ -1074,6 +1076,7 @@ export declare const syncPageRefreshBodySchema: z.ZodObject<{
         "dm-live": "dm-live";
         "top-spenders": "top-spenders";
         "fan-earnings": "fan-earnings";
+        purchases: "purchases";
         "fan-profiles": "fan-profiles";
         "post-replies": "post-replies";
         "media-stats": "media-stats";
@@ -1433,6 +1436,7 @@ export declare const syncRouteSchemas: {
                 "media-download.fetch": "media-download.fetch";
                 "media-look.fetch": "media-look.fetch";
                 "media-look.resolve": "media-look.resolve";
+                "avatar.fetch": "avatar.fetch";
                 "repair.ws-gap": "repair.ws-gap";
                 "probe.manual": "probe.manual";
                 "probe.excluded-chat": "probe.excluded-chat";
@@ -1671,10 +1675,10 @@ export declare const syncRouteSchemas: {
                 notifications: "notifications";
                 posts: "posts";
                 followers: "followers";
+                avatar: "avatar";
                 stats: "stats";
                 transactions: "transactions";
                 payouts: "payouts";
-                purchases: "purchases";
                 catalog: "catalog";
                 repair: "repair";
                 probe: "probe";
@@ -1684,6 +1688,7 @@ export declare const syncRouteSchemas: {
                 "dm-live": "dm-live";
                 "top-spenders": "top-spenders";
                 "fan-earnings": "fan-earnings";
+                purchases: "purchases";
                 "fan-profiles": "fan-profiles";
                 "post-replies": "post-replies";
                 "media-stats": "media-stats";

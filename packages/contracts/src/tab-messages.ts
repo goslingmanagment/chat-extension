@@ -49,7 +49,7 @@ import { DossierSchema, RecapStatusSchema, SharedRecapsSchema } from './hub/reca
 import { FAN_FACT_MAX_CHARS, FanCardSchema, FanFactChangeResultSchema, FanLinkDecideResultSchema } from './hub/fan-card';
 import { HandoffSchema } from './hub/queue';
 import { ONLINE_ATTEMPT_ACTIONS, ONLINE_PRESENCE_MAX, ONLINE_SENT_ACTS, OnlineAttemptResultSchema, OnlineListSchema, OnlinePresenceResultSchema, OnlineProbeResultSchema } from './hub/online';
-import { FAN_QUEUE_PORTION_MAX, FAN_QUEUE_SENT_ACTS, FAN_QUEUE_SKIP_REASONS, FanQueueItemDoneSchema, FanQueueReleaseSchema, FanQueuesSchema, FanQueueTakeSchema } from './hub/fan-queues';
+import { FAN_QUEUE_PORTION_MAX, FanQueueItemReportFields, FanQueueItemDoneSchema, FanQueueReleaseSchema, FanQueuesSchema, FanQueueTakeSchema } from './hub/fan-queues';
 import { OutreachStoreListSchema, OutreachStoreOutreachSchema, OutreachStoreSaveBodySchema, OutreachStoreSavedSchema, OutreachStoreSendAnswerSchema, OutreachStoreSendBodySchema, OutreachStoreTouchesSchema } from './hub/outreach-store';
 import { AI_USAGE_LIMITS, AiUsageReportSchema } from './hub/usage';
 import { BusinessDateSchema } from './hub/wire';
@@ -790,7 +790,7 @@ export const TAB_REQUESTS = {
   'queues.list': { req: z.strictObject({ pageId: HubIntIdSchema }), res: FanQueuesSchema, from: TAB },
   /** A portion of a queue (hub `clientFanQueueTake`): up to 10 fans, each re-checked by the hub. Nothing is sent. */
   'queues.take': {
-    req: z.strictObject({ pageId: HubIntIdSchema, queueId: HubIntIdSchema, count: z.int().check(z.gte(0), z.lte(FAN_QUEUE_PORTION_MAX)), more: z.boolean() }),
+    req: z.strictObject({ pageId: HubIntIdSchema, queueId: HubIntIdSchema, count: z.int().check(z.gte(0), z.lte(FAN_QUEUE_PORTION_MAX)), more: z.boolean(), checked: z.optional(z.literal(true)) }),
     res: FanQueueTakeSchema,
     from: TAB,
   },
@@ -799,15 +799,7 @@ export const TAB_REQUESTS = {
    * outcome) or the person skipped them (why). One call, never repeated; journaled by the hub.
    */
   'queues.done': {
-    req: z.strictObject({
-      pageId: HubIntIdSchema,
-      itemId: HubIntIdSchema,
-      outcome: z.enum(['sent', 'skipped']),
-      act: z.optional(z.enum(FAN_QUEUE_SENT_ACTS)),
-      templateId: z.optional(z.string().check(z.minLength(1), z.maxLength(32))),
-      skipReason: z.optional(z.enum(FAN_QUEUE_SKIP_REASONS)),
-      uncertain: z.optional(z.boolean()),
-    }),
+    req: z.strictObject({ pageId: HubIntIdSchema, ...FanQueueItemReportFields }),
     res: FanQueueItemDoneSchema,
     from: TAB,
   },
@@ -882,7 +874,7 @@ export const TAB_REQUESTS = {
    * Package R5: a screen of Workboard in a new tab, signed in by the hub's one-time link (`web-link-v1`): the order's card
    * from the fan panel. A hub without the link: Workboard's plain address, where the person signs in.
    */
-  'workboard.open': { req: z.strictObject({ next: boundedText(512).check(z.regex(/^\/workboard\/[A-Za-z0-9/_-]{1,200}$/)) }), res: Ack, from: TAB },
+  'workboard.open': { req: z.strictObject({ next: boundedText(512).check(z.regex(/^\/workboard\/(?:[A-Za-z0-9/_-]{1,200}|reactivation\?mode=contact&pulsePage=[a-zA-Z0-9._-]{1,120}&section=all&member=[1-9][0-9]{0,14}&chat=1)$/)) }), res: Ack, from: TAB },
   /** Tabs, and the popup for its newcomer count (§9.9). */
   'newcomers.list': {
     req: z.strictObject({ pageId: HubIntIdSchema, windowHours: z.int().check(z.gte(1), z.lte(720)), cursor: CursorSchema }),

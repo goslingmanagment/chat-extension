@@ -7,6 +7,7 @@
 import * as z from 'zod/mini';
 
 import { TONES, type FeatureId } from '../features';
+import { FanQueueCheckSchema } from '../queue-check';
 import { HiFanAccountSchema, HiFanAvatarUrlSchema, StartProofV1Schema, hasHiStartFields, hasOnlyPersonalCount, hiStartProofMatches } from '../hi-start-proof';
 import { DraftMediaSchema, LiveImagesSchema } from '../host';
 import { CLIENT_CONTEXT_PLATFORMS } from '../ids';
@@ -90,6 +91,7 @@ export const HUB_FEATURE_ONLY_FIELDS = {
   noteValues: ['fan-notes-fill'],
   /** «Рассылка»: Fix rewrites the model's mass message for one fan (hub `outreach-fix-v1`). */
   draftPurpose: ['improve-draft'],
+  fanQueue: ['fast-reply', 'improve-draft', 'hi-greeting', 'ping'],
 } as const satisfies Record<string, readonly HubAiFeature[]>;
 
 export interface HubFeatureSpec {
@@ -295,6 +297,7 @@ export const AiFeatureStreamBodySchema = z.strictObject({
   recap: z.optional(z.literal('off')),
   /** «Рассылка» (`StartOp.draftPurpose`): Fix of a mass message for one fan — only to a hub that lists `outreach-fix-v1`. */
   draftPurpose: z.optional(z.literal('outreach')),
+  fanQueue: z.optional(FanQueueCheckSchema),
   /** Telegram spec §6.2: the open chat the tab read (`StartOp.clientContext`) — only to a hub that lists `telegram-ai-v1`. */
   clientContext: z.optional(ClientContextSchema),
 });
@@ -312,7 +315,7 @@ function clientContextHolds(r: { readonly feature: string; readonly body: AiFeat
   const body = r.body;
   if (!CLIENT_CONTEXT_PLATFORMS[body.platform]) return body.clientContext === undefined;
   if (body.clientContext === undefined || body.fanRef === undefined || body.fanRef === null || !CLIENT_CONTEXT_HUB_FEATURES.has(r.feature)) return false;
-  if (body.draftPurpose !== undefined) return false;
+  if (body.draftPurpose !== undefined || body.fanQueue !== undefined) return false;
   return [body.liveTextContext, body.livePpvContext, body.liveImages, body.coverageCheck, body.draftMedia].every((field) => field === undefined);
 }
 

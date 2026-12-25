@@ -128,9 +128,9 @@ export declare const ofapiMarketingRouteSchemas: {
                         period: z.ZodOptional<z.ZodEnum<{
                             cohort: "cohort";
                             daily: "daily";
+                            row: "row";
                             summary: "summary";
                             monthly: "monthly";
-                            row: "row";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -354,9 +354,9 @@ export declare const ofapiMarketingRouteSchemas: {
                         period: z.ZodOptional<z.ZodEnum<{
                             cohort: "cohort";
                             daily: "daily";
+                            row: "row";
                             summary: "summary";
                             monthly: "monthly";
-                            row: "row";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -949,9 +949,9 @@ export declare const ofapiMarketingRouteSchemas: {
                         period: z.ZodOptional<z.ZodEnum<{
                             cohort: "cohort";
                             daily: "daily";
+                            row: "row";
                             summary: "summary";
                             monthly: "monthly";
-                            row: "row";
                         }>>;
                         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;

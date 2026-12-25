@@ -1,4 +1,4 @@
-import type { WbKindName, WbRevoked, WireChange, WireRow } from "./types";
+import type { WbKindName, WireChange, WireRow } from "./types";
 /** Which rows of a kind: every condition given has to hold, none given — all of them. */
 export interface WbWhere {
     keys?: readonly string[];
@@ -34,10 +34,13 @@ export declare class WbRowSet {
     get size(): number;
     /** A frame of the stream, or rows of an answer: an older revision than the one here changes nothing. The kinds that changed. */
     apply(changes: readonly WireChange[]): Set<WbKindName>;
-    /** `rows` are everything there is of `needs` for this reader. */
-    load(needs: readonly WbNeed[], rows: readonly WireRow[]): Set<WbKindName>;
-    /** The rows a reader may no longer have. What is left stays whole: it is all there is for them. */
-    drop(what: "all" | WbRevoked): void;
+    /** `rows` are everything there is of `needs` for this reader; with them may come the word of what is gone. */
+    load(needs: readonly WbNeed[], rows: readonly WireChange[]): Set<WbKindName>;
+    /** What `load` makes the same memory of, without these kinds: the parts that are whole, the rows, and the ones that are gone. */
+    copy(without: ReadonlySet<WbKindName>): {
+        sets: WbNeed[];
+        rows: WireChange[];
+    };
     /**
      * Down to `max` rows: the oldest days go, each of them whole, and with them the word that they are here. Of a kind the days
      * from `keepFrom` on stay («» — all of them), and so does a row of no day. The kinds that lost something.

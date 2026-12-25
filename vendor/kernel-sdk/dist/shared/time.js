@@ -339,6 +339,12 @@ export function resolveSpenderBusinessDateRangeForPlatform(platform, period, now
         bounds,
     };
 }
+/** The Monday of the week a business date belongs to. */
+export function mondayOf(value) {
+    const { year, month, day } = parseBusinessDate(value);
+    const at = Date.UTC(year, month - 1, day);
+    return new Date(at - ((new Date(at).getUTCDay() + 6) % 7) * 86_400_000).toISOString().slice(0, 10);
+}
 export function diffBusinessDays(fromBusinessDate, toBusinessDateInclusive) {
     const { year: fromYear, month: fromMonth, day: fromDay } = parseBusinessDate(fromBusinessDate);
     const { year: toYear, month: toMonth, day: toDay } = parseBusinessDate(toBusinessDateInclusive);

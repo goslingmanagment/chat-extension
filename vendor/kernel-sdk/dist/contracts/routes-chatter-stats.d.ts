@@ -509,14 +509,14 @@ export declare const chatterStatsRouteSchemas: {
                             pending: "pending";
                             upcoming: "upcoming";
                             missed: "missed";
+                            learning: "learning";
+                            no_schedule: "no_schedule";
                             behind: "behind";
                             on_pace: "on_pace";
                             starting: "starting";
                             reached: "reached";
                             stretch: "stretch";
                             leave: "leave";
-                            no_schedule: "no_schedule";
-                            learning: "learning";
                         }>;
                     }, import("zod/v4/core").$strip>>;
                 }, import("zod/v4/core").$strip>>;
@@ -596,12 +596,14 @@ export declare const chatterStatsRouteSchemas: {
                             stored: "stored";
                         }>;
                         value: import("zod").ZodNullable<import("zod").ZodObject<{
+                            replies: import("zod").ZodNumber;
+                            repliesWithinHour: import("zod").ZodNumber;
+                            paceMessages: import("zod").ZodOptional<import("zod").ZodNumber>;
+                            paceMinutes: import("zod").ZodOptional<import("zod").ZodNumber>;
                             replyMedianSeconds: import("zod").ZodNullable<import("zod").ZodNumber>;
                             unansweredAtEnd: import("zod").ZodNumber;
                             aiUneditedShare: import("zod").ZodNullable<import("zod").ZodNumber>;
                             messages: import("zod").ZodNumber;
-                            replies: import("zod").ZodNumber;
-                            repliesWithinHour: import("zod").ZodNumber;
                         }, import("zod/v4/core").$strip>>;
                     }, import("zod/v4/core").$strip>>;
                 }, import("zod/v4/core").$strip>>;
@@ -785,12 +787,14 @@ export declare const chatterStatsRouteSchemas: {
                             stored: "stored";
                         }>;
                         value: import("zod").ZodNullable<import("zod").ZodObject<{
+                            replies: import("zod").ZodNumber;
+                            repliesWithinHour: import("zod").ZodNumber;
+                            paceMessages: import("zod").ZodOptional<import("zod").ZodNumber>;
+                            paceMinutes: import("zod").ZodOptional<import("zod").ZodNumber>;
                             replyMedianSeconds: import("zod").ZodNullable<import("zod").ZodNumber>;
                             unansweredAtEnd: import("zod").ZodNumber;
                             aiUneditedShare: import("zod").ZodNullable<import("zod").ZodNumber>;
                             messages: import("zod").ZodNumber;
-                            replies: import("zod").ZodNumber;
-                            repliesWithinHour: import("zod").ZodNumber;
                         }, import("zod/v4/core").$strip>>;
                     }, import("zod/v4/core").$strip>;
                     saleList: import("zod").ZodArray<import("zod").ZodObject<{
@@ -938,13 +942,9 @@ export declare const chatterStatsRouteSchemas: {
                             replies: import("zod").ZodNumber;
                             repliesWithinHour: import("zod").ZodNumber;
                         }, import("zod/v4/core").$strip>>;
+                        paceMessages: import("zod").ZodOptional<import("zod").ZodNumber>;
+                        paceMinutes: import("zod").ZodOptional<import("zod").ZodNumber>;
                     }, import("zod/v4/core").$strip>;
-                    ai: import("zod").ZodOptional<import("zod").ZodDiscriminatedUnion<[import("zod").ZodObject<{
-                        status: import("zod").ZodLiteral<"ready">;
-                        microUsd: import("zod").ZodNullable<import("zod").ZodNumber>;
-                    }, import("zod/v4/core").$strip>, import("zod").ZodObject<{
-                        status: import("zod").ZodLiteral<"unavailable">;
-                    }, import("zod/v4/core").$strip>], "status">>;
                 }, import("zod/v4/core").$strip>>;
             }, import("zod/v4/core").$strip>;
         };

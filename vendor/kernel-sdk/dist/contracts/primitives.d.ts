@@ -63,9 +63,9 @@ export declare const sortDirEnum: z.ZodEnum<{
 }>;
 export declare const fanSearchMatchKindEnum: z.ZodEnum<{
     username: "username";
+    alias: "alias";
     displayName: "displayName";
     platformUserId: "platformUserId";
-    alias: "alias";
 }>;
 /**
  * A boolean that arrives as a query string. Fastify hands the raw `"true"` /

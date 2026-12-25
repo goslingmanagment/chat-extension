@@ -15,7 +15,7 @@ import { Fragment, type JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 
 import { CG_REGISTRY } from '@cg/contracts/errors/registry';
-import { type I18n, type Msg, type OnlineCardVM, type OnlineChoice, type PartVM, type PreviewVM } from '@cg/contracts/vm';
+import { type I18n, type Msg, type OnlineCardVM, type OnlineChoice, type PartVM, type PreviewVM, type QueueCheckVM } from '@cg/contracts/vm';
 
 import { chatClick, Button, Dot, FanBadge, GooseMark, Icon, Spinner, StripButton, TextField, useDispatch, useHints, useI18n, useTooltip } from '../kit';
 import { Feed } from '../spenders/preview/Feed';
@@ -287,7 +287,7 @@ function Calm({ card, preview }: { readonly card: OnlineCardVM; readonly preview
 function PassButtons({ card, busy }: { readonly card: OnlineCardVM; readonly busy: boolean }): JSX.Element {
   const i18n = useI18n();
   const dispatch = useDispatch();
-  if (card.queue !== undefined) return <QueueSkip handle={card.handle} answeredAt={card.queue.answeredAt} busy={busy ? i18n.t('outreach.card.going') : null} />;
+  if (card.queue !== undefined) return <QueueSkip handle={card.handle} answeredAt={card.queue.answeredAt} laterCloses={card.queue.check?.laterCloses === true} busy={busy ? i18n.t('outreach.card.going') : null} />;
   return (
     <>
       <Button label={i18n.t('online.card.skip')} variant="quiet" size="sm" trailing={<kbd>S</kbd>} tooltip={i18n.t('online.card.skipTooltip')} reason={busy ? i18n.t('outreach.card.going') : null} onClick={() => void dispatch({ type: 'SkipOnline', targetHandle: card.handle, skip: true })} />
@@ -505,7 +505,7 @@ function Text({ card, preview }: { readonly card: OnlineCardVM; readonly preview
   // Held where this window cannot send it (the chat open on the page, a fan who takes no messages): why, and the chat's
   // own way — «Открыть и вставить», the person sends there (never for a fan who takes no messages).
   const blocked = busy ? null : blockedReason(i18n, send, card.state === 'failed' ? 'failed' : 'ready');
-  const insert = blocked === null || send?.reason?.key === 'send.reason.fan' ? null : textPart(preview, card.handle);
+  const insert = card.queue?.check || blocked === null || send?.reason?.key === 'send.reason.fan' ? null : textPart(preview, card.handle);
   const insertState = insert === null || !offersOpenInsert(insert.part) ? undefined : insert.part.openInsert;
   const label = send?.kind === 'retry' ? 'online.card.retry' : anyway ? 'online.card.sendAnyway' : 'online.card.send';
   const reason = send === null ? (busy ? null : i18n.t('outreach.cannot')) : send.can ? null : send.paused ? i18n.t('online.card.paused') : send.reason === null ? i18n.t('outreach.cannot') : i18n.text(send.reason);
@@ -641,6 +641,36 @@ function Text({ card, preview }: { readonly card: OnlineCardVM; readonly preview
   );
 }
 
+/** The person decides which message asks for this specific link. No message is sent by this choice. */
+function TaskCheck({ card, check }: { readonly card: OnlineCardVM; readonly check: QueueCheckVM }): JSX.Element {
+  const i18n = useI18n();
+  const dispatch = useDispatch();
+  const { hold, version, selected } = check;
+  const choose = hold === 'pick';
+  const unavailable = hold === 'unknown' || hold === 'checking' || hold === 'rejected' || hold === 'refresh';
+  const proof = check.evidence.find((line) => selected ? line.ref === selected : check.condition === 'on_return');
+  return (
+    <div class="qu-check" data-cg-queue-check={hold ?? 'ready'}>
+      <div class="qu-check__head">
+        <b>{hold ? i18n.t(`queues.check.${hold}`) : i18n.t(selected ? 'queues.check.confirmed' : 'queues.check.returned')}</b>
+        {selected && !hold && (card.state === 'idle' || card.state === 'ready' || card.state === 'failed') ? <Button label={i18n.t('queues.check.reset')} variant="line" size="sm" onClick={() => void dispatch({ type: 'CheckQueue', targetHandle: card.handle, version })} /> : null}
+        {hold === 'changed' ? <Button label={i18n.t('queues.check.review')} variant="line" size="sm" onClick={() => void dispatch({ type: 'CheckQueue', targetHandle: card.handle, version })} /> : null}
+        {hold === 'refresh' ? <Button label={i18n.t('queues.check.reload')} variant="line" size="sm" onClick={() => void dispatch({ type: 'SetQueues', refresh: true })} /> : null}
+        {hold && !unavailable ? <QueueSkip handle={card.handle} answeredAt={null} laterCloses={check.laterCloses} /> : null}
+      </div>
+      {choose ? (
+        <div class="qu-check__lines">
+          {check.evidence.map((line) => (
+            <button type="button" key={line.ref} onClick={() => void dispatch({ type: 'CheckQueue', targetHandle: card.handle, version, evidence: line.ref })}>
+              <span>{i18n.formatTime(line.at, 'datetime')}</span> {line.text}
+            </button>
+          ))}
+        </div>
+      ) : !hold && proof ? <div class="qu-check__chosen" title={proof.text}>{i18n.formatTime(proof.at, 'datetime')} · {proof.text || i18n.t('queues.check.attachment')}</div> : null}
+    </div>
+  );
+}
+
 /** The text's zone under the conversation, by where the fan stands. */
 function Zone({ card, preview }: { readonly card: OnlineCardVM; readonly preview: PreviewVM }): JSX.Element {
   const i18n = useI18n();
@@ -732,8 +762,11 @@ function Zone({ card, preview }: { readonly card: OnlineCardVM; readonly preview
   // Before the text went: the text (or where it will stand), the composer, the card's last line — in this order in every
   // state, so a click on the composer keeps its focus (and the window's keys) as the text is written.
   const zone = card.state === 'idle' || card.state === 'writing' || card.state === 'unwritten' ? card.state : 'draft';
+  const check = card.queue?.check;
+  if (check?.hold) return <TaskCheck card={card} check={check} />;
   return (
     <div class="cg-ow__dzone ol-zone" data-cg-zone={zone} {...(zone === 'unwritten' && card.code !== null ? { 'data-cg-code': card.code } : {})}>
+      {check?.condition && !went ? <TaskCheck card={card} check={check} /> : null}
       <Text card={card} preview={preview} />
       <Composer card={card} preview={preview} />
     </div>

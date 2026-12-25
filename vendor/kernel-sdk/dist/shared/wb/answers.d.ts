@@ -1,5 +1,5 @@
 import type { WbNeed } from "./rows";
-import type { WbCursor, WbHealth, WireRow } from "./types";
+import type { WbCursor, WbHealth, WireChange, WireRow } from "./types";
 import type { WbViewerWire } from "./viewer";
 /** A part of a kind that is all here: what a builder asks for and what an answer says it holds are one shape. */
 export type WbSet = WbNeed;
@@ -19,6 +19,8 @@ export interface WbRowsState {
     schema: number;
     /** The build of Workboard this Hub serves. */
     build: string;
+    /** The print of the code that cuts a row for its reader. Another one: a row of the same revision may say something else. */
+    cut: string;
     epoch: string;
     /** The stream goes on from here: every change after it comes there, some of them may be in these rows already. */
     cursor: WbCursor;
@@ -29,22 +31,30 @@ export interface WbRowsState {
     rows: WireRow[];
     /** The parts that are here whole once these rows are in: `WbRowSet.load(sets, rows)`. */
     sets: WbSet[];
-    /** Asked for and not to be had from the rows: not computed yet, or older than the kind goes back. The old read answers. */
+    /** Asked for and not to be had from the rows: not computed yet, or older than the kind goes back. */
     absent: WbNeed[];
     health: WbHealth;
 }
 export interface WbRowsAnswer extends WbRowsState {
     /** There is more of what was asked: the same address with this alone. `cursor` stays the first portion's. */
     more: string | null;
+    /**
+     * Of an answer to `since` alone, which has no rows and no parts: what changed after that place up to `cursor`, of every kind but
+     * `WB_ASKED_KINDS`. Null — the rows are to be asked for anew.
+     */
+    changes?: WireChange[] | null;
 }
 /**
  * The page's `<script type="application/json" id="wb-snapshot">`: what its first screen is made of. `Me` and `Nav` are the
- * answers of `me` and `workboardNav`, letter for letter.
+ * answers of `me` and `workboardNav`, letter for letter; `Home` — of `accountHomePreferences`, for whose first screen is
+ * arranged by it: no row holds it. `rest` — the parts the page brings after them, in its second script.
  */
-export type WbSnapshot<Me = unknown, Nav = unknown> = (WbRowsState & {
+export type WbSnapshot<Me = unknown, Nav = unknown, Home = unknown> = (WbRowsState & {
     v: 1;
     me: Me;
     nav: Nav;
+    home?: Home;
+    rest?: WbNeed[];
 })
 /** Nobody is signed in: the way to the sign-in needs no request. */
  | {
@@ -52,3 +62,5 @@ export type WbSnapshot<Me = unknown, Nav = unknown> = (WbRowsState & {
     me: null;
     build: string;
 };
+/** The page's second script (`wb-rest`): the parts that stand behind the first screen, of the same moment. */
+export type WbSnapshotRest = Pick<WbRowsState, "rows" | "sets">;

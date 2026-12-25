@@ -55,7 +55,7 @@ export interface DraftOwner {
   readonly hubOrigin: string;
   readonly userId: number;
   readonly pageId: number;
-  readonly list: 'spenders' | 'newcomers' | 'palette';
+  readonly list: 'spenders' | 'newcomers' | 'palette' | 'queue';
   readonly fanRef: string;
 }
 

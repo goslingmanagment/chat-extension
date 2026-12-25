@@ -39,7 +39,7 @@ export class StandRows {
       else rows.set(`${change.k}:${change.i}`, change);
     }
     return {
-      schema: SCHEMA, build: BUILD, epoch: this.epoch, cursor: this.cursor, now: new Date(now).toISOString(), viewer: null, rights: RIGHTS,
+      schema: SCHEMA, build: BUILD, cut: 'stand-wire', epoch: this.epoch, cursor: this.cursor, now: new Date(now).toISOString(), viewer: null, rights: RIGHTS,
       rows: [...rows.values()], sets: [], absent: [], health: HEALTH, more: null,
     };
   }

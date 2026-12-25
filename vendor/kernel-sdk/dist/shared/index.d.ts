@@ -17,6 +17,7 @@ export * from "./chat-team";
 export * from "./wb/answers";
 export * from "./wb/kinds/question";
 export * from "./wb/kinds/shiftLive";
+export * from "./wb/own-shift-rows";
 export * from "./wb/own-window";
 export * from "./wb/shift-live";
 export * from "./wb/shift-numbers";

@@ -80,6 +80,8 @@ export interface RequestIdentity {
    * window is a new request, never the cached answer. Absent without one, so the other sites' keys are as before.
    */
   readonly clientContextDigest?: string;
+  /** An ordinary answer, a task draft and a different proof cannot share the same cached generation. */
+  readonly fanQueueDigest?: string;
 }
 
 export interface IdentityInputs {
@@ -136,6 +138,7 @@ export function requestIdentityOf({ session, start, persona, archiveHead }: Iden
     ...(start.proof === undefined ? {} : { proofDigest: proofDigestOf(start.proof) }),
     ...(start.recap === undefined ? {} : { recapOff: true }),
     ...(start.clientContext === undefined ? {} : { clientContextDigest: stableDigest(start.clientContext) }),
+    ...(start.fanQueue === undefined ? {} : { fanQueueDigest: stableDigest(start.fanQueue) }),
   };
 }
 

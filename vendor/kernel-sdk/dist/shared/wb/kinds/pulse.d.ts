@@ -1,3 +1,4 @@
+import type { ContactReading } from "./contact";
 import type { FAN_PULSE_QUEUES } from "../../spender-retention";
 export type WbPulseQueue = (typeof FAN_PULSE_QUEUES)[number];
 export interface WbPulseReview {
@@ -69,8 +70,12 @@ export interface WbPulseFan {
     name: string;
     handle: string | null;
     rank: number | null;
+    alias?: string | undefined;
+    /** The key of their avatar (`/api/v1/avatars/<key>`): only while the page sees the account. */
+    avatar?: string | undefined;
     grossMills: number;
     version: string;
+    tail?: string | undefined;
     subscribed: boolean;
     seenAt: string | null;
     hasChat: boolean;
@@ -80,7 +85,7 @@ export interface WbPulseFan {
     historyPaused?: boolean | undefined;
     stopAt?: string | null | undefined;
     access?: {
-        issue: "never" | "omitted" | "missing" | "publicOnly" | "notFound" | "blocked" | "deleted" | "closed" | "restricted" | "permission" | "noChat" | "hidden" | "unavailable";
+        issue: "never" | "omitted" | "pageUnavailable" | "missing" | "publicOnly" | "notFound" | "blocked" | "deleted" | "closed" | "restricted" | "permission" | "noChat" | "hidden" | "unavailable";
         attemptedAt: string | null;
         missingSince: string | null;
         publicCheckedAt: string | null;
@@ -173,12 +178,14 @@ export interface WbPulseLine {
 }
 /**
  * A fan of a page's «Пульс» for one reader. The key is `<page id>:<fan id>`. What the clock or another row says is worked out
- * by the builder: the place (`pulsePage`), when they were last seen (`presence`) and the priority, which is `score` plus the
- * minutes (`pulsePriority`).
+ * by the builder: the place (`pulsePage`), when they were last seen (`presence`) and the time-sensitive priority
+ * (`pulsePriority`). Deferred chats use the stored score.
  */
 export interface WbPulseDoc extends Omit<WbPulseFan, "rank" | "seenAt" | "priority" | "contact" | "otherContact"> {
     contact: WbPulseContact | null;
     otherContact: WbPulseOtherContact | null;
     score: number;
     last: WbPulseLine | null;
+    /** Only the contact view reads this. Never part of the text-free roster. */
+    reading?: ContactReading | undefined;
 }

@@ -141,6 +141,8 @@ export interface FanMemoryVM {
   /** The fan of the card shown; absent — none yet. Whatever is being written in the tab is that fan's. */
   readonly fanRef?: string;
   readonly accounts: readonly FanMemoryAccountVM[];
+  /** Shared Workboard conversation. No quote, identifier of another page or second writer in the extension. */
+  readonly contact?: { readonly open: UiAction; readonly who: Msg; readonly rule: Msg | null; readonly reminder: string | null; readonly team: string | null };
   /** Every page of the person, most paid first. */
   readonly pages: readonly FanMemoryPageVM[];
   readonly suggestions: readonly FanMemorySuggestionVM[];

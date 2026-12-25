@@ -16,6 +16,9 @@ export declare const FAN_QUEUE_ORDERS: readonly ["spend", "seen", "followed_new"
 export declare const FAN_QUEUE_ACTIONS: readonly ["auto", "hi", "ping", "reply", "template", "own"];
 /** `one`: a click per message; `batch`: «Отправить всем» over a portion, template queues only. */
 export declare const FAN_QUEUE_SEND_MODES: readonly ["one", "batch"];
+/** A restriction of the assignment only. A link needs a specific request, selected by a person. */
+export declare const FAN_QUEUE_CONDITIONS: readonly ["on_return", "on_request", "blocked"];
+export type FanQueueCondition = (typeof FAN_QUEUE_CONDITIONS)[number];
 /** What a sent message was written with. */
 export declare const FAN_QUEUE_SENT_ACTS: readonly ["reply", "hi", "ping", "template", "own"];
 /** «Не подходит», «Позже» (back in 3 days), «Уже общаемся», «Не предлагать» (the team's mark, as in «Онлайн»). */
@@ -112,6 +115,11 @@ export type FanQueueRule = z.infer<typeof fanQueueRuleSchema>;
 /** A list instead of a rule: a platform id or a username, and why the fan is in the queue. */
 export declare const fanQueueFansSchema: z.ZodArray<z.ZodObject<{
     ref: z.ZodString;
+    condition: z.ZodOptional<z.ZodEnum<{
+        blocked: "blocked";
+        on_return: "on_return";
+        on_request: "on_request";
+    }>>;
     why: z.ZodOptional<z.ZodString>;
     text: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>>;
@@ -119,11 +127,16 @@ export declare const fanQueueScenarioSchema: z.ZodObject<{
     action: z.ZodEnum<{
         ping: "ping";
         auto: "auto";
+        own: "own";
         reply: "reply";
         hi: "hi";
-        own: "own";
         template: "template";
     }>;
+    condition: z.ZodOptional<z.ZodEnum<{
+        blocked: "blocked";
+        on_return: "on_return";
+        on_request: "on_request";
+    }>>;
     sendMode: z.ZodDefault<z.ZodEnum<{
         one: "one";
         batch: "batch";
@@ -140,6 +153,7 @@ export type FanQueueScenario = z.infer<typeof fanQueueScenarioSchema>;
 /** The scenario as Hub answers it: open tokens. */
 export declare const fanQueueScenarioWireSchema: z.ZodObject<{
     action: z.ZodString;
+    condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     sendMode: z.ZodString;
     templates: z.ZodNullable<z.ZodString>;
     texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -221,6 +235,11 @@ export declare const agentFanQueuePreviewBodySchema: z.ZodObject<{
     }, z.core.$strict>>;
     fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
         ref: z.ZodString;
+        condition: z.ZodOptional<z.ZodEnum<{
+            blocked: "blocked";
+            on_return: "on_return";
+            on_request: "on_request";
+        }>>;
         why: z.ZodOptional<z.ZodString>;
         text: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>;
@@ -330,6 +349,11 @@ export declare const agentFanQueueCreateBodySchema: z.ZodObject<{
     }, z.core.$strict>>;
     fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
         ref: z.ZodString;
+        condition: z.ZodOptional<z.ZodEnum<{
+            blocked: "blocked";
+            on_return: "on_return";
+            on_request: "on_request";
+        }>>;
         why: z.ZodOptional<z.ZodString>;
         text: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>;
@@ -337,11 +361,16 @@ export declare const agentFanQueueCreateBodySchema: z.ZodObject<{
         action: z.ZodEnum<{
             ping: "ping";
             auto: "auto";
+            own: "own";
             reply: "reply";
             hi: "hi";
-            own: "own";
             template: "template";
         }>;
+        condition: z.ZodOptional<z.ZodEnum<{
+            blocked: "blocked";
+            on_return: "on_return";
+            on_request: "on_request";
+        }>>;
         sendMode: z.ZodDefault<z.ZodEnum<{
             one: "one";
             batch: "batch";
@@ -389,11 +418,16 @@ export declare const agentFanQueueUpdateBodySchema: z.ZodObject<{
         action: z.ZodEnum<{
             ping: "ping";
             auto: "auto";
+            own: "own";
             reply: "reply";
             hi: "hi";
-            own: "own";
             template: "template";
         }>;
+        condition: z.ZodOptional<z.ZodEnum<{
+            blocked: "blocked";
+            on_return: "on_return";
+            on_request: "on_request";
+        }>>;
         sendMode: z.ZodDefault<z.ZodEnum<{
             one: "one";
             batch: "batch";
@@ -487,6 +521,11 @@ export declare const agentFanQueueAppendBodySchema: z.ZodObject<{
     }, z.core.$strict>>;
     fans: z.ZodOptional<z.ZodArray<z.ZodObject<{
         ref: z.ZodString;
+        condition: z.ZodOptional<z.ZodEnum<{
+            blocked: "blocked";
+            on_return: "on_return";
+            on_request: "on_request";
+        }>>;
         why: z.ZodOptional<z.ZodString>;
         text: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>;
@@ -516,6 +555,7 @@ export declare const agentFanQueueSchema: z.ZodObject<{
     ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
     scenario: z.ZodObject<{
         action: z.ZodString;
+        condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         sendMode: z.ZodString;
         templates: z.ZodNullable<z.ZodString>;
         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -538,6 +578,9 @@ export declare const agentFanQueueSchema: z.ZodObject<{
         sent: z.ZodNumber;
         skipped: z.ZodNumber;
         dropped: z.ZodNumber;
+        uncertain: z.ZodNumber;
+        pastDeadline: z.ZodNumber;
+        inactiveLeases: z.ZodNumber;
     }, z.core.$strip>;
     today: z.ZodObject<{
         sent: z.ZodNumber;
@@ -583,6 +626,7 @@ export declare const agentFanQueueDetailSchema: z.ZodObject<{
     ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
     scenario: z.ZodObject<{
         action: z.ZodString;
+        condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         sendMode: z.ZodString;
         templates: z.ZodNullable<z.ZodString>;
         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -605,6 +649,9 @@ export declare const agentFanQueueDetailSchema: z.ZodObject<{
         sent: z.ZodNumber;
         skipped: z.ZodNumber;
         dropped: z.ZodNumber;
+        uncertain: z.ZodNumber;
+        pastDeadline: z.ZodNumber;
+        inactiveLeases: z.ZodNumber;
     }, z.core.$strip>;
     today: z.ZodObject<{
         sent: z.ZodNumber;
@@ -651,6 +698,7 @@ export declare const agentFanQueueListResponseSchema: z.ZodObject<{
         ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
         scenario: z.ZodObject<{
             action: z.ZodString;
+            condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             sendMode: z.ZodString;
             templates: z.ZodNullable<z.ZodString>;
             texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -673,6 +721,9 @@ export declare const agentFanQueueListResponseSchema: z.ZodObject<{
             sent: z.ZodNumber;
             skipped: z.ZodNumber;
             dropped: z.ZodNumber;
+            uncertain: z.ZodNumber;
+            pastDeadline: z.ZodNumber;
+            inactiveLeases: z.ZodNumber;
         }, z.core.$strip>;
         today: z.ZodObject<{
             sent: z.ZodNumber;
@@ -706,6 +757,7 @@ export declare const agentFanQueueAppendResponseSchema: z.ZodObject<{
         ruleText: z.ZodNullable<z.ZodArray<z.ZodString>>;
         scenario: z.ZodObject<{
             action: z.ZodString;
+            condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             sendMode: z.ZodString;
             templates: z.ZodNullable<z.ZodString>;
             texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -728,6 +780,9 @@ export declare const agentFanQueueAppendResponseSchema: z.ZodObject<{
             sent: z.ZodNumber;
             skipped: z.ZodNumber;
             dropped: z.ZodNumber;
+            uncertain: z.ZodNumber;
+            pastDeadline: z.ZodNumber;
+            inactiveLeases: z.ZodNumber;
         }, z.core.$strip>;
         today: z.ZodObject<{
             sent: z.ZodNumber;
@@ -750,6 +805,15 @@ export declare const clientFanQueueItemParamsSchema: z.ZodObject<{
 }, z.core.$strip>;
 export declare const clientFanQueueSummarySchema: z.ZodObject<{
     queueId: z.ZodNumber;
+    revision: z.ZodOptional<z.ZodString>;
+    endsAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    pastDeadline: z.ZodOptional<z.ZodNumber>;
+    uncertain: z.ZodOptional<z.ZodNumber>;
+    pendingReceipts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        fanRef: z.ZodString;
+        username: z.ZodNullable<z.ZodString>;
+        at: z.ZodString;
+    }, z.core.$strip>>>;
     name: z.ZodString;
     goal: z.ZodNullable<z.ZodString>;
     kind: z.ZodString;
@@ -758,6 +822,7 @@ export declare const clientFanQueueSummarySchema: z.ZodObject<{
     mineOnly: z.ZodBoolean;
     scenario: z.ZodObject<{
         action: z.ZodString;
+        condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         sendMode: z.ZodString;
         templates: z.ZodNullable<z.ZodString>;
         texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -798,6 +863,15 @@ export declare const clientFanQueuesResponseSchema: z.ZodObject<{
     pageLabel: z.ZodString;
     queues: z.ZodArray<z.ZodObject<{
         queueId: z.ZodNumber;
+        revision: z.ZodOptional<z.ZodString>;
+        endsAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        pastDeadline: z.ZodOptional<z.ZodNumber>;
+        uncertain: z.ZodOptional<z.ZodNumber>;
+        pendingReceipts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            fanRef: z.ZodString;
+            username: z.ZodNullable<z.ZodString>;
+            at: z.ZodString;
+        }, z.core.$strip>>>;
         name: z.ZodString;
         goal: z.ZodNullable<z.ZodString>;
         kind: z.ZodString;
@@ -806,6 +880,7 @@ export declare const clientFanQueuesResponseSchema: z.ZodObject<{
         mineOnly: z.ZodBoolean;
         scenario: z.ZodObject<{
             action: z.ZodString;
+            condition: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             sendMode: z.ZodString;
             templates: z.ZodNullable<z.ZodString>;
             texts: z.ZodNullable<z.ZodArray<z.ZodString>>;
@@ -849,6 +924,7 @@ export declare const clientFanQueuesResponseSchema: z.ZodObject<{
     serverNow: z.ZodString;
 }, z.core.$strip>;
 export declare const clientFanQueueTakeBodySchema: z.ZodObject<{
+    checked: z.ZodOptional<z.ZodLiteral<true>>;
     count: z.ZodDefault<z.ZodNumber>;
     more: z.ZodDefault<z.ZodBoolean>;
 }, z.core.$strict>;
@@ -890,6 +966,18 @@ export declare const clientFanQueueItemSchema: z.ZodObject<{
     }, z.core.$strip>>>;
     itemId: z.ZodNumber;
     queueId: z.ZodNumber;
+    check: z.ZodObject<{
+        version: z.ZodString;
+        revision: z.ZodString;
+        condition: z.ZodNullable<z.ZodString>;
+        blockedBy: z.ZodNullable<z.ZodString>;
+        chatCounts: z.ZodBoolean;
+        evidence: z.ZodArray<z.ZodObject<{
+            ref: z.ZodString;
+            at: z.ZodString;
+            text: z.ZodString;
+        }, z.core.$strip>>;
+    }, z.core.$strip>;
     why: z.ZodNullable<z.ZodString>;
     text: z.ZodNullable<z.ZodString>;
     leaseUntil: z.ZodString;
@@ -940,6 +1028,18 @@ export declare const clientFanQueueTakeResponseSchema: z.ZodObject<{
         }, z.core.$strip>>>;
         itemId: z.ZodNumber;
         queueId: z.ZodNumber;
+        check: z.ZodObject<{
+            version: z.ZodString;
+            revision: z.ZodString;
+            condition: z.ZodNullable<z.ZodString>;
+            blockedBy: z.ZodNullable<z.ZodString>;
+            chatCounts: z.ZodBoolean;
+            evidence: z.ZodArray<z.ZodObject<{
+                ref: z.ZodString;
+                at: z.ZodString;
+                text: z.ZodString;
+            }, z.core.$strip>>;
+        }, z.core.$strip>;
         why: z.ZodNullable<z.ZodString>;
         text: z.ZodNullable<z.ZodString>;
         leaseUntil: z.ZodString;
@@ -969,16 +1069,34 @@ export declare const clientFanQueueTakeResponseSchema: z.ZodObject<{
     }, z.core.$strip>;
     serverNow: z.ZodString;
 }, z.core.$strip>;
+export declare const fanQueueCheckSchema: z.ZodObject<{
+    queueId: z.ZodNumber;
+    itemId: z.ZodNumber;
+    version: z.ZodString;
+    evidence: z.ZodOptional<z.ZodString>;
+}, z.core.$strict>;
+export type FanQueueCheck = z.infer<typeof fanQueueCheckSchema>;
 export declare const clientFanQueueItemDoneBodySchema: z.ZodObject<{
     outcome: z.ZodEnum<{
         sent: "sent";
+        rejected: "rejected";
         skipped: "skipped";
+        begin: "begin";
     }>;
+    check: z.ZodOptional<z.ZodObject<{
+        queueId: z.ZodNumber;
+        itemId: z.ZodNumber;
+        version: z.ZodString;
+        evidence: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>>;
+    attempt: z.ZodOptional<z.ZodNumber>;
+    platformMessageId: z.ZodOptional<z.ZodString>;
+    batch: z.ZodOptional<z.ZodBoolean>;
     act: z.ZodOptional<z.ZodEnum<{
         ping: "ping";
+        own: "own";
         reply: "reply";
         hi: "hi";
-        own: "own";
         template: "template";
     }>>;
     templateId: z.ZodOptional<z.ZodString>;
@@ -992,6 +1110,7 @@ export declare const clientFanQueueItemDoneBodySchema: z.ZodObject<{
 }, z.core.$strict>;
 export declare const clientFanQueueItemDoneResponseSchema: z.ZodObject<{
     itemId: z.ZodNumber;
+    attempt: z.ZodOptional<z.ZodNumber>;
     state: z.ZodString;
     today: z.ZodObject<{
         mine: z.ZodNumber;

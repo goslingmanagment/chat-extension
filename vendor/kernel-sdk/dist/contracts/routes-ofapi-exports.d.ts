@@ -44,9 +44,9 @@ export declare const ofapiProfileVisitorDaySchema: z.ZodObject<{
     durationUnit: z.ZodLiteral<"vendor_unspecified">;
     availability: z.ZodEnum<{
         complete: "complete";
+        partial: "partial";
         missing: "missing";
         unavailable: "unavailable";
-        partial: "partial";
         ineligible: "ineligible";
     }>;
     observedAt: z.ZodNullable<z.ZodString>;
@@ -809,9 +809,9 @@ export declare const ofapiExportRouteSchemas: {
                     durationUnit: z.ZodLiteral<"vendor_unspecified">;
                     availability: z.ZodEnum<{
                         complete: "complete";
+                        partial: "partial";
                         missing: "missing";
                         unavailable: "unavailable";
-                        partial: "partial";
                         ineligible: "ineligible";
                     }>;
                     observedAt: z.ZodNullable<z.ZodString>;

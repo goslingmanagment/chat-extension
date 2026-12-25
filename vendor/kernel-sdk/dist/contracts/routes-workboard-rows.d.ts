@@ -1,6 +1,7 @@
 import { type WbEvent, type WbRowsAnswer, type WbSnapshot } from "../shared/index";
 import { z } from "zod";
 import type { WorkboardNavResponse } from "./routes-workboard-live";
+import type { WorkboardHomeView } from "./routes-workboard-today";
 import type { authStateSchema } from "./routes";
 /**
  * Workboard's rows (packages/shared/src/wb) as a tab and ChatGoose get them.
@@ -10,26 +11,26 @@ import type { authStateSchema } from "./routes";
  * (`streamWorkboard`, sdk-runtime.ts), otherwise one JSON answer of the same events. The page itself comes with the rows of
  * its first screen inside (`WorkboardSnapshot`).
  *
- * The order that loses nothing: rows (or the snapshot) give a cursor, the stream is asked for from that cursor.
- *
- * Both answer 404 to whoever is not served from the rows (the live setting `workboardRows`): the screens then read as they
- * always did.
+ * The order that loses nothing: rows (or the snapshot) give a cursor, the stream is asked for from that cursor. Rows kept from
+ * a visit before are brought up to date by one answer (`since`) and join the page's as any part asked for beside it.
  */
 /** The longest wait of the stream's JSON form, seconds. */
 export declare const WORKBOARD_STREAM_MAX_WAIT_SECONDS = 25;
-/** The script of the page that holds its `WorkboardSnapshot`. */
+/** The script of the page that holds its `WorkboardSnapshot`, and the one after it with the rest (`WbSnapshotRest`). */
 export declare const WORKBOARD_SNAPSHOT_ID = "wb-snapshot";
-export type WorkboardSnapshot = WbSnapshot<z.infer<typeof authStateSchema>, WorkboardNavResponse>;
+export declare const WORKBOARD_REST_ID = "wb-rest";
+export type WorkboardSnapshot = WbSnapshot<z.infer<typeof authStateSchema>, WorkboardNavResponse, WorkboardHomeView>;
 export declare const workboardRowsQuerySchema: z.ZodObject<{
     scope: z.ZodDefault<z.ZodEnum<{
         all: "all";
         narrow: "narrow";
     }>>;
-    page: z.ZodOptional<z.ZodString>;
-    fan: z.ZodOptional<z.ZodString>;
     tier: z.ZodOptional<z.ZodLiteral<"1">>;
     need: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodArray<z.ZodString>]>>;
     more: z.ZodOptional<z.ZodString>;
+    since: z.ZodOptional<z.ZodString>;
+    epoch: z.ZodOptional<z.ZodString>;
+    rights: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 /** The kinds' own shapes are not here: `schema` in the answer says whether the reader's code knows them. */
 export declare const workboardRowsResponseSchema: z.ZodType<WbRowsAnswer>;
@@ -38,8 +39,6 @@ export declare const workboardStreamQuerySchema: z.ZodObject<{
         all: "all";
         narrow: "narrow";
     }>>;
-    page: z.ZodOptional<z.ZodString>;
-    fan: z.ZodOptional<z.ZodString>;
     cursor: z.ZodOptional<z.ZodString>;
     epoch: z.ZodOptional<z.ZodString>;
     rights: z.ZodOptional<z.ZodString>;
@@ -63,17 +62,18 @@ export declare const workboardRowRouteSchemas: {
         };
         readonly tags: readonly ["client"];
         readonly summary: "Workboard's rows the reader has, by parts, with the cursor the stream goes on from";
-        readonly description: "Portions of at most 2 000 rows or 1 MB: `more` asks for the next one. Any session; ChatGoose's device token with `scope=narrow` alone: the person's own shifts and reports of three days, what waits for them, their pages' customs, the one fan whose chat is open. 404 — this reader is not served from the rows. Read-only, database only.";
+        readonly description: "Portions of at most 2 000 rows or 1 MB: `more` asks for the next one. With `since` — what changed after it (`changes`). Any session; ChatGoose's device token with `scope=narrow` alone: what its frame over the site is made of, the person's own reports of the last days and the customs of their pages. Read-only, database only.";
         readonly querystring: z.ZodObject<{
             scope: z.ZodDefault<z.ZodEnum<{
                 all: "all";
                 narrow: "narrow";
             }>>;
-            page: z.ZodOptional<z.ZodString>;
-            fan: z.ZodOptional<z.ZodString>;
             tier: z.ZodOptional<z.ZodLiteral<"1">>;
             need: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodArray<z.ZodString>]>>;
             more: z.ZodOptional<z.ZodString>;
+            since: z.ZodOptional<z.ZodString>;
+            epoch: z.ZodOptional<z.ZodString>;
+            rights: z.ZodOptional<z.ZodString>;
         }, z.core.$strip>;
         readonly response: {
             readonly 400: z.ZodObject<{
@@ -126,8 +126,6 @@ export declare const workboardRowRouteSchemas: {
                 all: "all";
                 narrow: "narrow";
             }>>;
-            page: z.ZodOptional<z.ZodString>;
-            fan: z.ZodOptional<z.ZodString>;
             cursor: z.ZodOptional<z.ZodString>;
             epoch: z.ZodOptional<z.ZodString>;
             rights: z.ZodOptional<z.ZodString>;

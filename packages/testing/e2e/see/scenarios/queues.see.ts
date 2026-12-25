@@ -3,8 +3,8 @@
 // the fan who answered (Reply advised, written by the click, sent by «Отправить»); the cold batch queue with the
 // guide's B text standing at once and «Отправить всем N»; the standing «Платили, молчат» with Ping advised, written by
 // the click; «Пропустить ▾» with its reasons; the paused queue; a queue's own message («Сообщение очереди», its
-// variants); the chatter's own queue skipped to its end, «Порция пройдена». Only the Reply to the fan who answered is
-// sent (the stand's chat).
+// variants); the chatter's own queue skipped to its end, «Порция пройдена». A Reply and a task with an explicit
+// request go through the stand's synthetic chats.
 
 import { WORLD } from '../../../src/scenarios/hub';
 import { around, scenario, type See } from '../kit';
@@ -122,6 +122,8 @@ scenario(
     await s.browser.waitUntil(() => s.has('modal', '[data-cg-queue-end="paused"]'), { timeout: 15_000, interval: 300, timeoutMsg: 'the paused queue says nothing' });
     await s.browser.pause(600);
     await shot(s, 'queues-paused');
+    await s.h.ours('modal', '.qu-receipts summary').click();
+    await crop(s, 'queues-review', 'modal', '.qu-line', 0);
 
     // «Спасибо за месяц»: the queue's own message with the fan's name, «вариант 1 из 2», «Другой вариант».
     await chooseQueue(s, 5);
@@ -150,6 +152,21 @@ scenario(
     await s.browser.pause(600);
     await shot(s, 'queues-text');
     await crop(s, 'queues-text-box', 'modal', '.ol-text', 8);
+
+    // The next task is held until the person identifies the fan's request.
+    await skip(s, /^Не подходит/);
+    await s.browser.waitUntil(() => s.has('modal', '.qu-check__lines button'), { timeout: 15_000, interval: 200, timeoutMsg: 'the request is not offered' });
+    await crop(s, 'queues-condition', 'modal', '.qu-check', 12);
+    await s.h.ours('modal', '.qu-check__lines button').click();
+    await s.browser.waitUntil(() => s.has('modal', '.qu-check__chosen'), { timeout: 10_000, interval: 200, timeoutMsg: 'the request was not selected' });
+    await crop(s, 'queues-condition-ready', 'modal', '.cg-ow__dzone', 12);
+    await s.press(/^Снять выбор/, 'modal', '.qu-check .cg-btn');
+    await s.browser.waitUntil(() => s.has('modal', '.qu-check__lines button'), { timeout: 10_000, interval: 200, timeoutMsg: 'could not undo the choice' });
+    await s.h.ours('modal', '.qu-check__lines button').click();
+    await s.browser.waitUntil(() => s.has('modal', '.cg-ow__csend:not([aria-disabled="true"])'), { timeout: 15_000, interval: 300, timeoutMsg: 'confirmed task is not ready' });
+    // The stand checks the reservation and the receipt against this exact request.
+    await s.press(/^Отправить/, 'modal', '.cg-ow__csend');
+    await s.browser.waitUntil(async () => (await s.hub.status()).fanQueues.reports.some((one) => one.queueId === 6 && one.outcome === 'sent' && !one.uncertain), { timeout: 30_000, interval: 200, timeoutMsg: 'no receipt for the selected request' });
   },
   {
     sites: ['chatspace', 'fansly'],

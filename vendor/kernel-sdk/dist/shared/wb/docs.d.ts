@@ -8,6 +8,7 @@ import type { WbMoneyTaskDoc } from "./kinds/moneyTask";
 import type { WbDayPageDoc } from "./kinds/dayPage";
 import type { WbCustomBoardDoc, WbCustomDetailDoc, WbCustomDoc } from "./kinds/custom";
 import type { WbFindingDoc } from "./kinds/finding";
+import type { WbGuideDoc } from "./kinds/guide";
 import type { WbPageDoc } from "./kinds/page";
 import type { WbPersonDoc } from "./kinds/person";
 import type { WbPotDoc } from "./kinds/pot";
@@ -27,7 +28,7 @@ import type { WbSourceSyncDoc } from "./kinds/sourceSync";
 import type { WbSourceViewDoc } from "./kinds/sourceView";
 import type { WbTeamDoc } from "./kinds/team";
 import type { WbWorkDoc } from "./kinds/work";
-import type { WbReportDoc } from "./kinds/report";
+import type { WbReportCardDoc, WbReportDoc } from "./kinds/report";
 import type { WbKindName } from "./types";
 /** What each kind puts on the wire: the type `forViewer` returns, the only one a builder or a screen reads. A new kind adds its line. */
 export interface WbWireDocs {
@@ -61,7 +62,9 @@ export interface WbWireDocs {
     dayPage: WbDayPageDoc;
     shiftLive: WbShiftLiveDoc;
     team: WbTeamDoc;
+    guide: WbGuideDoc;
     work: WbWorkDoc;
     report: WbReportDoc;
+    reportCard: WbReportCardDoc;
 }
 export type WbWireDoc<K extends WbKindName> = K extends keyof WbWireDocs ? WbWireDocs[K] : unknown;

@@ -1,5 +1,5 @@
 import { SHIFT_REVIEW_MARKS, SHIFT_REVIEW_SEARCH_CHATS_MAX, SHIFT_REVIEW_SEARCH_MAX, } from "./routes-shift-review";
-import { shiftReviewAiCounts, shiftReviewCounts, shiftReviewFansMessage, shiftReviewMedian, shiftReviewMine, shiftReviewMinePpv, shiftReviewWaits, } from "./shift-review-rules";
+import { shiftReviewAiUnedited, shiftReviewCounts, shiftReviewFansMessage, shiftReviewMedian, shiftReviewMine, shiftReviewPpv, shiftReviewTextMessage, shiftReviewWaits, } from "./shift-review-rules";
 /**
  * «Разбор смены» in parts: the summary the screen opens with, one conversation, and a search for a word. All three are
  * cut from the one review (`teamShiftReview`), by Hub (services/shift-review.ts) and by the demo alike, so a number or a
@@ -7,33 +7,99 @@ import { shiftReviewAiCounts, shiftReviewCounts, shiftReviewFansMessage, shiftRe
  */
 /** A chat of the summary: the fan, and what its messages come to; no message's words. */
 export function shiftReviewChatLine({ messages, ...chat }) {
-    const shift = messages.filter((message) => message.inShift);
-    const mine = shift.filter((message) => shiftReviewMine(message) && !message.mass);
-    const facts = mine.map((message) => message.mine);
-    const ppv = mine.filter(shiftReviewMinePpv);
-    const from = (origin) => facts.filter((one) => one.origin === origin).length;
+    let mineCount = 0;
+    let fanCount = 0;
+    let othersCount = 0;
+    let lastAt = null;
+    let ppvCount = 0;
+    let ppvBought = 0;
+    let ai = 0;
+    let fix = 0;
+    let own = 0;
+    let repeated = 0;
+    let hasDash = false;
+    let hasCyrillic = false;
+    let hasLeak = false;
+    for (let i = 0; i < messages.length; i += 1) {
+        const message = messages[i];
+        if (!message.inShift)
+            continue;
+        lastAt = message.at;
+        if (shiftReviewFansMessage(message)) {
+            fanCount += 1;
+        }
+        else {
+            if (!message.mass && (message.by === "other" || message.by === "none"))
+                othersCount += 1;
+            if (!message.mass && shiftReviewMine(message)) {
+                mineCount += 1;
+                if (shiftReviewPpv(message)) {
+                    ppvCount += 1;
+                    if (message.bought === true)
+                        ppvBought += 1;
+                }
+                const one = message.mine;
+                if (one.origin === "ai")
+                    ai += 1;
+                else if (one.origin === "fix")
+                    fix += 1;
+                else if (one.origin === "own")
+                    own += 1;
+                if (one.repeats > 0)
+                    repeated += 1;
+                for (let m = 0; m < one.marks.length; m += 1) {
+                    const mark = one.marks[m];
+                    if (mark === "dash")
+                        hasDash = true;
+                    else if (mark === "cyrillic")
+                        hasCyrillic = true;
+                    else if (mark === "leak")
+                        hasLeak = true;
+                }
+            }
+        }
+    }
+    const marks = [];
+    for (const mark of SHIFT_REVIEW_MARKS) {
+        if ((mark === "dash" && hasDash) || (mark === "cyrillic" && hasCyrillic) || (mark === "leak" && hasLeak))
+            marks.push(mark);
+    }
     return {
         ...chat,
-        mine: mine.length,
-        fan: shift.filter(shiftReviewFansMessage).length,
-        others: shift.filter((message) => !message.mass && (message.by === "other" || message.by === "none")).length,
-        lastAt: shift.at(-1)?.at ?? null,
-        ppv: ppv.length,
-        ppvBought: ppv.filter((message) => message.bought === true).length,
-        origins: { ai: from("ai"), fix: from("fix"), own: from("own") },
-        marks: SHIFT_REVIEW_MARKS.filter((mark) => facts.some((one) => one.marks.includes(mark))),
-        repeated: facts.filter((one) => one.repeats > 0).length,
+        mine: mineCount,
+        fan: fanCount,
+        others: othersCount,
+        lastAt,
+        ppv: ppvCount,
+        ppvBought,
+        origins: { ai, fix, own },
+        marks,
+        repeated,
     };
 }
 /** The shift's numbers over its pulse, as «Смены» counts them. */
 export function shiftReviewTotals(review) {
     const counts = shiftReviewCounts(review, shiftReviewWaits(review));
-    const personal = review.chats.flatMap((chat) => chat.messages).filter((message) => shiftReviewMine(message) && !message.mass);
+    let textMessages = 0;
+    let aiUnedited = 0;
+    for (let c = 0; c < review.chats.length; c += 1) {
+        const messages = review.chats[c].messages;
+        for (let i = 0; i < messages.length; i += 1) {
+            const message = messages[i];
+            if (message.mass || !shiftReviewMine(message))
+                continue;
+            const mine = message.mine;
+            if (shiftReviewTextMessage(mine))
+                textMessages += 1;
+            if (shiftReviewAiUnedited(mine))
+                aiUnedited += 1;
+        }
+    }
     return {
         messages: counts.messages, massMessages: counts.massMessages, replies: counts.replyDelays.length, tailReplies: counts.tailReplies,
         replyMedianSeconds: shiftReviewMedian(counts.replyDelays),
         unanswered: counts.unanswered, waitingSilently: counts.waitingSilently, ppvSent: counts.ppvSent, ppvBought: counts.ppvBought,
-        ...shiftReviewAiCounts(personal.map((message) => message.mine)),
+        textMessages, aiUnedited,
     };
 }
 export function shiftReviewSummary(review) {

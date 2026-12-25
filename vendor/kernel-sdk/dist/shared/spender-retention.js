@@ -6,9 +6,10 @@ export const FAN_PULSE_QUEUES = [
 ];
 /** A subset of the missing profiles. Online presence alone cannot overturn a known result. */
 export function pulseAccessPending(row) {
-    if (row.account === "unknown" || row.account === "unchecked")
+    const unavailable = row.account === "unchecked" && row.access?.issue === "pageUnavailable";
+    if (row.account === "unknown" || row.account === "unchecked" && !unavailable)
         return true;
-    return (row.account === "blocked" || row.account === "deleted")
+    return (unavailable || row.account === "blocked" || row.account === "deleted")
         && (row.access?.signal === "message" || row.access?.signal === "payment" || row.access?.signal === "permission");
 }
 /** A pending task can be unavailable even while its campaign is listed as active. This does not release it. */

@@ -73,10 +73,6 @@ export function shiftReviewSeen(message) {
 export function shiftReviewMine(message) {
     return message.mine !== null && shiftReviewSeen(message);
 }
-/** A page message that answers a fan: not a mass message, not an automated one, not deleted before the fan saw it. */
-function answersFan(message) {
-    return message.side === "page" && !message.mass && message.by !== "auto" && shiftReviewSeen(message);
-}
 /**
  * A PPV: a page message with a price, or one the sender's extension reported priced while Hub has no price of it yet
  * (`pricedHint`). The archive's price is `priceMills` (above 0, else null).
@@ -111,10 +107,10 @@ export function shiftReviewWaits(data) {
     }
     const spansByPage = new Map();
     for (const span of data.colleagueSpans ?? []) {
-        spansByPage.set(span.pageLabel, [
-            ...(spansByPage.get(span.pageLabel) ?? []),
-            { name: span.name, from: Date.parse(span.from), to: Date.parse(span.to) },
-        ]);
+        let list = spansByPage.get(span.pageLabel);
+        if (list === undefined)
+            spansByPage.set(span.pageLabel, list = []);
+        list.push({ name: span.name, from: Date.parse(span.from), to: Date.parse(span.to) });
     }
     // When each colleague wrote on each page: within the shift, and in the messages shown before it.
     const colleagueAt = new Map();
@@ -123,16 +119,54 @@ export function shiftReviewWaits(data) {
             if (message.by !== "other" || message.mass)
                 continue;
             const key = `${chat.pageLabel}|${message.byName ?? ""}`;
-            colleagueAt.set(key, [...(colleagueAt.get(key) ?? []), Date.parse(message.at)]);
+            let list = colleagueAt.get(key);
+            if (list === undefined)
+                colleagueAt.set(key, list = []);
+            list.push(Date.parse(message.at));
         }
     }
-    const writingOn = (page, name, at) => (colleagueAt.get(`${page}|${name ?? ""}`) ?? [])
-        .some((one) => one <= at && one >= at - norm);
+    for (const list of colleagueAt.values())
+        list.sort((a, b) => a - b);
+    const writingOn = (page, name, at) => {
+        const list = colleagueAt.get(`${page}|${name ?? ""}`);
+        if (list === undefined || list.length === 0)
+            return false;
+        const minAt = at - norm;
+        let low = 0;
+        let high = list.length;
+        while (low < high) {
+            const mid = (low + high) >>> 1;
+            if (list[mid] < minAt)
+                low = mid + 1;
+            else
+                high = mid;
+        }
+        return low < list.length && list[low] <= at;
+    };
     const onSpan = (page, name, at) => (spansByPage.get(page) ?? [])
         .some((span) => (name === null || span.name === name) && span.from <= at && at <= span.to);
     const activeOn = (page, name, at) => writingOn(page, name, at) || onSpan(page, name, at);
     const spanHolderAt = (page, at) => (spansByPage.get(page) ?? [])
         .find((span) => span.from <= at && at <= span.to)?.name ?? null;
+    const timedCache = new Map();
+    const timedOf = (chatKey, chat) => {
+        let cached = timedCache.get(chatKey);
+        if (cached !== undefined)
+            return cached;
+        cached = (chat?.messages ?? []).map((message) => {
+            const at = Date.parse(message.at);
+            const seen = message.deletedAt === undefined || Date.parse(message.deletedAt) - at >= SHIFT_REVIEW_DELETED_UNSEEN_SECONDS * 1000;
+            return {
+                message,
+                at,
+                seen,
+                answers: message.side === "page" && !message.mass && message.by !== "auto" && seen,
+                isFan: message.side === "fan" && seen,
+            };
+        });
+        timedCache.set(chatKey, cached);
+        return cached;
+    };
     return data.waits.map((wait) => {
         const since = Date.parse(wait.since);
         const rawFrom = Date.parse(wait.from);
@@ -147,11 +181,26 @@ export function shiftReviewWaits(data) {
         const crossesWatchTo = wait.by !== "me" && rawFrom < watchTo && rawTo > watchTo;
         const shortBeforeHandover = crossesWatchTo && watchTo - countedFrom <= norm;
         const effectiveTo = crossesWatchTo && !shortBeforeHandover ? watchTo : rawTo;
-        const timed = (chat?.messages ?? []).map((message) => ({ message, at: Date.parse(message.at) }));
-        const before = timed.filter((one) => answersFan(one.message) && one.at < since).at(-1);
+        const timed = timedOf(wait.chat, chat);
+        let before;
+        let answer;
+        const fanAts = [];
+        let fanWrote = false;
+        for (let i = 0; i < timed.length; i += 1) {
+            const one = timed[i];
+            if (one.answers && one.at < since)
+                before = one;
+            if (wait.by === "other" && answer === undefined && one.at === rawTo && one.message.by === "other")
+                answer = one;
+            if (one.isFan) {
+                if (one.at >= since && one.at <= effectiveTo)
+                    fanAts.push(one.at);
+                if (!fanWrote && one.message.inShift && one.at >= watchFrom && one.at <= effectiveTo)
+                    fanWrote = true;
+            }
+        }
         const holder = before && before.at >= start - norm && before.message.by === "other" ? before.message.byName : undefined;
         const heldByColleague = holder !== undefined && (wait.by === "other" || activeOn(page, holder, effectiveTo)) ? holder ?? "коллега" : null;
-        const answer = wait.by === "other" ? timed.find((one) => one.at === rawTo && one.message.by === "other") : undefined;
         const answeredOnTheirWatch = answer !== undefined && activeOn(page, answer.message.byName, rawFrom);
         const his = wait.by === "me"
             ? true
@@ -161,7 +210,6 @@ export function shiftReviewWaits(data) {
                     ? false
                     : heldByColleague === null;
         const heldBy = heldByColleague ?? (afterWatch || shortBeforeHandover ? spanHolderAt(page, Math.max(rawFrom, watchTo)) ?? spanHolderAt(page, rawTo) : null);
-        const fanAts = timed.filter((one) => shiftReviewFansMessage(one.message) && one.at >= since && one.at <= effectiveTo).map((one) => one.at);
         return {
             chat: wait.chat,
             since,
@@ -171,7 +219,7 @@ export function shiftReviewWaits(data) {
             byName: answer?.message.byName ?? null,
             heldBy,
             inherited: since < watchFrom,
-            fanWrote: timed.some((one) => shiftReviewFansMessage(one.message) && one.message.inShift && one.at >= watchFrom && one.at <= effectiveTo),
+            fanWrote,
             fanBack: fanBackOf(fanAts, countedFrom),
             seconds: Math.max(0, (effectiveTo - countedFrom) / 1000),
             his,
@@ -231,7 +279,7 @@ export function shiftReviewCounts(data, waits) {
                 massMessages += 1;
                 continue;
             }
-            if (shiftReviewMinePpv(message)) {
+            if (shiftReviewPpv(message)) {
                 ppvSent += 1;
                 if (message.priceMills !== null)
                     sentPrices.push(message.priceMills);

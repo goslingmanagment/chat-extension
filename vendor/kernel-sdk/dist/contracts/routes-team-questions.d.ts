@@ -59,13 +59,13 @@ export declare const TEAM_QUESTION_ANSWERS: readonly ["yes", "no"];
 export declare const teamQuestionSchema: z.ZodObject<{
     id: z.ZodNumber;
     kind: z.ZodEnum<{
+        schedule: "schedule";
         late: "late";
         discount_over_50: "discount_over_50";
         free_paid: "free_paid";
         custom_price: "custom_price";
         whale_terms: "whale_terms";
         swap: "swap";
-        schedule: "schedule";
     }>;
     text: z.ZodString;
     pageLabel: z.ZodString;
@@ -130,13 +130,13 @@ export declare const teamQuestionsResponseSchema: z.ZodObject<{
     questions: z.ZodArray<z.ZodObject<{
         id: z.ZodNumber;
         kind: z.ZodEnum<{
+            schedule: "schedule";
             late: "late";
             discount_over_50: "discount_over_50";
             free_paid: "free_paid";
             custom_price: "custom_price";
             whale_terms: "whale_terms";
             swap: "swap";
-            schedule: "schedule";
         }>;
         text: z.ZodString;
         pageLabel: z.ZodString;
@@ -199,13 +199,13 @@ export type TeamQuestionsResponse = z.infer<typeof teamQuestionsResponseSchema>;
 export declare const teamQuestionAskBodySchema: z.ZodObject<{
     pageLabel: z.ZodString;
     kind: z.ZodEnum<{
+        schedule: "schedule";
         late: "late";
         discount_over_50: "discount_over_50";
         free_paid: "free_paid";
         custom_price: "custom_price";
         whale_terms: "whale_terms";
         swap: "swap";
-        schedule: "schedule";
     }>;
     text: z.ZodString;
     fanRef: z.ZodOptional<z.ZodString>;
@@ -246,13 +246,13 @@ export declare const teamQuestionWriteResponseSchema: z.ZodObject<{
     question: z.ZodObject<{
         id: z.ZodNumber;
         kind: z.ZodEnum<{
+            schedule: "schedule";
             late: "late";
             discount_over_50: "discount_over_50";
             free_paid: "free_paid";
             custom_price: "custom_price";
             whale_terms: "whale_terms";
             swap: "swap";
-            schedule: "schedule";
         }>;
         text: z.ZodString;
         pageLabel: z.ZodString;
@@ -386,13 +386,13 @@ export declare const teamQuestionRouteSchemas: {
                 questions: z.ZodArray<z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
+                        schedule: "schedule";
                         late: "late";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
-                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -463,13 +463,13 @@ export declare const teamQuestionRouteSchemas: {
         readonly body: z.ZodObject<{
             pageLabel: z.ZodString;
             kind: z.ZodEnum<{
+                schedule: "schedule";
                 late: "late";
                 discount_over_50: "discount_over_50";
                 free_paid: "free_paid";
                 custom_price: "custom_price";
                 whale_terms: "whale_terms";
                 swap: "swap";
-                schedule: "schedule";
             }>;
             text: z.ZodString;
             fanRef: z.ZodOptional<z.ZodString>;
@@ -527,13 +527,13 @@ export declare const teamQuestionRouteSchemas: {
                 question: z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
+                        schedule: "schedule";
                         late: "late";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
-                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -651,13 +651,13 @@ export declare const teamQuestionRouteSchemas: {
                 question: z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
+                        schedule: "schedule";
                         late: "late";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
-                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -774,13 +774,13 @@ export declare const teamQuestionRouteSchemas: {
                 question: z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
+                        schedule: "schedule";
                         late: "late";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
-                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;
@@ -957,13 +957,13 @@ export declare const teamQuestionRouteSchemas: {
                 question: z.ZodObject<{
                     id: z.ZodNumber;
                     kind: z.ZodEnum<{
+                        schedule: "schedule";
                         late: "late";
                         discount_over_50: "discount_over_50";
                         free_paid: "free_paid";
                         custom_price: "custom_price";
                         whale_terms: "whale_terms";
                         swap: "swap";
-                        schedule: "schedule";
                     }>;
                     text: z.ZodString;
                     pageLabel: z.ZodString;

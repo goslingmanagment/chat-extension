@@ -87,18 +87,18 @@ declare const sourceWorkSchema: z.ZodObject<{
         closed: "closed";
         wait: "wait";
         reply: "reply";
+        stop: "stop";
         first: "first";
         follow: "follow";
-        stop: "stop";
     }>;
     reason: z.ZodEnum<{
         unknown: "unknown";
         ended: "ended";
         restricted: "restricted";
-        dismissed: "dismissed";
-        quiet: "quiet";
-        recent: "recent";
         review: "review";
+        dismissed: "dismissed";
+        recent: "recent";
+        quiet: "quiet";
         incoming: "incoming";
         no_contact: "no_contact";
         after_hi: "after_hi";
@@ -168,18 +168,18 @@ export declare const fanSourceRowSchema: z.ZodObject<{
             closed: "closed";
             wait: "wait";
             reply: "reply";
+            stop: "stop";
             first: "first";
             follow: "follow";
-            stop: "stop";
         }>;
         reason: z.ZodEnum<{
             unknown: "unknown";
             ended: "ended";
             restricted: "restricted";
-            dismissed: "dismissed";
-            quiet: "quiet";
-            recent: "recent";
             review: "review";
+            dismissed: "dismissed";
+            recent: "recent";
+            quiet: "quiet";
             incoming: "incoming";
             no_contact: "no_contact";
             after_hi: "after_hi";
@@ -330,18 +330,18 @@ export declare const fanSourceBoardSchema: z.ZodObject<{
                 closed: "closed";
                 wait: "wait";
                 reply: "reply";
+                stop: "stop";
                 first: "first";
                 follow: "follow";
-                stop: "stop";
             }>;
             reason: z.ZodEnum<{
                 unknown: "unknown";
                 ended: "ended";
                 restricted: "restricted";
-                dismissed: "dismissed";
-                quiet: "quiet";
-                recent: "recent";
                 review: "review";
+                dismissed: "dismissed";
+                recent: "recent";
+                quiet: "quiet";
                 incoming: "incoming";
                 no_contact: "no_contact";
                 after_hi: "after_hi";

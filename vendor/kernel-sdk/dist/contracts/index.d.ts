@@ -49,6 +49,7 @@ export * from "./routes-agent";
 export * from "./routes-ai-accounts";
 export * from "./routes-ai-openers";
 export * from "./routes-ai-spend";
+export * from "./routes-avatars";
 export * from "./routes-chatter-stats";
 export * from "./routes-client";
 export * from "./routes-connectivity";

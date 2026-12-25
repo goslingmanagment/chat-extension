@@ -5,6 +5,7 @@
 // The controllers never import each other: they meet here.
 
 import { type FanBadges } from '@cg/contracts/fan-badges';
+import { type FanQueueCheck } from '@cg/contracts/hub';
 import { type CgCode, type CgErrorView } from '@cg/contracts/errors';
 import { type IsoTimestamp, type MoneyMills } from '@cg/contracts/primitives';
 import { type ClaimVM, type GreetingStatusVM, type NewcomerKind, type PreviewSource, type ReasonVM, type TargetHandle } from '@cg/contracts/vm';
@@ -129,6 +130,8 @@ export class Surfaces {
 
 /** A fan as a preview target: what the list that listed the fan knows. */
 export interface PreviewTargetInfo {
+  /** null is an ordinary reply to a past task, undefined has no task context. */
+  readonly fanQueue?: FanQueueCheck | null;
   readonly handle: TargetHandle;
   readonly source: PreviewSource;
   readonly pageId: number;

@@ -8,6 +8,7 @@ declare const page: z.ZodObject<{
         fansly: "fansly";
         onlyfans: "onlyfans";
     }>;
+    avatar: z.ZodOptional<z.ZodString>;
 }, z.core.$strip>;
 export { FAN_PULSE_QUEUES };
 declare const queueCounts: z.ZodRecord<z.ZodEnum<{
@@ -70,6 +71,7 @@ export declare const fanPulsePagesSchema: z.ZodObject<{
             fansly: "fansly";
             onlyfans: "onlyfans";
         }>;
+        avatar: z.ZodOptional<z.ZodString>;
         counts: z.ZodOptional<z.ZodRecord<z.ZodEnum<{
             other: "other";
             all: "all";
@@ -162,19 +164,19 @@ declare const review: z.ZodObject<{
         check: "check";
         hold: "hold";
         team: "team";
-        done: "done";
         live: "live";
+        done: "done";
         back: "back";
     }>;
     guarded: z.ZodBoolean;
     caution: z.ZodNullable<z.ZodEnum<{
-        budget: "budget";
-        space: "space";
-        consent: "consent";
         approval: "approval";
         complaint: "complaint";
+        consent: "consent";
         promise: "promise";
         attachment: "attachment";
+        budget: "budget";
+        space: "space";
         occasion: "occasion";
         thanks: "thanks";
     }>>;
@@ -183,9 +185,9 @@ declare const review: z.ZodObject<{
     expired: z.ZodBoolean;
     scope: z.ZodEnum<{
         space: "space";
+        money: "money";
         occasion: "occasion";
         normal: "normal";
-        money: "money";
     }>;
     checkpoint: z.ZodNullable<z.ZodObject<{
         at: z.ZodString;
@@ -200,9 +202,9 @@ declare const review: z.ZodObject<{
             answer: "answer";
             check: "check";
             pause: "pause";
-            care: "care";
-            later: "later";
             reader: "reader";
+            later: "later";
+            care: "care";
         }>>;
         first: z.ZodEnum<{
             fan: "fan";
@@ -294,8 +296,8 @@ declare const calibration: z.ZodObject<{
             all: "all";
             active: "active";
             paid: "paid";
-            sparse: "sparse";
             early: "early";
+            sparse: "sparse";
             late: "late";
             unpaid: "unpaid";
         }>;
@@ -348,9 +350,9 @@ declare const teamDate: z.ZodObject<{
     schedule: z.ZodNullable<z.ZodObject<{
         day: z.ZodISODate;
         purpose: z.ZodEnum<{
+            topic: "topic";
             promise: "promise";
             request: "request";
-            topic: "topic";
         }>;
     }, z.core.$strict>>;
 }, z.core.$strict>;
@@ -359,9 +361,9 @@ export declare const fanPulseDateBodySchema: z.ZodObject<{
     schedule: z.ZodNullable<z.ZodObject<{
         day: z.ZodISODate;
         purpose: z.ZodEnum<{
+            topic: "topic";
             promise: "promise";
             request: "request";
-            topic: "topic";
         }>;
     }, z.core.$strict>>;
     conversation: z.ZodString;
@@ -371,6 +373,55 @@ export declare const fanPulseDateResultSchema: z.ZodObject<{
 }, z.core.$strip>;
 export type FanPulseDateBody = z.infer<typeof fanPulseDateBodySchema>;
 export type FanPulseDate = z.infer<typeof teamDate>;
+export declare const contactBodySchema: z.ZodObject<{
+    conversation: z.ZodString;
+    tail: z.ZodString;
+    revision: z.ZodNumber;
+    change: z.ZodDiscriminatedUnion<[z.ZodObject<{
+        slot: z.ZodLiteral<"holder">;
+        to: z.ZodUnion<readonly [z.ZodLiteral<"me">, z.ZodNumber, z.ZodNull]>;
+    }, z.core.$strict>, z.ZodObject<{
+        slot: z.ZodLiteral<"remind">;
+        day: z.ZodNullable<z.ZodISODate>;
+    }, z.core.$strict>, z.ZodObject<{
+        slot: z.ZodLiteral<"seen">;
+        basis: z.ZodNullable<z.ZodString>;
+        elapsedMs: z.ZodOptional<z.ZodNumber>;
+    }, z.core.$strict>, z.ZodObject<{
+        slot: z.ZodLiteral<"boundary">;
+        rule: z.ZodNullable<z.ZodUnion<readonly [z.ZodObject<{
+            condition: z.ZodEnum<{
+                stop: "stop";
+                initiative: "initiative";
+            }>;
+            source: z.ZodObject<{
+                ref: z.ZodString;
+                stamp: z.ZodString;
+            }, z.core.$strict>;
+            memo: z.ZodString;
+        }, z.core.$strict>, z.ZodObject<{
+            condition: z.ZodLiteral<"pause">;
+            day: z.ZodISODate;
+            memo: z.ZodString;
+        }, z.core.$strict>]>>;
+    }, z.core.$strict>, z.ZodObject<{
+        slot: z.ZodEnum<{
+            topic: "topic";
+            promise: "promise";
+            event: "event";
+            nuance: "nuance";
+        }>;
+        note: z.ZodNullable<z.ZodObject<{
+            source: z.ZodObject<{
+                ref: z.ZodString;
+                stamp: z.ZodString;
+            }, z.core.$strict>;
+            memo: z.ZodNullable<z.ZodString>;
+            day: z.ZodNullable<z.ZodISODate>;
+        }, z.core.$strict>>;
+    }, z.core.$strict>], "slot">;
+}, z.core.$strict>;
+export type ContactBody = z.infer<typeof contactBodySchema>;
 declare const row: z.ZodObject<{
     member: z.ZodNumber;
     ref: z.ZodString;
@@ -378,12 +429,15 @@ declare const row: z.ZodObject<{
     name: z.ZodString;
     handle: z.ZodNullable<z.ZodString>;
     rank: z.ZodNullable<z.ZodNumber>;
+    alias: z.ZodOptional<z.ZodString>;
+    avatar: z.ZodOptional<z.ZodString>;
     grossMills: z.ZodNumber;
     version: z.ZodString;
     subscribed: z.ZodBoolean;
     seenAt: z.ZodNullable<z.ZodString>;
     hasChat: z.ZodBoolean;
     partial: z.ZodBoolean;
+    tail: z.ZodOptional<z.ZodString>;
     account: z.ZodEnum<{
         unknown: "unknown";
         blocked: "blocked";
@@ -398,6 +452,7 @@ declare const row: z.ZodObject<{
     access: z.ZodOptional<z.ZodObject<{
         issue: z.ZodEnum<{
             blocked: "blocked";
+            pageUnavailable: "pageUnavailable";
             deleted: "deleted";
             permission: "permission";
             restricted: "restricted";
@@ -450,8 +505,8 @@ declare const row: z.ZodObject<{
         interval: z.ZodNumber;
         stage: z.ZodEnum<{
             waiting: "waiting";
-            watch: "watch";
             priority: "priority";
+            watch: "watch";
             due: "due";
             backlog: "backlog";
         }>;
@@ -531,19 +586,19 @@ declare const row: z.ZodObject<{
             check: "check";
             hold: "hold";
             team: "team";
-            done: "done";
             live: "live";
+            done: "done";
             back: "back";
         }>;
         guarded: z.ZodBoolean;
         caution: z.ZodNullable<z.ZodEnum<{
-            budget: "budget";
-            space: "space";
-            consent: "consent";
             approval: "approval";
             complaint: "complaint";
+            consent: "consent";
             promise: "promise";
             attachment: "attachment";
+            budget: "budget";
+            space: "space";
             occasion: "occasion";
             thanks: "thanks";
         }>>;
@@ -552,9 +607,9 @@ declare const row: z.ZodObject<{
         expired: z.ZodBoolean;
         scope: z.ZodEnum<{
             space: "space";
+            money: "money";
             occasion: "occasion";
             normal: "normal";
-            money: "money";
         }>;
         checkpoint: z.ZodNullable<z.ZodObject<{
             at: z.ZodString;
@@ -569,9 +624,9 @@ declare const row: z.ZodObject<{
                 answer: "answer";
                 check: "check";
                 pause: "pause";
-                care: "care";
-                later: "later";
                 reader: "reader";
+                later: "later";
+                care: "care";
             }>>;
             first: z.ZodEnum<{
                 fan: "fan";
@@ -605,9 +660,9 @@ declare const row: z.ZodObject<{
         schedule: z.ZodNullable<z.ZodObject<{
             day: z.ZodISODate;
             purpose: z.ZodEnum<{
+                topic: "topic";
                 promise: "promise";
                 request: "request";
-                topic: "topic";
             }>;
         }, z.core.$strict>>;
     }, z.core.$strict>>>;
@@ -633,35 +688,36 @@ declare const row: z.ZodObject<{
     verifiedTopic: z.ZodBoolean;
     window: z.ZodNullable<z.ZodEnum<{
         question: "question";
-        promise: "promise";
         rhythm: "rhythm";
-        sparse: "sparse";
+        promise: "promise";
         renewal: "renewal";
+        sparse: "sparse";
         closing: "closing";
         comeback: "comeback";
     }>>;
     caution: z.ZodNullable<z.ZodEnum<{
-        budget: "budget";
-        space: "space";
-        consent: "consent";
         approval: "approval";
         complaint: "complaint";
+        consent: "consent";
         promise: "promise";
         attachment: "attachment";
+        budget: "budget";
+        space: "space";
         occasion: "occasion";
         thanks: "thanks";
     }>>;
     topic: z.ZodNullable<z.ZodEnum<{
         work: "work";
+        pet: "pet";
         travel: "travel";
         plans: "plans";
         hobby: "hobby";
-        pet: "pet";
         food: "food";
         project: "project";
     }>>;
     topicAt: z.ZodNullable<z.ZodString>;
     cue: z.ZodNullable<z.ZodEnum<{
+        language: "language";
         dogOutside: "dogOutside";
         newPet: "newPet";
         shortTrip: "shortTrip";
@@ -674,7 +730,6 @@ declare const row: z.ZodObject<{
         newHome: "newHome";
         game: "game";
         holidayPlans: "holidayPlans";
-        language: "language";
         holidayMeal: "holidayMeal";
     }>>;
     reason: z.ZodEnum<{
@@ -695,49 +750,49 @@ declare const row: z.ZodObject<{
         closed: "closed";
         hold: "hold";
         question: "question";
-        budget: "budget";
-        space: "space";
-        consent: "consent";
-        approval: "approval";
-        complaint: "complaint";
-        promise: "promise";
-        attachment: "attachment";
-        later: "later";
-        reader: "reader";
+        review: "review";
+        reminder: "reminder";
+        teamDate: "teamDate";
+        dispatch: "dispatch";
+        fundraiser: "fundraiser";
         topic: "topic";
-        rhythm: "rhythm";
-        sparse: "sparse";
-        renewal: "renewal";
         history: "history";
         boundary: "boundary";
-        dispatch: "dispatch";
         elsewhere: "elsewhere";
         repeat: "repeat";
+        rhythm: "rhythm";
         recent: "recent";
         low: "low";
-        review: "review";
         early: "early";
+        approval: "approval";
+        complaint: "complaint";
+        consent: "consent";
+        promise: "promise";
+        attachment: "attachment";
+        budget: "budget";
+        space: "space";
         reaction: "reaction";
         confirmedTip: "confirmedTip";
         oldTurn: "oldTurn";
+        reader: "reader";
         noTopic: "noTopic";
         ourOffer: "ourOffer";
         support: "support";
         confirmed: "confirmed";
+        renewal: "renewal";
+        sparse: "sparse";
+        later: "later";
         returning: "returning";
         contribution: "contribution";
         social: "social";
         newTurn: "newTurn";
-        fundraiser: "fundraiser";
         budgetTopic: "budgetTopic";
         followUp: "followUp";
         checkIn: "checkIn";
         fanPromise: "fanPromise";
-        reminder: "reminder";
         afterSupport: "afterSupport";
         missedReply: "missedReply";
         revisit: "revisit";
-        teamDate: "teamDate";
     }>;
 }, z.core.$strip>;
 export declare const fanPulseListSchema: z.ZodObject<{
@@ -751,12 +806,15 @@ export declare const fanPulseListSchema: z.ZodObject<{
         name: z.ZodString;
         handle: z.ZodNullable<z.ZodString>;
         rank: z.ZodNullable<z.ZodNumber>;
+        alias: z.ZodOptional<z.ZodString>;
+        avatar: z.ZodOptional<z.ZodString>;
         grossMills: z.ZodNumber;
         version: z.ZodString;
         subscribed: z.ZodBoolean;
         seenAt: z.ZodNullable<z.ZodString>;
         hasChat: z.ZodBoolean;
         partial: z.ZodBoolean;
+        tail: z.ZodOptional<z.ZodString>;
         account: z.ZodEnum<{
             unknown: "unknown";
             blocked: "blocked";
@@ -771,6 +829,7 @@ export declare const fanPulseListSchema: z.ZodObject<{
         access: z.ZodOptional<z.ZodObject<{
             issue: z.ZodEnum<{
                 blocked: "blocked";
+                pageUnavailable: "pageUnavailable";
                 deleted: "deleted";
                 permission: "permission";
                 restricted: "restricted";
@@ -823,8 +882,8 @@ export declare const fanPulseListSchema: z.ZodObject<{
             interval: z.ZodNumber;
             stage: z.ZodEnum<{
                 waiting: "waiting";
-                watch: "watch";
                 priority: "priority";
+                watch: "watch";
                 due: "due";
                 backlog: "backlog";
             }>;
@@ -904,19 +963,19 @@ export declare const fanPulseListSchema: z.ZodObject<{
                 check: "check";
                 hold: "hold";
                 team: "team";
-                done: "done";
                 live: "live";
+                done: "done";
                 back: "back";
             }>;
             guarded: z.ZodBoolean;
             caution: z.ZodNullable<z.ZodEnum<{
-                budget: "budget";
-                space: "space";
-                consent: "consent";
                 approval: "approval";
                 complaint: "complaint";
+                consent: "consent";
                 promise: "promise";
                 attachment: "attachment";
+                budget: "budget";
+                space: "space";
                 occasion: "occasion";
                 thanks: "thanks";
             }>>;
@@ -925,9 +984,9 @@ export declare const fanPulseListSchema: z.ZodObject<{
             expired: z.ZodBoolean;
             scope: z.ZodEnum<{
                 space: "space";
+                money: "money";
                 occasion: "occasion";
                 normal: "normal";
-                money: "money";
             }>;
             checkpoint: z.ZodNullable<z.ZodObject<{
                 at: z.ZodString;
@@ -942,9 +1001,9 @@ export declare const fanPulseListSchema: z.ZodObject<{
                     answer: "answer";
                     check: "check";
                     pause: "pause";
-                    care: "care";
-                    later: "later";
                     reader: "reader";
+                    later: "later";
+                    care: "care";
                 }>>;
                 first: z.ZodEnum<{
                     fan: "fan";
@@ -978,9 +1037,9 @@ export declare const fanPulseListSchema: z.ZodObject<{
             schedule: z.ZodNullable<z.ZodObject<{
                 day: z.ZodISODate;
                 purpose: z.ZodEnum<{
+                    topic: "topic";
                     promise: "promise";
                     request: "request";
-                    topic: "topic";
                 }>;
             }, z.core.$strict>>;
         }, z.core.$strict>>>;
@@ -1006,35 +1065,36 @@ export declare const fanPulseListSchema: z.ZodObject<{
         verifiedTopic: z.ZodBoolean;
         window: z.ZodNullable<z.ZodEnum<{
             question: "question";
-            promise: "promise";
             rhythm: "rhythm";
-            sparse: "sparse";
+            promise: "promise";
             renewal: "renewal";
+            sparse: "sparse";
             closing: "closing";
             comeback: "comeback";
         }>>;
         caution: z.ZodNullable<z.ZodEnum<{
-            budget: "budget";
-            space: "space";
-            consent: "consent";
             approval: "approval";
             complaint: "complaint";
+            consent: "consent";
             promise: "promise";
             attachment: "attachment";
+            budget: "budget";
+            space: "space";
             occasion: "occasion";
             thanks: "thanks";
         }>>;
         topic: z.ZodNullable<z.ZodEnum<{
             work: "work";
+            pet: "pet";
             travel: "travel";
             plans: "plans";
             hobby: "hobby";
-            pet: "pet";
             food: "food";
             project: "project";
         }>>;
         topicAt: z.ZodNullable<z.ZodString>;
         cue: z.ZodNullable<z.ZodEnum<{
+            language: "language";
             dogOutside: "dogOutside";
             newPet: "newPet";
             shortTrip: "shortTrip";
@@ -1047,7 +1107,6 @@ export declare const fanPulseListSchema: z.ZodObject<{
             newHome: "newHome";
             game: "game";
             holidayPlans: "holidayPlans";
-            language: "language";
             holidayMeal: "holidayMeal";
         }>>;
         reason: z.ZodEnum<{
@@ -1068,49 +1127,49 @@ export declare const fanPulseListSchema: z.ZodObject<{
             closed: "closed";
             hold: "hold";
             question: "question";
-            budget: "budget";
-            space: "space";
-            consent: "consent";
-            approval: "approval";
-            complaint: "complaint";
-            promise: "promise";
-            attachment: "attachment";
-            later: "later";
-            reader: "reader";
+            review: "review";
+            reminder: "reminder";
+            teamDate: "teamDate";
+            dispatch: "dispatch";
+            fundraiser: "fundraiser";
             topic: "topic";
-            rhythm: "rhythm";
-            sparse: "sparse";
-            renewal: "renewal";
             history: "history";
             boundary: "boundary";
-            dispatch: "dispatch";
             elsewhere: "elsewhere";
             repeat: "repeat";
+            rhythm: "rhythm";
             recent: "recent";
             low: "low";
-            review: "review";
             early: "early";
+            approval: "approval";
+            complaint: "complaint";
+            consent: "consent";
+            promise: "promise";
+            attachment: "attachment";
+            budget: "budget";
+            space: "space";
             reaction: "reaction";
             confirmedTip: "confirmedTip";
             oldTurn: "oldTurn";
+            reader: "reader";
             noTopic: "noTopic";
             ourOffer: "ourOffer";
             support: "support";
             confirmed: "confirmed";
+            renewal: "renewal";
+            sparse: "sparse";
+            later: "later";
             returning: "returning";
             contribution: "contribution";
             social: "social";
             newTurn: "newTurn";
-            fundraiser: "fundraiser";
             budgetTopic: "budgetTopic";
             followUp: "followUp";
             checkIn: "checkIn";
             fanPromise: "fanPromise";
-            reminder: "reminder";
             afterSupport: "afterSupport";
             missedReply: "missedReply";
             revisit: "revisit";
-            teamDate: "teamDate";
         }>;
     }, z.core.$strip>>;
     calibration: z.ZodNullable<z.ZodObject<{
@@ -1164,8 +1223,8 @@ export declare const fanPulseListSchema: z.ZodObject<{
                 all: "all";
                 active: "active";
                 paid: "paid";
-                sparse: "sparse";
                 early: "early";
+                sparse: "sparse";
                 late: "late";
                 unpaid: "unpaid";
             }>;
@@ -1297,6 +1356,7 @@ export declare const fanPulseListSchema: z.ZodObject<{
             fansly: "fansly";
             onlyfans: "onlyfans";
         }>;
+        avatar: z.ZodOptional<z.ZodString>;
     }, z.core.$strip>;
 }, z.core.$strip>;
 export declare const fanPulseHistorySchema: z.ZodObject<{
@@ -1319,6 +1379,22 @@ export declare const fanPulseHistorySchema: z.ZodObject<{
         text: z.ZodString;
         media: z.ZodNumber;
         priceMills: z.ZodNullable<z.ZodNumber>;
+        source: z.ZodOptional<z.ZodObject<{
+            ref: z.ZodString;
+            stamp: z.ZodString;
+        }, z.core.$strict>>;
+        activity: z.ZodOptional<z.ZodEnum<{
+            auto: "auto";
+            task: "task";
+        }>>;
+        ref: z.ZodOptional<z.ZodString>;
+        originalKind: z.ZodOptional<z.ZodEnum<{
+            tip: "tip";
+            mass: "mass";
+            fan: "fan";
+            fundraiser: "fundraiser";
+            us: "us";
+        }>>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
 /** One displayed group, separate from the text-free list and counters. */

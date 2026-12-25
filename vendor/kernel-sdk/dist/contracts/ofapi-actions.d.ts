@@ -1158,8 +1158,8 @@ export declare const ofapiActionIntentSchema: z.ZodObject<{
     state: z.ZodEnum<{
         cancelled: "cancelled";
         rejected: "rejected";
-        confirmed: "confirmed";
         partial: "partial";
+        confirmed: "confirmed";
         dispatching: "dispatching";
         prepared: "prepared";
         indeterminate: "indeterminate";

@@ -430,14 +430,14 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
                 pending: "pending";
                 upcoming: "upcoming";
                 missed: "missed";
+                learning: "learning";
+                no_schedule: "no_schedule";
                 behind: "behind";
                 on_pace: "on_pace";
                 starting: "starting";
                 reached: "reached";
                 stretch: "stretch";
                 leave: "leave";
-                no_schedule: "no_schedule";
-                learning: "learning";
             }>;
         }, z.core.$strip>>;
     }, z.core.$strip>>;
@@ -517,12 +517,14 @@ export declare const teamShiftSalesResponseSchema: z.ZodObject<{
                 stored: "stored";
             }>;
             value: z.ZodNullable<z.ZodObject<{
+                replies: z.ZodNumber;
+                repliesWithinHour: z.ZodNumber;
+                paceMessages: z.ZodOptional<z.ZodNumber>;
+                paceMinutes: z.ZodOptional<z.ZodNumber>;
                 replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
                 unansweredAtEnd: z.ZodNumber;
                 aiUneditedShare: z.ZodNullable<z.ZodNumber>;
                 messages: z.ZodNumber;
-                replies: z.ZodNumber;
-                repliesWithinHour: z.ZodNumber;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
     }, z.core.$strip>>;
@@ -675,12 +677,14 @@ export declare const teamPersonShiftsResponseSchema: z.ZodObject<{
                 stored: "stored";
             }>;
             value: z.ZodNullable<z.ZodObject<{
+                replies: z.ZodNumber;
+                repliesWithinHour: z.ZodNumber;
+                paceMessages: z.ZodOptional<z.ZodNumber>;
+                paceMinutes: z.ZodOptional<z.ZodNumber>;
                 replyMedianSeconds: z.ZodNullable<z.ZodNumber>;
                 unansweredAtEnd: z.ZodNumber;
                 aiUneditedShare: z.ZodNullable<z.ZodNumber>;
                 messages: z.ZodNumber;
-                replies: z.ZodNumber;
-                repliesWithinHour: z.ZodNumber;
             }, z.core.$strip>>;
         }, z.core.$strip>;
         saleList: z.ZodArray<z.ZodObject<{
@@ -785,13 +789,9 @@ export declare const teamPeopleSummaryResponseSchema: z.ZodObject<{
                 replies: z.ZodNumber;
                 repliesWithinHour: z.ZodNumber;
             }, z.core.$strip>>;
+            paceMessages: z.ZodOptional<z.ZodNumber>;
+            paceMinutes: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strip>;
-        ai: z.ZodOptional<z.ZodDiscriminatedUnion<[z.ZodObject<{
-            status: z.ZodLiteral<"ready">;
-            microUsd: z.ZodNullable<z.ZodNumber>;
-        }, z.core.$strip>, z.ZodObject<{
-            status: z.ZodLiteral<"unavailable">;
-        }, z.core.$strip>], "status">>;
     }, z.core.$strip>>;
 }, z.core.$strip>;
 export type TeamPersonShiftsQuery = z.infer<typeof teamPersonShiftsQuerySchema>;

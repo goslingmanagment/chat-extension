@@ -478,7 +478,7 @@ export function queuesWindow(ctx: ScenarioCtx, view: VmView, rows: readonly Onli
       { queueId: 1, name: 'Платили, молчат', standing: true, mine: false, paused: false, today: 3, perPerson: 10, done: false, selected: false },
       { queueId: 5, name: 'Мои: спендеры на смену', standing: false, mine: true, paused: false, today: 0, perPerson: 30, done: false, selected: false },
     ],
-    line: { goal: 'Познакомиться: пусть ответит хоть что-то. В первом сообщении не продаём.', rule: ['подписчики', 'ни разу не писали', 'не платили', 'заходили за 7 дней'], how: { action: 'template', group: 'b', own: false, batch: true }, people: false, requestedBy: 'Роман' },
+    line: { endsAt: null, pastDeadline: 0, uncertain: 0, pendingReceipts: [], goal: 'Познакомиться: пусть ответит хоть что-то. В первом сообщении не продаём.', rule: ['подписчики', 'ни разу не писали', 'не платили', 'заходили за 7 дней'], how: { action: 'template', group: 'b', own: false, batch: true }, people: false, requestedBy: 'Роман' },
     answered: [],
     portion: rows,
     left: rows.length,

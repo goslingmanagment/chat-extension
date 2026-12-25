@@ -57,7 +57,7 @@ export class WbRowSet {
             this.kept(kind).version += 1;
         return changed;
     }
-    /** `rows` are everything there is of `needs` for this reader. */
+    /** `rows` are everything there is of `needs` for this reader; with them may come the word of what is gone. */
     load(needs, rows) {
         const changed = this.apply(rows);
         for (const { kind, keys, ...where } of needs) {
@@ -73,26 +73,23 @@ export class WbRowSet {
         }
         return changed;
     }
-    /** The rows a reader may no longer have. What is left stays whole: it is all there is for them. */
-    drop(what) {
-        if (what === "all") {
-            this.kinds.clear();
-            return;
-        }
+    /** What `load` makes the same memory of, without these kinds: the parts that are whole, the rows, and the ones that are gone. */
+    copy(without) {
+        const sets = [];
+        const rows = [];
         for (const [kind, kept] of this.kinds) {
-            if ("kinds" in what) {
-                if (what.kinds.includes(kind))
-                    this.kinds.delete(kind);
+            if (without.has(kind))
                 continue;
-            }
-            const lost = [...kept.rows.values()].filter((row) => ("pages" in what
-                ? row.p !== undefined && what.pages.includes(row.p)
-                : row.u !== undefined && what.users.includes(row.u)));
-            for (const row of lost)
-                this.forget(kept, row);
-            if (lost.length > 0)
-                kept.version += 1;
+            for (const where of kept.whole)
+                sets.push({ kind, ...where });
+            if (kept.asked.size > 0)
+                sets.push({ kind, keys: [...kept.asked] });
+            for (const row of kept.rows.values())
+                rows.push(row);
+            for (const [i, r] of kept.gone)
+                rows.push({ k: kind, i, r, del: 1 });
         }
+        return { sets, rows };
     }
     /**
      * Down to `max` rows: the oldest days go, each of them whole, and with them the word that they are here. Of a kind the days

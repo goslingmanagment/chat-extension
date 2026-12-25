@@ -160,8 +160,8 @@ export declare const customOrderMoveSchema: z.ZodObject<{
     }>;
     userId: z.ZodNullable<z.ZodNumber>;
     giver: z.ZodNullable<z.ZodEnum<{
-        taker: "taker";
         lead: "lead";
+        taker: "taker";
     }>>;
     onShift: z.ZodNullable<z.ZodObject<{
         userId: z.ZodNumber;
@@ -355,8 +355,8 @@ export declare const customOrderSchema: z.ZodObject<{
         }>;
         userId: z.ZodNullable<z.ZodNumber>;
         giver: z.ZodNullable<z.ZodEnum<{
-            taker: "taker";
             lead: "lead";
+            taker: "taker";
         }>>;
         onShift: z.ZodNullable<z.ZodObject<{
             userId: z.ZodNumber;
@@ -537,21 +537,21 @@ export declare const customBoardOrderSchema: z.ZodObject<{
         }>;
         since: z.ZodString;
     }, z.core.$strip>>;
-    model: z.ZodNullable<z.ZodString>;
     version: z.ZodNumber;
     reason: z.ZodNullable<z.ZodString>;
     pageLabel: z.ZodNullable<z.ZodString>;
-    platform: z.ZodNullable<z.ZodString>;
-    modelSlug: z.ZodNullable<z.ZodString>;
-    priceMills: z.ZodNullable<z.ZodNumber>;
     code: z.ZodString;
-    updatedAt: z.ZodString;
     origin: z.ZodEnum<{
         agent: "agent";
         workboard: "workboard";
         extension: "extension";
         import: "import";
     }>;
+    updatedAt: z.ZodString;
+    model: z.ZodNullable<z.ZodString>;
+    platform: z.ZodNullable<z.ZodString>;
+    modelSlug: z.ZodNullable<z.ZodString>;
+    priceMills: z.ZodNullable<z.ZodNumber>;
     overdueDays: z.ZodNullable<z.ZodNumber>;
     leader: z.ZodNullable<z.ZodObject<{
         name: z.ZodNullable<z.ZodString>;
@@ -593,8 +593,8 @@ export declare const customBoardOrderSchema: z.ZodObject<{
         }>;
         userId: z.ZodNullable<z.ZodNumber>;
         giver: z.ZodNullable<z.ZodEnum<{
-            taker: "taker";
             lead: "lead";
+            taker: "taker";
         }>>;
         onShift: z.ZodNullable<z.ZodObject<{
             userId: z.ZodNumber;
@@ -800,21 +800,21 @@ export declare const customOrdersBoardResponseSchema: z.ZodObject<{
             }>;
             since: z.ZodString;
         }, z.core.$strip>>;
-        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         reason: z.ZodNullable<z.ZodString>;
         pageLabel: z.ZodNullable<z.ZodString>;
-        platform: z.ZodNullable<z.ZodString>;
-        modelSlug: z.ZodNullable<z.ZodString>;
-        priceMills: z.ZodNullable<z.ZodNumber>;
         code: z.ZodString;
-        updatedAt: z.ZodString;
         origin: z.ZodEnum<{
             agent: "agent";
             workboard: "workboard";
             extension: "extension";
             import: "import";
         }>;
+        updatedAt: z.ZodString;
+        model: z.ZodNullable<z.ZodString>;
+        platform: z.ZodNullable<z.ZodString>;
+        modelSlug: z.ZodNullable<z.ZodString>;
+        priceMills: z.ZodNullable<z.ZodNumber>;
         overdueDays: z.ZodNullable<z.ZodNumber>;
         leader: z.ZodNullable<z.ZodObject<{
             name: z.ZodNullable<z.ZodString>;
@@ -856,8 +856,8 @@ export declare const customOrdersBoardResponseSchema: z.ZodObject<{
             }>;
             userId: z.ZodNullable<z.ZodNumber>;
             giver: z.ZodNullable<z.ZodEnum<{
-                taker: "taker";
                 lead: "lead";
+                taker: "taker";
             }>>;
             onShift: z.ZodNullable<z.ZodObject<{
                 userId: z.ZodNumber;
@@ -1062,21 +1062,21 @@ export declare const customOrdersDoneResponseSchema: z.ZodObject<{
             }>;
             since: z.ZodString;
         }, z.core.$strip>>;
-        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         reason: z.ZodNullable<z.ZodString>;
         pageLabel: z.ZodNullable<z.ZodString>;
-        platform: z.ZodNullable<z.ZodString>;
-        modelSlug: z.ZodNullable<z.ZodString>;
-        priceMills: z.ZodNullable<z.ZodNumber>;
         code: z.ZodString;
-        updatedAt: z.ZodString;
         origin: z.ZodEnum<{
             agent: "agent";
             workboard: "workboard";
             extension: "extension";
             import: "import";
         }>;
+        updatedAt: z.ZodString;
+        model: z.ZodNullable<z.ZodString>;
+        platform: z.ZodNullable<z.ZodString>;
+        modelSlug: z.ZodNullable<z.ZodString>;
+        priceMills: z.ZodNullable<z.ZodNumber>;
         overdueDays: z.ZodNullable<z.ZodNumber>;
         leader: z.ZodNullable<z.ZodObject<{
             name: z.ZodNullable<z.ZodString>;
@@ -1118,8 +1118,8 @@ export declare const customOrdersDoneResponseSchema: z.ZodObject<{
             }>;
             userId: z.ZodNullable<z.ZodNumber>;
             giver: z.ZodNullable<z.ZodEnum<{
-                taker: "taker";
                 lead: "lead";
+                taker: "taker";
             }>>;
             onShift: z.ZodNullable<z.ZodObject<{
                 userId: z.ZodNumber;
@@ -1258,21 +1258,21 @@ export declare const customOrdersDoneResponseSchema: z.ZodObject<{
             }>;
             since: z.ZodString;
         }, z.core.$strip>>;
-        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         reason: z.ZodNullable<z.ZodString>;
         pageLabel: z.ZodNullable<z.ZodString>;
-        platform: z.ZodNullable<z.ZodString>;
-        modelSlug: z.ZodNullable<z.ZodString>;
-        priceMills: z.ZodNullable<z.ZodNumber>;
         code: z.ZodString;
-        updatedAt: z.ZodString;
         origin: z.ZodEnum<{
             agent: "agent";
             workboard: "workboard";
             extension: "extension";
             import: "import";
         }>;
+        updatedAt: z.ZodString;
+        model: z.ZodNullable<z.ZodString>;
+        platform: z.ZodNullable<z.ZodString>;
+        modelSlug: z.ZodNullable<z.ZodString>;
+        priceMills: z.ZodNullable<z.ZodNumber>;
         overdueDays: z.ZodNullable<z.ZodNumber>;
         leader: z.ZodNullable<z.ZodObject<{
             name: z.ZodNullable<z.ZodString>;
@@ -1314,8 +1314,8 @@ export declare const customOrdersDoneResponseSchema: z.ZodObject<{
             }>;
             userId: z.ZodNullable<z.ZodNumber>;
             giver: z.ZodNullable<z.ZodEnum<{
-                taker: "taker";
                 lead: "lead";
+                taker: "taker";
             }>>;
             onShift: z.ZodNullable<z.ZodObject<{
                 userId: z.ZodNumber;
@@ -1570,8 +1570,8 @@ export declare const customOrderDetailResponseSchema: z.ZodObject<{
             }>;
             userId: z.ZodNullable<z.ZodNumber>;
             giver: z.ZodNullable<z.ZodEnum<{
-                taker: "taker";
                 lead: "lead";
+                taker: "taker";
             }>>;
             onShift: z.ZodNullable<z.ZodObject<{
                 userId: z.ZodNumber;
@@ -1600,6 +1600,7 @@ export declare const customOrderDetailResponseSchema: z.ZodObject<{
     }, z.core.$strip>;
     cardText: z.ZodString;
     sourceText: z.ZodNullable<z.ZodString>;
+    conversationRef: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     messages: z.ZodArray<z.ZodObject<{
         telegramRef: z.ZodNullable<z.ZodString>;
         eventRef: z.ZodNullable<z.ZodString>;
@@ -2197,19 +2198,19 @@ export declare const agentCustomOrderSchema: z.ZodObject<{
     }>;
     createdAt: z.ZodString;
     payments: z.ZodNumber;
-    model: z.ZodNullable<z.ZodString>;
     version: z.ZodNumber;
     pageLabel: z.ZodNullable<z.ZodString>;
-    platform: z.ZodNullable<z.ZodString>;
-    modelSlug: z.ZodNullable<z.ZodString>;
     code: z.ZodString;
-    updatedAt: z.ZodString;
     origin: z.ZodEnum<{
         agent: "agent";
         workboard: "workboard";
         extension: "extension";
         import: "import";
     }>;
+    updatedAt: z.ZodString;
+    model: z.ZodNullable<z.ZodString>;
+    platform: z.ZodNullable<z.ZodString>;
+    modelSlug: z.ZodNullable<z.ZodString>;
     overdueDays: z.ZodNullable<z.ZodNumber>;
     leader: z.ZodNullable<z.ZodObject<{
         name: z.ZodNullable<z.ZodString>;
@@ -2319,8 +2320,8 @@ export declare const agentCustomOrderSchema: z.ZodObject<{
         }>;
         userId: z.ZodNullable<z.ZodNumber>;
         giver: z.ZodNullable<z.ZodEnum<{
-            taker: "taker";
             lead: "lead";
+            taker: "taker";
         }>>;
         onShift: z.ZodNullable<z.ZodObject<{
             userId: z.ZodNumber;
@@ -2484,19 +2485,19 @@ export declare const agentCustomOrdersResponseSchema: z.ZodObject<{
         }>;
         createdAt: z.ZodString;
         payments: z.ZodNumber;
-        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         pageLabel: z.ZodNullable<z.ZodString>;
-        platform: z.ZodNullable<z.ZodString>;
-        modelSlug: z.ZodNullable<z.ZodString>;
         code: z.ZodString;
-        updatedAt: z.ZodString;
         origin: z.ZodEnum<{
             agent: "agent";
             workboard: "workboard";
             extension: "extension";
             import: "import";
         }>;
+        updatedAt: z.ZodString;
+        model: z.ZodNullable<z.ZodString>;
+        platform: z.ZodNullable<z.ZodString>;
+        modelSlug: z.ZodNullable<z.ZodString>;
         overdueDays: z.ZodNullable<z.ZodNumber>;
         leader: z.ZodNullable<z.ZodObject<{
             name: z.ZodNullable<z.ZodString>;
@@ -2606,8 +2607,8 @@ export declare const agentCustomOrdersResponseSchema: z.ZodObject<{
             }>;
             userId: z.ZodNullable<z.ZodNumber>;
             giver: z.ZodNullable<z.ZodEnum<{
-                taker: "taker";
                 lead: "lead";
+                taker: "taker";
             }>>;
             onShift: z.ZodNullable<z.ZodObject<{
                 userId: z.ZodNumber;
@@ -3047,19 +3048,19 @@ export declare const agentCustomOrderResponseSchema: z.ZodObject<{
         }>;
         createdAt: z.ZodString;
         payments: z.ZodNumber;
-        model: z.ZodNullable<z.ZodString>;
         version: z.ZodNumber;
         pageLabel: z.ZodNullable<z.ZodString>;
-        platform: z.ZodNullable<z.ZodString>;
-        modelSlug: z.ZodNullable<z.ZodString>;
         code: z.ZodString;
-        updatedAt: z.ZodString;
         origin: z.ZodEnum<{
             agent: "agent";
             workboard: "workboard";
             extension: "extension";
             import: "import";
         }>;
+        updatedAt: z.ZodString;
+        model: z.ZodNullable<z.ZodString>;
+        platform: z.ZodNullable<z.ZodString>;
+        modelSlug: z.ZodNullable<z.ZodString>;
         overdueDays: z.ZodNullable<z.ZodNumber>;
         leader: z.ZodNullable<z.ZodObject<{
             name: z.ZodNullable<z.ZodString>;
@@ -3169,8 +3170,8 @@ export declare const agentCustomOrderResponseSchema: z.ZodObject<{
             }>;
             userId: z.ZodNullable<z.ZodNumber>;
             giver: z.ZodNullable<z.ZodEnum<{
-                taker: "taker";
                 lead: "lead";
+                taker: "taker";
             }>>;
             onShift: z.ZodNullable<z.ZodObject<{
                 userId: z.ZodNumber;

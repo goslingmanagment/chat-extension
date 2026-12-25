@@ -4,8 +4,31 @@ interface Trial {
     replies: number;
     members: number;
 }
+interface Outreach {
+    attempts: number;
+    fans: number;
+    replies: number;
+    returned: number;
+    pending: number;
+}
+/** What the team's first words to silent fans came to in 30 days (runtime services/fan-pulse-report.ts). */
+export interface WbPulseContacts {
+    from: string;
+    eligible: number;
+    total: Outreach;
+    team: (Outreach & {
+        name: string | null;
+    })[];
+}
 /** How the rules of «Пульс» would have done on the page's own past (`fanPulseList`). */
 export interface WbPulseCalibration {
+    /** The owner's alone, with how many of the page's fans stand where now. */
+    reach?: (WbPulseContacts & {
+        waiting: number;
+        backlog: number;
+        priority: number;
+        archiveChecks: number;
+    }) | undefined;
     from: string;
     cut: string;
     until: string;
@@ -76,6 +99,8 @@ export interface WbPulsePageDoc extends WbPulseStanding {
         legacy: number[];
     };
     /** As of the last Moscow midnight; null — to whoever does not read every page of the model. */
-    calibration: WbPulseCalibration | null;
+    calibration: Omit<WbPulseCalibration, "reach"> | null;
+    /** As of the same midnight: the owner's alone. */
+    contacts?: WbPulseContacts | undefined;
 }
 export {};

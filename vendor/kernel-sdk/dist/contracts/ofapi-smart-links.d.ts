@@ -278,9 +278,9 @@ export declare const ofapiMarketingMetricSchema: z.ZodObject<{
     period: z.ZodOptional<z.ZodEnum<{
         cohort: "cohort";
         daily: "daily";
+        row: "row";
         summary: "summary";
         monthly: "monthly";
-        row: "row";
     }>>;
     timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -338,9 +338,9 @@ export declare const ofapiMarketingAnalyticsSchema: z.ZodObject<{
         period: z.ZodOptional<z.ZodEnum<{
             cohort: "cohort";
             daily: "daily";
+            row: "row";
             summary: "summary";
             monthly: "monthly";
-            row: "row";
         }>>;
         timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -450,9 +450,9 @@ export declare const ofapiMarketingDashboardSchema: z.ZodObject<{
             period: z.ZodOptional<z.ZodEnum<{
                 cohort: "cohort";
                 daily: "daily";
+                row: "row";
                 summary: "summary";
                 monthly: "monthly";
-                row: "row";
             }>>;
             timestamp: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             occurredAt: z.ZodOptional<z.ZodNullable<z.ZodString>>;

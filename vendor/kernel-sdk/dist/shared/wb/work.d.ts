@@ -110,7 +110,7 @@ export interface WorkOfRows {
 }
 /**
  * The piece of a row at a moment, on these pages (null — on every one): cut to them first, and an owner's sales taken out
- * after, as the old reads do. Null — nothing of it there. Pure.
+ * after, as the server's own reads do. Null — nothing of it there. Pure.
  */
 export declare function workOfRow(row: Pick<WireRow<"work">, "i" | "x">, now: number, pages: ReadonlySet<number> | null): WorkOfRows | null;
 /** Everyone's work that runs into [from, to), on these pages (null — on every one). By login, then by start. Pure. */

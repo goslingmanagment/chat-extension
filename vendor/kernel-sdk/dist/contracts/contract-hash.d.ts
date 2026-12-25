@@ -1,2 +1,2 @@
 /** sha256 over the normalized OpenAPI document actually served by this build. */
-export declare const KERNEL_CONTRACT_HASH = "8cf7d09fad4c03125944545a6200e93fbb6b3979443a9f6d82f5a258fba86867";
+export declare const KERNEL_CONTRACT_HASH = "08b97195fcfc8e046d9fb34bcf8631ecadf2b6ca53dcc22a56d610a39aebf491";

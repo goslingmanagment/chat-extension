@@ -12,9 +12,9 @@ import { makeHarness, signIn, until, type Harness } from './support/harness';
 import { scenarioNamed, signInWorld } from './support/world';
 
 const SIGN_IN = scenarioNamed(HTTP_SCENARIOS, 'sign-in-and-bootstrap-all-off');
-const SCOPE = { scope: 'narrow', page: 'model-one', fan: '101' } as const;
+const SCOPE = { scope: 'narrow' } as const;
 const QUERY: WorkboardStreamQuery = { ...SCOPE, cursor: 'c:4.w:10', epoch: 'e1', rights: 'r1', schema: 3, build: 'b1' };
-const ROWS = { schema: 3, build: 'b1', epoch: 'e1', cursor: 'c:4.w:10', now: '2026-12-24T10:00:00.000Z', viewer: null, rights: 'r1', rows: [], sets: [], absent: [], health: { unverified: [], rebuilding: [], ledger: { ok: true, asOf: null } }, more: null };
+const ROWS = { schema: 3, build: 'b1', cut: 'c1', epoch: 'e1', cursor: 'c:4.w:10', now: '2026-12-24T10:00:00.000Z', viewer: null, rights: 'r1', rows: [], sets: [], absent: [], health: { unverified: [], rebuilding: [], ledger: { ok: true, asOf: null } }, more: null };
 const never = new AbortController().signal;
 
 let h: Harness;
@@ -43,7 +43,7 @@ describe('Workboard’s rows through the facade', () => {
     h.hub
       .on('workboardRows', () => json(200, ROWS))
       .on('workboardStream', ({ signal }) => sse(events.map((event) => `event: ${event.t}\ndata: ${JSON.stringify(event)}\n\n`).join(''), { open: true, signal }));
-    expect(await h.facade.workboardRows(SCOPE, never)).toMatchObject({ epoch: 'e1', cursor: 'c:4.w:10', viewer: null });
+    expect(await h.facade.workboardRows(SCOPE, never)).toMatchObject({ cut: 'c1', epoch: 'e1', cursor: 'c:4.w:10', viewer: null });
     const heard: unknown[] = [];
     const cut = new AbortController();
     const stream = h.facade.workboardStream(QUERY, (event) => heard.push(event), cut.signal);

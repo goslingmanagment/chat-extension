@@ -11,4 +11,6 @@ export interface WbPageDoc {
         name: string;
         order: number;
     };
+    /** The key of its avatar (`/api/v1/avatars/<key>`), when Hub has one. */
+    avatar?: string;
 }

@@ -62,8 +62,8 @@ export declare const paymentReversalRouteSchemas: {
                     key: import("zod").ZodString;
                     transition: import("zod").ZodEnum<{
                         closed: "closed";
-                        unchanged: "unchanged";
                         absent: "absent";
+                        unchanged: "unchanged";
                     }>;
                 }, import("zod/v4/core").$strip>;
             }, import("zod/v4/core").$strip>;

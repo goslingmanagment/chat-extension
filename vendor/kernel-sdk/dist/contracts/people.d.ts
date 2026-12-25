@@ -652,7 +652,13 @@ export declare const personProposalChangeSchema: z.ZodDiscriminatedUnion<[z.ZodO
             service: "service";
             contractor: "contractor";
         }>;
-        note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        displayName: z.ZodString;
+        logins: z.ZodOptional<z.ZodObject<{
+            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+        }, z.core.$strip>>;
+        code: z.ZodString;
+        leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         schedule: z.ZodOptional<z.ZodObject<{
             pageLabel: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             from: z.ZodNullable<z.ZodString>;
@@ -670,11 +676,7 @@ export declare const personProposalChangeSchema: z.ZodDiscriminatedUnion<[z.ZodO
                 }>>>>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
-        displayName: z.ZodString;
-        logins: z.ZodOptional<z.ZodObject<{
-            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-        }, z.core.$strip>>;
+        note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         rights: z.ZodOptional<z.ZodArray<z.ZodEnum<{
             customs_lead: "customs_lead";
             records_customs: "records_customs";
@@ -682,8 +684,6 @@ export declare const personProposalChangeSchema: z.ZodDiscriminatedUnion<[z.ZodO
             sees_own_pay: "sees_own_pay";
             reviews_shift_reports: "reviews_shift_reports";
         }>>>;
-        code: z.ZodString;
-        leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         agentKeys: z.ZodOptional<z.ZodObject<{
             add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
             remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
@@ -794,7 +794,13 @@ export declare const agentPersonProposalBodySchema: z.ZodDiscriminatedUnion<[z.Z
             service: "service";
             contractor: "contractor";
         }>;
-        note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        displayName: z.ZodString;
+        logins: z.ZodOptional<z.ZodObject<{
+            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
+        }, z.core.$strip>>;
+        code: z.ZodString;
+        leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         schedule: z.ZodOptional<z.ZodObject<{
             pageLabel: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             from: z.ZodNullable<z.ZodString>;
@@ -812,11 +818,7 @@ export declare const agentPersonProposalBodySchema: z.ZodDiscriminatedUnion<[z.Z
                 }>>>>;
             }, z.core.$strip>>;
         }, z.core.$strip>>;
-        displayName: z.ZodString;
-        logins: z.ZodOptional<z.ZodObject<{
-            add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-            remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
-        }, z.core.$strip>>;
+        note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         rights: z.ZodOptional<z.ZodArray<z.ZodEnum<{
             customs_lead: "customs_lead";
             records_customs: "records_customs";
@@ -824,8 +826,6 @@ export declare const agentPersonProposalBodySchema: z.ZodDiscriminatedUnion<[z.Z
             sees_own_pay: "sees_own_pay";
             reviews_shift_reports: "reviews_shift_reports";
         }>>>;
-        code: z.ZodString;
-        leftOn: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         agentKeys: z.ZodOptional<z.ZodObject<{
             add: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
             remove: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
@@ -1244,8 +1244,8 @@ export declare const adminPersonResponseSchema: z.ZodObject<{
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
                 extension: "extension";
-                install: "install";
                 pages: "pages";
+                install: "install";
                 activity: "activity";
                 payout: "payout";
             }>;
@@ -1256,8 +1256,8 @@ export declare const adminPersonResponseSchema: z.ZodObject<{
         total: z.ZodNumber;
         current: z.ZodNullable<z.ZodEnum<{
             extension: "extension";
-            install: "install";
             pages: "pages";
+            install: "install";
             activity: "activity";
             payout: "payout";
         }>>;
@@ -1493,8 +1493,8 @@ export declare const adminPersonCreateResponseSchema: z.ZodObject<{
         steps: z.ZodArray<z.ZodObject<{
             step: z.ZodEnum<{
                 extension: "extension";
-                install: "install";
                 pages: "pages";
+                install: "install";
                 activity: "activity";
                 payout: "payout";
             }>;
@@ -1505,8 +1505,8 @@ export declare const adminPersonCreateResponseSchema: z.ZodObject<{
         total: z.ZodNumber;
         current: z.ZodNullable<z.ZodEnum<{
             extension: "extension";
-            install: "install";
             pages: "pages";
+            install: "install";
             activity: "activity";
             payout: "payout";
         }>>;
