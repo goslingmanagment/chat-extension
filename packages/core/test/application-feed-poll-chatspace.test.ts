@@ -148,11 +148,14 @@ describe('a deep grant (hub 0454, stage 2)', () => {
 });
 
 describe('the tab’s poller', () => {
-  it('reads nothing when the hub lends the poll to another tab, and backs off after a refused page', async () => {
+  it('asks the hub every minute while it answers: nothing is read until it lends the poll, a refused page backs off', async () => {
     let clock = 0;
     const timers: Array<{ at: number; fn: () => void }> = [];
     const port = chatspace({ subscribers: [{ ok: false, reason: 'http', status: 503 }], ledger: [] });
-    const answers: (OnlyfansPollResult | null)[] = [lent({ granted: false }), lent(), null];
+    // The hub's ten minutes are not up; at the fourth question a report handed in waits for the statement.
+    const wait = lent({ granted: false, holder: 'server' });
+    const answers: (OnlyfansPollResult | null)[] = [wait, wait, wait, lent({ holder: 'server' })];
+    let questions = 0;
     const reports: unknown[] = [];
     const stop = startChatSpaceFeedPoll({
       port,
@@ -162,6 +165,7 @@ describe('the tab’s poller', () => {
           reports.push(passed);
           return Promise.resolve(null);
         }
+        questions += 1;
         return Promise.resolve(answers.shift() ?? null);
       },
       clock: { now: () => clock },
@@ -181,15 +185,20 @@ describe('the tab’s poller', () => {
       }
       clock = until;
     };
-    await run(5 * 60_000);
+    await run(3 * 60_000);
+    expect(questions).toBe(3);
     expect(port.asked).toEqual([]);
-    await run(20 * 60_000);
+    await run(4 * 60_000);
     expect(port.asked).toEqual(['subscribers:-']);
     // The hub hears how the pass went: «Новые» stay partial while it fails.
     expect(reports).toEqual([{ subscribers: false, ledger: false }]);
     // Refused: no read again within the back-off.
-    await run(20 * 60_000 + FEED_POLL_BACKOFF_MS - 60_000);
+    await run(3 * 60_000 + FEED_POLL_BACKOFF_MS);
     expect(port.asked).toEqual(['subscribers:-']);
+    expect(questions).toBe(4);
+    // No answer (a tab the hub refuses, or the hub is away): the next question is ten minutes later, as before.
+    await run(3 * 60_000 + 2 * FEED_POLL_BACKOFF_MS);
+    expect(questions).toBe(5);
     stop();
   });
 });

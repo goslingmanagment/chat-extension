@@ -9,8 +9,11 @@
 // subscribers no further than an ordinary poll; the report says the oldest sale time read and the ledger pages read, so
 // the hub knows how deep a chargeback on an old sale is covered.
 //
-// ONE poller an OnlyMonster account for the whole team: the hub lends the page's poll to one tab at a time — the
-// agency's always-on ChatSpace tab while it is there, else a chatter's — and this tab reads only while it holds it.
+// ONE poller an OnlyMonster account for the whole team: the hub lends the page's poll to the agency's always-on
+// ChatSpace tab alone (hub #1640; every other tab's question is refused), and a tab reads only while it holds it. That
+// tab asks the hub at every tick, and the pace is the hub's: a poll is lent every ten minutes, or at once when a report
+// just handed in waits for the page's statement. The always-on tab cannot hear of a hand-in in another browser, so it
+// has to ask: a question costs the hub one row and ChatSpace nothing.
 // Nothing is retried: a page ChatSpace refused or did not answer ends the poll, and this tab asks again only 10, then
 // 20, 40 and at most 60 minutes later. Reads only: no chat is opened, nothing is marked read or written. What a read
 // brings reaches the hub through the OnlyFans feed (MAIN feed.ts), which dedups it with every other sighting.
@@ -28,8 +31,8 @@ export const FEED_POLL_BACKOFF_MS = 10 * 60_000;
 export const FEED_POLL_BACKOFF_MAX_MS = 60 * 60_000;
 /** The tabs of the team ask the hub a little apart. */
 const LEND_SPREAD_MS = 30_000;
-/** At least this long after a «not yours» answer. */
-const LEND_WAIT_MIN_MS = 30_000;
+/** The tab the hub answered asks again at its next tick (less than one, so that no tick is missed). */
+const ASK_AGAIN_MS = FEED_POLL_TICK_MS / 2;
 
 export interface ChatSpaceFeedPollDeps {
   /** ChatSpace's own lists (HostPort.feedPoll); null — the port has none. */
@@ -126,12 +129,8 @@ export function startChatSpaceFeedPoll(deps: ChatSpaceFeedPollDeps): () => void 
     try {
       const lent = await deps.lend(account.hostAccountId, account.platformAccountId);
       if (lent === null || stopped) return;
-      if (!lent.granted) {
-        const due = Date.parse(lent.nextAt) - Date.parse(lent.serverNow);
-        const waitMs = Number.isFinite(due) ? Math.min(Math.max(due, LEND_WAIT_MIN_MS), ONLYFANS_POLL_EVERY_MS) : ONLYFANS_POLL_EVERY_MS;
-        state.nextAt = clock.now() + waitMs + Math.floor(deps.random() * LEND_SPREAD_MS);
-        return;
-      }
+      state.nextAt = clock.now() + ASK_AGAIN_MS;
+      if (!lent.granted) return;
       const passed = await pollAccount({ port, setTimer: deps.setTimer }, account.hostAccountId, lent);
       if (passed === null) return;
       // The hub vouches for «Новые» by it (hub #961): one report, never repeated.
