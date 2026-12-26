@@ -41,6 +41,13 @@
 //   background has one for a silent attempt, §6.7.8). While the kept copies
 //   are being read nothing is said: an entry taken away at that moment does
 //   not turn a receipt into «uncertain».
+// - The echo never comes while the page's socket is down, and a quick reply or
+//   the native Resend is no composer send at all: such a message would have
+//   no author. So while the hub records who sent each message (decision X48),
+//   any 2xx answer with a message id of the page's own send request that no
+//   fact above named within NAMED_BY_RECEIPT_MS goes out as `pageSent`: this
+//   browser sent it (as Fansly's does, host-fansly xhr-tap.ts). It proves no
+//   draft; an echo that comes later still tells that with its `humanSend`.
 // - The queue's state is watched (`$subscribe`, only while a send is
 //   followed or waits for its turn, and never after the tap is switched off)
 //   for the end of the native chain:
@@ -96,6 +103,11 @@ const MAX_RECEIPTS = 64;
 const MAX_QUEUED = 32;
 /** How long a human send is waited for in the queue before its turn. */
 const QUEUED_MS = 120_000;
+
+/** How long a message's answer waits for the fact that names it with its draft, before its receipt alone names it. */
+export const NAMED_BY_RECEIPT_MS = 3_000;
+/** Message ids said with their draft lately; the oldest goes first. */
+const MAX_NAMED = 64;
 
 /** Message Guard topics as the contract takes them: at most 16, 64 characters each. */
 const topics = (value: unknown): string[] => (Array.isArray(value) ? (value as unknown[]) : []).slice(0, 16).map((item) => String(item).slice(0, 64));
@@ -233,22 +245,52 @@ export function createReceipts(
   const receipts = new Map<string, { readonly chat: string; readonly trip: Trip }>();
   /** Human sends waiting for their turn in a queue, by their entry's id. */
   const queuedOpen = new Map<string, Queued>();
+  /** Messages a fact with their draft named (a human send, or an X8 send observed): their receipt has nothing to add. */
+  const named = new Set<string>();
+  const name = (id: string): void => {
+    named.add(id);
+    if (named.size > MAX_NAMED) named.delete(named.values().next().value as string);
+  };
+  /** The answer to one send request of the page: its message is said by the receipt alone when nothing else named it in time. */
+  const nameByReceipt = async (acc: string, fan: string, copy: Pick<Request, 'text'>, answer: Promise<Response>): Promise<void> => {
+    const epoch = signInEpoch;
+    const response = await answer;
+    if (!response.ok) return;
+    const [sent, raw] = await Promise.all([copy.text(), response.clone().text()]);
+    if (raw.length > MAX_BODY) return;
+    const json: unknown = JSON.parse(raw);
+    const id = isPlain(json) ? idOf(json['id']) : null;
+    if (!id) return;
+    const body: unknown = sent.length > MAX_BODY ? null : JSON.parse(sent);
+    const cargo = cargoOf(isPlain(body) ? body : {});
+    win.setTimeout(
+      guard('pageSent', () => {
+        // Another sign-in since, or the tap switched off: as a human send's, it names nothing.
+        if (disposed || !attributes() || epoch !== signInEpoch || named.has(id)) return;
+        host.post('pageSent', { acc, fan, platformMessageId: id, cargo, ...(epoch === undefined ? {} : { signInEpoch: epoch }) });
+      }),
+      NAMED_BY_RECEIPT_MS,
+    );
+  };
   fetchTap.connect((args) => {
-    if (!open.size) return;
+    const recorded = !disposed && attributes();
+    if (!open.size && !recorded) return;
     const target = sendTarget(args[0], args[1]);
     if (!target) return;
-    const chat = `${target[1]}:${target[2]}`;
-    const matches = [...open].filter((each) => each.chat === chat && each.active());
-    if (matches.length !== 1) {
-      for (const candidate of matches) candidate.ambiguous();
-      return;
-    }
-    const [candidate] = matches;
-    if (!candidate) return;
+    const [, acc = '', fan = ''] = target;
+    const matches = [...open].filter((each) => each.chat === `${acc}:${fan}` && each.active());
+    if (matches.length > 1) for (const candidate of matches) candidate.ambiguous();
+    const candidate = matches.length === 1 ? matches[0] : undefined;
+    if (!candidate && !recorded) return;
     const body = (args[1] as RequestInit | undefined)?.body;
     if (body !== undefined && body !== null && typeof body !== 'string') return;
-    const copy = typeof body === 'string' ? { text: () => Promise.resolve(body) } : (args[0] as Request).clone();
-    return (answer) => candidate.observe(copy, answer);
+    const copy = (): Pick<Request, 'text'> => (typeof body === 'string' ? { text: () => Promise.resolve(body) } : (args[0] as Request).clone());
+    const [followed, page] = [candidate ? copy() : null, recorded ? copy() : null];
+    return (answer) => {
+      if (candidate && followed) candidate.observe(followed, answer);
+      // No answer, or one we cannot read: no receipt.
+      if (page) nameByReceipt(acc, fan, page, answer).catch(() => undefined);
+    };
   });
   let stop: unknown = null;
   /** The person signed in now, as the isolated side said; undefined — not told (an older isolated side): nothing is stamped. */
@@ -380,6 +422,7 @@ export function createReceipts(
     const human = (platformMessageId: string | null): void => {
       if (told) return;
       told = true;
+      if (platformMessageId) name(platformMessageId);
       host.post('humanSend', { ...fact, pendingId, platformMessageId, ...(epoch === undefined ? {} : { signInEpoch: epoch }) });
     };
     /** The chain ended: with a receipt the chat is watched a little longer (a second echo may follow the first), else no more. */
@@ -399,10 +442,14 @@ export function createReceipts(
     const accept = (receipt: string): void => {
       close(true);
       const view = { platformMessageId: receipt };
+      const observed = (): void => {
+        name(receipt);
+        say('sentObserved', view);
+      };
       const paired = attempt
         ? (content: unknown): void => {
             checkEcho(content);
-            say('sentObserved', view);
+            observed();
           }
         : (): void => human(receipt);
       if (attempt) {
@@ -415,7 +462,7 @@ export function createReceipts(
         // The echo came first: whether its text is ours was told when it came.
         const other = self.others.get(receipt);
         if (other !== undefined) trip('text', 'echo', other);
-        return attempt ? say('sentObserved', view) : human(receipt);
+        return attempt ? observed() : human(receipt);
       }
       awaiting.set(`${self.chat}:${receipt}`, { paired, epoch, drop: attempt ? null : () => human(null) });
       if (awaiting.size > MAX_AWAITING) {

@@ -654,6 +654,10 @@ export function createChatSpaceHostPort(options: ChatSpaceHostOptions): ChatSpac
         const { acc, fan, ...rest } = event.payload;
         return emit({ type: 'humanSend', fact: { chat: { host: 'chatspace', hostAccountId: acc, platformFanId: fan }, ...rest } });
       }
+      case 'pageSent': {
+        const { acc, fan, cargo, ...rest } = event.payload;
+        return emit({ type: 'pageSent', fact: { chat: { host: 'chatspace', hostAccountId: acc, platformFanId: fan }, ...cargo, ...rest } });
+      }
       case 'previewSendState': {
         const view = event.payload.view;
         const voided = flying.get(view.attemptId) === true;

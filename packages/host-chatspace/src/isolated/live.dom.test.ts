@@ -7,7 +7,7 @@ import type { ToMainType } from '@cg/contracts/bridge';
 import { MainSendRequestSchema } from '@cg/contracts/bridge-messages';
 import { checkpoint, dispatchTicket, previewSendRequest, uuid } from '@cg/contracts/fixtures';
 import type { ComposerState, HostEvent, HostTheme, MountPoints } from '@cg/contracts/host';
-import { CoverageEventSchema, ChatSpaceContractReportSchema, HumanSendFactSchema, IncomingFactSchema } from '@cg/contracts/host';
+import { CoverageEventSchema, ChatSpaceContractReportSchema, HumanSendFactSchema, IncomingFactSchema, PageSentFactSchema } from '@cg/contracts/host';
 import type { PreviewSendRequest, SendAttemptView } from '@cg/contracts/send';
 import { PreviewSendCommitSchema, PreviewSendPreflightSchema } from '@cg/contracts/send';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -376,14 +376,17 @@ describe('[SN-001] [TL-004] facts of the tap and of the receipt observer', () =>
     bridge.emit({ t: 'coverage', payload: { acc: ACC, state: 'unknown', reason: 'reconnect' } });
     const draft = { revision: 5, provenance: 'our-insert' as const, insertIntentId: uuid(0x60), editedSinceInsert: false };
     bridge.emit({ t: 'humanSend', payload: { acc: ACC, fan: OPEN, pendingId: uuid(0x61), platformMessageId: '8101', textDigest: 'feedbeef00000061', draft } });
-    const live = events.filter((event) => event.type === 'incoming' || event.type === 'coverage' || event.type === 'humanSend');
+    bridge.emit({ t: 'pageSent', payload: { acc: ACC, fan: '2003', platformMessageId: '8102', cargo: { priced: true, media: false }, signInEpoch: 7 } });
+    const live = events.filter((event) => event.type === 'incoming' || event.type === 'coverage' || event.type === 'humanSend' || event.type === 'pageSent');
     expect(live).toEqual([
       { type: 'incoming', fact: { host: 'chatspace', hostAccountId: ACC, platformFanId: '2003', platformMessageId: '5001', fromFan: true, automatic: false, tip: true, sentAt: '2026-10-03T10:00:00.000Z', socketEpoch: 2, fanSequence: 7, source: 'ws-tap' } },
       { type: 'coverage', coverage: { hostAccountId: ACC, state: 'unknown', reason: 'reconnect' } },
       { type: 'humanSend', fact: { chat: openChat, pendingId: uuid(0x61), platformMessageId: '8101', textDigest: 'feedbeef00000061', draft } },
+      { type: 'pageSent', fact: { chat: { ...openChat, platformFanId: '2003' }, platformMessageId: '8102', priced: true, media: false, signInEpoch: 7 } },
     ]);
     expect(IncomingFactSchema.safeParse((live[0] as { fact: unknown }).fact).success).toBe(true);
     expect(CoverageEventSchema.safeParse((live[1] as { coverage: unknown }).coverage).success).toBe(true);
     expect(HumanSendFactSchema.safeParse((live[2] as { fact: unknown }).fact).success).toBe(true);
+    expect(PageSentFactSchema.safeParse((live[3] as { fact: unknown }).fact).success).toBe(true);
   });
 });

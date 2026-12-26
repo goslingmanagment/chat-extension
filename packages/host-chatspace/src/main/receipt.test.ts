@@ -5,10 +5,11 @@
 
 
 import { FROM_MAIN } from '@cg/contracts/bridge-messages';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { frames } from '../testing/fake-live';
 import { ACC, FAN, OPEN_FAN, startLive, uuid, type LiveHarness } from '../testing/live-harness';
+import { NAMED_BY_RECEIPT_MS } from './receipt';
 import { queueBusy, toHtml } from './send-port';
 
 let h: LiveHarness | null = null;
@@ -494,6 +495,82 @@ describe('[TL-004] a human send from the composer (§6.6)', () => {
       // Never a part of ours: the draft names no insert, so nothing downstream takes it for one.
       expect(facts(live)[0]?.['draft']).toMatchObject({ insertIntentId: null });
       expect(live.states()).toEqual([]);
+    });
+
+    describe('a message no fact with its draft named in time is named by its receipt alone', () => {
+      const alone = (live: LiveHarness) => live.posted('pageSent');
+      const quickReply = (live: LiveHarness) => live.queue.send({ accountId: ACC, chatId: FAN, platform: 'onlyfans', text: 'quick', platformMetadata: {} });
+      beforeEach(() => void vi.useFakeTimers());
+      afterEach(() => void vi.useRealTimers());
+
+      it('the socket is down and no echo comes: the message has its author, and an echo after all still tells the draft', async () => {
+        const live = attributing();
+        const text = '<p>for you</p>';
+        const entry = live.queue.send({ accountId: ACC, chatId: OPEN_FAN, platform: 'onlyfans', text, hasAttachments: true, platformMetadata: { price: 25, mediaFiles: [{ processId: 'p1' }] }, composerContent: { html: text, media: [{ id: 1 }] } });
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[0]?.respond(200, { id: '8601' });
+        await vi.advanceTimersByTimeAsync(NAMED_BY_RECEIPT_MS - 10);
+        expect(alone(live)).toEqual([]);
+        await vi.advanceTimersByTimeAsync(20);
+        expect(alone(live)).toEqual([{ acc: ACC, fan: OPEN_FAN, platformMessageId: '8601', cargo: { priced: true, media: true } }]);
+        expect(FROM_MAIN.pageSent.safeParse(alone(live)[0]).success).toBe(true);
+        expect(facts(live)).toEqual([]);
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8601', false));
+        expect(facts(live)).toMatchObject([{ pendingId: entry?.id, platformMessageId: '8601', draft: typed.draft }]);
+      });
+
+      it('a quick reply and the native Resend of a failed message are no composer sends, and both have their author', async () => {
+        const live = attributing();
+        quickReply(live);
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[0]?.respond(200, { id: '8611' });
+        await vi.advanceTimersByTimeAsync(5);
+        const failed = composerSend(live, OPEN_FAN, '<p>again</p>');
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[1]?.respond(502, {});
+        await vi.advanceTimersByTimeAsync(5);
+        expect(facts(live)).toMatchObject([{ pendingId: failed?.id, platformMessageId: null }]);
+        (live.queue.store['resend'] as (acc: string, id: string) => void)(ACC, String(failed?.id));
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[2]?.respond(200, { id: '8612' });
+        await vi.advanceTimersByTimeAsync(NAMED_BY_RECEIPT_MS + 10);
+        expect(alone(live).map((fact) => [fact['fan'], fact['platformMessageId']])).toEqual([[FAN, '8611'], [OPEN_FAN, '8612']]);
+      });
+
+      it('says nothing of a message named with its draft, of an X8 send observed, of a refusal, under another sign-in, or while the hub records no authors', async () => {
+        const live = attributing();
+        const epoch = (signInEpoch: number) => live.port.handle('flags', { wsTap: true, previewSend: true, attribution: true, signInEpoch });
+        epoch(7);
+        composerSend(live);
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[0]?.respond(200, { id: '8621' });
+        await vi.advanceTimersByTimeAsync(5);
+        live.socket.receive(frames.message(ACC, OPEN_FAN, '8621', false));
+        expect(live.commit(live.request(62)).state).toBe('nativeEnqueued');
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[1]?.respond(200, { id: '8622' });
+        await vi.advanceTimersByTimeAsync(5);
+        live.socket.receive(frames.message(ACC, FAN, '8622', false));
+        expect(states(live, 62)).toEqual(['nativeAccepted', 'sentObserved']);
+        quickReply(live);
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[2]?.respond(422, { id: '8623' });
+        await vi.advanceTimersByTimeAsync(NAMED_BY_RECEIPT_MS + 10);
+        expect(alone(live)).toEqual([]);
+        // Answered under one person's sign-in, another one's by the time it would be said.
+        quickReply(live);
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[3]?.respond(200, { id: '8624' });
+        await vi.advanceTimersByTimeAsync(5);
+        epoch(8);
+        await vi.advanceTimersByTimeAsync(NAMED_BY_RECEIPT_MS + 10);
+        live.port.handle('flags', { wsTap: true, previewSend: true, attribution: false, signInEpoch: 8 });
+        quickReply(live);
+        await vi.advanceTimersByTimeAsync(5);
+        live.calls[4]?.respond(200, { id: '8625' });
+        await vi.advanceTimersByTimeAsync(NAMED_BY_RECEIPT_MS + 10);
+        expect(alone(live)).toEqual([]);
+      });
     });
 
     it('a PPV: a price above zero and its media are two marks — never the price, the media or the text', async () => {

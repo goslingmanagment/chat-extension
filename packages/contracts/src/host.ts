@@ -1109,13 +1109,20 @@ export type HumanSendFact = z.infer<typeof HumanSendFactSchema>;
  * Chat Memory week 1: Fansly's page itself sent a message from this tab — any 2xx answer of its own
  * `POST /api/v1/message` whose sender is the creator, in a direct chat: typed, with media, a PPV, a voice note. Not
  * proven to be a gesture's (that is `humanSend`, which links the draft); it says only that the message left from this
- * browser. Ids and a mark; never a text.
+ * browser. Ids and marks; never a text.
+ *
+ * ChatSpace says it for the 2xx answer of its own send request, and only when no `humanSend` named that message in time.
  */
 export const PageSentFactSchema = z.strictObject({
   chat: ChatRefSchema,
-  conversationRef: NativeIdSchema,
+  /** Fansly's group of the chat; absent on ChatSpace. */
+  conversationRef: z.optional(NativeIdSchema),
   platformMessageId: NativeIdSchema,
   media: z.boolean(),
+  /** A price above zero, where the site's request names it (ChatSpace); absent — not known. */
+  priced: z.optional(z.boolean()),
+  /** As in HumanSendFact: whose sign-in the request left under; absent — the tab's now. */
+  signInEpoch: z.optional(z.nullable(CountSchema)),
 });
 export type PageSentFact = z.infer<typeof PageSentFactSchema>;
 
@@ -1213,7 +1220,7 @@ export type HostEvent =
   /** 2026-11-01: ChatSpace's socket state and subscriptions (ChatSpace only). */
   | { readonly type: 'socket'; readonly socket: SocketStateEvent }
   | { readonly type: 'humanSend'; readonly fact: HumanSendFact }
-  /** Chat Memory week 1: Fansly's page sent a message from this tab (PageSentFact); ChatSpace never says it. */
+  /** Chat Memory week 1: the page sent a message from this tab, known by its receipt alone (PageSentFact). */
   | { readonly type: 'pageSent'; readonly fact: PageSentFact }
   /**
    * 1.11.0 (decision X25): MAIN saw, after an X8 send, what trips the fuse. The port has already turned X8 off in

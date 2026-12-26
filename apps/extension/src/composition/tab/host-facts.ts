@@ -281,18 +281,20 @@ export function forwardHostFacts<P extends HostPort, C>(deps: {
       // any, tells the draft there. One already reported by its `humanSend`, or by this receipt, says nothing.
       const { fact } = event;
       const id = fact.platformMessageId;
-      if (humanSent.has(id) || receiptsSent.has(id)) return;
+      const epoch = fact.signInEpoch !== undefined ? fact.signInEpoch : signInEpoch;
+      // Its request left under another sign-in than the one now (ChatSpace names it): as with a human send, nothing is said.
+      if (epoch !== signInEpoch || humanSent.has(id) || receiptsSent.has(id)) return;
       receiptsSent.add(id);
       if (receiptsSent.size > HUMAN_SENDS_KEPT) receiptsSent.delete(receiptsSent.values().next().value ?? '');
       reportAttribution({
         chat: fact.chat,
         platformMessageId: id,
         observedAt: new Date(now()).toISOString(),
-        priced: false,
+        priced: fact.priced ?? false,
         media: fact.media,
-        conversationRef: fact.conversationRef,
+        ...(fact.conversationRef === undefined ? {} : { conversationRef: fact.conversationRef }),
         wrote: 'unknown',
-        ...(signInEpoch === undefined ? {} : { signInEpoch }),
+        ...(epoch === undefined ? {} : { signInEpoch: epoch }),
       });
       return;
     }
