@@ -371,6 +371,17 @@ export const FROM_MAIN = {
     signInEpoch: z.optional(z.nullable(CountSchema)),
   }),
   /**
+   * A message the page itself sent, named by the server's answer alone: said only when no `humanSend` named it in time
+   * (no echo while the socket is down, a quick reply, the native Resend). Marks only, never a text (PageSentFact).
+   */
+  pageSent: z.strictObject({
+    ...AccFan,
+    platformMessageId: NativeIdSchema,
+    cargo: SendCargoSchema,
+    /** Who was signed in to the hub when the request left, as MAIN was told; absent — not told. */
+    signInEpoch: z.optional(z.nullable(CountSchema)),
+  }),
+  /**
    * 2026-11-01 (hub #953): the OnlyFans feed — records of what the page received for one OnlyFans account (its socket's
    * frames, the answers of its own reads), with the account's creator. The one event that carries message text: the
    * hub's archive is fed with it, as OnlyFansAPI fed it. Never coalesced.
@@ -478,6 +489,7 @@ export const BridgeEventSchema = z.discriminatedUnion('t', [
   eventFrame('coverage'),
   eventFrame('socket'),
   eventFrame('humanSend'),
+  eventFrame('pageSent'),
   eventFrame('previewSendState'),
   eventFrame('previewSendFuse'),
   eventFrame('fault'),

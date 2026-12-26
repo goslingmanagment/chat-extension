@@ -433,6 +433,15 @@ describe('facts of the page → the background', () => {
     ]);
   });
 
+  it('[X48] ChatSpace’s send known by its receipt alone keeps its price mark, and one that left under another sign-in is nobody’s', () => {
+    const w = world();
+    w.facts.signIn(8);
+    const pageSent = (platformMessageId: string, signInEpoch: number): HostEvent => ({ type: 'pageSent', fact: { chat: CHAT, platformMessageId, media: true, priced: true, signInEpoch } });
+    w.emit(pageSent('9111', 7));
+    w.emit(pageSent('9112', 8));
+    expect(w.attributions.sent).toEqual([{ fact: { chat: CHAT, platformMessageId: '9112', observedAt: '2026-10-17T12:00:00.000Z', priced: true, media: true, wrote: 'unknown', signInEpoch: 8 } }]);
+  });
+
   it('Chat Memory week 1: a receipt of a message its humanSend already reported, or the same receipt again, says nothing', () => {
     const w = world();
     const pageSent = (platformMessageId: string): HostEvent => ({ type: 'pageSent', fact: { chat: CHAT, conversationRef: '810000000000000001', platformMessageId, media: false } });

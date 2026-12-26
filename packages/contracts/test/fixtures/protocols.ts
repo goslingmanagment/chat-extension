@@ -1533,6 +1533,18 @@ export const BRIDGE_EVENT_FIXTURES: { readonly [T in FromMainType]: Verdicts } =
       { ...accFan, pendingId: uuid(7), platformMessageId: IDS.msg2, textDigest: DIGEST },
     ],
   },
+  pageSent: {
+    valid: [
+      { ...accFan, platformMessageId: IDS.msg2, cargo: { priced: false, media: false } },
+      { ...accFan, platformMessageId: IDS.msg2, cargo: { priced: true, media: true }, signInEpoch: 7 },
+    ],
+    invalid: [
+      // Only a message its own answer named; marks only.
+      { ...accFan, platformMessageId: null, cargo: { priced: false, media: false } },
+      { ...accFan, platformMessageId: IDS.msg2, cargo: { priced: 25, media: true } },
+      { ...accFan, platformMessageId: IDS.msg2, cargo: { priced: false, media: false }, text: 'hey' },
+    ],
+  },
   previewSendState: { valid: [{ view: sendView }], invalid: [{ view: { attemptId: uuid(5) } }] },
   previewSendFuse: {
     valid: [fuseFact, { attemptId: uuid(5), reason: 'target', where: 'echo' }, { attemptId: uuid(5), reason: 'count', where: 'queue' }],
