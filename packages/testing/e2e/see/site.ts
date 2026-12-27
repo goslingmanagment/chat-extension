@@ -90,7 +90,7 @@ export function makeSite(out: string): SiteVerbs {
       await site.dismiss();
     },
     async fill(selector, text) {
-      await (await $(selector)).waitForExist({ timeout: 10_000 });
+      await $(selector, { strict: false }).waitForExist({ timeout: 10_000 });
       await browser.execute(
         (target: string, value: string) => {
           const field = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(target);

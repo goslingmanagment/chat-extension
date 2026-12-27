@@ -137,13 +137,13 @@ scenario(
       const tabFrom = s.web.headers.length;
 
       // The first album (unless the landing is an album already), its first video tile.
-      await $('.vault-album, .fansly-media-tile').waitForExist({ timeout: 30_000, timeoutMsg: 'neither an album nor its tiles on the vault page' });
-      const album = await $('.vault-album');
+      await $('.vault-album, .fansly-media-tile', { strict: false }).waitForExist({ timeout: 30_000, timeoutMsg: 'neither an album nor its tiles on the vault page' });
+      const album = await $('.vault-album', { strict: false });
       if (await album.isExisting()) {
         await album.waitForClickable({ timeout: 15_000 });
         await album.click();
       }
-      await $('.fansly-media-tile').waitForExist({ timeout: 30_000, timeoutMsg: 'no tile of an album on the page' });
+      await $('.fansly-media-tile', { strict: false }).waitForExist({ timeout: 30_000, timeoutMsg: 'no tile of an album on the page' });
       let tile: string | null = null;
       for (let i = 0; i < 15 && tile === null; i += 1) {
         await s.wait(1000);
@@ -164,18 +164,18 @@ scenario(
       await s.wait(800);
       await $('[data-cg-see-video]').click();
       await browser.waitUntil(() => browser.execute(() => document.body.classList.contains('modal-opened')), { timeout: 15_000, interval: 200, timeoutMsg: 'Fansly’s viewer did not open' });
-      await $('.active-modal app-videojs-player video').waitForExist({ timeout: 15_000, timeoutMsg: 'no player in Fansly’s viewer' });
+      await $('.active-modal app-videojs-player video', { strict: false }).waitForExist({ timeout: 15_000, timeoutMsg: 'no player in Fansly’s viewer' });
       await s.wait(1000);
       await s.shot('viewer');
 
       // A person's click on the player's play button (a video that plays already is left as it is).
       const before = await player();
       if (before === null || before.paused) {
-        const big = await $('.active-modal app-videojs-player .play-button');
-        const small = await $('.active-modal app-videojs-player .play-button-small');
+        const big = await $('.active-modal app-videojs-player .play-button', { strict: false });
+        const small = await $('.active-modal app-videojs-player .play-button-small', { strict: false });
         if (await big.isDisplayed()) await big.click();
         else if (await small.isDisplayed()) await small.click();
-        else await $('.active-modal app-videojs-player video').click();
+        else await $('.active-modal app-videojs-player video', { strict: false }).click();
       }
       const startedAt = Date.now();
       const from = before?.time ?? 0;

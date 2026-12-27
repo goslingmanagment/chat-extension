@@ -1,4 +1,4 @@
-// WebdriverIO 9 + geckodriver (architecture.md §12 п. 4): the current Firefox
+// WebdriverIO 10 + geckodriver (architecture.md §12 п. 4): the current Firefox
 // without a window, the TEST build (CG_TEST_HOSTS=1) installed as a temporary
 // add-on, our synthetic stand and the fake hub (src/fake-hub; its origin in
 // CG_FAKE_HUB_ORIGIN, e2e/support/fake-hub.ts) on 127.0.0.1. No network

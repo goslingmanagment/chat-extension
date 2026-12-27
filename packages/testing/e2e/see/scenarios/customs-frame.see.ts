@@ -74,7 +74,7 @@ async function customsRow(host: string): Promise<{ readonly shown: boolean; read
 }
 
 /** The frame's text, its whitespace folded. */
-const frameText = (): Promise<string> => inFrame(async () => browser.execute(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 900)));
+const frameText = (): Promise<string> => inFrame(async (frame) => frame.execute(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 900)));
 
 scenario(
   'customs-frame',
@@ -104,14 +104,14 @@ scenario(
     await browser.waitUntil(layerShown, { timeout: 30_000, interval: 200, timeoutMsg: 'the customs screen did not show' });
     await browser.waitUntil(async () => (demo ? /Сроки/ : /заказы загружены/).test(await frameText().catch(() => '')), { timeout: 30_000, interval: 400, timeoutMsg: 'the customs screen did not read its orders' });
     await s.wait(demo ? 2500 : 400);
-    facts['frameUrl'] = await inFrame(async () => browser.execute(() => location.href));
+    facts['frameUrl'] = await inFrame(async (frame) => frame.execute(() => location.href));
     facts['frameText'] = await frameText();
     await s.shot('customs');
 
     // An order: the drawer of Hub's screen, the stub's line.
-    const opened = await inFrame(async () => {
-      const row = browser.$(demo ? 'button.cf-row' : 'tr[data-code] td');
-      if (!(await row.isExisting())) return false;
+    const opened = await inFrame(async (frame) => {
+      const [row] = await frame.$$(demo ? 'button.cf-row' : 'tr[data-code] td').getElements();
+      if (row === undefined) return false;
       await row.click();
       return true;
     });
@@ -120,8 +120,8 @@ scenario(
     await s.shot('order');
 
     if (!demo) {
-      await inFrame(async () => {
-        await browser.$('#refused').click();
+      await inFrame(async (frame) => {
+        await frame.$('#refused').click();
       });
       await s.wait(900);
       facts['refused'] = await frameLog();
@@ -129,7 +129,7 @@ scenario(
       // The drawer takes the first Esc, the screen the next.
       facts['escapeDrawer'] = await escapeInFrame();
       await s.wait(700);
-      facts['afterDrawerEsc'] = { layer: await layerShown(), drawer: await inFrame(async () => browser.execute(() => document.querySelector('[role="dialog"]') !== null)) };
+      facts['afterDrawerEsc'] = { layer: await layerShown(), drawer: await inFrame(async (frame) => frame.execute(() => document.querySelector('[role="dialog"]') !== null)) };
     }
     facts['escape'] = await escapeInFrame();
     await browser.waitUntil(async () => !(await layerShown()), { timeout: 10_000, timeoutMsg: 'Esc did not fold «Кастомы»' }).catch(() => undefined);

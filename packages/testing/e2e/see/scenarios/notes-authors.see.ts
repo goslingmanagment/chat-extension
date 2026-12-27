@@ -26,7 +26,7 @@ scenario(
     await s.ready();
     if (s.site === 'chatspace') {
       await callStand('setSidePanel', 'open');
-      const slot = s.browser.$('[data-host="header-slot"]');
+      const slot = s.browser.$('[data-host="header-slot"][data-header-order="10"]');
       await slot.waitForExist({ timeout: 20_000 });
       await slot.shadow$('.cg-nb__button').click();
     } else await s.keys(s.MOD, s.Key.Shift, 'k');

@@ -50,12 +50,12 @@ scenario(
     // ChatSpace's own column right of the chat, open as it is on the live site by default.
     await callStand('setSidePanel', 'open');
     // The button in ChatSpace's own chat header, before its search (our slot is a host of its own in the header row).
-    const slot = s.browser.$('[data-host="header-slot"]');
+    const slot = s.browser.$('[data-host="header-slot"][data-header-order="10"]');
     await slot.waitForExist({ timeout: 20_000 });
     const button = slot.shadow$('.cg-nb__button');
     await button.waitForDisplayed({ timeout: 20_000 });
     await s.wait(300);
-    const boxes = [await s.rect('page', '[data-host="header-slot"]'), await s.rect('page', '[data-testid="conversation-header-search-button"]')].filter((box) => box !== null);
+    const boxes = [await s.rect('page', '[data-host="header-slot"][data-header-order="10"]'), await s.rect('page', '[data-testid="conversation-header-search-button"]')].filter((box) => box !== null);
     await s.shot('header', { clip: around(boxes, 80) });
 
     await button.click();

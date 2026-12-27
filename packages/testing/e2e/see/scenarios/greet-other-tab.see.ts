@@ -107,7 +107,9 @@ scenario(
     if (firstSession === null) throw new Error('the first tab has no session');
 
     // The second tab of the stand: Sofia Lane's inbox with Jamie's chat, as the first.
-    await s.browser.newWindow(await s.browser.getUrl(), { type: 'tab' });
+    const inbox = await s.browser.getUrl();
+    await s.browser.switchToWindow((await s.browser.createWindow('tab')).handle);
+    await s.browser.url(inbox);
     await s.ready();
     await restPointer(s);
 

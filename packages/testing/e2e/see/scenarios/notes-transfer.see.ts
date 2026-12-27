@@ -29,7 +29,7 @@ async function openNotes(s: See): Promise<void> {
     await s.keys(s.MOD, s.Key.Shift, 'k');
     return;
   }
-  const slot = s.browser.$('[data-host="header-slot"]');
+  const slot = s.browser.$('[data-host="header-slot"][data-header-order="10"]');
   await slot.waitForExist({ timeout: 20_000 });
   const button = slot.shadow$('.cg-nb__button');
   await button.waitForDisplayed({ timeout: 20_000 });

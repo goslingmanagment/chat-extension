@@ -268,10 +268,10 @@ async function onLive(s: See, facts: Record<string, unknown>): Promise<void> {
   await s.shot('card');
 
   // The first album, then its first card: Fansly's viewer opens over the page.
-  const album = await $('.vault-album');
+  const album = await $('.vault-album', { strict: false });
   if (await album.isExisting()) {
     await album.click();
-    await $('.render-container').waitForExist({ timeout: 20_000 }).catch(() => undefined);
+    await $('.render-container', { strict: false }).waitForExist({ timeout: 20_000 }).catch(() => undefined);
   }
   const [first] = await $$('.render-container').getElements();
   if (first !== undefined) await first.click();
@@ -293,7 +293,7 @@ async function onLive(s: See, facts: Record<string, unknown>): Promise<void> {
   await s.shot('viewer-corner', { clip: corner(height) });
 
   // The player's own full screen: the browser's top layer, nothing of ours in it.
-  const expand = await $('.active-modal app-videojs-player .icon-container i');
+  const expand = await $('.active-modal app-videojs-player .icon-container i', { strict: false });
   if (await expand.isExisting()) {
     await expand.click();
     await s.wait(1500);

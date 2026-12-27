@@ -78,11 +78,11 @@ scenario(
         w.__cgSeeKeys = (w.__cgSeeKeys ?? 0) + 1;
       });
     });
-    await inFrame(async () => {
-      await browser.$('#comment').click();
-      await browser.keys('hello j k');
+    await inFrame(async (frame) => {
+      await frame.$('#comment').click();
+      await frame.keys('hello j k');
     });
-    const typedInFrame = await inFrame(async () => browser.$('#comment').getValue());
+    const typedInFrame = await inFrame(async (frame) => frame.$('#comment').getValue());
     await browser.execute(() => {
       (document.activeElement as HTMLElement | null)?.blur();
       document.body.focus();
@@ -124,7 +124,7 @@ scenario(
     await s.shot('back-to-board');
 
     // A row on the second page: the finder pages on.
-    const page2 = await inFrame(async () => (await browser.$$('.r2 a').map((a) => a.getText()))[2] ?? '');
+    const page2 = await inFrame(async (frame) => (await frame.$$('.r2 a').map((a) => a.getText()))[2] ?? '');
     await findInFrame(page2);
     await browser.waitUntil(async () => /Сверка/.test(await barText()) && (await markBox()) !== null, { timeout: 40_000, interval: 300, timeoutMsg: 'the row of page 2 was not framed' });
     await s.wait(900);
@@ -134,7 +134,7 @@ scenario(
     // A sale the site does not show: said, never a similar row.
     await barButton().click();
     await browser.waitUntil(layerShown, { timeout: 10_000 });
-    const ghost = await inFrame(async () => (await browser.$$('.r2 a').map((a) => a.getText()))[3] ?? '');
+    const ghost = await inFrame(async (frame) => (await frame.$$('.r2 a').map((a) => a.getText()))[3] ?? '');
     await findInFrame(ghost);
     facts['notFound'] = await waitBar(/не найдена/, 60_000);
     facts['markAfterNotFound'] = await markBox();

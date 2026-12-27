@@ -60,29 +60,26 @@ export async function barText(): Promise<string> {
   return (await bar.shadow$('.mini').getText().catch(() => '')).replace(/\s+/g, ' ').trim();
 }
 
-/** Runs `fn` inside the board's frame, then back in the site's page. */
-export async function inFrame<T>(fn: () => Promise<T>): Promise<T> {
-  const frame = await $(FRAME_LAYER).shadow$('iframe');
-  await browser.switchFrame(frame);
-  try {
-    return await fn();
-  } finally {
-    await browser.switchFrame(null);
-  }
+/** Runs `fn` on the board's frame of the tab at hand. `browser` stays on the site's page: in `fn` ask `frame`, not it. */
+export async function inFrame<T>(fn: (frame: WebdriverIO.BrowsingContext) => Promise<T>): Promise<T> {
+  const tab = await browser.getWindowHandle();
+  const page = (await browser.browsingContexts()).find((context) => context.contextId === tab);
+  if (page === undefined) throw new Error('the tab at hand is closed');
+  return fn(await page.frame($(FRAME_LAYER).shadow$('iframe')));
 }
 
 /** Esc pressed in the board (a click on its title first: the keys go where the focus is). */
 export async function escapeInFrame(): Promise<'keys' | 'event'> {
-  return inFrame(async () => {
-    const title = browser.$('header b');
+  return inFrame(async (frame) => {
+    const title = frame.$('header b');
     if (await title.isExisting()) await title.click();
-    else await browser.execute(() => (document.activeElement as HTMLElement | null)?.blur?.());
+    else await frame.execute(() => (document.activeElement as HTMLElement | null)?.blur?.());
     try {
-      await browser.keys('Escape');
+      await frame.keys('Escape');
       return 'keys';
     } catch {
       // Firefox's test input sometimes refuses a key in a frame (nsITextInputProcessor): the board's own keydown then.
-      await browser.execute(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+      await frame.execute(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
       return 'event';
     }
   });
@@ -90,7 +87,7 @@ export async function escapeInFrame(): Promise<'keys' | 'event'> {
 
 /** The stub's protocol line (what the frame heard last). */
 export async function frameLog(): Promise<string> {
-  return inFrame(async () => ((await browser.$('#log').getText().catch(() => '')) as string).trim());
+  return inFrame(async (frame) => ((await frame.$('#log').getText().catch(() => '')) as string).trim());
 }
 
 /** Waits until the stub's line says `pattern`. */
@@ -108,16 +105,16 @@ export async function waitFrameLog(pattern: RegExp, timeout = 20_000): Promise<s
 
 /** Presses a button of the stub board by its text. */
 export async function pressInFrame(text: string): Promise<void> {
-  await inFrame(async () => {
-    const button = await browser.$(`//button[normalize-space()="${text}"]`);
+  await inFrame(async (frame) => {
+    const button = await frame.$(`//button[normalize-space()="${text}"]`);
     await button.click();
   });
 }
 
 /** Presses «show on the site» of a stub row by the mark it shows (`#…5305`, `22:12`). */
 export async function findInFrame(mark: string): Promise<void> {
-  await inFrame(async () => {
-    const link = await browser.$(`//div[contains(@class,"r2")]/a[normalize-space()="${mark}"]`);
+  await inFrame(async (frame) => {
+    const link = await frame.$(`//div[contains(@class,"r2")]/a[normalize-space()="${mark}"]`);
     await link.click();
   });
 }
