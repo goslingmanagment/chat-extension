@@ -273,16 +273,16 @@ chat-extension/
 | pnpm | 10.33.1 через `packageManager` | как во всей семье (`hub`, `fansly-chat`, `ci-runners`) |
 | corepack | не используем | Node 26 поставляется без corepack (на Mac владельца `corepack` нет). pnpm 10.33.1 ставится явно: в CI — `pnpm/action-setup` или `npm i -g pnpm@10.33.1` (R19); pnpm 10+ сам переключается на версию из `packageManager` |
 | TypeScript | 6.0.3 | новейшая, которую принимает линтер: `typescript-eslint` 8.71.0 требует `<6.1.0`. TS 7.0.2 — когда линтер его поддержит |
-| WXT | 0.21.4 | `wxt build -b firefox --mv3` |
-| Vite | 8.3.2 | |
-| Preact | 11.0.0 | откат — 10.29.8 |
-| `@preact/signals` | 2.11.3 | |
-| zod | 4.6.5 | |
-| Vitest | 5.0.3 | + happy-dom 20.14.5, fake-indexeddb 6.2.5 |
-| ESLint | 10.12.0 | + typescript-eslint 8.71.0 |
-| dependency-cruiser | 18.5.0 | |
-| web-ext | 10.7.0 | lint и подпись |
-| WebdriverIO | 9.32.0 (`@wdio/cli` 9.32.0) | сам скачивает geckodriver; `installAddOn(xpi, true)` ставит временное дополнение |
+| WXT | 0.21.5 | `wxt build -b firefox --mv3` |
+| Vite | 8.4.6 | |
+| Preact | 11.3.0 | откат — 10.29.8 |
+| `@preact/signals` | 2.12.0 | |
+| zod | 4.6.7 | |
+| Vitest | 5.1.2 | + happy-dom 20.14.6, fake-indexeddb 6.2.9 |
+| ESLint | 10.17.0 | + typescript-eslint 8.77.0 |
+| dependency-cruiser | 18.9.1 | |
+| web-ext | 10.10.0 | lint и подпись |
+| WebdriverIO | 9.33.1 (`@wdio/cli` 9.33.1) | сам скачивает geckodriver; `installAddOn(xpi, true)` ставит временное дополнение |
 
 **Спайк M0 проверяет до основной работы:**
 1. Node 26 тянет все инструменты: сборку WXT, Vitest, ESLint, dependency-cruiser,

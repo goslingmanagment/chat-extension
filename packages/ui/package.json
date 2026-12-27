@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@cg/contracts": "workspace:*",
-    "@preact/signals": "2.11.3",
-    "preact": "11.0.0"
+    "@preact/signals": "2.12.0",
+    "preact": "11.3.0"
   }
 }
