@@ -62,8 +62,8 @@ scenario('fansly-vault-bulk', async (s) => {
   await s.ready();
   await fakeFansly().command({ op: 'vault-filenames', filenames: { 'SET_02.jpg': 'IMG_1002.jpeg', 'SET_05.jpg': 'IMG_1005.jpeg' } });
   await openFanslyStand('/creator/vault');
-  await browser.$('.vault-album').waitForExist({ timeout: 15_000 });
-  await browser.$('.vault-album').click();
+  await browser.$('.vault-album', { strict: false }).waitForExist({ timeout: 15_000 });
+  await browser.$('.vault-album', { strict: false }).click();
   await browser.$('app-media-vault .close-toggle').waitForExist();
   await browser.$('app-media-vault .close-toggle').click();
   await s.press(/Загрузка$/, 'panel');
@@ -102,9 +102,9 @@ scenario('fansly-vault-bulk', async (s) => {
   // The page shows the album as it loaded it: open it again to see the order Fansly holds.
   await s.press(/Свернуть$/, 'panel').catch(() => undefined);
   await browser.execute(() => (document.querySelector('[data-menu-item="vault-album-back"]') as HTMLElement | null)?.click());
-  await browser.$('.vault-album').waitForExist();
+  await browser.$('.vault-album', { strict: false }).waitForExist();
   await browser.execute(() => (document.querySelector('.vault-album') as HTMLElement | null)?.click());
-  await browser.$('.vault-row .image-filename').waitForExist({ timeout: 15_000 });
+  await browser.$('.vault-row .image-filename', { strict: false }).waitForExist({ timeout: 15_000 });
   const cards = await browser.execute(() => [...document.querySelectorAll('.vault-row .image-filename')].map((node) => node.textContent?.trim() ?? ''));
   console.log(`vault cards top to bottom: ${cards.join(', ')}`);
   await s.shot('vault-bulk-album');

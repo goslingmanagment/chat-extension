@@ -53,9 +53,7 @@ function answer(response: ServerResponse, status: number, body: unknown, type = 
 }
 
 describe('see: a held session', function (this: Mocha.Suite) {
-  // On the suite, not in the test: wdio's wrapper reads the test's limit before its body runs (a `this.timeout(0)`
-  // there came too late, and every session ended at the config's 2 minutes); 0 would be a limit of 0 to it. The idle
-  // stop below ends a session long before this.
+  // Past the config's 2 minutes; the idle stop below ends a session long before this.
   this.timeout(12 * 60 * 60_000);
   const run = useSee<SeeSite>({ sites: ['chatspace', 'fansly', 'telegram'] });
 

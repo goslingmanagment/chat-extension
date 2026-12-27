@@ -45,8 +45,10 @@ scenario(
     await s.leaveField();
     const first = await s.browser.getWindowHandle();
     // A second window on the same account, on screen too: the reminder stands in both.
-    await s.browser.newWindow(await s.browser.getUrl(), { type: 'window' });
-    const second = await s.browser.getWindowHandle();
+    const here = await s.browser.getUrl();
+    const second = (await s.browser.createWindow('window')).handle;
+    await s.browser.switchToWindow(second);
+    await s.browser.url(here);
     await s.ready();
     await s.leaveField();
     // b1 subscribed four minutes ago: the next poll reminds of them in every tab on screen.

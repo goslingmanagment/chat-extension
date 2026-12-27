@@ -16,8 +16,8 @@ scenario('fansly-vault-filenames', async (s) => {
   await s.toChat();
   await fakeFansly().command({ op: 'vault-filenames', filenames: { 'SET_01.jpg': 'IMG_1001.jpeg', 'SET_02.jpg': 'IMG_1002.jpeg', 'SET_03.jpg': 'IMG_1003.jpeg' } });
   await openFanslyStand('/creator/vault');
-  await browser.$('.vault-album').waitForExist({ timeout: 15_000 });
-  await browser.$('.vault-album').click();
+  await browser.$('.vault-album', { strict: false }).waitForExist({ timeout: 15_000 });
+  await browser.$('.vault-album', { strict: false }).click();
   await browser.$('app-media-vault .close-toggle').waitForExist();
   await browser.$('app-media-vault .close-toggle').click();
   await s.press(/Загрузка$/, 'panel');

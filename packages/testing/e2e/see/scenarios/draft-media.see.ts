@@ -43,12 +43,13 @@ async function attachPhoto(site: 'chatspace' | 'fansly'): Promise<void> {
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }, site);
   if (site === 'fansly') {
-    // The upload window's own «Upload» (a button on fansly.com, a plain node on the stand), once it shows.
+    // The upload window's own «Upload» (a button on fansly.com, a plain node on the stand), once it takes a click: it is
+    // off while the window works on the file.
     await browser.waitUntil(
       () =>
         browser.execute(() => {
           const button = [...document.querySelectorAll<HTMLElement>('button, [role=button], .btn, div, span')].find(
-            (node) => node.textContent?.trim() === 'Upload' && node.offsetParent !== null && node.closest('.modal, [class*=modal]') !== null && ![...node.children].some((child) => child.textContent?.trim() === 'Upload' && child.tagName !== 'XD-LOCALIZATION-STRING'),
+            (node) => node.textContent?.trim() === 'Upload' && node.offsetParent !== null && node.closest('.disabled') === null && node.closest('.modal, [class*=modal]') !== null && ![...node.children].some((child) => child.textContent?.trim() === 'Upload' && child.tagName !== 'XD-LOCALIZATION-STRING'),
           );
           (button?.closest('button') ?? button)?.click();
           return button !== undefined;

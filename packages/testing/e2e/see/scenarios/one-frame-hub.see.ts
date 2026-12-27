@@ -25,8 +25,8 @@ async function watch(): Promise<void> {
   await browser.execute(() => {
     document.addEventListener('click', (event) => void ((window as unknown as Watched).__cgClickAt = performance.timeOrigin + event.timeStamp), true);
   });
-  await inFrame(async () => {
-    await browser.execute(() => {
+  await inFrame(async (frame) => {
+    await frame.execute(() => {
       const seen = window as unknown as Watched;
       let before: Element | null = null;
       const look = (): void => {
@@ -45,12 +45,12 @@ async function watch(): Promise<void> {
   });
 }
 
-const text = (): Promise<string> => inFrame(async () => browser.execute(() => (document.querySelector<HTMLElement>('.host-screen:not([hidden])')?.innerText ?? '').replace(/\s+/g, ' ').slice(0, 500)));
+const text = (): Promise<string> => inFrame(async (frame) => frame.execute(() => (document.querySelector<HTMLElement>('.host-screen:not([hidden])')?.innerText ?? '').replace(/\s+/g, ' ').slice(0, 500)));
 
 async function open(press: () => Promise<void>): Promise<number> {
   await press();
   await browser.waitUntil(layerShown, { timeout: 30_000, interval: 50, timeoutMsg: 'no screen of Workboard' });
-  const at = (): Promise<number> => inFrame(async () => browser.execute(() => (window as unknown as Watched).__cgDrawnAt ?? 0));
+  const at = (): Promise<number> => inFrame(async (frame) => frame.execute(() => (window as unknown as Watched).__cgDrawnAt ?? 0));
   const clicked = await browser.execute(() => (window as unknown as Watched).__cgClickAt ?? 0);
   await browser.waitUntil(async () => (await at()) >= clicked, { timeout: 30_000, interval: 100, timeoutMsg: 'the screen was not drawn' });
   return Math.round((await at()) - clicked);
@@ -59,8 +59,8 @@ async function open(press: () => Promise<void>): Promise<number> {
 /** Esc in the frame: one for whatever is open over the screen, one for the screen. */
 async function fold(): Promise<number> {
   for (let presses = 1; presses <= 3; presses += 1) {
-    await inFrame(async () => {
-      await browser.keys('Escape');
+    await inFrame(async (frame) => {
+      await frame.keys('Escape');
     });
     const gone = await browser.waitUntil(async () => !(await layerShown()), { timeout: 1_500, interval: 100 }).catch(() => false);
     if (gone) return presses;
@@ -70,13 +70,13 @@ async function fold(): Promise<number> {
 
 /** «Отмена»: a form with words in it is closed by its button alone, never by Esc. */
 async function cancel(): Promise<void> {
-  await inFrame(async () => {
-    await browser.$('.host-screen:not([hidden])').$('button=Отмена').click();
+  await inFrame(async (frame) => {
+    await frame.$('.host-screen:not([hidden])').$('button=Отмена').click();
   });
   await browser.waitUntil(async () => !(await layerShown()), { timeout: 5_000, interval: 100, timeoutMsg: '«Отмена» did not close the form' });
 }
 
-const field = (): ReturnType<typeof browser.$> => browser.$('.host-screen:not([hidden]) textarea');
+const field = (frame: WebdriverIO.BrowsingContext): ReturnType<typeof frame.$> => frame.$('.host-screen:not([hidden]) textarea');
 
 const askedSince = async (s: See, mark: number): Promise<string[]> =>
   (await s.hub.journal(mark)).entries
@@ -97,10 +97,10 @@ scenario(
     await browser.refresh();
     await s.ready();
     await browser.waitUntil(async () => (await $(FRAME_LAYER).isExisting()) && (await reportRow(host)).shown, { timeout: 30_000, interval: 300, timeoutMsg: 'no frame made ahead, or no row «Отчёт»' });
-    await browser.waitUntil(async () => inFrame(async () => browser.$('#root section, #root > *').isExisting()).catch(() => false), { timeout: 5_000, interval: 200 }).catch(() => undefined);
+    await browser.waitUntil(async () => inFrame(async (frame) => (await frame.$$('#root section, #root > *').getElements()).length > 0).catch(() => false), { timeout: 5_000, interval: 200 }).catch(() => undefined);
     await s.wait(3_000);
     await watch();
-    facts['ahead'] = { shown: await layerShown(), text: await inFrame(async () => browser.execute(() => document.body.innerText.trim())), asked: await askedSince(s, start) };
+    facts['ahead'] = { shown: await layerShown(), text: await inFrame(async (frame) => frame.execute(() => document.body.innerText.trim())), asked: await askedSince(s, start) };
 
     const mark = (await s.hub.journal()).next;
     ms['report, first open'] = await open(async () => launcherButton(host, 'report').click());
@@ -113,9 +113,9 @@ scenario(
     facts['customs'] = await text();
     await s.shot('customs');
     facts['screensAsked'] = await askedSince(s, mark);
-    const order = await inFrame(async () => {
-      const row = browser.$('button.cf-hit');
-      if (!(await row.isExisting())) return false;
+    const order = await inFrame(async (frame) => {
+      const [row] = await frame.$$('button.cf-hit').getElements();
+      if (row === undefined) return false;
       await row.click();
       return true;
     });
@@ -135,15 +135,15 @@ scenario(
     ms['custom form'] = await open(() => s.press(/^Записать кастом/, 'panel'));
     await s.wait(600);
     facts['form'] = await text();
-    const written = await inFrame(async () => {
-      if (!(await field().isExisting())) return false;
-      await field().setValue('Видео 3 минуты, в чёрном');
+    const written = await inFrame(async (frame) => {
+      if (!(await field(frame).isExisting())) return false;
+      await field(frame).setValue('Видео 3 минуты, в чёрном');
       return true;
     });
     await s.shot('form');
     await cancel();
     ms['custom form, again'] = await open(() => s.press(/^Записать кастом/, 'panel'));
-    facts['draftBack'] = written ? await inFrame(async () => field().getValue()) : 'no field';
+    facts['draftBack'] = written ? await inFrame(async (frame) => field(frame).getValue()) : 'no field';
     await s.shot('form-again');
     await cancel();
     facts['asked'] = await askedSince(s, mark);

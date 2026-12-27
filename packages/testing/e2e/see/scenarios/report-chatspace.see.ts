@@ -17,7 +17,7 @@ const COMPOSER = '.composer-frame';
 const VIEWPORT = { width: 1440, height: 900 };
 
 /** The stub's «show on the site» links in their order: the Fansly column first, then the OnlyFans one. */
-const links = (): Promise<string[]> => inFrame(async () => browser.$$('.r2 a').map((a) => a.getText()));
+const links = (): Promise<string[]> => inFrame(async (frame) => frame.$$('.r2 a').map((a) => a.getText()));
 
 async function openBoard(): Promise<void> {
   await browser.waitUntil(async () => (await reportRow(RAIL)).shown, { timeout: 30_000, interval: 300, timeoutMsg: 'no fifth icon «Отчёт» in the rail' });
@@ -95,12 +95,14 @@ scenario(
     // Two tabs of two pages: the second tab, another account's chat, «show on the site» of the first page's sale.
     await escapeInFrame();
     const first = await browser.getWindowHandle();
-    await browser.newWindow(new URL(chatPath(STAND_IDS.accounts.b, STAND_IDS.fans.b1), await browser.getUrl()).href, { type: 'tab' });
+    const chatOfB = new URL(chatPath(STAND_IDS.accounts.b, STAND_IDS.fans.b1), await browser.getUrl()).href;
+    const second = (await browser.createWindow('tab')).handle;
+    await browser.switchToWindow(second);
+    await browser.url(chatOfB);
     await openBoard();
     await waitFrameLog(/доска загружена/);
     await findInFrame(marks[5] ?? '');
     await s.wait(3000);
-    const second = await browser.getWindowHandle();
     facts['secondBar'] = await barText();
     facts['secondOverlaps'] = await overlaps(COMPOSER, RAIL);
     await s.shot('second-tab');

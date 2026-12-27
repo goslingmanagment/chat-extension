@@ -11,3 +11,16 @@ ignoredBuiltDependencies:
   - edgedriver
   - esbuild
   - geckodriver
+# Fixed releases of what a development tool still asks for in an older range with a known hole. Each rule names one
+# consumer at one version, so it ends by itself with that consumer's next release. Nothing here is in the extension.
+overrides:
+  # How mocha (under @wdio/mocha-framework) looks for spec files; mochajs/mocha#6532 is the same move.
+  mocha@12.0.3>glob: 14.0.9
+  mocha@12.0.3>minimatch: 11.0.28
+  # webdriverio's zip writer; readdir-glob 4 is 3 on minimatch 11.
+  archiver@8.0.0>readdir-glob: 4.0.1
+  # web-ext's filter of the files it lints and packs.
+  multimatch@8.0.0>minimatch: 11.0.28
+  # The selectors of cheerio (under webdriverio and addons-linter).
+  cheerio-select@2.1.0>css-what: 8.1.0
+  css-select@5.2.2>css-what: 8.1.0

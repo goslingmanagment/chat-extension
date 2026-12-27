@@ -66,6 +66,7 @@ scenario(
     await rows(s, 'connection-reports', ['consent', 'reports']);
     await popup(s, 'popup-ask');
     await diagnostics(s);
+    await waitForOptions((state) => state.text.includes('Не отправлять'), 'the question about the named reports');
     await press('Включить', '[data-pg-ask]');
     await waitForOptions((state) => state.text.includes('отчёты включены'), 'the named reports are on');
     await press('Проверить связь');

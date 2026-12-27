@@ -1,4 +1,4 @@
-// WebdriverIO 9 + geckodriver (architecture.md §12 п. 4): the current Firefox
+// WebdriverIO 10 + geckodriver (architecture.md §12 п. 4): the current Firefox
 // without a window, the TEST build (CG_TEST_HOSTS=1) installed as a temporary
 // add-on, our synthetic stand and the fake hub (src/fake-hub; its origin in
 // CG_FAKE_HUB_ORIGIN, e2e/support/fake-hub.ts) on 127.0.0.1. No network
@@ -204,6 +204,28 @@ export const config: WebdriverIO.Config = {
       const firefox = capability['moz:firefoxOptions'];
       if (firefox !== undefined) firefox.prefs = { ...firefox.prefs, ...egressProxyPrefs(egress.port) };
     }
+  },
+  // Every click is the driver's own. WebdriverIO 10 first asks the page what lies under the pointer, and a script of the
+  // page cannot look into a closed shadow root, where all our UI sits: the answer is always «another element», so it
+  // scrolls ours to the middle, to the bottom and at last to the top of its list — there a sticky head covers it and the
+  // click is «intercepted». The driver sees inside; it is asked once more from the middle, as WebdriverIO 9 did.
+  before: (_capabilities, _specs, browser: WebdriverIO.Browser) => {
+    browser.overwriteCommand(
+      'click',
+      async function (this: WebdriverIO.Element, click, options?: Parameters<WebdriverIO.Element['click']>[0]) {
+        if (options !== undefined) return click(options);
+        // An overwritten command does not wait for its element by itself.
+        if (!this.elementId) await this.waitForExist();
+        try {
+          await this.elementClick(this.elementId);
+        } catch (error) {
+          if (!String(error).includes('click intercepted')) throw error;
+          await this.scrollIntoView({ block: 'center', inline: 'center' });
+          await this.elementClick(this.elementId);
+        }
+      },
+      { attachToElement: true },
+    );
   },
   onWorkerStart: (cid) => {
     workerStarts.set(cid, performance.now());

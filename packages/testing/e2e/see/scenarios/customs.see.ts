@@ -72,9 +72,9 @@ function cardOf(pageLabel: string, fanRef: string, name: string, platform: strin
 
 /** Types into a field of the stub window (a dispatched input where Firefox's test keys refuse a frame). */
 async function fill(selector: string, text: string): Promise<void> {
-  await inFrame(async () => {
-    await browser.$(selector).waitForExist({ timeout: 15_000 });
-    await browser.execute(
+  await inFrame(async (frame) => {
+    await frame.$(selector).waitForExist({ timeout: 15_000 });
+    await frame.execute(
       (wanted: string, value: string) => {
         const field = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(wanted);
         if (field === null) return;
@@ -89,8 +89,8 @@ async function fill(selector: string, text: string): Promise<void> {
 
 /** Presses a button of the stub window by its id, then waits for the window to go. */
 async function pressAndClose(id: string): Promise<void> {
-  await inFrame(async () => {
-    await browser.$(`#${id}`).click();
+  await inFrame(async (frame) => {
+    await frame.$(`#${id}`).click();
   });
   await browser.waitUntil(async () => !(await layerShown()), { timeout: 20_000, interval: 200, timeoutMsg: 'the window stayed over the site' });
 }
@@ -99,8 +99,8 @@ async function pressAndClose(id: string): Promise<void> {
 async function windowUp(s: See, shot: string): Promise<string> {
   await browser.waitUntil(layerShown, { timeout: 30_000, interval: 200, timeoutMsg: 'no window over the site' });
   const src = await $(FRAME_LAYER).shadow$('iframe').getAttribute('src');
-  await inFrame(async () => {
-    await browser.waitUntil(async () => ((await browser.$('#log').getText().catch(() => 'x')) as string).trim() === '', { timeout: 20_000, interval: 200, timeoutMsg: 'the window got no port' });
+  await inFrame(async (frame) => {
+    await browser.waitUntil(async () => ((await frame.$('#log').getText().catch(() => 'x')) as string).trim() === '', { timeout: 20_000, interval: 200, timeoutMsg: 'the window got no port' });
   });
   await s.wait(300);
   await s.shot(shot);

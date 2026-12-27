@@ -45,7 +45,7 @@ async function open(press: () => Promise<void>, drawn: RegExp): Promise<number> 
   await press();
   await browser.waitUntil(layerShown, { timeout: 30_000, interval: 50, timeoutMsg: 'no screen of Workboard' });
   await browser.waitUntil(async () => drawn.test(await frameLog().catch(() => 'nothing')), { timeout: 30_000, interval: 100, timeoutMsg: `the screen did not say ${String(drawn)}` });
-  const at = await inFrame(async () => browser.execute(() => (window as unknown as { __stubAt?: number }).__stubAt ?? 0));
+  const at = await inFrame(async (frame) => frame.execute(() => (window as unknown as { __stubAt?: number }).__stubAt ?? 0));
   const clicked = await browser.execute(() => (window as unknown as { __cgClickAt?: number }).__cgClickAt ?? 0);
   return Math.round(at - clicked);
 }
@@ -56,15 +56,15 @@ async function fold(): Promise<void> {
 }
 
 const typed = (text: string): Promise<void> =>
-  inFrame(async () => {
-    await browser.execute((value: string) => {
+  inFrame(async (frame) => {
+    await frame.execute((value: string) => {
       const field = document.querySelector<HTMLTextAreaElement>('#text');
       if (field === null) return;
       field.value = value;
       field.dispatchEvent(new Event('input', { bubbles: true }));
     }, text);
   });
-const formSays = (): Promise<string> => inFrame(async () => browser.execute(() => document.querySelector<HTMLTextAreaElement>('#text')?.value ?? '-'));
+const formSays = (): Promise<string> => inFrame(async (frame) => frame.execute(() => document.querySelector<HTMLTextAreaElement>('#text')?.value ?? '-'));
 const address = async (): Promise<string> => ((await $(FRAME_LAYER).shadow$('iframe').getAttribute('src')) ?? '').replace(/^https?:\/\/[^/]+|#.*$/g, '');
 
 /** What the hub was asked for since `mark`: Workboard's frames, its rows and what the screens read through the port. */
@@ -123,11 +123,11 @@ scenario(
       await s.see('panel', 'Записать кастом', 20_000);
       await open(() => s.press(/^Записать кастом/, 'panel'), /^$/);
     }
-    await inFrame(async () => browser.$('#go').click());
+    await inFrame(async (frame) => frame.$('#go').click());
     await browser.waitUntil(async () => !(await layerShown()), { timeout: 20_000, interval: 200, timeoutMsg: 'the form stayed over the site' });
     const recorded = (await s.hub.journal()).next;
     await open(async () => launcherButton(host, 'customs').click(), /^из строк: 4/);
-    facts['recordedByStream'] = { list: await inFrame(async () => browser.$('table').getText()), asked: await askedSince(s, recorded) };
+    facts['recordedByStream'] = { list: await inFrame(async (frame) => frame.$('table').getText()), asked: await askedSince(s, recorded) };
     await s.shot('customs-recorded');
     await fold();
     facts['address'] = await address();

@@ -35,20 +35,20 @@ scenario(
     await launcherButton(site.launcher, 'report').click();
     await browser.waitUntil(layerShown, { timeout: 30_000, interval: 200, timeoutMsg: 'the board did not show' });
     await s.wait(6000);
-    facts['frameUrl'] = await inFrame(async () => browser.execute(() => location.href));
-    facts['frameText'] = (await inFrame(async () => browser.execute(() => document.body.innerText.slice(0, 600)))).replace(/\s+/g, ' ');
+    facts['frameUrl'] = await inFrame(async (frame) => frame.execute(() => location.href));
+    facts['frameText'] = (await inFrame(async (frame) => frame.execute(() => document.body.innerText.slice(0, 600)))).replace(/\s+/g, ' ');
     facts['throughPort'] = (await s.hub.journal(since)).entries.filter((call) => (call.operation ?? '').startsWith('report-board:') || call.path.startsWith('/api/v1/')).map((call) => `${call.method} ${call.path} ${String(call.status)}`);
     await s.shot('board');
     // «Show on the site» from Hub's board: its demo sale is of «Mia-2», a page with no tab on the stand, so the board
     // stays and gets the line «Откройте вкладку Mia-2, строка найдётся сама».
-    const link = await inFrame(async () => {
-      const anchor = browser.$('//*[normalize-space()="#…5305"]');
-      if (!(await anchor.isExisting())) return false;
+    const link = await inFrame(async (frame) => {
+      const [anchor] = await frame.$$('//*[normalize-space()="#…5305"]').getElements();
+      if (anchor === undefined) return false;
       await anchor.click();
       return true;
     });
     await s.wait(2500);
-    facts['find'] = { clicked: link, layer: await layerShown(), bar: await barText(), board: (await inFrame(async () => browser.execute(() => document.body.innerText))).match(/Откройте вкладку[^\n]*|Строка на сайте[^\n]*/)?.[0] ?? null };
+    facts['find'] = { clicked: link, layer: await layerShown(), bar: await barText(), board: (await inFrame(async (frame) => frame.execute(() => document.body.innerText))).match(/Откройте вкладку[^\n]*|Строка на сайте[^\n]*/)?.[0] ?? null };
     await s.shot('find');
     facts['escape'] = await escapeInFrame();
     await browser.waitUntil(async () => !(await layerShown()), { timeout: 10_000, timeoutMsg: 'Esc did not collapse the board' }).catch(() => undefined);
