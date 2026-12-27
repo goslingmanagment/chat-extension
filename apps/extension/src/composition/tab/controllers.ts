@@ -657,7 +657,7 @@ export async function startBoards(
 
   // R12's order: the preview first — it answers for the parts of its own results.
   const controllers = [preview, spenders, newcomers, fanPanel, outreach, online, queues];
-  const offs = controllers.map((controller) => router.register(adopt(controller as unknown as LooseController)));
+  const offs = controllers.map((controller) => router.register(adopt(controller)));
   // A portion the person holds with no window open (a reload, a chat opened from the queue): the walk goes on.
   const queuesCount = dock.queuesCount;
   if (queuesCount !== undefined) {
