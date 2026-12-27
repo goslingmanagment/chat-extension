@@ -214,6 +214,8 @@ export const config: WebdriverIO.Config = {
       'click',
       async function (this: WebdriverIO.Element, click, options?: Parameters<WebdriverIO.Element['click']>[0]) {
         if (options !== undefined) return click(options);
+        // An overwritten command does not wait for its element by itself.
+        if (!this.elementId) await this.waitForExist();
         try {
           await this.elementClick(this.elementId);
         } catch (error) {
