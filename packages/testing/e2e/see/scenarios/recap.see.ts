@@ -66,7 +66,8 @@ scenario(
       await fakeFansly().command({ op: 'message', groupId: WORLD.fansly.chats.a.group, text: 'just landed, so tired 😴' });
       await s.see('modal', /После Recap/, 20_000);
       await s.shot('recap-new-after');
-      await s.hub.command({ op: 'config', patch: { aiChunkDelayMs: 40 } });
+      // The plain world's last section is four pieces: at 40 ms each it came and went between two looks.
+      await s.hub.command({ op: 'config', patch: { aiChunkDelayMs: s.showcase ? 40 : 150 } });
       await s.press(/^Обновить/, 'modal', '.cg-xdlg .cg-rx-fresh button');
       await s.see('modal', /Собираю новый Recap/, 10_000);
       await s.see('modal', s.showcase ? /Пишет: Деньги/ : /Пишет: What to avoid/, 30_000);
