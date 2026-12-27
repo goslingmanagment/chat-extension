@@ -10,6 +10,6 @@
   },
   "dependencies": {
     "@cg/contracts": "workspace:*",
-    "@wxt-dev/browser": "0.3.4"
+    "@wxt-dev/browser": "0.3.10"
   }
 }
