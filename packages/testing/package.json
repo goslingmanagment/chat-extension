@@ -40,7 +40,7 @@
     "@wdio/mocha-framework": "10.2.0",
     "@wdio/spec-reporter": "10.2.0",
     "pinia": "3.0.4",
-    "tsx": "4.23.16",
+    "tsx": "4.23.18",
     "vite": "8.4.6",
     "vue": "3.5.48",
     "vue-router": "4.6.5",
