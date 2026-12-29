@@ -3,14 +3,20 @@ packages:
   - packages/*
   - vendor/*
 
-# pnpm 10 blocks dependency install scripts by default. None are needed:
-# WebdriverIO downloads geckodriver itself at run time, and esbuild (pulled in
-# by tsx for the wdio config) ships its binary as an optional dependency.
-onlyBuiltDependencies: []
-ignoredBuiltDependencies:
-  - edgedriver
-  - esbuild
-  - geckodriver
+# No install script of a dependency runs. None are needed: WebdriverIO downloads
+# geckodriver itself at run time, and esbuild (pulled in by tsx for the wdio
+# config) ships its binary as an optional dependency.
+allowBuilds:
+  edgedriver: false
+  esbuild: false
+  geckodriver: false
+saveExact: true
+# A package younger than a day is refused. This one closes known holes under
+# web-ext (#603) and was taken on the day it came out.
+minimumReleaseAgeExclude:
+  - node-forge@1.6.0
+# `pnpm <script>` runs the script and installs nothing by itself.
+verifyDepsBeforeRun: false
 # Fixed releases of what a development tool still asks for in an older range with a known hole. Each rule names one
 # consumer at one version, so it ends by itself with that consumer's next release. Nothing here is in the extension.
 overrides:

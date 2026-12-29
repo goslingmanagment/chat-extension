@@ -8,7 +8,7 @@ It is the home of nothing: people, sales, shifts, reports, custom orders, AI key
 ## Run it and see a change
 
 ```sh
-pnpm install --frozen-lockfile    # Node 26, pnpm 10.33.1
+pnpm install --frozen-lockfile    # Node 26, pnpm 12.31.0
 pnpm see <scenario>               # headless Firefox with the extension on the stand, screenshots in ~15 s
 ```
 

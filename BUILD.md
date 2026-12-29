@@ -8,8 +8,8 @@ ChatSpace and Fansly: a pnpm workspace in TypeScript. The submitted XPI is bundl
 ## Requirements
 
 - Node.js 26 (the major version is in `.nvmrc`).
-- pnpm 10.33.1 (pinned in `package.json`, `packageManager`). Node 26 ships
-  without corepack, so install it directly: `npm install -g pnpm@10.33.1`.
+- pnpm 12.31.0 (pinned in `package.json`, `packageManager`). Node 26 ships
+  without corepack, so install it directly: `npm install -g pnpm@12.31.0`.
 - Any operating system. The submitted build was made on macOS.
 
 ## Steps
