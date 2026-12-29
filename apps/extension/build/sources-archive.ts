@@ -41,9 +41,9 @@ export const STAND_SOURCE_PATHS = [
 
 /**
  * Dotfiles the archive needs although WXT skips dotfiles: the dependency
- * rules `pnpm lint` runs, the pnpm settings and the Node version.
+ * rules `pnpm lint` runs and the Node version.
  */
-export const SOURCE_DOTFILES: readonly string[] = ['.dependency-cruiser.cjs', '.npmrc', '.nvmrc'];
+export const SOURCE_DOTFILES: readonly string[] = ['.dependency-cruiser.cjs', '.nvmrc'];
 
 /** The stand apps: each keeps its tsconfig.json and src/protocol.ts in the archive. */
 const FIXTURES: readonly string[] = ['packages/testing/fixture-chatspace/', 'packages/testing/fixture-fansly/', 'packages/testing/fixture-telegram/'];

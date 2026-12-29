@@ -324,7 +324,7 @@ export function makeHarness(): Harness {
       return Promise.resolve(answer(`${url}\n`));
     }
     if (program === 'gh' && spec.args[0] === 'api') return Promise.resolve(world.hubCompare === null ? answer('', 1, 'gh: Not Found (HTTP 404)') : answer(`${world.hubCompare}\n`));
-    if (line === 'pnpm --version') return Promise.resolve(answer('10.33.1\n'));
+    if (line === 'pnpm --version') return Promise.resolve(answer('12.31.0\n'));
     if (line === 'pnpm install --frozen-lockfile --offline') return Promise.resolve(answer());
     if (line === 'pnpm build') {
       if (spec.cwd !== undefined && spec.cwd.startsWith(checkout)) {
